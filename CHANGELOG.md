@@ -14,19 +14,27 @@ All notable changes to this project are listed here. The format follows
 <!-- prettier-ignore-end -->
 
 - [Unreleased](#unreleased)
+  - [Changed](#changed)
 - [0.2.3 - 2026-11-19](#023---2026-11-19)
   - [Added](#added)
-  - [Changed](#changed)
-- [0.2.1 - 2026-11-16](#021---2026-11-16)
   - [Changed](#changed-1)
+- [0.2.1 - 2026-11-16](#021---2026-11-16)
+  - [Changed](#changed-2)
 - [0.2.0 - 2026-11-05](#020---2026-11-05)
   - [Added](#added-1)
-  - [Changed](#changed-2)
+  - [Changed](#changed-3)
   - [Removed](#removed)
 - [0.1.0 - 2026-10-29](#010---2026-10-29)
   - [Added](#added-2)
 
 ## Unreleased
+
+### Changed
+
+- `parseDocument` body lines: a `1)` line, a line with ten or more digits before the `.`, and a
+  thematic break such as `* * *` or `- - -` now have `kind` `text` instead of `list-item`. The
+  list-item and inline-link reader behind this change (spec 2.13) is internal and adds no rule
+  code yet.
 
 ## [0.2.3] - 2026-11-19
 

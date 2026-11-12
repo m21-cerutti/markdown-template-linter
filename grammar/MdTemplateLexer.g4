@@ -28,14 +28,20 @@
  *   TAG_PATTERN     stage 2, the text of a heading pattern after `pattern:"`
  *   DIRECTIVE_SCAN  one target line: comment markers, backtick runs (spec 4.4)
  *   DIRECTIVE       content of one comment: disable directive words (spec 4.4)
+ *   LIST_LINE       one body line re-lexed for the list reader: line class (spec 2.13)
+ *   LIST_MARKER     after the indentation of a list line: marker or text
+ *   LIST_GAP        after a marker: the spaces or tabs that make an item
+ *   LIST_REST       rest of a non-item line of the list reader
+ *   LIST_LINK       content of an item line: link pieces (spec 2.13)
  *
  * The only embedded code is the fence length: a closing fence must use the
  * same character (separate modes) and be AT LEAST AS LONG as the opening one
  * Lengths are unbounded, so one counter (set by an
  * action on the opening line) and one predicate on the closing line remain.
  *
- * Input contract: line ends are normalized to LF and the text ends with LF
- * (src/tags/parser.ts, spec 1.1), so every line rule can require `\n`.
+ * Input contract: line ends are normalized to LF (spec 1.1) and the parser
+ * adds the missing final LF before lexing (src/tags/parser.ts, analyzeDocument),
+ * so every line rule can require `\n`.
  *
  * Adding a tag (touch list, see also MdTemplateParser.g4):
  *   1. here: its keyword token(s) in mode TAG_STRICT only (tag keywords never
@@ -60,7 +66,9 @@ tokens {
     BODY_TABLE_ROW, BODY_LIST_ITEM, BODY_HTML_COMMENT, BODY_BLANK,
     BODY_TEXT_START, BODY_TEXT_REST,
     FM_QUOTED, FM_PLAIN_TEXT, FM_FLOW_OPEN, FM_FLOW_CLOSE, FM_COMMENT_HASH,
-    QUOTED, QUOTED_END
+    QUOTED, QUOTED_END,
+    // Last, so that adding it kept the ids of the tokens above.
+    BODY_BREAK
 }
 
 @members {
@@ -99,7 +107,21 @@ fragment F_HEADING  : '#' '#'? '#'? '#'? '#'? '#'? [ \t]+ ;
 fragment F_FENCE_BT : F_INDENT '```' '`'* ~'\n'* ;
 fragment F_FENCE_TL : F_INDENT '~~~' '~'* ~'\n'* ;
 fragment F_TABLE    : [ \t]* '|' ~'\n'* '|' [ \t]* '\n' ;
-fragment F_LIST     : [ \t]* ([-*+] | [0-9]+ [.)]) [ \t]+ ~'\n'* '\n' ;
+// F_BREAK and F_DIGIT9 are shared by the stage-1 rules B_BREAK/DS_BREAK and
+// B_LIST/DS_LIST (via F_LIST) and by the list reader (LIST_BREAK, LL_ORDINAL,
+// LIST_ORDINAL): changing the marker or break shape also changes stage-1 tokens
+// (see docs/architecture.md and spec 2.13).
+// List line (spec 2.13): bullet `-*+` or one to nine digits and `.`, then a space or tab.
+fragment F_LIST     : [ \t]* ([-*+] | F_DIGIT9 '.') [ \t]+ ~'\n'* '\n' ;
+fragment F_DIGIT9   : [0-9] [0-9]? [0-9]? [0-9]? [0-9]? [0-9]? [0-9]? [0-9]? [0-9]? ;
+// Up to three columns of indentation (a tab is four columns, spec 2.13).
+fragment F_COL3     : (' ' (' ' ' '?)?)? ;
+// Thematic break (spec 2.13 line class 4): three or more `-`, `*` or `_`, spaces and tabs between.
+fragment F_BREAK    : F_COL3
+                      ( '-' [ \t]* '-' ([ \t]* '-')+
+                      | '*' [ \t]* '*' ([ \t]* '*')+
+                      | '_' [ \t]* '_' ([ \t]* '_')+
+                      ) [ \t]* '\n' ;
 fragment F_HTML     : [ \t]* '<!--' ~'\n'* '-->' [ \t]* '\n' ;
 fragment F_BLANK    : [ \t]* '\n' ;
 fragment F_DQ       : '"' (~["\\\n] | '\\' ~'\n')* '"' ;
@@ -119,6 +141,7 @@ DS_HEADING : F_HEADING -> type(H_OPEN), mode(BODY), pushMode(TAG_TEXT) ;
 DS_FENCE_BT : F_FENCE_BT { this.openFence(); } -> type(FENCE_OPEN), mode(FENCE_BACKTICK) ;
 DS_FENCE_TL : F_FENCE_TL { this.openFence(); } -> type(FENCE_OPEN), mode(FENCE_TILDE) ;
 DS_TABLE : F_TABLE -> type(BODY_TABLE_ROW), mode(BODY) ;
+DS_BREAK : F_BREAK -> type(BODY_BREAK), mode(BODY) ;
 DS_LIST : F_LIST -> type(BODY_LIST_ITEM), mode(BODY) ;
 DS_HTML : F_HTML -> type(BODY_HTML_COMMENT), mode(BODY) ;
 DS_BLANK : F_BLANK -> type(BODY_BLANK), mode(BODY) ;
@@ -183,6 +206,8 @@ B_HEADING : F_HEADING -> type(H_OPEN), pushMode(TAG_TEXT) ;
 B_FENCE_BT : F_FENCE_BT { this.openFence(); } -> type(FENCE_OPEN), mode(FENCE_BACKTICK) ;
 B_FENCE_TL : F_FENCE_TL { this.openFence(); } -> type(FENCE_OPEN), mode(FENCE_TILDE) ;
 B_TABLE : F_TABLE -> type(BODY_TABLE_ROW) ;
+// Before B_LIST: on equal length the first rule wins, so `* * *` and `- - -` are no list item.
+B_BREAK : F_BREAK -> type(BODY_BREAK) ;
 B_LIST : F_LIST -> type(BODY_LIST_ITEM) ;
 // One-line HTML comment. Multi-line comments are plain lines, so headings
 // inside them still count (known limitation, spec 2.6).
@@ -407,3 +432,72 @@ DIR_REASON : '--' ([ \t,] ~'\n'*)? ;
 DIR_COMMA : ',' ;
 DIR_WS : [ \t]+ -> type(WS) ;
 DIR_WORD : ~[, \t\n]+ ;
+
+// ===========================================================================
+// List-item and inline-link reader (spec 2.13, ADR 0016). Stage-2 modes, never
+// reached from DEFAULT_MODE. src/tags/list-reader.ts re-lexes body lines (not
+// headings, not fences) from LIST_LINE and parses them with listLineEntry.
+// Every mode has a catch-all, so any line lexes; every line ends with `\n`.
+// ===========================================================================
+
+// Line start: the line class (spec 2.13 "Line classes" 2 and 4 to 8). Whole-line
+// classes win by length over the one-character rules below.
+mode LIST_LINE;
+
+LIST_BLANK : F_BLANK ;
+LIST_BREAK : F_BREAK ;
+LIST_QUOTE : F_COL3 '>' ~'\n'* '\n' ;
+LIST_COMMENT : F_COL3 '<!--' ~'\n'* '\n' ;
+LIST_INDENT : [ \t]+ -> mode(LIST_MARKER) ;
+LL_BULLET : [-*+] -> type(LIST_BULLET), mode(LIST_GAP) ;
+LL_ORDINAL : F_DIGIT9 '.' -> type(LIST_ORDINAL), mode(LIST_GAP) ;
+LL_CHAR : ~'\n' -> type(LIST_TEXT), mode(LIST_REST) ;
+
+// After the indentation: a marker, or a TEXT line.
+mode LIST_MARKER;
+
+LIST_BULLET : [-*+] -> mode(LIST_GAP) ;
+LIST_ORDINAL : F_DIGIT9 '.' -> mode(LIST_GAP) ;
+LM_NL : '\n' -> type(NL), mode(LIST_LINE) ;
+LM_CHAR : ~'\n' -> type(LIST_TEXT), mode(LIST_REST) ;
+
+// After a marker: one or more spaces or tabs make an ITEM, anything else a TEXT line.
+mode LIST_GAP;
+
+LIST_SPACE : [ \t]+ -> mode(LIST_LINK) ;
+LG_NL : '\n' -> type(NL), mode(LIST_LINE) ;
+LG_CHAR : ~[ \t\n] -> type(LIST_TEXT), mode(LIST_REST) ;
+
+// Rest of a TEXT line.
+mode LIST_REST;
+
+LIST_TEXT : ~'\n'+ ;
+LR_NL : '\n' -> type(NL), mode(LIST_LINE) ;
+
+// Content of an ITEM line (spec 2.13 "Item content"). The lexer only cuts the
+// text; src/tags/visitors/list.ts pairs the backtick runs (an equal run closes a
+// code span) and decides LINK or the NOT-LINK reason from token types.
+mode LIST_LINK;
+
+// Box `[ ]`, `[x]` or `[X]` followed by a space, a tab or the line end, anywhere in
+// the content (a task box only when it is the first piece, src/tags/visitors/list.ts).
+LINK_TASK : '[' (' ' | 'x') ']' [ \t]+ ;
+LINK_TASK_LAST : '[' (' ' | 'x') ']' '\n' -> mode(LIST_LINE) ;
+LINK_ESCAPE : '\\' ~'\n' ;
+LINK_BACKSLASH : '\\' ;
+LINK_TICKS : '`'+ ;
+LINK_IMAGE : '![' ;
+// `<a` (any case). An HTML anchor only when the next piece of the trimmed content is
+// LINK_WS or LINK_GT (src/tags/visitors/list.ts): a trailing blank is not part of
+// `raw`, so `<a ` at the end is no anchor (spec 2.13 reason 4).
+LINK_HTML_A : '<a' ;
+LINK_LBRACK : '[' ;
+LINK_RBRACK : ']' ;
+LINK_LPAREN : '(' ;
+LINK_RPAREN : ')' ;
+LINK_ANGLE : '<' ;
+LINK_GT : '>' ;
+LINK_BANG : '!' ;
+LINK_WS : [ \t]+ ;
+LINK_TEXT : ~[ \t\\`![\]()<>\n]+ ;
+LINK_NL : '\n' -> type(NL), mode(LIST_LINE) ;

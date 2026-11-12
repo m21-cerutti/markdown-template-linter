@@ -22,6 +22,7 @@ import { BodyHeadingContext } from "./MdTemplateParser.js";
 import { BodyHeadingItemContext } from "./MdTemplateParser.js";
 import { BodyFenceContext } from "./MdTemplateParser.js";
 import { BodyTableRowContext } from "./MdTemplateParser.js";
+import { BodyBreakLineContext } from "./MdTemplateParser.js";
 import { BodyListItemContext } from "./MdTemplateParser.js";
 import { BodyHtmlCommentContext } from "./MdTemplateParser.js";
 import { BodyBlankLineContext } from "./MdTemplateParser.js";
@@ -87,6 +88,12 @@ import { DirectiveSepContext } from "./MdTemplateParser.js";
 import { DirectiveItemContext } from "./MdTemplateParser.js";
 import { DirectiveReasonContext } from "./MdTemplateParser.js";
 import { DirectiveProseContext } from "./MdTemplateParser.js";
+import { ListLineEntryContext } from "./MdTemplateParser.js";
+import { ListLineContext } from "./MdTemplateParser.js";
+import { ListItemLineContext } from "./MdTemplateParser.js";
+import { ListMarkerContext } from "./MdTemplateParser.js";
+import { LinkPieceContext } from "./MdTemplateParser.js";
+import { ListTextLineContext } from "./MdTemplateParser.js";
 
 
 /**
@@ -217,6 +224,12 @@ export class MdTemplateParserVisitor<Result> extends AbstractParseTreeVisitor<Re
      * @return the visitor result
      */
     visitBodyTableRow?: (ctx: BodyTableRowContext) => Result;
+    /**
+     * Visit a parse tree produced by `MdTemplateParser.bodyBreakLine`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitBodyBreakLine?: (ctx: BodyBreakLineContext) => Result;
     /**
      * Visit a parse tree produced by `MdTemplateParser.bodyListItem`.
      * @param ctx the parse tree
@@ -611,5 +624,41 @@ export class MdTemplateParserVisitor<Result> extends AbstractParseTreeVisitor<Re
      * @return the visitor result
      */
     visitDirectiveProse?: (ctx: DirectiveProseContext) => Result;
+    /**
+     * Visit a parse tree produced by `MdTemplateParser.listLineEntry`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitListLineEntry?: (ctx: ListLineEntryContext) => Result;
+    /**
+     * Visit a parse tree produced by `MdTemplateParser.listLine`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitListLine?: (ctx: ListLineContext) => Result;
+    /**
+     * Visit a parse tree produced by `MdTemplateParser.listItemLine`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitListItemLine?: (ctx: ListItemLineContext) => Result;
+    /**
+     * Visit a parse tree produced by `MdTemplateParser.listMarker`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitListMarker?: (ctx: ListMarkerContext) => Result;
+    /**
+     * Visit a parse tree produced by `MdTemplateParser.linkPiece`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitLinkPiece?: (ctx: LinkPieceContext) => Result;
+    /**
+     * Visit a parse tree produced by `MdTemplateParser.listTextLine`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitListTextLine?: (ctx: ListTextLineContext) => Result;
 }
 

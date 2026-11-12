@@ -1,6 +1,6 @@
 ---
 title: md-template-lint specification
-last_updated: 2026-11-04
+last_updated: 2026-11-11
 ---
 
 # md-template-lint Specifications
@@ -44,6 +44,12 @@ Conventions in this file:
   - [2.10 Heading patterns, repeat rules and order](#210-heading-patterns-repeat-rules-and-order)
   - [2.11 Unique heading names (`[unique-headings-names]`)](#211-unique-heading-names-unique-headings-names)
   - [2.12 Optional frontmatter (`[frontmatter:optional]`)](#212-optional-frontmatter-frontmatteroptional)
+  - [2.13 List-item and inline-link reader](#213-list-item-and-inline-link-reader)
+    - [Line classes](#line-classes)
+    - [List blocks](#list-blocks)
+    - [Nesting](#nesting)
+    - [Item content](#item-content)
+    - [Shape of the result](#shape-of-the-result)
 - [3. Types](#3-types)
   - [3.1 The 17 types](#31-the-17-types)
   - [3.2 Inference order](#32-inference-order)
@@ -526,6 +532,10 @@ heading asked for the content. An exact-text heading needs no pattern: its text 
 | `[content:list]`        | Some line starts (after whitespace) with a `-`, `*` or `+` bullet or `N.` / `N)` and then whitespace. Nested items count. | `MTL703` |
 | `[content:min-lines:N]` | At least `N` non-blank lines in the body.                                                                                 | `MTL704` |
 | `[content:max-lines:N]` | At most `N` non-blank lines in the body.                                                                                  | `MTL705` |
+
+`[content:list]` keeps this definition. It does not use the list-item and inline-link reader of
+2.13 and differs from it on purpose (it counts `N)` markers and any number of digits); the
+reader does not change `MTL703`.
 
 If a heading carries several `min-lines` (or `max-lines`) tags, the first (leftmost) one is
 used. A malformed `N` (for example `[content:min-lines:abc]`) is only an `MTL012` warning and
@@ -3151,6 +3161,321 @@ Why this design:
   frontmatter. `MTL102` (`[value:filename]`) is a field rule and does not run.
 - An unclosed `---` keeps `MTL001`: the author started a block.
 - The warning `MTL031` exists because a misplaced switch would otherwise silently do nothing.
+
+### 2.13 List-item and inline-link reader
+
+Specified by phase I1 (ADR 0016), implemented by phase I2 (grammar and parser), tested by
+phase I3, revised by phase I4. It is the reader that the `[toc]` tag (check and generator) reads
+its input from: the items of an existing Markdown list, their nesting and one inline link per
+item. Heading numbering reads headings, not lists, and does not use it. It is not a tag, has
+no template syntax, and reports nothing. Its rules are written in `grammar/*.g4` like every
+other read of a Markdown file (section 2, ADR 0002); no list or link regex lives anywhere else.
+
+It is a LENIENT SYNTACTIC reader, not a validity oracle: it says what a line looks like, not
+whether the list is a correct table of contents. Link text accepts anything except `[`, `]`,
+`\` and `` ` `` outside escapes and code spans, and the anchor is not checked against any
+slug. A consumer compares what it reads with what it regenerates: text, anchor, marker kind,
+ordinal and indentation columns (`indent`). It must not rely on `depth` versus heading level:
+`depth` is relative to the items above, not to a heading level.
+
+What the reader READS, exactly:
+
+- Bullet items: a marker `-`, `*` or `+`.
+- Ordered items: a marker of one to nine digits followed by `.` (`1.`, `12.`, `007.`).
+- Nesting by indentation, relative (no fixed unit): see "Nesting" below.
+- One inline link per item, of the form `[text](#anchor)` and nothing else on the item line
+  (see "Item content").
+
+What the reader does NOT read (fail closed). Each of these is read as a NOT-LINK item (a
+node with a reason, never an error), or is not an item at all:
+
+- reference links `[text][ref]` and `[text][]` (reason `reference-link`; a shortcut `[text]`
+  alone is `no-link`);
+- HTML anchors `<a ...>` (`html-anchor`);
+- image links `![alt](...)` (`image`);
+- several links in one item (`multiple-links`);
+- a well-formed link whose target does not start with `#`, such as `(https://x.test)` or
+  `(a.md)` (`external-target`);
+- text before or after the link, including emphasis around it (`surrounding-text`);
+- a task-list box `[ ]`, `[x]` or `[X]` at the start of the item, with or without a link after
+  it (`task-box`; it wins over `no-link`, so a lone `- [x]` is `task-box`);
+- a link with a title `(#a "t")`, an angle-bracket target `(<#a>)`, a leading space
+  `( #a)`, an empty target `()`, an unclosed `(` in the target `(#a(b)`, or any other link
+  shape outside the form above (`unsupported-link`). An empty anchor `(#)` is read: it is a
+  LINK with anchor `""` (the extension writes it for a heading whose slug is empty, such as
+  `## 🚀`). Balanced parentheses in the target are read (`(#foo-(bar))`, anchor `foo-(bar)`),
+  as in CommonMark;
+- an item with no link: its `raw` is empty (`- ` with a trailing space) or holds no `](`
+  (`no-link`). An empty link text is not this case: `[](#a)` is a LINK node with empty
+  `text`;
+- an item that continues on the next line (`multi-line`);
+- markers other than the four forms above (`N)` and ten or more digits are plain text, not
+  items);
+- items inside a fenced code block (2.6) and lines of a block quote (`>`): not read at all.
+
+The input is the body of a file (frontmatter excluded) after the normalization of 1.1: LF
+only, no BOM. A CRLF file and its LF copy give the same result; `raw` never holds a CR.
+Lines are numbered as the engine numbers them (1-based file lines).
+
+#### Line classes
+
+Outside a fence, a body line has exactly one class, the first that holds:
+
+1. FENCE: an opening or closing fence of 2.6 (up to three leading spaces, three or more
+   backticks or tildes; the closing rule of 2.6 applies). Lines between them are not read; an
+   unclosed fence runs to the end of the file.
+2. BLANK: only spaces and tabs.
+3. HEADING: the heading line pattern of 2.6.
+4. THEMATIC BREAK: up to three columns of indentation, then three or more of one of `-`, `*`,
+   `_`, with only spaces and tabs between them and after them (`---`, `* * *`).
+5. QUOTE: up to three columns of indentation, then `>`.
+6. COMMENT: up to three columns of indentation, then `<!--`.
+7. ITEM: indentation (spaces and tabs), a marker (above), then one or more spaces or tabs,
+   then the rest of the line (possibly empty). A marker not followed by a space or tab
+   (`-`, `-x`, `1.x`) is not an item.
+8. TEXT: any other non-blank line.
+
+Indentation is measured in columns: a space is one column, a tab advances to the next
+multiple of four.
+
+Known limits:
+
+- As for headings in 2.6 ("`#` lines inside a multi-line HTML comment still count"): COMMENT is
+  only a line that starts with `<!--`. The reader does not track where a multi-line comment
+  ends, nor raw HTML blocks, so each later line of such a comment or block is classified by its
+  own shape, and an item on it is read as an item. A commented-out list is read as a list; a
+  consumer treats its list selection as fail-open for that case (it may pick such a block).
+- Setext headings (a text line underlined with `===` or `---`) are not headings in this tool:
+  a HEADING line (class 3) is a `#` line only (grammar.md "Heading extraction rules"), so the
+  underline is a THEMATIC BREAK or TEXT line here. The extension lists them in its TOC; the TOC
+  epic (E2) documents the difference.
+- A backslash escape pairs with the next character before code spans are paired, so a code
+  span whose text ends with a backslash (`` `a\` ``) is cut: the closing backtick is read as
+  escaped. CommonMark has no escapes inside code spans. The opening run then is a literal (or
+  pairs with a later run of the same length), so the item can read differently from
+  CommonMark when a `[` or `]` follows. The extension does not write that shape.
+
+#### List blocks
+
+A list block is the run of lines read as one list. The reader's result for a file is the
+sequence of its list blocks in line order.
+
+- A block starts at an ITEM line with at most three columns of indentation when no block is
+  open. (An ITEM-shaped line with four or more columns of indentation outside a block is
+  TEXT.)
+- While a block is open, the next line decides:
+  - ITEM that would be top-level (depth 0, see "Nesting") and whose marker kind differs from
+    the first item of the block: the block closes and this item starts a new block. The four
+    marker kinds are `-`, `*`, `+` and ordered (`N.`); each bullet character is its own kind
+    (CommonMark). An item with another marker at depth 1 or more stays a child in the block;
+  - any other ITEM, at any indentation: it joins the block, also after BLANK lines (a loose
+    list is one block; an item after a BLANK line passes the same marker rule first);
+  - TEXT directly after an ITEM or after a continuation line (no BLANK between): a
+    continuation line. It joins the block; the item it continues becomes NOT-LINK with reason
+    `multi-line`, and that item's `endLine` is this line;
+  - BLANK: the block stays open, pending;
+  - anything else (a FENCE, HEADING, THEMATIC BREAK, QUOTE or COMMENT line; or a TEXT line
+    after a BLANK): the block closes.
+- The end of the file closes the block.
+- `endLine` of a block is the line of its last ITEM or continuation line; trailing BLANK
+  lines are not part of it. So the list ends at the first BLANK line followed by anything that
+  is not an ITEM, and at the first heading, fence, thematic break, quote or comment line.
+- One known deviation from CommonMark, kept on purpose to stay small and consistent with the
+  list shape that Markdown All in One writes: a TEXT line, even an indented paragraph, after a
+  BLANK line ends the block instead of belonging to the last item.
+- A block is the unit a consumer rewrites: a `--fix-toc` style generator replaces only the
+  lines `startLine` to `endLine` of one block, so a marker change splits what it replaces.
+
+List selection. The reader does not know which block is a table of contents. A consumer picks
+the first block that starts after the target heading and before the next heading; a HEADING
+line always ends a block (class 3), so no block spans two sections.
+
+Cost. `readListBlocks` lexes and parses again, on each call, the body lines that are not in a
+fence or a heading (fence and heading lines come from stage 1). A consumer calls it lazily
+(only for a target whose template has a `[toc]` tag) and walks `parent` iteratively, not
+recursively: `depth` can be as large as the number of lines.
+
+#### Nesting
+
+Each block keeps a stack of open items. For a new item with indentation `w` (in columns):
+
+1. Pop the stack while its top has an indentation greater than `w`.
+2. If the stack is now empty: the item is at depth 0, parent none. (An item less indented
+   than the first item of the block is a top-level item; there is no finding.)
+3. Else if the top has indentation equal to `w`: a sibling. Pop it; the parent is the new
+   top (or none); the depth is the stack size after the pop.
+4. Else (the top is less indented): a child of the top; depth is the stack size.
+5. Push the item.
+
+No fixed indentation unit is assumed: 2 spaces, 3 spaces, 4 spaces, or one tab per level all
+read the same, and one extra space makes a child. Spaces and tabs mix by columns.
+
+#### Item content
+
+`raw` is the text after the marker and the run of spaces or tabs that follows it, with
+trailing spaces and tabs removed, from the first line of the item only. The item is a LINK
+node only when `raw` is exactly one link:
+
+```text
+link       = "[" linkText "](#" anchor ")"
+linkText   = (escape | codeSpan | linkChar)*     ; may be empty
+escape     = "\" (any character)                  ; opaque, kept as written
+codeSpan   = a backtick run, text, the next backtick run of the same length (same line);
+             opaque, may contain "[" and "]"; an unmatched backtick run is a literal
+             part of linkText (the one exception to linkChar)
+linkChar   = any character except "[", "]", "\" and "`"
+anchor     = (anchorChar | "(" anchor ")")*        ; stored without the "#"; may be empty
+anchorChar = any character except space, tab, "(", ")", "<", ">" and "\"
+```
+
+Parentheses in the anchor must be balanced (CommonMark): the target ends at the first `)`
+that closes no `(` of the target. The extension's `vscode` and `azureDevops` slug modes keep
+`( ) ! ' * ~` unescaped, so anchors such as `foo-(bar)` occur. An unclosed `(` makes no plain
+link (`unsupported-link`); an extra `)` ends the link early, and the rest is text
+(`surrounding-text`), as in CommonMark.
+
+`text` and `anchor` are stored as written: escapes and code spans are kept in `text`, the
+anchor is neither percent-decoded nor case-folded. Anything else is a NOT-LINK item. Two
+terms: a PLAIN LINK is `[linkText](target)` with `linkText` as in the grammar above and
+`target` one or more characters, none of them a space, tab, `<`, `>` or `\`, its parentheses
+balanced as above; "outside code spans and escapes" means the scan skips escapes and code
+spans. The reason is the first of these that holds, in this order:
+
+1. `multi-line`: the item has a continuation line (List blocks).
+2. `unreadable`: the reader grammar reported a syntax error on the item line. The grammar
+   accepts every line, so this means a grammar bug; the reader fails closed instead of reading
+   a recovered tree (`raw` is still the text of the line as defined above).
+3. `task-box`: `raw` starts with `[ ]`, `[x]` or `[X]` followed by a space, a tab or the end of
+   `raw` (so `[x](#a)` is not a task box: it is a link with text `x`).
+4. `html-anchor`: outside code spans and escapes, `<a` followed by a space, tab or `>` (any
+   case).
+5. `image`: outside code spans and escapes, `![`.
+6. `reference-link`: outside code spans and escapes, `]` directly followed by `[`.
+7. `multiple-links`: two or more `](` outside code spans and escapes.
+8. `external-target`: `raw` is exactly one plain link and its target does not start with `#`.
+9. `surrounding-text`: `raw` contains one plain link and other text before or after it.
+10. `unsupported-link`: `raw` contains `](` and none of the above holds (a title, `<...>`, a
+    leading space, an empty target, an unclosed `(` in the target, an unbalanced bracket).
+11. `no-link`: everything else.
+
+A `raw` that is exactly one plain link whose target starts with `#` (the target `#` alone
+included: empty anchor), on a line read without a syntax error, is the LINK case, so the
+rules above (from reason 3) never see it. The reason is information for the message of a
+later finding; a consumer branches on LINK or NOT-LINK, never on the reason.
+
+#### Shape of the result
+
+```text
+ListBlock
+  startLine: number        1-based line of the first item
+  endLine: number          1-based line of the last item or continuation line
+  items: ListItem[]        flat, in line order
+
+ListItem                   (LinkItem | NotLinkItem)
+  line: number             1-based line of the marker
+  endLine: number          line, or the last continuation line
+  column: number           1-based column of the marker (a tab counts as one)
+  marker: "-" | "*" | "+" | "."
+  ordinal: number | null   N for an ordered item ("." marker), else null
+  indent: number           columns, tabs to the next multiple of four
+  depth: number            0 for a top-level item
+  parent: number | null    index of the parent in items, null at depth 0
+  raw: string              as defined above, never holds a CR
+  kind: "link" | "not-link"
+
+LinkItem     (kind "link")      text: string, anchor: string (may be empty)
+NotLinkItem  (kind "not-link")  reason: "multi-line" | "unreadable" | "task-box"
+                                      | "html-anchor" | "image"
+                                      | "reference-link" | "multiple-links"
+                                      | "external-target" | "surrounding-text"
+                                      | "unsupported-link" | "no-link"
+```
+
+Module and member names are the choice of phase I2; this shape is the contract. The reader
+never throws: any input gives a (possibly empty) sequence of blocks. It does not know which
+list is a table of contents; a consumer picks a block by its position relative to headings
+("List selection" above; the TOC rules of phase T1 say the rest).
+
+Worked example, two-space nesting with a dedent to an in-between column:
+
+<!-- prettier-ignore -->
+```markdown
+- [A](#a)
+  - [B](#b)
+      - [C](#c)
+  - [D](#d)
+- [E](#e)
+```
+
+One block, lines 1 to 5. Items: A (indent 0, depth 0), B (indent 2, depth 1, parent A), C
+(indent 6, depth 2, parent B), D (indent 2, depth 1, parent A: C is popped, B is the equal
+sibling), E (indent 0, depth 0). With a tab before B and D instead of two spaces, the depths
+are the same. The line `1. [A](#a)` is an ordered item, marker `.`, ordinal 1.
+
+Marker change: in `- [A](#a)`, `* [B](#b)`, `1. [C](#c)` (three lines, no indentation) each
+line starts its own block. In `- [A](#a)`, `  1. [B](#b)`, `- [C](#c)` the ordered item is a
+child of A, and the three items form one block.
+
+Item lines and their result (each line is the whole item):
+
+| Item line                       | Result                       |
+| ------------------------------- | ---------------------------- |
+| `- [A](#a)`                     | link, text `A`, anchor `a`   |
+| `+ [A \[x\]](#a)`               | link, text `A \[x\]`         |
+| `- [A][r]`                      | not-link, `reference-link`   |
+| `- <a href="#a">A</a>`          | not-link, `html-anchor`      |
+| `- ![A](#a)`                    | not-link, `image`            |
+| `- [A](#a) [B](#b)`             | not-link, `multiple-links`   |
+| `- [A](https://x.test)`         | not-link, `external-target`  |
+| `- see [A](#a)`                 | not-link, `surrounding-text` |
+| `- **[A](#a)**`                 | not-link, `surrounding-text` |
+| `- [ ] [A](#a)`                 | not-link, `task-box`         |
+| `- [A](#a "title")`             | not-link, `unsupported-link` |
+| `- [A](<#a>)`                   | not-link, `unsupported-link` |
+| `- [A](#)`                      | link, text `A`, anchor empty |
+| `- [A](#foo-(bar))`             | link, anchor `foo-(bar)`     |
+| `- [A](#a(b)`                   | not-link, `unsupported-link` |
+| `- [A](#a)b)`                   | not-link, `surrounding-text` |
+| `- [A]( #a)`                    | not-link, `unsupported-link` |
+| `- [A](a.md)`                   | not-link, `external-target`  |
+| `- [x]` and `- [ ]`             | not-link, `task-box`         |
+| `- [ ] [x]`                     | not-link, `task-box`         |
+| `- [A](#a) [x]`                 | not-link, `surrounding-text` |
+| `- done [x]`                    | not-link, `no-link`          |
+| `- [x](#a)`                     | link, text `x`, anchor `a`   |
+| `- [](#a)`                      | link, text empty, anchor `a` |
+| `- A` and `- ` (trailing space) | not-link, `no-link`          |
+| `- [A](#a)` then `more`         | not-link, `multi-line`       |
+| `1) [A](#a)`                    | not an item (TEXT)           |
+
+Diagnostics and codes. The reader emits no diagnostic and allocates no rule code. The
+findings built on it (a list item that is not a link, an empty list, and so on) get their
+codes in phase T1 (`MTL630` to `MTL649`, TOC).
+
+The stage-1 lexer and this reader. The stage-1 body rule `B_LIST` (fragment `F_LIST`, AST
+kind `list-item`) lexes a whole line as `BODY_LIST_ITEM` when it has any indentation, a marker
+`-`, `*`, `+` or one to nine digits and `.` (fragment `F_DIGIT9`), one or more spaces or tabs,
+and the rest of the line. The rule `B_BREAK` (fragment `F_BREAK`, token `BODY_BREAK`, AST kind
+`text`) comes first, so a thematic break of line class 4 (`* * *`, `- - -`, indented up to
+three columns) is not a list line; a deeper `    - - -` is a list line, and an ITEM with raw
+`- -` here. The reader's LIST_* modes use the same two fragments for the marker digits and the
+break, so stage 1 and the reader agree on these lines. A `1)` line and a line with ten or more
+digits before the `.` are TEXT in both. The nine-digit limit is a rule of this reader; it
+matches CommonMark's limit of nine digits. The limit of three columns for the first item of a
+block is a rule of the reader, not of the lexer. A last line with no final LF is read: the
+parser adds the missing final LF before lexing (the input contract of the lexer is that the
+text ends with LF).
+
+`[content:list]` (`MTL703`, section 2.6 content table, `src/rules/content.ts` `isListItem`)
+keeps its own definition and does not use this reader: it accepts `N)` and any number of
+decimal digits, needs no link and no list structure, and counts any line of the section body.
+That differs from this section on purpose. The reader does not touch `MTL703` or `isListItem`.
+
+Rationale. Narrow on purpose: the extension writes exactly this shape, so a check and a
+generator need nothing more, and a list the tool cannot read with confidence must show up as
+a finding later, not as a pass or a crash. A flat item list with depth and parent is the
+smallest result from which the TOC check (order, relative nesting, one link per entry) can be
+computed.
 
 ## 3. Types
 

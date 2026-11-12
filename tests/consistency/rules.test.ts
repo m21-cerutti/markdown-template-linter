@@ -105,7 +105,7 @@ describe("check:rules", () => {
   it("fails: a DEFAULT_MODE mirror drift (pattern, wrong mode, zero rules found)", () => {
     expect(compareMirror(lexerRule("DS_TABLE"), lexerRule("B_LIST"))).toEqual(["DEFAULT_MODE: DS_TABLE vs B_LIST: patterns differ", "DEFAULT_MODE: DS_TABLE vs B_LIST: token types differ"]);
     expect(compareMirror(lexerRule("DS_TABLE"), lexerRule("B_TABLE"))).toEqual([]);
-    expect(checkDefaultModeMirror(MdTemplateLexer.DEFAULT_MODE, MdTemplateLexer.BODY_TEXT)).toEqual(["DEFAULT_MODE: found 0 B_ rules in BODY_TEXT, expected 8"]);
+    expect(checkDefaultModeMirror(MdTemplateLexer.DEFAULT_MODE, MdTemplateLexer.BODY_TEXT)).toEqual(["DEFAULT_MODE: found 0 B_ rules in BODY_TEXT, expected 9"]);
   });
 
   it("fails: a range drift and a stray rule file", () => {

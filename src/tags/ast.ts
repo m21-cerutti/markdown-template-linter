@@ -410,6 +410,80 @@ export interface BodyLine {
 export type BodyBlock = BodyHeading | BodyFence | BodyLine;
 
 // ---------------------------------------------------------------------------
+// List-item and inline-link reader (spec 2.13, ADR 0016). Parse data only: the
+// reader reports nothing; the TOC rules read these nodes.
+// ---------------------------------------------------------------------------
+
+/** Why an item is not a link, the first reason that holds (spec 2.13 "Item content"). */
+export type NotLinkReason = "multi-line" | "unreadable" | "task-box" | "html-anchor" | "image" | "reference-link" | "multiple-links" | "external-target" | "surrounding-text" | "unsupported-link" | "no-link";
+
+const NOT_LINK_REASON_SET = {
+  "multi-line": true,
+  unreadable: true,
+  "task-box": true,
+  "html-anchor": true,
+  image: true,
+  "reference-link": true,
+  "multiple-links": true,
+  "external-target": true,
+  "surrounding-text": true,
+  "unsupported-link": true,
+  "no-link": true,
+} satisfies Record<NotLinkReason, true>;
+
+/** The reasons in the order of spec 2.13 (the first that holds wins). */
+export const NOT_LINK_REASONS = Object.keys(NOT_LINK_REASON_SET) as NotLinkReason[];
+
+/** Fields shared by every list item (spec 2.13 "Shape of the result"). */
+interface ListItemBase {
+  /** 1-based file line of the marker. */
+  readonly line: number;
+  /** `line`, or the last continuation line of a `multi-line` item. */
+  readonly endLine: number;
+  /** 1-based column of the marker (a tab counts as one). */
+  readonly column: number;
+  /** `-`, `*` or `+` for a bullet, `.` for an ordered item. */
+  readonly marker: "-" | "*" | "+" | ".";
+  /** N of an ordered item, null for a bullet. */
+  readonly ordinal: number | null;
+  /** Indentation in columns, a tab advancing to the next multiple of four. */
+  readonly indent: number;
+  /** 0 for a top-level item. */
+  readonly depth: number;
+  /** Index of the parent in `ListBlock.items`, null at depth 0. */
+  readonly parent: number | null;
+  /** Text after the marker and its spaces or tabs, trailing blanks removed, first line only. */
+  readonly raw: string;
+}
+
+/** An item whose `raw` is exactly `[text](#anchor)`. */
+export interface LinkItem extends ListItemBase {
+  readonly kind: "link";
+  /** Link text as written (escapes and code spans kept). */
+  readonly text: string;
+  /** Target without the `#`, as written (not decoded, not case-folded); may be empty (`(#)`). */
+  readonly anchor: string;
+}
+
+/** Any other item. A consumer branches on the kind, never on the reason. */
+export interface NotLinkItem extends ListItemBase {
+  readonly kind: "not-link";
+  readonly reason: NotLinkReason;
+}
+
+export type ListItem = LinkItem | NotLinkItem;
+
+/** A run of lines read as one list (spec 2.13 "List blocks"). */
+export interface ListBlock {
+  /** 1-based file line of the first item. */
+  readonly startLine: number;
+  /** 1-based file line of the last item or continuation line. */
+  readonly endLine: number;
+  /** Every item of the block, flat, in line order. */
+  readonly items: readonly ListItem[];
+}
+
+// ---------------------------------------------------------------------------
 // Disable directives of a target (spec 4.4). Parse data only: validation of
 // the verb and the codes (MTL020 to MTL022) and suppression belong to A60.
 // ---------------------------------------------------------------------------

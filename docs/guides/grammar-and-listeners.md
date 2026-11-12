@@ -32,7 +32,7 @@ Companion pages: [architecture.md](../architecture.md) ([lexer modes](../archite
 
 | Piece                      | File                          | Role                                                     |
 | -------------------------- | ----------------------------- | -------------------------------------------------------- |
-| Lexer grammar              | `grammar/MdTemplateLexer.g4`  | Tokens and the 18 lexer modes (regions of a document).   |
+| Lexer grammar              | `grammar/MdTemplateLexer.g4`  | Tokens and the 23 lexer modes (regions of a document).   |
 | Parser grammar             | `grammar/MdTemplateParser.g4` | Rules: `document`, `fm*`, `body*`, `tag*`, `directive*`. |
 | Generated parser           | `src/generated/`              | antlr-ng output. Never hand-edited.                      |
 | Error listeners, collector | `src/tags/listeners.ts`       | Collect lexer and parser errors; `DiagnosticCollector`.  |
@@ -49,12 +49,13 @@ A document is parsed in two stages. The reason is error handling: a stage-1 pars
 user input (a failure is a grammar bug), and a stage-2 failure is a normal user mistake, reported as a
 finding.
 
-| Stage | Lexer starts in  | Over                       | Parser entry rule                                     | Output                                                               |
-| ----- | ---------------- | -------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------- |
-| 1     | `DEFAULT_MODE`   | the whole text             | `document`                                            | parse tree: regions, key lines, comments, headings, fences, brackets |
-| 2     | `TAG_STRICT`     | one bracket `[word:...`    | `tagFamilyEntry`, then `fmTagEntry` or `bodyTagEntry` | a tag, or a `malformed` or `wrong-region` finding                    |
-| 2     | `DIRECTIVE_SCAN` | the whole text again       | `directiveScanEntry`                                  | one `directiveScanLine` per line (body only, outside fences)         |
-| 2     | `DIRECTIVE`      | the content of one comment | `directiveEntry`                                      | a `Directive`, or null for prose                                     |
+| Stage | Lexer starts in  | Over                                  | Parser entry rule                                     | Output                                                                                                         |
+| ----- | ---------------- | ------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 1     | `DEFAULT_MODE`   | the whole text                        | `document`                                            | parse tree: regions, key lines, comments, headings, fences, brackets                                           |
+| 2     | `TAG_STRICT`     | one bracket `[word:...`               | `tagFamilyEntry`, then `fmTagEntry` or `bodyTagEntry` | a tag, or a `malformed` or `wrong-region` finding                                                              |
+| 2     | `DIRECTIVE_SCAN` | the whole text again                  | `directiveScanEntry`                                  | one `directiveScanLine` per line (body only, outside fences)                                                   |
+| 2     | `DIRECTIVE`      | the content of one comment            | `directiveEntry`                                      | a `Directive`, or null for prose                                                                               |
+| 2     | `LIST_LINE`      | the body lines (no heading, no fence) | `listLineEntry`                                       | one `listLine` per line; `readListBlocks` (`src/tags/list-reader.ts`) builds the `ListBlock` list of spec 2.13 |
 
 Helpers for one piece of text: `parseInlineComment` (starts in `TAG_TEXT`, entry `fmInlineCommentEntry`),
 `parseHeadingSuffix` (`TAG_TEXT`, `bodyHeadingTextEntry`) and `parseFilenameComment` (`FM`,
@@ -99,9 +100,11 @@ The modes are listed, with the transitions, in
   Every line rule can therefore require `\n`.
 - `DEFAULT_MODE` mirrors the line-start rules of `BODY` with `DS_*` rules, so a first line that is not
   `---` is lexed like any body line. `pnpm run check:rules` checks the mirror: mode membership,
-  order, pattern, token type and next mode of the eight `DS_*` and `B_*` pairs.
+  order, pattern, token type and next mode of the nine `DS_*` and `B_*` pairs.
 - `DIRECTIVE_SCAN` and `DIRECTIVE` are not reachable from `DEFAULT_MODE`, so the stage-1 tokens do not
-  change when directives are touched.
+  change when directives are touched. The list reader is the exception: the stage-1 body tokens
+  `BODY_BREAK` and `BODY_LIST_ITEM` share the fragments `F_BREAK` and `F_DIGIT9` with it, so
+  changing the reader's marker or break shape also changes stage-1 tokens.
 
 See what the lexer does. Create the scratch file `tmp/tokens.ts` (`tmp/` is git-ignored):
 

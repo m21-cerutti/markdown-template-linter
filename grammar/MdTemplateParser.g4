@@ -14,6 +14,8 @@
  *             regions (no meaning of their own)
  *   directive* target disable directives (spec 4.4): a line scan for comment
  *             markers and code spans, then the content of one comment
+ *   list*     list-item and inline-link reader (spec 2.13): one body line
+ *             re-lexed from LIST_LINE, its class, marker and link pieces
  *
  * Tags are parsed in two stages. Stage 1 (document and the *Entry helpers)
  * never fails on a tag: it only splits comment and heading text into
@@ -148,6 +150,7 @@ bodyBlock
     : bodyHeading
     | bodyFence
     | bodyTableRow
+    | bodyBreakLine
     | bodyListItem
     | bodyHtmlComment
     | bodyBlankLine
@@ -175,6 +178,11 @@ bodyFence
 
 bodyTableRow
     : BODY_TABLE_ROW
+    ;
+
+// Thematic break (`---`, `* * *`): a text line of the AST, never a list item (spec 2.13).
+bodyBreakLine
+    : BODY_BREAK
     ;
 
 bodyListItem
@@ -569,4 +577,58 @@ directiveReason
 
 directiveProse
     : (WS | DIR_COMMA | DIR_REASON | directiveItem)*
+    ;
+
+// ===========================================================================
+// List-item and inline-link reader (list*), spec 2.13, ADR 0016
+// ===========================================================================
+
+// Lexer mode LIST_LINE over body lines (no heading, no fence), one listLine per
+// line. Never fails: every token sequence of those modes is a line. Blocks,
+// nesting and the LINK or NOT-LINK decision are made by src/tags/list-reader.ts
+// and src/tags/visitors/list.ts on this tree.
+listLineEntry
+    : listLine* EOF
+    ;
+
+listLine
+    : LIST_BLANK
+    | LIST_BREAK
+    | LIST_QUOTE
+    | LIST_COMMENT
+    | listItemLine
+    | listTextLine
+    ;
+
+// ITEM: indentation, marker, one or more spaces or tabs, then the content.
+listItemLine
+    : LIST_INDENT? listMarker LIST_SPACE linkPiece* (LINK_TASK_LAST | NL)
+    ;
+
+listMarker
+    : LIST_BULLET
+    | LIST_ORDINAL
+    ;
+
+linkPiece
+    : LINK_TASK
+    | LINK_ESCAPE
+    | LINK_BACKSLASH
+    | LINK_TICKS
+    | LINK_IMAGE
+    | LINK_HTML_A
+    | LINK_LBRACK
+    | LINK_RBRACK
+    | LINK_LPAREN
+    | LINK_RPAREN
+    | LINK_ANGLE
+    | LINK_GT
+    | LINK_BANG
+    | LINK_WS
+    | LINK_TEXT
+    ;
+
+// TEXT: any other non-blank line (a marker without a following space or tab included).
+listTextLine
+    : LIST_INDENT? listMarker? LIST_TEXT* NL
     ;

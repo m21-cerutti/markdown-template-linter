@@ -122,6 +122,34 @@ describe("document structure", () => {
     expect(result.body.map((b) => b.kind)).toEqual(["heading", "blank", "list-item", "table-row", "text"]);
   });
 
+  it("pins the stage-1 list-item kind (spec 2.13): `N)`, ten digits and thematic breaks are text", () => {
+    const cases: [string, "list-item" | "text"][] = [
+      ["- x", "list-item"],
+      ["* x", "list-item"],
+      ["+ x", "list-item"],
+      ["1. x", "list-item"],
+      ["123456789. x", "list-item"],
+      ["  - x", "list-item"],
+      ["\t- x", "list-item"],
+      ["    - - -", "list-item"],
+      ["1) x", "text"],
+      ["1234567890. x", "text"],
+      ["10000000000. x", "text"],
+      ["* * *", "text"],
+      ["- - -", "text"],
+      ["_ _ _", "text"],
+      ["   * * *", "text"],
+    ];
+    for (const [line, kind] of cases) {
+      const body = doc("# T", line, "text").body;
+      expect(
+        body.map((b) => b.kind),
+        line,
+      ).toEqual(["heading", kind, "text"]);
+      expect(body[1], line).toMatchObject({ line: 2, raw: line });
+    }
+  });
+
   it("reports an unclosed frontmatter block (rest stays in frontmatter mode)", () => {
     // The lexer stays in frontmatter mode to the end: no frontmatter (MTL001), no body.
     const result = doc("---", "a: b", "## H");

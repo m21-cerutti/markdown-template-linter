@@ -104,6 +104,7 @@ Sources: `src/cli.ts`, `src/cli/run.ts`, `src/config/load.ts`, `src/runner/run.t
 | `grammar/MdTemplateParser.g4`                 | Parser: `document`, `fm*` (frontmatter), `body*` (body), `tag*` and `directive*` rule families.                                                                                                                                                                                                                                                          |
 | `src/generated/`                              | antlr-ng output. Never hand-edited (`pnpm run gen:parser`, `pnpm run check:parser`).                                                                                                                                                                                                                                                                     |
 | `src/tags/`                                   | `parser.ts` (two-stage parse, `analyzeDocument`), `listeners.ts`, `visitors/`, `ast.ts`, `types.ts`.                                                                                                                                                                                                                                                     |
+| `src/tags/list-reader.ts`                     | List-item and inline-link reader (`readListBlocks`, spec 2.13): list blocks and nesting.                                                                                                                                                                                                                                                                 |
 | `src/engine/load.ts`, `infer.ts`, `values.ts` | `loadDocument` / `loadFile`, type inference (spec 3.2), loose value predicates (spec 3.3).                                                                                                                                                                                                                                                               |
 | `src/engine/model.ts`, `pattern.ts`           | `DocumentModel`, `Field`, `Section`, `Diagnostic`, heading matching; heading patterns and order keys.                                                                                                                                                                                                                                                    |
 | `src/engine/rule.ts`, `ranges.json`           | Rule contract (categories, phases, steps, contexts, `RuleEnv`, `defineRule`, report helpers); code ranges.                                                                                                                                                                                                                                               |
@@ -197,12 +198,18 @@ pipeline). The grammar reference for users is [grammar.md](grammar.md); the work
 
 #### Lexer modes
 
-`grammar/MdTemplateLexer.g4` has one lexer and 18 modes (`DEFAULT_MODE` plus 17 `mode` blocks). The
+`grammar/MdTemplateLexer.g4` has one lexer and 23 modes (`DEFAULT_MODE` plus 22 `mode` blocks). The
 modes are the regions of a document. Stage 1 starts in `DEFAULT_MODE` over the whole text. Stage 2
 starts a new lexer in one mode over a small piece of text, through `createRecognizers(text, mode, push,
 map)` in `src/tags/listeners.ts`: `TAG_STRICT` over one bracket, `DIRECTIVE_SCAN` over the whole text,
-`DIRECTIVE` over one comment content. No stage-1 rule leads into those modes, so stage-1 tokens never
-change when a tag or a directive is added.
+`DIRECTIVE` over one comment content, `LIST_LINE` over the body lines of the list reader
+(`readListBlocks` in `src/tags/list-reader.ts`, spec 2.13). No stage-1 rule leads into those modes, so
+stage-1 tokens never change when a tag or a directive is changed. The list reader is the exception:
+its modes share the fragments `F_BREAK` (thematic break) and `F_DIGIT9` (one to nine marker digits)
+with the stage-1 body rules: `B_BREAK` and `DS_BREAK` use `F_BREAK`, and the fragment `F_LIST` of
+`B_LIST` and `DS_LIST` uses `F_DIGIT9`. So a change of the reader's marker or break shape also
+changes stage-1 tokens. Epic E1 (the reader) changed them once: `1)` lines, lines with ten or more
+digits before the `.`, and `* * *` / `- - -` lines are no longer `BODY_LIST_ITEM` (AST kind `text`).
 
 ```mermaid
 stateDiagram-v2
@@ -257,6 +264,20 @@ stateDiagram-v2
   state Stage2DirectiveContent {
     [*] --> DIRECTIVE
   }
+  state Stage2ListReader {
+    [*] --> LIST_LINE
+    LIST_LINE --> LIST_MARKER : indentation
+    LIST_LINE --> LIST_GAP : marker
+    LIST_LINE --> LIST_REST : other line
+    LIST_MARKER --> LIST_GAP : marker
+    LIST_MARKER --> LIST_REST : other line
+    LIST_MARKER --> LIST_LINE : newline
+    LIST_GAP --> LIST_LINK : spaces or tabs
+    LIST_GAP --> LIST_REST : other character
+    LIST_GAP --> LIST_LINE : newline
+    LIST_REST --> LIST_LINE : newline
+    LIST_LINK --> LIST_LINE : newline
+  }
 ```
 
 The diagram groups the modes by the parse stage that starts a lexer in them and shows the `mode(...)`,
@@ -265,17 +286,18 @@ start in `TAG_TEXT` (pushed), `parseFilenameComment` in `FM`.
 
 Sources: `grammar/MdTemplateLexer.g4`, `src/tags/listeners.ts`, `src/tags/parser.ts`
 
-| Mode                                               | Holds                                                                                              |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `DEFAULT_MODE`                                     | Start of the document: `---` opens the frontmatter, any other first line is a body line.           |
-| `FM`, `FM_VALUE`, `FM_PLAIN`, `FM_FLOW`, `FM_TEXT` | Frontmatter: key lines, the value start, the rest of a value, flow collections, other lines.       |
-| `BODY`, `BODY_TEXT`                                | Body line starts (heading, table row, list item, one-line HTML comment, blank) and plain lines.    |
-| `FENCE_BACKTICK`, `FENCE_TILDE`                    | Inside a code fence: no heading, no tag. The closing fence is at least as long as the opening one. |
-| `TAG_TEXT`, `TAG_QUOTED`                           | Text of an inline comment or a heading (stage 1), and the quoted argument of `[pattern:"`.         |
-| `TAG_STRICT`                                       | One bracket of a known family re-lexed strictly (stage 2): tag keywords live here only.            |
-| `TAG_FREE`, `TAG_SCHEME`, `TAG_PATTERN`            | Free text argument (`constant:`, `conditional:`), scheme list (`scheme:`), heading pattern text.   |
-| `DIRECTIVE_SCAN`                                   | One target re-lexed: comment markers, backtick runs, text (spec 4.4). `scanComments` pairs them.   |
-| `DIRECTIVE`                                        | The content of one comment: the keyword, the verbs, codes, the `--` reason.                        |
+| Mode                                                             | Holds                                                                                                           |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `DEFAULT_MODE`                                                   | Start of the document: `---` opens the frontmatter, any other first line is a body line.                        |
+| `FM`, `FM_VALUE`, `FM_PLAIN`, `FM_FLOW`, `FM_TEXT`               | Frontmatter: key lines, the value start, the rest of a value, flow collections, other lines.                    |
+| `BODY`, `BODY_TEXT`                                              | Body line starts (heading, table row, thematic break, list item, one-line HTML comment, blank) and plain lines. |
+| `FENCE_BACKTICK`, `FENCE_TILDE`                                  | Inside a code fence: no heading, no tag. The closing fence is at least as long as the opening one.              |
+| `TAG_TEXT`, `TAG_QUOTED`                                         | Text of an inline comment or a heading (stage 1), and the quoted argument of `[pattern:"`.                      |
+| `TAG_STRICT`                                                     | One bracket of a known family re-lexed strictly (stage 2): tag keywords live here only.                         |
+| `TAG_FREE`, `TAG_SCHEME`, `TAG_PATTERN`                          | Free text argument (`constant:`, `conditional:`), scheme list (`scheme:`), heading pattern text.                |
+| `DIRECTIVE_SCAN`                                                 | One target re-lexed: comment markers, backtick runs, text (spec 4.4). `scanComments` pairs them.                |
+| `DIRECTIVE`                                                      | The content of one comment: the keyword, the verbs, codes, the `--` reason.                                     |
+| `LIST_LINE`, `LIST_MARKER`, `LIST_GAP`, `LIST_REST`, `LIST_LINK` | List reader (spec 2.13): line class, indentation, marker, and the link pieces of an item.                       |
 
 A `DS_*` rule of `DEFAULT_MODE` mirrors a `B_*` rule of `BODY`; `pnpm run check:rules` checks that
 mirror ([consistency check](#consistency-check)).

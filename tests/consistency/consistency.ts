@@ -440,8 +440,8 @@ export function tagFamilies(): Map<string, string> {
 // DEFAULT_MODE mirror (lexer ATN, mode membership and declaration order)
 // ---------------------------------------------------------------------------
 
-/** B_ rules in mode BODY and DS_ rules in DEFAULT_MODE: heading, 2 fences, table, list, html, blank, char. */
-export const MIRROR_RULE_COUNT = 8;
+/** B_ rules in mode BODY and DS_ rules in DEFAULT_MODE: heading, 2 fences, table, break, list, html, blank, char. */
+export const MIRROR_RULE_COUNT = 9;
 
 const COMMANDS: ReadonlySet<number> = new Set([LexerActionType.TYPE, LexerActionType.MODE, LexerActionType.PUSH_MODE, LexerActionType.POP_MODE]);
 

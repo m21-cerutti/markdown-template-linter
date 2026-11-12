@@ -22,6 +22,7 @@ import { BodyHeadingContext } from "./MdTemplateParser.js";
 import { BodyHeadingItemContext } from "./MdTemplateParser.js";
 import { BodyFenceContext } from "./MdTemplateParser.js";
 import { BodyTableRowContext } from "./MdTemplateParser.js";
+import { BodyBreakLineContext } from "./MdTemplateParser.js";
 import { BodyListItemContext } from "./MdTemplateParser.js";
 import { BodyHtmlCommentContext } from "./MdTemplateParser.js";
 import { BodyBlankLineContext } from "./MdTemplateParser.js";
@@ -87,6 +88,12 @@ import { DirectiveSepContext } from "./MdTemplateParser.js";
 import { DirectiveItemContext } from "./MdTemplateParser.js";
 import { DirectiveReasonContext } from "./MdTemplateParser.js";
 import { DirectiveProseContext } from "./MdTemplateParser.js";
+import { ListLineEntryContext } from "./MdTemplateParser.js";
+import { ListLineContext } from "./MdTemplateParser.js";
+import { ListItemLineContext } from "./MdTemplateParser.js";
+import { ListMarkerContext } from "./MdTemplateParser.js";
+import { LinkPieceContext } from "./MdTemplateParser.js";
+import { ListTextLineContext } from "./MdTemplateParser.js";
 
 
 /**
@@ -294,6 +301,16 @@ export class MdTemplateParserListener implements ParseTreeListener {
      * @param ctx the parse tree
      */
     exitBodyTableRow?: (ctx: BodyTableRowContext) => void;
+    /**
+     * Enter a parse tree produced by `MdTemplateParser.bodyBreakLine`.
+     * @param ctx the parse tree
+     */
+    enterBodyBreakLine?: (ctx: BodyBreakLineContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.bodyBreakLine`.
+     * @param ctx the parse tree
+     */
+    exitBodyBreakLine?: (ctx: BodyBreakLineContext) => void;
     /**
      * Enter a parse tree produced by `MdTemplateParser.bodyListItem`.
      * @param ctx the parse tree
@@ -952,6 +969,66 @@ export class MdTemplateParserListener implements ParseTreeListener {
      * @param ctx the parse tree
      */
     exitDirectiveProse?: (ctx: DirectiveProseContext) => void;
+    /**
+     * Enter a parse tree produced by `MdTemplateParser.listLineEntry`.
+     * @param ctx the parse tree
+     */
+    enterListLineEntry?: (ctx: ListLineEntryContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.listLineEntry`.
+     * @param ctx the parse tree
+     */
+    exitListLineEntry?: (ctx: ListLineEntryContext) => void;
+    /**
+     * Enter a parse tree produced by `MdTemplateParser.listLine`.
+     * @param ctx the parse tree
+     */
+    enterListLine?: (ctx: ListLineContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.listLine`.
+     * @param ctx the parse tree
+     */
+    exitListLine?: (ctx: ListLineContext) => void;
+    /**
+     * Enter a parse tree produced by `MdTemplateParser.listItemLine`.
+     * @param ctx the parse tree
+     */
+    enterListItemLine?: (ctx: ListItemLineContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.listItemLine`.
+     * @param ctx the parse tree
+     */
+    exitListItemLine?: (ctx: ListItemLineContext) => void;
+    /**
+     * Enter a parse tree produced by `MdTemplateParser.listMarker`.
+     * @param ctx the parse tree
+     */
+    enterListMarker?: (ctx: ListMarkerContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.listMarker`.
+     * @param ctx the parse tree
+     */
+    exitListMarker?: (ctx: ListMarkerContext) => void;
+    /**
+     * Enter a parse tree produced by `MdTemplateParser.linkPiece`.
+     * @param ctx the parse tree
+     */
+    enterLinkPiece?: (ctx: LinkPieceContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.linkPiece`.
+     * @param ctx the parse tree
+     */
+    exitLinkPiece?: (ctx: LinkPieceContext) => void;
+    /**
+     * Enter a parse tree produced by `MdTemplateParser.listTextLine`.
+     * @param ctx the parse tree
+     */
+    enterListTextLine?: (ctx: ListTextLineContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.listTextLine`.
+     * @param ctx the parse tree
+     */
+    exitListTextLine?: (ctx: ListTextLineContext) => void;
 
     visitTerminal(node: TerminalNode): void {}
     visitErrorNode(node: ErrorNode): void {}
