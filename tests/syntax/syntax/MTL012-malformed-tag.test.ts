@@ -203,10 +203,10 @@ const CASES: readonly VerifyCase[] = [
   // on H1 to H6, any case, next to another tag, twice on one heading.
   { name: "pass-unique-headings-names-tags", exitCode: 0, status: "ok", diagnostics: [] },
   // Spec 2.15: a well-formed standalone `# [numbering:...]` line; the second line is ignored
-  // silently. Parse-layer fixture added by N2 for the syntax reference (TAG_FIXTURES); the
-  // numbering fixtures proper are N2b.
+  // silently. Parse-layer fixture for the syntax reference (TAG_FIXTURES); the numbering
+  // fixtures proper are the ones below and the `heading` tests.
   { name: "pass-numbering-standalone-line", exitCode: 0, status: "ok", diagnostics: [] },
-  // Spec 2.15 forms table (N2b): every form on a standalone line, lower, upper and mixed case,
+  // Spec 2.15 forms table: every form on a standalone line, lower, upper and mixed case,
   // `from` 1 and 6; the later lines are ignored silently, so the fixture also proves every form
   // parses (a malformed one would be reported).
   { name: "pass-numbering-forms", exitCode: 0, status: "ok", diagnostics: [] },
