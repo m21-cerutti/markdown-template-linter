@@ -27,12 +27,14 @@ legacy linter and the breaking changes of 0.2.0 are in
   `mdtl --fix-toc` for the `[toc]` lists.
 - **A heading omitted from the TOC is still numbered.** Numbering reads the headings of the file, never the
   list, so `<!-- omit in toc -->` or `[toc:omit]` does not skip a number.
-- **Known limitations** (spec 2.15 "Numbering known gaps", open for the owner): a heading without a number
-  takes a sibling slot, so `## Overview` followed by `## 1. Intro` gives `MTL618` on `Overview` and `MTL622` on
-  `1. Intro`, and `disable-line` removes only that heading's finding, not the follow-on one (put it on both).
-  An absent optional numbered section gives one `MTL622` on the next heading: numbering and optional sections
-  combine badly, use patterns (`[pattern:"{digits}. {text}"]`) or `disable-line`. The printed tag is rebuilt
-  from its settings (lower case, `:from:2` and `:start:1` not echoed).
+- **Decided behaviour** (owner decision of 2026-11-12, spec 2.15 "Numbering known gaps"): a heading without a
+  number takes a sibling slot, so `## Overview` followed by `## 1. Intro` gives `MTL618` on `Overview` and
+  `MTL622` on `1. Intro`, and `disable-line` removes only that heading's finding, not the follow-on one (put it
+  on both). A suppressed finding still moves the reference; the idea of a "no slot" suppression is not adopted.
+  The printed tag is rebuilt from its settings (lower case, `:from:2` and `:start:1` not echoed).
+- **Known limitation that stays:** an absent optional numbered section gives one `MTL622` on the next heading:
+  numbering and optional sections combine badly, use patterns (`[pattern:"{digits}. {text}"]`) or
+  `disable-line`.
 - **`:start:N`, `[numbering:skip]` and message hints (change C17).**
   `[numbering:decimal:start:0]` (N 0 to 99) makes every sibling run start at N and is the only form where a
   `0` number part (`0.`, `1.0`) is valid; without it nothing changes. `[numbering:skip]` on a template
@@ -40,6 +42,14 @@ legacy linter and the breaking changes of 0.2.0 are in
   needs no number and takes no slot (the TOC still lists it). `MTL618` and `MTL619` messages gain a short
   `; hint: ...` for `1)`, `0.`, non-ASCII digits and inline markup before the number; codes and exit status
   do not change. A template without the new forms keeps its findings.
+- **Before change C17, the new forms were unknown or malformed tags.** A template that wrote
+  `[numbering:skip]` on a heading got the unknown tag warning `MTL011` and one that wrote
+  `[numbering:decimal:start:N]` the malformed tag warning `MTL012`; both now take effect, so such a template
+  starts to change its numbering checks. The messages `MTL618`, `MTL619` and `MTL624` gain `; hint: ...` for
+  the four shapes, which matters only to a script that matches the whole message text.
+- **A target heading `## X [numbering:skip]` loses the tag from its stored text.** The tag is peeled like any
+  recognized tag and stays inert in a target (it skips nothing); the stored text, and so the matching and the
+  `MTL613` names, read `X`, while the TOC entry keeps the raw content.
 - **The number prefix is raw text** for the TOC (`## 1. Scope` is listed as `[1. Scope](#1-scope)`) and for
   `[unique-headings-names]` (`1. Notes` and `2. Notes` are different names).
 - **`[unique-headings-names:compare-numbering]`** (on the template-wide line or on a heading) compares the

@@ -4760,7 +4760,7 @@ numberingStart)?`, so the `:` that follows `from:N` is no longer refused: it ent
 and the refused token becomes the next one. `[numbering:decimal:from:3:dot]` (wrong order,
 `dot` after `from`) used to be refused at the `:` after the `3` (standalone 28, key 33); it is
 now refused at `dot`, one position later: standalone 29, key 34 (F2 made the code give 29/34 and
-F2b updated, as a deliberate change, every existing assertion of the old column). I searched every numbering test and fixture; the complete list of what moves:
+F2b updated, as a deliberate change, every existing assertion of the old column). Every numbering test and fixture was searched; the complete list of what moves:
 
 | File                                               | Where                                                                                                                                                                | Old (standalone / key) | New (standalone / key) |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------- |
@@ -4905,8 +4905,8 @@ Findings (severity error, category `heading`, `src/rules/heading.ts`, phase `tar
 `headings`, message prefix `Heading: ` as for every code of that category; all suppressible,
 DIR6). `{text}` is the stored text of the heading as written, `{tag}` the numbering tag REBUILT
 from the settings of the template line (`numberingTagText` in `src/engine/numbering.ts`: lower
-case; the default `:from:2` is not echoed, so `[numbering:decimal:from:2]` prints as
-`[numbering:decimal]`; the written text is not stored). The detail is the part after the prefix
+case; the defaults `:from:2` and `:start:1` are not echoed, so `[numbering:decimal:from:2:start:1]`
+prints as `[numbering:decimal]`; the written text is not stored). The detail is the part after the prefix
 and `'{text}': `, and it is shared with the template error `MTL624` (below):
 
 | Code     | Name                     | Message                                                                                                                                                                           | Anchor (DIR5)    |
@@ -5900,19 +5900,20 @@ KNOWN GAPS (decided, accepted, listed so that a later change is a conscious one)
   bare-text matching view are not built.
 - A heading in the template walk below an UNKNOWN gap is skipped (no `MTL624` for a numbered
   child of a pattern heading).
-- Known limitation: a heading without a number takes a sibling slot, and a suppressed finding
-  still moves the reference. With `## Overview` followed by `## 1. Intro`, `Overview` is the
+- Decided (owner decision of 2026-11-12, kept): a heading without a number takes a sibling
+  slot, and a suppressed finding still moves the reference. The idea that a suppressed finding
+  takes no slot is not adopted. With `## Overview` followed by `## 1. Intro`, `Overview` is the
   first sibling (no number: `MTL618`) and `1. Intro` is then the second (`MTL622`, expected
   `2`). `disable-line` removes only the finding of its own heading, never the follow-on one,
-  so it is not a full remedy for a heading that has no number by nature. Workaround: number the
-  heading, or put `disable-line` on both headings (the follow-on finding is on the next one).
-  Open for the owner.
+  so it is not a full remedy for a heading that has no number by nature. Remedies: number the
+  heading, `[numbering:skip]` on the template heading that names it, or `disable-line` on both
+  headings (the follow-on finding is on the next one).
 - Known limitation: numbering and optional or conditional numbered sections do not combine well.
   When an optional (or conditional) numbered template section is absent from a target, the next
   template number is pinned in the template and the target walk expects the sibling slot of the
   missing section: one `MTL622` on the next heading (worked example 2). Workaround: write such
   headings as patterns (`[pattern:"{digits}. {text}"]`), or `disable-line` on that one heading.
-  Open for the owner.
+  This limitation stays.
 - The template exempts a heading under the switch with `[numbering:skip]` (change C17, "Numbering
   skip"; this replaces the former limitation that every template heading at level `from` or
   deeper needed a number or `MTL624` `no number`). Any other template heading at level `from` or
@@ -5923,6 +5924,24 @@ KNOWN GAPS (decided, accepted, listed so that a later change is a conscious one)
   printed-tag gap above); the digit is one character from 1 to 6. `start:N` is the first last
   part of every run, 0 to 99 (the zero part exists only with `start:0`); `start:1` is the
   default and is not echoed.
+- A skip heading whose match is lost skips nothing in the target ("A D without match skips
+  nothing", "Numbering skip"): a mismatch (`MTL606`), an unmatched or unchecked parent and an
+  invalid pattern (`MTL014`) leave its target headings walked. One structural defect can then
+  give the finding of the template (`MTL601`, `MTL606`) plus `MTL618` for each unnumbered
+  heading of the subtree and an `MTL622` on the next sibling, because the unmatched heading took
+  a slot. Spec-conformant; fix the structural defect first and the numbering findings go.
+- `compare-numbering` strips an OK number prefix from a skipped heading too (2.11, "Numbering
+  skip"): `2026 plans` and `plans` are duplicates for `MTL613`. Intended: the key reads texts and
+  regions, not the walk.
+- `start` applies to every sibling run (the top run, each restart above `from`, each parent).
+  There is no form for a different first number at the top level only, such as `0. Preface`
+  then `1. Intro` with the children `1.1`: with `start:0` the first child is `1.0`.
+- `[numbering:skip]` on the template H1 title covers the whole file (its target section ends at
+  the next heading of level 1 or lower), so it turns the numbering of that document off, in the
+  target and in the template, without a warning.
+- The `markup` hint of `MTL618` follows the text only: it is added whenever a heading without a
+  number starts with `*`, `_`, a backtick or `~` followed by an ASCII digit, such as
+  `*3D* printing`, where the advice to write the number first may not fit the heading.
 
 Why this design:
 

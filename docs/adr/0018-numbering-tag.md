@@ -48,7 +48,8 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
      a bad `N` is `MTL012`;
   8. `[numbering:skip]` on a template heading excludes that heading and its subtree from both
      walks (target and template), without a slot (the idea that a suppressed finding takes no
-     slot is NOT adopted: spec 2.15 keeps "a suppressed finding still moves the reference");
+     slot is not adopted, owner decision: spec 2.15 keeps "a suppressed finding still moves the
+     reference");
   9. the small open items are decided in spec 2.15 "Numbering small decisions": m3 (the first
      well-formed numbering line wins), m5 (which `#` lines are headings), m6 (nested
      `compare-numbering` scopes use the key of their own tag), `{number}` under `:dot` and the
@@ -159,7 +160,9 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
   moves the reference, so a follow-on finding on the next heading stays.
 - Negative: a heading without a number takes a sibling slot: `## Overview` followed by
   `## 1. Intro` gives `MTL618` on `Overview` and `MTL622` on `1. Intro`, and `disable-line` on
-  one of them does not remove the other. Open for the owner.
+  one of them does not remove the other. Decided (owner decision of 2026-11-12, spec 2.15): a
+  suppressed finding still moves the reference and the idea of a "no slot" suppression is not
+  adopted; `[numbering:skip]` (template heading) or `disable-line` on both headings is the remedy.
 - Resolved by change C17: the template could not exempt a heading under the switch (every
   template heading at level `from` or deeper needed a number or a `[pattern:...]` tag, so
   `Appendix` or `References` style headings were not expressible as exact text).
@@ -236,9 +239,12 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
 - Revisit the bare-text view (option A) if option C proves too noisy for templates with many
   optional numbered sections.
 - Whether a template heading below a pattern heading should be checked (today skipped).
-- A heading without a number takes a sibling slot and a suppressed finding still moves the
-  reference, so `disable-line` removes only that heading's finding (`## Overview` then
-  `## 1. Intro`: `MTL618` and `MTL622`).
+- Decided (owner decision of 2026-11-12, kept): a heading without a number takes a sibling slot
+  and a suppressed finding still moves the reference, so `disable-line` removes only that
+  heading's finding (`## Overview` then `## 1. Intro`: `MTL618` and `MTL622`). No longer open.
 - Numbering and optional or conditional numbered sections: an absent optional section gives one
   `MTL622` on the next pinned number (worked example 2); today the answer is patterns or
-  `disable-line`.
+  `disable-line`. This limitation stays.
+- The other known gaps of change C17 (a lost skip match, `compare-numbering` on a skipped heading,
+  `start` for every run, skip on the H1, the markup hint) are listed in spec 2.15, "Numbering
+  known gaps".

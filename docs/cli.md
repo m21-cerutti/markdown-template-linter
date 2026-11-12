@@ -148,7 +148,7 @@ the target; `MTL624` is the template error, and it cannot be suppressed (a direc
 The tool only reports: there is no `--fix-numbering`, so renumber by hand and then run `mdtl --fix-toc` when a
 `[toc]` list links the renumbered headings. Known limitations (spec
 [2.15](spec.md#215-heading-numbering-numberingdecimal), "Numbering known gaps"): a heading without a number
-takes a sibling slot (`disable-line` removes only that heading's finding, not the follow-on one); an absent
+takes a sibling slot, by decision (`disable-line` removes only that heading's finding, not the follow-on one); an absent
 optional numbered section gives one `MTL622` on the next heading; every template heading at level `from` or
 deeper that is not skipped (`[numbering:skip]`) needs a number or a pattern.
 
