@@ -161,7 +161,7 @@ behaves as before. Specified by phase N1 (docs only); implemented by N2 (grammar
   finding, a number by level (`1.1.1` for an H4 under an H2) is `MTL620`; a heading above
   `from` restarts the numbering; the `compare-numbering` key reads the prefix at every level;
   `{expected}`, `{parent}` and `{prev}` print in the canonical form (the final dot only under
-  `:dot`), `{number}` as written; the JSON `numbering` member follows `frontmatterOptional`.
+  `:dot`), `{number}` as written without its final dot (`MTL623` prints it whole); the JSON `numbering` member follows `frontmatterOptional`.
 - Spec 4.3 rows are not written by this phase: `pnpm run check:rules` needs a registered rule
   for every row, so each rule phase adds its rows (spec 2.15, 4.3).
 

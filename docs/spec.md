@@ -4717,7 +4717,8 @@ shared with the template error `MTL624` (below):
 | `MTL623` | heading-number-form      | `'{text}': number '{number}' lacks the final dot required by {tag}` (`:dot`) or `'{text}': number '{number}' has a final dot, forbidden by {tag}` (`:nodot`)                      | the heading line |
 
 - `{expected}` is the canonical expected number, `{number}` the number as written (the word `W`
-  of the prefix parser), `{k}` its number of parts, `{d}` the depth, `{parent}` the canonical
+  of the prefix parser, WITHOUT its final dot, as the worked examples 2 and 5 print `'3'` for
+  `3. Usage`; only `MTL623` prints `W` whole, `'1.2.'`), `{k}` its number of parts, `{d}` the depth, `{parent}` the canonical
   reference number of the parent and `{ptext}` the stored text of the parent heading,
   `{prev}` the canonical reference number of the previous sibling (its last part is the
   parent's last part before this heading), `{prefix}` the word of a BAD prefix.

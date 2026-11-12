@@ -30,6 +30,7 @@
 import { defineRule, report, setAnchorLine, setSequence, type AnyRule, type TargetContext, type TargetRule } from "../engine/rule.js";
 import { headingMatches, headingPattern, headingPresence, isRepeatHeading, matchHeadings, matchLabel, writtenPattern, type Diagnostic, type DocumentModel, type HeadingMatch, type HeadingRun, type RuleCode, type Section } from "../engine/model.js";
 import { compareOrderKeys, failingPiece, orderKey, orderTagText, type OrderTag } from "../engine/pattern.js";
+import { stripNumberPrefix } from "../engine/numbering.js";
 import { tocChecks, type TocCheck } from "../engine/toc-check.js";
 import { reprValue } from "../engine/values.js";
 import type { PatternPiece, SourcePosition } from "../tags/ast.js";
@@ -744,26 +745,30 @@ const headingExtra = defineRule({
   },
 });
 
-/** True when the template heading carries `[unique-headings-names]` (spec 2.11). */
-const wantsUniqueNames = (section: Section): boolean => section.tags.some((tag) => tag.kind === "unique-names");
-
 /** FOLDING of spec 2.11: `toLowerCase()` of the whole text, then code-unit equality. */
 const fold = (text: string): string => text.toLowerCase();
 
+/** One scope of spec 2.11: its target headings in file order and the option of the tag that owns it. */
+interface UniqueNameScope {
+  readonly headings: readonly Section[];
+  /** `compare-numbering` of the FIRST `[unique-headings-names]` tag of the scope (spec 2.11). */
+  readonly compareNumbering: boolean;
+}
+
 /**
- * The scopes of spec 2.11, each its target headings in file order: the whole file under the
- * template-wide switch, and the REGION of each match or instance M of an effective tagged
- * heading (checked, matched, not template-only, as `[content:subheadings:disallow]`): M and
- * every target heading inside its target section.
+ * The scopes of spec 2.11: the whole file under the template-wide switch, and the REGION of each
+ * match or instance M of an effective tagged heading (checked, matched, not template-only, as
+ * `[content:subheadings:disallow]`): M and every target heading inside its target section.
  */
-function uniqueNameScopes(template: DocumentModel, target: DocumentModel): Section[][] {
+function uniqueNameScopes(template: DocumentModel, target: DocumentModel): UniqueNameScope[] {
   const targets = target.sections;
-  const regions = matchHeadings(template, target).flatMap((item) => {
+  const regions = matchHeadings(template, target).flatMap((item): UniqueNameScope[] => {
     const match = item.match;
-    if (!usable(item) || match === null || !wantsUniqueNames(item.section)) return [];
-    return [targets.filter((heading) => heading === match || inside(heading, match))];
+    const tag = item.section.tags.find((entry) => entry.kind === "unique-names");
+    if (!usable(item) || match === null || tag?.kind !== "unique-names") return [];
+    return [{ headings: targets.filter((heading) => heading === match || inside(heading, match)), compareNumbering: tag.compareNumbering }];
   });
-  return template.uniqueHeadingNames ? [[...targets], ...regions] : regions;
+  return template.uniqueHeadingNames ? [{ headings: targets, compareNumbering: template.uniqueHeadingNamesCompareNumbering }, ...regions] : regions;
 }
 
 /**
@@ -774,6 +779,8 @@ function uniqueNameScopes(template: DocumentModel, target: DocumentModel): Secti
  * and the regions, and no other rule reads it. No template anchor, so the pipeline emits it
  * after every other step 5 finding (registered after MTL604), in target line order. Anchor
  * (spec 4.4 DIR5): the later heading's line; the `heading` member is its text (spec 8.1).
+ * With `compare-numbering` a scope compares the folded text without its decimal number prefix
+ * (`stripNumberPrefix`, spec 2.11 and 2.15); the printed text is never stripped.
  */
 const headingUniqueNames = defineRule({
   code: "MTL613",
@@ -787,10 +794,12 @@ const headingUniqueNames = defineRule({
     const firstLine = new Map<Section, number>();
     for (const scope of uniqueNameScopes(context.template, context.target)) {
       const seen = new Map<string, Section>();
-      for (const heading of scope) {
-        const first = seen.get(fold(heading.text));
+      for (const heading of scope.headings) {
+        // The KEY of the scope's own tag: the text without its number prefix under `compare-numbering`.
+        const key = fold(scope.compareNumbering ? stripNumberPrefix(heading.text) : heading.text);
+        const first = seen.get(key);
         if (first === undefined) {
-          seen.set(fold(heading.text), heading);
+          seen.set(key, heading);
           continue;
         }
         const known = firstLine.get(heading);
