@@ -244,6 +244,7 @@ const BODY_FAMILY = {
   order: "order",
   "unique-names": "unique-headings-names",
   toc: "toc",
+  "numbering-skip": "numbering",
 } satisfies Record<BodyTag["kind"], string>;
 
 /**

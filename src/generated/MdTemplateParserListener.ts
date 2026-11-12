@@ -66,6 +66,7 @@ import { FmConventionContext } from "./MdTemplateParser.js";
 import { FmUniqueNamesTagContext } from "./MdTemplateParser.js";
 import { FmNumberingTagContext } from "./MdTemplateParser.js";
 import { NumberingLevelContext } from "./MdTemplateParser.js";
+import { NumberingStartContext } from "./MdTemplateParser.js";
 import { TagNumberingWordEntryContext } from "./MdTemplateParser.js";
 import { BodyTagEntryContext } from "./MdTemplateParser.js";
 import { BodyTagBodyContext } from "./MdTemplateParser.js";
@@ -79,6 +80,7 @@ import { BodyOrderTagContext } from "./MdTemplateParser.js";
 import { BodyUniqueNamesTagContext } from "./MdTemplateParser.js";
 import { BodyTocTagContext } from "./MdTemplateParser.js";
 import { TocLevelContext } from "./MdTemplateParser.js";
+import { BodyNumberingTagContext } from "./MdTemplateParser.js";
 import { DirectiveScanEntryContext } from "./MdTemplateParser.js";
 import { DirectiveScanLineContext } from "./MdTemplateParser.js";
 import { DirectiveScanItemContext } from "./MdTemplateParser.js";
@@ -755,6 +757,16 @@ export class MdTemplateParserListener implements ParseTreeListener {
      */
     exitNumberingLevel?: (ctx: NumberingLevelContext) => void;
     /**
+     * Enter a parse tree produced by `MdTemplateParser.numberingStart`.
+     * @param ctx the parse tree
+     */
+    enterNumberingStart?: (ctx: NumberingStartContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.numberingStart`.
+     * @param ctx the parse tree
+     */
+    exitNumberingStart?: (ctx: NumberingStartContext) => void;
+    /**
      * Enter a parse tree produced by `MdTemplateParser.tagNumberingWordEntry`.
      * @param ctx the parse tree
      */
@@ -884,6 +896,16 @@ export class MdTemplateParserListener implements ParseTreeListener {
      * @param ctx the parse tree
      */
     exitTocLevel?: (ctx: TocLevelContext) => void;
+    /**
+     * Enter a parse tree produced by `MdTemplateParser.bodyNumberingTag`.
+     * @param ctx the parse tree
+     */
+    enterBodyNumberingTag?: (ctx: BodyNumberingTagContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.bodyNumberingTag`.
+     * @param ctx the parse tree
+     */
+    exitBodyNumberingTag?: (ctx: BodyNumberingTagContext) => void;
     /**
      * Enter a parse tree produced by `MdTemplateParser.directiveScanEntry`.
      * @param ctx the parse tree

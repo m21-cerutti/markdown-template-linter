@@ -162,7 +162,8 @@ function tocReason(tag: Extract<BodyTag, { kind: "toc" }>, tags: readonly BodyTa
  * presence, spec 2.6 precedence), which never has a match in a valid target,
  * for every `[content:subheadings:disallow]` and `[content:subheadings:no-extra]`
  * tag (phase P7b), every `[unique-headings-names]` tag (phase A80c, spec 2.11) and every
- * `[toc...]` tag (2.14, which adds the two reasons of `tocReason`), for the
+ * `[toc...]` tag (2.14, which adds the two reasons of `tocReason`), for every
+ * `[numbering:skip]` tag (2.15, change C17; a later copy gives `already set by [numbering:skip]`), for the
  * effective (first)
  * `[pattern:"..."]` tag and for the first `[repeat-rules:...]` tag of each of
  * the three repeat kinds and the first `[order:...]` tag (any form) (spec 2.10:
@@ -188,6 +189,11 @@ const headingTagConflict = defineRule({
           return templateOnly ? TEMPLATE_ONLY_REASON : null;
         }
         if (tag.kind === "toc") return templateOnly ? TEMPLATE_ONLY_REASON : tocReason(tag, tags);
+        if (tag.kind === "numbering-skip") {
+          // A later copy repeats the first one (change C17, spec 2.15).
+          const first = tags.find((other) => other.kind === "numbering-skip");
+          return templateOnly ? TEMPLATE_ONLY_REASON : first !== undefined && first !== tag ? `already set by ${first.raw}` : null;
+        }
         // Pattern and repeat tags: the first tag of its kind (the three repeat kinds apart,
         // spec 2.10), never after an invalid pattern (MTL014: one cause, one warning).
         if (tag.kind !== "pattern" && tag.kind !== "repeat" && tag.kind !== "order") return null;

@@ -19,7 +19,7 @@ describe("a clean template", () => {
   it("worked example 1: `# Guide` is above `from`, `1.` and `2.` are siblings, `2.1` is the first child of `2`", () => {
     const source = template(NUMBERING, "# Guide", "", "## 1. Setup", "", "## 2. Usage", "", "### 2.1 Options");
     const { settings, findings } = templateWalk(source);
-    expect(settings).toEqual({ style: "decimal", form: "none", from: 2 });
+    expect(settings).toEqual({ style: "decimal", form: "none", from: 2, start: 1 });
     expect(findings).toEqual([]);
   });
 
@@ -41,7 +41,7 @@ describe("a clean template", () => {
   it("worked example 6 (`from:3`): the H2 titles restart the numbering, nothing to report", () => {
     const source = template("[numbering:decimal:from:3]", "# Guide", "", "## Part one", "", "### 1. Setup", "", "### 2. Usage", "", "## Part two", "", "### 1. Install");
     const { settings, findings } = templateWalk(source);
-    expect(settings).toEqual({ style: "decimal", form: "none", from: 3 });
+    expect(settings).toEqual({ style: "decimal", form: "none", from: 3, start: 1 });
     expect(findings).toEqual([]);
   });
 });
@@ -193,7 +193,7 @@ describe("`[pattern:...]` headings: skipped with their descendants, an UNKNOWN G
       { line: 4, level: 2, text: "4. D" },
       { line: 5, level: 2, text: "6. E" },
     ];
-    expect(walkNumbering(headings, { style: "decimal", form: "none", from: 2 })).toEqual([{ line: 5, heading: "6. E", cause: "sequence", found: "6", expected: "5", prev: "4" }]);
+    expect(walkNumbering(headings, { style: "decimal", form: "none", from: 2, start: 1 })).toEqual([{ line: 5, heading: "6. E", cause: "sequence", found: "6", expected: "5", prev: "4" }]);
   });
 
   it("pass-heading-above-from-not-checked: a pattern heading below `from` skips its descendants and restarts the scope", () => {

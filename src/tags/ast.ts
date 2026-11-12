@@ -85,17 +85,19 @@ export type FrontmatterUniqueNamesTag = Fm<{ readonly kind: "unique-names"; read
 export type NumberingForm = "none" | "dot" | "nodot";
 
 /**
- * spec 2.15, ADR 0018: `[numbering:decimal(:dot|:nodot)(:from:N)]`. `from` is the first numbered
- * level, one digit 1 to 6 (default 2). Effective only on a standalone comment line of a template
- * frontmatter; inert after a key.
+ * spec 2.15, ADR 0018: `[numbering:decimal(:dot|:nodot)(:from:N)(:start:N)]`. `from` is the first
+ * numbered level, one digit 1 to 6 (default 2); `start` (change C17) is the last part of the first
+ * heading of every sibling run, 0 to 99 (default 1). Effective only on a standalone comment line of
+ * a template frontmatter; inert after a key.
  */
-export type FrontmatterNumberingTag = Fm<{ readonly kind: "numbering"; readonly form: NumberingForm; readonly from: number }>;
+export type FrontmatterNumberingTag = Fm<{ readonly kind: "numbering"; readonly form: NumberingForm; readonly from: number; readonly start: number }>;
 
 /** The effective template-wide numbering switch (the first well-formed standalone line, spec 2.15). */
 export interface NumberingConfig {
   readonly style: "decimal";
   readonly form: NumberingForm;
   readonly from: number;
+  readonly start: number;
 }
 
 /**
@@ -212,7 +214,14 @@ export type BodyUniqueNamesTag = Body<{ readonly kind: "unique-names"; readonly 
  */
 export type BodyTocTag = Body<{ readonly kind: "toc"; readonly form: "bare" | "omit" }> | Body<{ readonly kind: "toc"; readonly form: "from" | "depth"; readonly level: number }>;
 
-export type BodyTag = BodyPresenceTag | BodyContentTag | BodyPatternTag | BodyUniqueNamesTag | BodyTocTag;
+/**
+ * spec 2.15 (change C17): `[numbering:skip]`, no argument. Leaves the heading it matches, and the
+ * headings of its target section, out of the numbering walk. Heading tag only: in frontmatter it
+ * is a finding (MTL013), never a tag of the frontmatter AST.
+ */
+export type BodyNumberingSkipTag = Body<{ readonly kind: "numbering-skip" }>;
+
+export type BodyTag = BodyPresenceTag | BodyContentTag | BodyPatternTag | BodyUniqueNamesTag | BodyTocTag | BodyNumberingSkipTag;
 
 // ---------------------------------------------------------------------------
 // Tag kinds at run time. `satisfies Record<kind, true>` makes the compiler
@@ -249,6 +258,7 @@ const BODY_KIND_SET = {
   order: true,
   "unique-names": true,
   toc: true,
+  "numbering-skip": true,
 } satisfies Record<BodyTag["kind"], true>;
 
 export const FRONTMATTER_TAG_KINDS = Object.keys(FRONTMATTER_KIND_SET) as FrontmatterTag["kind"][];

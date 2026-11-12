@@ -36,10 +36,10 @@ options {
     tokenVocab = MdTemplateLexer;
 }
 
-// The only embedded code of this grammar: two predicates, for the count of
-// `[repeat-rules:same-level:min:N]` (N is 1 or more, spec 2.10) and for the level of
+// The only embedded code of this grammar: three predicates, for the count of
+// `[repeat-rules:same-level:min:N]` (N is 1 or more, spec 2.10), for the level of
 // `[toc:depth:N]` / `[toc:from:N]` / `[numbering:decimal:from:N]` (one digit from 1 to 6, spec
-// 2.14, 2.15).
+// 2.14, 2.15) and for the number of `[numbering:decimal:start:N]` (0 to 99, spec 2.15).
 @members {
     /** True when the next token does not start with `0`. */
     private startsWithNonZero(): boolean {
@@ -49,6 +49,11 @@ options {
     /** True when the next token is exactly one digit from 1 to 6. */
     private isTocLevel(): boolean {
         return /^[1-6]$/.test(this.tokenStream.LT(1)?.text ?? "");
+    }
+
+    /** True when the next token is an integer from 0 to 99 without a leading zero. */
+    private isNumberingStart(): boolean {
+        return /^(0|[1-9][0-9]?)$/.test(this.tokenStream.LT(1)?.text ?? "");
     }
 }
 
@@ -428,16 +433,23 @@ fmUniqueNamesTag
     ;
 
 // spec 2.15 (ADR 0018). Effective only on a standalone comment line of a template frontmatter;
-// inert after a key. No body alternative: on a heading the tag is the wrong region (MTL013). The
-// parts come in this order only; `dot` / `nodot` is the FORM, omitted means it is not checked.
+// inert after a key. On a heading the switch is the wrong region (MTL013); the only heading form is
+// `bodyNumberingTag`. The parts come in this order only; `dot` / `nodot` is the FORM, omitted means
+// it is not checked.
 fmNumberingTag
-    : NUMBERING COLON DECIMAL (COLON (DOT_WORD | NODOT))? (COLON FROM COLON numberingLevel)?
+    : NUMBERING COLON DECIMAL (COLON (DOT_WORD | NODOT))? (COLON FROM COLON numberingLevel)? (COLON START COLON numberingStart)?
     ;
 
 // One digit from 1 to 6 (like tocLevel): `0`, `7`, `12` and `03` fail the predicate and are a
 // malformed tag at that token.
 numberingLevel
     : {this.isTocLevel()}? NUMBER
+    ;
+
+// An integer from 0 to 99 without a leading zero (change C17): `100`, `00` and `01` fail the
+// predicate and are a malformed tag at that token.
+numberingStart
+    : {this.isNumberingStart()}? NUMBER
     ;
 
 // `[numbering]`: the family word alone. It is a bracket of a known family with a bad argument
@@ -460,6 +472,7 @@ bodyTagBody
     | bodyOrderTag
     | bodyUniqueNamesTag
     | bodyTocTag
+    | bodyNumberingTag
     ;
 
 bodyPresenceTag
@@ -527,6 +540,13 @@ bodyTocTag
 // that token.
 tocLevel
     : {this.isTocLevel()}? NUMBER
+    ;
+
+// spec 2.15 (change C17): `[numbering:skip]` on a template heading. It takes no argument: a
+// numbering bracket on a heading that is not `skip` is refused (the orchestrator reports it at its
+// first token, src/tags/parser.ts).
+bodyNumberingTag
+    : NUMBERING COLON SKIP_WORD
     ;
 
 // ===========================================================================

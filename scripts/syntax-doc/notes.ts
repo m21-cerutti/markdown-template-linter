@@ -34,8 +34,9 @@ export const TAG_NOTES: Readonly<Record<string, TagNote>> = {
     example: "`home: https://example.org # [io:exists]`",
   },
   "frontmatter:numbering": {
-    description: "Standalone comment line: template-wide decimal heading numbering from level `from` (one digit, default 2); optional `dot` or `nodot` form. Binds to no key; the first line wins.",
-    example: "`# [numbering:decimal:dot:from:2]`",
+    description:
+      "Standalone comment line: template-wide decimal heading numbering from level `from` (one digit, default 2); optional `dot` or `nodot` form; optional `start:N` (0 to 99, default 1) is the last part of the first heading of every sibling run, and the part 0 is valid only with `start:0`. Binds to no key; the first line wins.",
+    example: "`# [numbering:decimal:dot:from:2:start:0]`",
   },
   "frontmatter:order": {
     description: "A list of dates must be in ascending order.",
@@ -60,6 +61,10 @@ export const TAG_NOTES: Readonly<Record<string, TagNote>> = {
   "heading:content": {
     description: "Section body rules (non-empty, table, list, line bounds) and sub-heading rules (disallow, no-extra).",
     example: "`## Overview [content:non-empty] [content:min-lines:3]`",
+  },
+  "heading:numbering": {
+    description: "Leaves the matched target heading and its sub-headings out of the heading numbering check of a template with a `[numbering:decimal]` line: they take no number slot. Takes no argument.",
+    example: "`## Appendix [numbering:skip]`",
   },
   "heading:order": {
     description: "Order of the repeats of one pattern heading, by whole text or by first number, date or semver; needs a repeat tag.",
@@ -120,6 +125,7 @@ export const TAG_FIXTURES: Readonly<Record<string, string>> = {
   "frontmatter:unique-headings-names": "tests/fixtures/pairs/MTL613/pass-differs-after-folding/template.md",
   "frontmatter:value": "tests/fixtures/pairs/MTL102/pass-value-equals-file-stem/template.md",
   "heading:content": "tests/fixtures/pairs/MTL701/pass-section-has-text/template.md",
+  "heading:numbering": "tests/fixtures/templates/MTL011/pass-numbering-skip-forms.md",
   "heading:order": "tests/fixtures/pairs/MTL609/pass-owner-example-j-epic-a-before-epic-b/template.md",
   "heading:pattern": "tests/fixtures/pairs/MTL605/pass-pattern-headings-match-in-both-scopes/template.md",
   "heading:presence": "tests/fixtures/pairs/MTL601/pass-required-heading-present/template.md",

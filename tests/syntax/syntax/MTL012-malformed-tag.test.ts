@@ -45,7 +45,7 @@ const NUMBERING_FORMS = [
   ["[numbering:decimal:from:03]", 27, 32],
   ["[numbering:decimal:from:12]", 27, 32],
   ["[numbering:decimal:dot:nodot]", 26, 31],
-  ["[numbering:decimal:from:3:dot]", 28, 33],
+  ["[numbering:decimal:from:3:dot]", 29, 34],
 ] as const;
 
 /** Case -> fixture `<name>.md` -> expected `--verify` result. */
@@ -246,8 +246,9 @@ const CASES: readonly VerifyCase[] = [
   { name: "fail-numbering-from-leading-zero", exitCode: 0, status: "ok", diagnostics: threePlaces("[numbering:decimal:from:03]", 27, 32) },
   // `dot` and `nodot` together: the second one is refused.
   { name: "fail-numbering-dot-and-nodot", exitCode: 0, status: "ok", diagnostics: threePlaces("[numbering:decimal:dot:nodot]", 26, 31) },
-  // Wrong order (`from:3` before `dot`): the `:` after the level is refused.
-  { name: "fail-numbering-wrong-order", exitCode: 0, status: "ok", diagnostics: threePlaces("[numbering:decimal:from:3:dot]", 28, 33) },
+  // Wrong order (`from:3` before `dot`): the `:` after the level now enters the optional `start`
+  // group (change C17), so `dot` is the refused token, one column later than before.
+  { name: "fail-numbering-wrong-order", exitCode: 0, status: "ok", diagnostics: threePlaces("[numbering:decimal:from:3:dot]", 29, 34) },
   // Every malformed form of the table after a key (keys `a` to `k`, lines 2 to 12) and alone on a
   // standalone line (lines 2 to 12, `Filename comment:` wording, no switch).
   {

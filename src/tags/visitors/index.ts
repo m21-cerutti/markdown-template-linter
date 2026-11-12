@@ -11,7 +11,7 @@ import { FilenameVisitor } from "./filename.js";
 import { FormatVisitor } from "./format.js";
 import { FrontmatterOptionalVisitor } from "./frontmatter.js";
 import { IoVisitor } from "./io.js";
-import { NumberingVisitor } from "./numbering.js";
+import { NumberingSkipVisitor, NumberingVisitor } from "./numbering.js";
 import { BodyOrderVisitor, OrderVisitor } from "./order.js";
 import { PatternVisitor } from "./pattern.js";
 import { BodyPresenceVisitor, FrontmatterPresenceVisitor } from "./presence.js";
@@ -35,4 +35,13 @@ export const FRONTMATTER_TAG_VISITORS: readonly FamilyVisitor<FrontmatterTagData
   new NumberingVisitor(),
 ];
 
-export const BODY_TAG_VISITORS: readonly FamilyVisitor<BodyTagData>[] = [new BodyPresenceVisitor(), new ContentVisitor(), new PatternVisitor(), new RepeatVisitor(), new BodyOrderVisitor(), new BodyUniqueNamesVisitor(), new TocVisitor()];
+export const BODY_TAG_VISITORS: readonly FamilyVisitor<BodyTagData>[] = [
+  new BodyPresenceVisitor(),
+  new ContentVisitor(),
+  new PatternVisitor(),
+  new RepeatVisitor(),
+  new BodyOrderVisitor(),
+  new BodyUniqueNamesVisitor(),
+  new TocVisitor(),
+  new NumberingSkipVisitor(),
+];

@@ -186,7 +186,7 @@ class ParseSession {
     const { parser, log } = this.strict(bracket);
     const body = parser.bodyTagEntry().bodyTagBody();
     const issue = log.first;
-    if (issue !== undefined) return { finding: this.rejected(bracket, "body", issue) };
+    if (issue !== undefined) return { finding: this.rejected(bracket, "body", issue, body.start) };
     for (const visitor of BODY_TAG_VISITORS) {
       const data = visitor.visit(body);
       if (data !== null) return { tag: { ...data, ...this.located(bracket, "body") } };
@@ -204,8 +204,13 @@ class ParseSession {
     return { line: start.line, column: start.column + column };
   }
 
-  /** `wrong-region` when the other region accepts the bracket, else `malformed`. */
-  private rejected(bracket: ParserRuleContext, region: Region, issue: SyntaxEvent): Finding {
+  /**
+   * `wrong-region` when the other region accepts the bracket, else `malformed`. `first` is the first
+   * token of the bracket body (body region only): a malformed numbering bracket on a heading is
+   * reported at the word `numbering`, whatever argument the heading grammar refused (spec 2.15, the
+   * column of the heading is the same since `[numbering:skip]` exists).
+   */
+  private rejected(bracket: ParserRuleContext, region: Region, issue: SyntaxEvent, first: Token | null = null): Finding {
     const raw = bracket.getText();
     const other = this.strict(bracket);
     if (region === "frontmatter") other.parser.bodyTagEntry();
@@ -218,6 +223,16 @@ class ParseSession {
         position: this.innerPosition(bracket, 0),
         offending: raw,
         detail: "",
+      };
+    }
+    if (first?.type === MdTemplateLexer.NUMBERING) {
+      return {
+        region,
+        reason: "malformed",
+        tag: raw,
+        position: this.innerPosition(bracket, first.column),
+        offending: first.text ?? "",
+        detail: issue.message,
       };
     }
     return {
@@ -476,7 +491,7 @@ function buildFrontmatter(session: ParseSession, ctx: FrontmatterContext, direct
       const result = session.frontmatterTag(body.tagCandidate());
       session.collector.report("finding" in result ? withSubject([result.finding], null) : []);
       const tag = "tag" in result && result.tag.kind === "numbering" ? result.tag : null;
-      if (tag !== null) numbering ??= { style: "decimal", form: tag.form, from: tag.from };
+      if (tag !== null) numbering ??= { style: "decimal", form: tag.form, from: tag.from, start: tag.start };
       lines.push({ kind: "numbering", line, raw, tag });
     } else if (body instanceof FmFilenameLineContext && family === "frontmatter") {
       // `# [frontmatter:optional]` alone (ADR 0015): the switch; malformed is MTL012.

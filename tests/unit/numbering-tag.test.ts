@@ -28,7 +28,7 @@ const loadedBodyOnly = (text: string) => {
   if (!result.ok) throw new Error(`load failed: ${result.failure.reason}`);
   return result.model;
 };
-const config = (form: NumberingConfig["form"], from: number): NumberingConfig => ({ style: "decimal", form, from });
+const config = (form: NumberingConfig["form"], from: number): NumberingConfig => ({ style: "decimal", form, from, start: 1 });
 
 /** The malformed forms of the spec 2.15 placement table: [tag, standalone column, key-line column]. */
 const MALFORMED = [
@@ -42,7 +42,7 @@ const MALFORMED = [
   ["[numbering:decimal:from:03]", 27, 32],
   ["[numbering:decimal:from:12]", 27, 32],
   ["[numbering:decimal:dot:nodot]", 26, 31],
-  ["[numbering:decimal:from:3:dot]", 28, 33],
+  ["[numbering:decimal:from:3:dot]", 29, 34],
 ] as const;
 
 describe("[numbering] forms on a standalone frontmatter line (spec 2.15 forms table)", () => {
@@ -82,8 +82,8 @@ describe("[numbering] forms on a standalone frontmatter line (spec 2.15 forms ta
   });
 
   it("defaults `from` to 2 and the form to none: the H1 title is not numbered", () => {
-    expect(loaded(template("# [numbering:decimal]")).numbering).toEqual({ style: "decimal", form: "none", from: 2 });
-    expect(loaded(template("# [numbering:decimal:dot]")).numbering).toEqual({ style: "decimal", form: "dot", from: 2 });
+    expect(loaded(template("# [numbering:decimal]")).numbering).toEqual({ style: "decimal", form: "none", from: 2, start: 1 });
+    expect(loaded(template("# [numbering:decimal:dot]")).numbering).toEqual({ style: "decimal", form: "dot", from: 2, start: 1 });
   });
 
   it("is case-insensitive and keeps the tag as written in raw", () => {

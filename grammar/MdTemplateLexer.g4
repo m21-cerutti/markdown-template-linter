@@ -322,8 +322,9 @@ FRONTMATTER : 'frontmatter' ;
 // `[toc]`, `[toc:depth:N]`, `[toc:from:N]`, `[toc:omit]` (spec 2.14, ADR 0017): heading tags only. The level N is
 // the NUMBER token, checked by a parser predicate.
 TOC : 'toc' ;
-// `[numbering:decimal(:dot|:nodot)(:from:N)]` (spec 2.15, ADR 0018): a standalone template frontmatter
-// comment line only. The level N is the NUMBER token, checked by a parser predicate.
+// `[numbering:decimal(:dot|:nodot)(:from:N)(:start:N)]` (spec 2.15, ADR 0018): a standalone template
+// frontmatter comment line only; `[numbering:skip]` (change C17): a template heading tag. The numbers are
+// the NUMBER token, checked by parser predicates.
 NUMBERING : 'numbering' ;
 // `[unique-headings-names:compare-numbering]` (spec 2.11, change C16): the only argument of that tag.
 COMPARE_NUMBERING : 'compare-numbering' ;
@@ -365,6 +366,12 @@ OMIT          : 'omit' ;
 DECIMAL       : 'decimal' ;
 DOT_WORD      : 'dot' ;
 NODOT         : 'nodot' ;
+// The argument `start:N` of `[numbering:decimal...]` and the heading form `[numbering:skip]`
+// (spec 2.15, change C17, ADR 0018). The start number is the NUMBER token, checked by a predicate.
+// `SKIP` is a reserved rule name of ANTLR (the lexer command), so the word `skip` is SKIP_WORD, as the
+// word `dot` is DOT_WORD.
+START         : 'start' ;
+SKIP_WORD     : 'skip' ;
 
 // Keywords followed by a free argument switch mode on their colon.
 CONDITIONAL_ARG : 'conditional:' -> pushMode(TAG_FREE) ;

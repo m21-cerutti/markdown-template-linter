@@ -47,6 +47,9 @@ const CASES: readonly VerifyCase[] = [
   // combined as `[toc] [TOC:Omit]`), the case-insensitive spelling (`[TOC:DEPTH:3]`, `[Toc:From:3]`)
   // on headings, and `# [toc]` / `# note [toc]` / `# [toc:omit]` on frontmatter comment lines (inert).
   { name: "pass-toc-forms", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.15 (change C17): the heading tag `[numbering:skip]`, case-insensitive, is a known tag
+  // (in a template without a numbering line it has no effect and no diagnostic).
+  { name: "pass-numbering-skip-forms", exitCode: 0, status: "ok", diagnostics: [] },
   // Spec 2.15 placement table: the typo `[numberng:decimal]` is not the numbering family: unknown
   // on a heading (the well-formed tag would be the misplaced MTL013), column of the `[`.
   {
