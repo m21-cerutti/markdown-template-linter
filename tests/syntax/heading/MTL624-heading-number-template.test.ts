@@ -74,6 +74,29 @@ const CASES: readonly VerifyCase[] = [
   fail({ name: "fail-nodot-form" }, numberError(8, "1. Setup", "number '1.' has a final dot, forbidden by [numbering:decimal:nodot]")),
   // `from:1`: the H1 `1. Guide` is numbered too, `1.1` and `1.2` extend it.
   pass({ name: "pass-from-1-title-numbered" }),
+  // Change C17, worked example 7: `start:0`, `0. Intro` is the first sibling and a zero part is valid.
+  pass({ name: "pass-start-zero-template" }),
+  // Change C17: under `start:0` the first sibling is expected '0'.
+  fail({ name: "fail-start-zero-first-sibling-one" }, numberError(8, "1. Setup", "number '1' is the first of its siblings, expected '0'")),
+  // Change C17, worked example 7 variant without `start:0`: two errors, the second after the BAD `0.` took slot 1.
+  fail(
+    { name: "fail-zero-part-without-start" },
+    numberError(8, "0. Intro", "'0.' is not a valid number for [numbering:decimal]; hint: a number part 0 needs :start:0 in the numbering tag"),
+    numberError(10, "1. Setup", "number '1' follows '1', expected '2'"),
+  ),
+  // Change C17, worked example 12: `Appendix [numbering:skip]` and its descendant `Notes` need no number and take no slot.
+  pass({ name: "pass-skip-heading-needs-no-number" }),
+  // Change C17, worked example 12 variant without the tag: the complete list, two template errors.
+  fail({ name: "fail-without-skip-tag-appendix" }, numberError(10, "Appendix", "no number (expected '2')"), numberError(12, "2. Usage", "number '2' follows '2', expected '3'")),
+  // Change C17, worked example 14: the skip pattern heading is no gap, so `3. Usage` is checked against `1`.
+  fail({ name: "fail-skip-pattern-heading-is-no-gap" }, numberError(12, "3. Usage", "number '3' follows '1', expected '2'")),
+  // Change C17, worked example 13: skip and the zero part together.
+  pass({ name: "pass-skip-and-start-zero" }),
+  // Change C17, worked example 15: a skipped H1 above `from` does not restart the numbering, `Thanks` is left out with it.
+  pass({ name: "pass-skip-above-from" }),
+  // Change C17: the hints of `MTL618` reach the template message.
+  fail({ name: "fail-hint-inline-markup" }, numberError(8, "**1.** Usage", "no number (expected '1'); hint: write the number first, before any inline markup")),
+  fail({ name: "fail-hint-non-ascii-digit" }, numberError(8, "\uFF11. Usage", "no number (expected '1'); hint: write the number with ASCII digits 0-9")),
 ];
 
 const registry = createRegistry();

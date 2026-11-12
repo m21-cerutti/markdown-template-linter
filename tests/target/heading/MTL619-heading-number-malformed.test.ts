@@ -12,6 +12,7 @@ const CODE = "MTL619";
 const DIR = "tests/fixtures/pairs/MTL619";
 
 const PARENTHESIS_HINT = "; hint: use a dot, not a parenthesis, after the number";
+const ZERO_HINT = "; hint: a number part 0 needs :start:0 in the numbering tag";
 
 const bad = (line: number, text: string, prefix: string, tag = "[numbering:decimal]", hint = "") => numbered(CODE, line, text, `'${prefix}' is not a valid number for ${tag}${hint}`);
 
@@ -29,6 +30,34 @@ const CASES: readonly (PairCase & { readonly note: string })[] = [
     name: "pass-year-reads-as-number",
     note: "`2026 plans` is OK with the number 2026: not malformed, reported as sequence by MTL622 (known gap)",
     findings: [numbered("MTL622", 7, "2026 plans", "number '2026' is the first of its siblings, expected '1'")],
+  },
+  {
+    name: "fail-zero-part-without-start-complete-list",
+    note: "worked example 7, variant without `start:0`: four MTL619 with the zero hint and two MTL622 (the BAD `1.0 Install` took slot 1), in line order",
+    findings: [
+      bad(7, "0. Intro", "0.", undefined, ZERO_HINT),
+      bad(9, "0.0 Why", "0.0", undefined, ZERO_HINT),
+      bad(11, "0.1 Scope", "0.1", undefined, ZERO_HINT),
+      numbered("MTL622", 13, "1. Setup", "number '1' follows '1', expected '2'"),
+      bad(15, "1.0 Install", "1.0", undefined, ZERO_HINT),
+      numbered("MTL622", 17, "1.1 Configure", "number '1.1' follows '1.1', expected '1.2'"),
+    ],
+  },
+  { name: "pass-start-zero-allows-zero-part", note: "worked example 7 with `start:0`: the zero part is valid, no finding", findings: [] },
+  {
+    name: "fail-zero-part-with-start-two-keeps-hint",
+    note: "`start:2` is not `start:0`: `0. Intro` is BAD with the zero hint, the tag carries `:start:2`",
+    findings: [bad(7, "0. Intro", "0.", "[numbering:decimal:start:2]", ZERO_HINT)],
+  },
+  {
+    name: "fail-leading-zero-under-start-zero-no-hint",
+    note: "`start:0` allows the lone part 0 only: `01. Setup` is BAD with no hint, the tag carries `:start:0`",
+    findings: [bad(7, "01. Setup", "01.", "[numbering:decimal:start:0]")],
+  },
+  {
+    name: "pass-skip-heading-that-starts-with-a-number",
+    note: "worked example 13: `Changelog [numbering:skip]` leaves `2026 plans` out of the walk, `1. Usage` is the second sibling after `0. Intro`",
+    findings: [],
   },
   { name: "pass-suppressed-by-disable-next-line", note: "disable-next-line MTL619 on the line before the heading", findings: [] },
   { name: "pass-suppressed-by-disable-range", note: "begin disable / end disable MTL619 around the heading", findings: [] },
@@ -69,8 +98,6 @@ describe("MTL619 heading-number-malformed", { tags: ["MTL619", "heading"] }, () 
     const result = await lintTexts(template("[numbering:decimal]"), target("## 1)Setup", "", "## 2. Usage"));
     expect(numberingRows(result)).toEqual([bad(7, "1)Setup", "1)Setup", undefined, PARENTHESIS_HINT)]);
   });
-
-  const ZERO_HINT = "; hint: a number part 0 needs :start:0 in the numbering tag";
 
   it("worked example 7, variant without `start:0`: six findings in line order, four MTL619 with the zero hint and two MTL622", async () => {
     const result = await lintTexts(template("[numbering:decimal]"), target("## 0. Intro", "", "### 0.0 Why", "", "### 0.1 Scope", "", "## 1. Setup", "", "### 1.0 Install", "", "### 1.1 Configure", "", "## 2. Usage"));

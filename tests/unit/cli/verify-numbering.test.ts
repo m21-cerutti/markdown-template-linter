@@ -30,6 +30,21 @@ describe("--verify `Numbering:` line (spec 2.15, 8.3)", () => {
     ["[numbering:decimal:dot:from:3]", "[numbering:decimal:dot:from:3]", "decimal:dot:from:3"],
     ["[numbering:decimal:nodot:from:6]", "[numbering:decimal:nodot:from:6]", "decimal:nodot:from:6"],
     ["[NUMBERING:Decimal:DOT:From:3]", "[numbering:decimal:dot:from:3]", "decimal:dot:from:3"],
+    // Change C17 (spec 2.15 "Numbering output"): `start` prints last, the defaults `from:2` and `start:1` never print.
+    ["[numbering:decimal:start:0]", "[numbering:decimal:start:0]", "decimal:start:0"],
+    ["[numbering:decimal:start:5]", "[numbering:decimal:start:5]", "decimal:start:5"],
+    ["[numbering:decimal:start:99]", "[numbering:decimal:start:99]", "decimal:start:99"],
+    ["[numbering:decimal:from:3:start:0]", "[numbering:decimal:from:3:start:0]", "decimal:from:3:start:0"],
+    ["[numbering:decimal:dot:from:3:start:0]", "[numbering:decimal:dot:from:3:start:0]", "decimal:dot:from:3:start:0"],
+    ["[numbering:decimal:dot:start:0]", "[numbering:decimal:dot:start:0]", "decimal:dot:start:0"],
+    ["[numbering:decimal:nodot:from:6:start:99]", "[numbering:decimal:nodot:from:6:start:99]", "decimal:nodot:from:6:start:99"],
+    ["[NUMBERING:Decimal:Dot:From:3:Start:0]", "[numbering:decimal:dot:from:3:start:0]", "decimal:dot:from:3:start:0"],
+    ["[numbering:decimal:from:2:start:1]", "[numbering:decimal]", "decimal"],
+    ["[numbering:decimal:start:1]", "[numbering:decimal]", "decimal"],
+    ["[numbering:decimal:from:2]", "[numbering:decimal]", "decimal"],
+    ["[numbering:decimal:dot:from:2:start:1]", "[numbering:decimal:dot]", "decimal:dot"],
+    ["[numbering:decimal:from:2:start:0]", "[numbering:decimal:start:0]", "decimal:start:0"],
+    ["[numbering:decimal:from:3:start:1]", "[numbering:decimal:from:3]", "decimal:from:3"],
   ];
 
   for (const [written, printed, json] of FORMS) {
@@ -178,12 +193,139 @@ describe("--verify `compare-numbering` (spec 2.11, 8.3, C16)", () => {
     expect(Object.keys(entry ?? {})).toEqual(["path", "status", "filenameCase", "uniqueHeadingNames", "frontmatterOptional", "numbering", "fields", "headings", "diagnostics"]);
   });
 
+  it("change C17: the key order of the template member is unchanged with `start` or `skip` (numbering right after frontmatterOptional), schemaVersion stays 1", async () => {
+    const source = template(["# [numbering:decimal:dot:from:3:start:0]"], ["## Appendix [numbering:skip]"]);
+    const document = JSON.parse((await run(tempProject({ [PATH]: source }), ["--verify", "--format", "json", PATH])).stdout) as { schemaVersion: number; templates: Record<string, unknown>[] };
+    expect(document.schemaVersion).toBe(1);
+    expect(Object.keys(document.templates[0] ?? {})).toEqual(["path", "status", "filenameCase", "uniqueHeadingNames", "frontmatterOptional", "numbering", "fields", "headings", "diagnostics"]);
+  });
+
   it("the option and the numbering line print side by side, and each works without the other", async () => {
     const both = await verify(template(["# [unique-headings-names:compare-numbering]", "# [numbering:decimal]"]));
     expect(both.stdout).toContain("Unique heading names: [unique-headings-names:compare-numbering]\nNumbering: [numbering:decimal]\n\nField");
     const numberingOnly = await verify(template(["# [numbering:decimal]"], ["## 1. Notes [unique-headings-names:compare-numbering]"]));
     expect(numberingOnly.stdout).toContain(`  PASS ${PATH}\nNumbering: [numbering:decimal]\n\nField`);
     expect(numberingOnly.stdout).toContain("  ## 1. Notes (presence:required, unique-headings-names:compare-numbering)\n");
+  });
+});
+
+describe("--verify heading token `numbering:skip` (spec 2.15 'Numbering output', change C17)", () => {
+  it("prints after `unique-headings-names` and before the TOC tokens, in the text rules list and in the JSON heading `rules` array", async () => {
+    const source = template(
+      [],
+      [
+        "## Plain [numbering:skip]",
+        "",
+        "## Names [unique-headings-names] [numbering:skip] [toc:omit]",
+        "",
+        "## Compare [numbering:skip] [unique-headings-names:compare-numbering] [toc]",
+        "",
+        "## Full [numbering:skip] [content:non-empty] [toc:from:2] [unique-headings-names] [toc:omit]",
+      ],
+    );
+    const result = await verify(source);
+    expect(result.exitCode).toBe(0);
+    for (const line of [
+      "  ## Plain (presence:required, numbering:skip)",
+      "  ## Names (presence:required, unique-headings-names, numbering:skip, toc:omit)",
+      "  ## Compare (presence:required, unique-headings-names:compare-numbering, numbering:skip, toc)",
+      "  ## Full (presence:required, content:non-empty, unique-headings-names, numbering:skip, toc:from:2, toc:omit)",
+    ]) {
+      expect(result.stdout).toContain(`${line}\n`);
+    }
+    const entry = (await verifyJson(source)).templates?.[0];
+    expect(entry?.headings.map((heading) => heading.rules)).toEqual([
+      ["presence:required", "numbering:skip"],
+      ["presence:required", "unique-headings-names", "numbering:skip", "toc:omit"],
+      ["presence:required", "unique-headings-names:compare-numbering", "numbering:skip", "toc"],
+      ["presence:required", "content:non-empty", "unique-headings-names", "numbering:skip", "toc:from:2", "toc:omit"],
+    ]);
+  });
+
+  it("prints once however often it is written; the later copy is MTL015 (a warning, exit 0)", async () => {
+    const source = template([], ["## Doubled [numbering:skip] [numbering:skip]"]);
+    const result = await verify(source);
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain("  ## Doubled (presence:required, numbering:skip)\n");
+    expect(result.stdout).not.toContain("numbering:skip, numbering:skip");
+    expect(result.stdout).toContain("Warnings:     1");
+    const entry = (await verifyJson(source)).templates?.[0];
+    expect(entry?.headings[0]?.rules).toEqual(["presence:required", "numbering:skip"]);
+    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL015"]);
+  });
+
+  it("is printed without a switch line too (the tag has no effect then, and no `Numbering:` line, no diagnostic)", async () => {
+    const source = template([], ["## Appendix [numbering:skip]"]);
+    const result = await verify(source);
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain("  ## Appendix (presence:required, numbering:skip)\n");
+    expect(result.stdout).not.toContain("Numbering:");
+    expect(result.stdout).toContain("Warnings:     0");
+    const entry = (await verifyJson(source)).templates?.[0];
+    expect(entry?.numbering).toBeNull();
+    expect(entry?.diagnostics).toEqual([]);
+  });
+
+  it("worked example 12: the switch line and the skip token side by side, a clean numbered template", async () => {
+    const source = template(["# [numbering:decimal]"], ["# Guide", "", "## 1. Setup", "", "## Appendix [numbering:skip]", "", "## 2. Usage"]);
+    const result = await verify(source);
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain(`  PASS ${PATH}\nNumbering: [numbering:decimal]\n\n`);
+    expect(result.stdout).toContain("  ## Appendix (presence:required, numbering:skip)\n");
+    expect(result.stdout).toContain("  ## 1. Setup (presence:required)\n");
+    expect(result.stdout).not.toContain("Template heading numbers:");
+  });
+
+  it("worked example 16: on a `[presence:template-only]` heading it is MTL015 and the token is printed as written", async () => {
+    const source = template(["# [numbering:decimal]"], ["## Draft notes [presence:template-only] [numbering:skip]"]);
+    const result = await verify(source);
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain("Conflicting tags:\n  - Heading 'Draft notes': tag [numbering:skip] has no effect (the heading is [presence:template-only]) (line 6, column 41)\n");
+    expect(result.stdout).toContain("  ## Draft notes (presence:template-only, numbering:skip)\n");
+  });
+
+  it("the malformed forms print no token: `[numbering:skip:x]` is MTL012, `[numbering:decimal]` on a heading is MTL013", async () => {
+    const source = template([], ["## A [numbering:skip:x]", "", "## B [numbering:decimal]"]);
+    const entry = (await verifyJson(source)).templates?.[0];
+    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL012", "MTL013"]);
+    expect(entry?.headings.flatMap((heading) => heading.rules)).not.toContain("numbering:skip");
+  });
+
+  it("a tag in a target is inert: only the template prints tokens (a skip on a frontmatter key line is MTL013, no token)", async () => {
+    const source = ["---", 'title: "string" # [numbering:skip]', "---", "", "# Guide", ""].join("\n");
+    const entry = (await verifyJson(source)).templates?.[0];
+    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL013"]);
+    expect(entry?.headings.flatMap((heading) => heading.rules)).not.toContain("numbering:skip");
+  });
+});
+
+describe("--verify canonical tag with `start` in the MTL624 message and section (spec 2.15, change C17)", () => {
+  it("the written tag is rebuilt: `from:2` and `start:1` are dropped from `Numbering:` and from `{tag}`", async () => {
+    const source = template(["# [numbering:decimal:dot:from:2:start:0]"], ["## 01. Setup"]);
+    const result = await verify(source);
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toContain(`  FAIL ${PATH}\nNumbering: [numbering:decimal:dot:start:0]\n\n`);
+    expect(result.stdout).toContain("  - Heading '01. Setup': template number: '01.' is not a valid number for [numbering:decimal:dot:start:0] (line 6, column 4)\n");
+    const entry = (await verifyJson(source)).templates?.[0];
+    expect(entry?.numbering).toBe("decimal:dot:start:0");
+    expect(entry?.status).toBe("fail");
+  });
+
+  it("a malformed `start` writes no switch: no `Numbering:` line, JSON numbering null, MTL012 `Filename comment:`", async () => {
+    const source = template(["# [numbering:decimal:start:100]"]);
+    const result = await verify(source);
+    expect(result.stdout).not.toContain("Numbering:");
+    expect(result.stdout).toContain("Malformed tags:\n  - Filename comment: malformed tag [numbering:decimal:start:100] (line 2, column 28)\n");
+    const entry = (await verifyJson(source)).templates?.[0];
+    expect(entry?.numbering).toBeNull();
+    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL012"]);
+  });
+
+  it("a later well-formed line becomes the switch when the first is malformed (m3)", async () => {
+    const source = template(["# [numbering:decimal:start:100]", "# [numbering:decimal:start:0]"]);
+    const result = await verify(source);
+    expect(result.stdout).toContain("Numbering: [numbering:decimal:start:0]\n");
+    expect((await verifyJson(source)).templates?.[0]?.numbering).toBe("decimal:start:0");
   });
 });
 
@@ -195,6 +337,19 @@ describe("--verify `Template heading numbers:` (MTL624, spec 2.15, 8.3, 8.5)", (
     ["depth", "[numbering:decimal]", ["## 1. A", "", "### 1.1.1 B"], "Heading '1.1.1 B': template number: number '1.1.1' has 3 part(s), expected 2", 8, 5, "### 1.1.1 B"],
     ["form :dot", "[numbering:decimal:dot]", ["## 1 Setup"], "Heading '1 Setup': template number: number '1' lacks the final dot required by [numbering:decimal:dot]", 6, 4, "## 1 Setup"],
     ["form :nodot", "[numbering:decimal:nodot]", ["## 1. Setup"], "Heading '1. Setup': template number: number '1.' has a final dot, forbidden by [numbering:decimal:nodot]", 6, 4, "## 1. Setup"],
+    ["start:0 first sibling written 1", "[numbering:decimal:start:0]", ["## 1. Setup"], "Heading '1. Setup': template number: number '1' is the first of its siblings, expected '0'", 6, 4, "## 1. Setup"],
+    [
+      "zero part without start:0, hint",
+      "[numbering:decimal]",
+      ["## 0. Intro"],
+      "Heading '0. Intro': template number: '0.' is not a valid number for [numbering:decimal]; hint: a number part 0 needs :start:0 in the numbering tag",
+      6,
+      4,
+      "## 0. Intro",
+    ],
+    ["inline markup hint", "[numbering:decimal]", ["## **1.** Usage"], "Heading '**1.** Usage': template number: no number (expected '1'); hint: write the number first, before any inline markup", 6, 4, "## **1.** Usage"],
+    ["non-ASCII digit hint", "[numbering:decimal]", ["## \uFF11. Usage"], "Heading '\uFF11. Usage': template number: no number (expected '1'); hint: write the number with ASCII digits 0-9", 6, 4, "## \uFF11. Usage"],
+    ["start:5 missing number", "[numbering:decimal:dot:from:3:start:5]", ["### Setup"], "Heading 'Setup': template number: no number (expected '5.')", 6, 5, "### Setup"],
     [
       "form :dot with from:3, the H2 above `from` is not numbered",
       "[numbering:decimal:dot:from:3]",

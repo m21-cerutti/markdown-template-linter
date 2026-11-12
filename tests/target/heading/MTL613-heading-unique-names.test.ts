@@ -278,6 +278,14 @@ const CASES: readonly TestCase[] = [
     ],
     suppressed: 0,
   },
+  // Change C17: under `start:0` the key reads the zero part, `0. Notes` is the name `notes`, so `1. Notes` repeats it
+  // (the numbers 0 and 1 are clean: no numbering finding).
+  { name: "fail-compare-numbering-start-zero-zero-part", ...fail([duplicate("1. Notes", 7, 9)]) },
+  // Change C17: a skipped heading is compared like any other; `3. Notes` inside the skipped `Appendix` is the name `Notes`
+  // (no numbering finding: the skipped subtree is not walked).
+  { name: "fail-compare-numbering-skipped-heading-still-compared", ...fail([duplicate("3. Notes", 7, 11)]) },
+  // Change C17: without `start:0` (here no numbering line at all) a `0` part is BAD for the key too: the key is the whole text.
+  { name: "pass-compare-numbering-zero-part-bad-without-start-zero", ...pass() },
   // The plain tag (no option): `1. Notes` and `2. Notes` are different stored texts (the default, unchanged).
   { name: "pass-without-option-numbers-make-names-differ", ...pass() },
   // `1)Notes` is a BAD prefix: the key is the whole folded text `1)notes`, different from `notes`.

@@ -28,6 +28,17 @@ const CASES: readonly (PairCase & { readonly note: string })[] = [
     findings: [numbered("MTL622", 9, "3 B", "number '3' follows '1.', expected '2.'")],
   },
   { name: "pass-dot-with-from-three", note: "`:dot:from:3`: dotted numbers under an unnumbered H2", findings: [] },
+  {
+    name: "fail-dot-start-five-canonical-tag",
+    note: "worked example 9: `:dot:start:5`, only `6.5 Options` lacks its dot; the tag in the message is canonical",
+    findings: [numbered(CODE, 15, "6.5 Options", "number '6.5' lacks the final dot required by [numbering:decimal:dot:start:5]")],
+  },
+  { name: "pass-dot-start-zero", note: "`:dot:start:0`: `0.`, `0.0.`, `0.1.`, `1.` all dotted", findings: [] },
+  {
+    name: "fail-nodot-start-zero-tag-in-message",
+    note: "`[numbering:decimal:nodot:from:2:start:0]` prints as `[numbering:decimal:nodot:start:0]` (default `from:2` dropped); `0. A` has a final dot",
+    findings: [numbered(CODE, 7, "0. A", "number '0.' has a final dot, forbidden by [numbering:decimal:nodot:start:0]")],
+  },
   { name: "pass-suppressed-by-disable-next-line", note: "disable-next-line MTL623 on the line before the heading", findings: [] },
   { name: "pass-suppressed-by-disable-range", note: "begin disable / end disable MTL623 around the heading", findings: [] },
   { name: "pass-suppressed-by-disable-file", note: "disable-file MTL623", findings: [] },

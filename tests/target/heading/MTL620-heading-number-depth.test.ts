@@ -22,6 +22,13 @@ const CASES: readonly (PairCase & { readonly note: string })[] = [
   { name: "fail-too-few-parts", note: "H3 `1. Detail` under `1. Setup`: 1 part, depth 2", findings: [depth(9, "1. Detail", "1", 1, 2)] },
   { name: "pass-from-three-root-depth-one", note: "`from:3`: `1. Setup` under an unnumbered H2 is depth 1, `1.1` under it depth 2", findings: [] },
   { name: "pass-clean-deep-nesting-and-levels", note: "reverse direction: a larger clean document with H2 to H5, nesting 4 deep, siblings after a deeper run", findings: [] },
+  { name: "fail-start-zero-too-many-parts", note: "`start:0`: `0.0.0 B` under `0. A` is three valid parts for depth 2", findings: [depth(9, "0.0.0 B", "0.0.0", 3, 2)] },
+  {
+    name: "fail-without-skip-tag-year-heading-and-zero-part",
+    note: "worked example 13, variant without the tag: `Changelog` (MTL618), `2026 plans` read as the number 2026 (MTL620), `1. Usage` one slot late (MTL622)",
+    findings: [numbered("MTL618", 9, "Changelog", "no number (expected '1')"), depth(11, "2026 plans", "2026", 1, 2), numbered("MTL622", 13, "1. Usage", "number '1' follows '1', expected '2'")],
+  },
+  { name: "pass-skip-subtree-any-depth", note: "worked example 12: every heading inside the section of the skipped `Appendix` is left out, at any depth, whatever its number", findings: [] },
   { name: "pass-suppressed-by-disable-next-line", note: "disable-next-line MTL620 on the line before the heading", findings: [] },
   { name: "pass-suppressed-by-disable-range", note: "begin disable / end disable MTL620 around the heading", findings: [] },
   { name: "pass-suppressed-by-disable-file", note: "disable-file MTL620", findings: [] },

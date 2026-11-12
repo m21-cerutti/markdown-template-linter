@@ -11,6 +11,10 @@ import { caseDirs, codesOf, expectPairCase, lintPair, lintTexts, numbered, numbe
 const CODE = "MTL618";
 const DIR = "tests/fixtures/pairs/MTL618";
 
+/** The two hints of this code, verbatim from spec 2.15 "Numbering messages and hints" (change C17). */
+const HINT_MARKUP = "; hint: write the number first, before any inline markup";
+const HINT_ASCII = "; hint: write the number with ASCII digits 0-9";
+
 /** Case -> fixture dir (same name) -> expected numbering findings. At least 1 pass- and 1 fail-. */
 const CASES: readonly (PairCase & { readonly note: string })[] = [
   { name: "pass-all-numbered", note: "H2 `1. Setup`, H3 `1.1 Install`, H2 `2. Usage`", findings: [] },
@@ -41,6 +45,29 @@ const CASES: readonly (PairCase & { readonly note: string })[] = [
   { name: "pass-toc-over-numbered-headings", note: "2.14 + 2.15 (a): entries `[2. Scope](#2-scope)` keep the raw number, slug `2-scope`: MTL630 to MTL637 stay quiet", findings: [] },
   { name: "pass-toc-omitted-heading-still-numbered", note: "2.15 (b): `2. Hidden` is omitted from the TOC and still a numbered sibling: the list shows 1 and 3", findings: [] },
   { name: "fail-toc-omitted-heading-still-checked", note: "2.15 (b): an omitted `### Hidden` without number is still checked (expected '1.1')", findings: [numbered(CODE, 12, "Hidden", "no number (expected '1.1')")] },
+  { name: "pass-skip-unnumbered-appendix", note: "worked example 12: `## Appendix [numbering:skip]` and `### Notes` in its section are left out, `2. Usage` follows `1`", findings: [] },
+  {
+    name: "fail-without-skip-tag-appendix-and-notes",
+    note: "worked example 12, variant without the tag: the complete list, `Appendix` and `Notes` unnumbered and `2. Usage` one slot late",
+    findings: [numbered(CODE, 9, "Appendix", "no number (expected '2')"), numbered(CODE, 11, "Notes", "no number (expected '2.1')"), numbered("MTL622", 13, "2. Usage", "number '2' follows '2', expected '3'")],
+  },
+  { name: "pass-skip-above-from-credits", note: "worked example 15: the skipped H1 `Credits` does not restart the numbering, `Thanks` inside its section is skipped too", findings: [] },
+  {
+    name: "fail-without-skip-tag-credits-restarts-scope",
+    note: "worked example 15, variant without the tag: `# Credits` restarts the scope, `Thanks` is the first sibling (expected '1')",
+    findings: [numbered(CODE, 11, "Thanks", "no number (expected '1')")],
+  },
+  {
+    name: "fail-hint-inline-markup-before-number",
+    note: "hint `write the number first, before any inline markup` (spec complete message of `**1.** Setup`)",
+    findings: [numbered(CODE, 7, "**1.** Setup", `no number (expected '1')${HINT_MARKUP}`)],
+  },
+  {
+    name: "fail-hint-non-ascii-digit",
+    note: "hint `write the number with ASCII digits 0-9` (spec complete message of the fullwidth `１. Setup`)",
+    findings: [numbered(CODE, 7, "\uFF11. Setup", `no number (expected '1')${HINT_ASCII}`)],
+  },
+  { name: "fail-start-zero-unnumbered-expects-zero", note: "`start:0`: the first unnumbered heading expects '0'", findings: [numbered(CODE, 7, "Setup", "no number (expected '0')")] },
   { name: "pass-suppressed-by-disable-next-line", note: "disable-next-line MTL618 on the line before the heading", findings: [] },
   { name: "pass-suppressed-by-disable-range", note: "begin disable / end disable MTL618 around the heading", findings: [] },
   { name: "pass-suppressed-by-disable-file", note: "disable-file MTL618", findings: [] },

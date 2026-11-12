@@ -32,6 +32,8 @@ const CASES: readonly (PairCase & { readonly note: string })[] = [
     note: "under the root a wrong prefix is a depth finding first, never MTL621",
     findings: [numbered("MTL620", 7, "2.1 Setup", "number '2.1' has 2 part(s), expected 1")],
   },
+  { name: "fail-start-zero-wrong-parent-prefix", note: "`start:0`: `1.0 B` under `0. A` (reference number '0')", findings: [parent(9, "1.0 B", "1.0", "0", "0. A")] },
+  { name: "pass-start-zero-parent-chain", note: "`start:0`: `0.0` under `0.`, `1.0` under `1.`", findings: [] },
   { name: "pass-suppressed-by-disable-next-line", note: "disable-next-line MTL621 on the line before the heading", findings: [] },
   { name: "pass-suppressed-by-disable-range", note: "begin disable / end disable MTL621 around the heading", findings: [] },
   { name: "pass-suppressed-by-disable-file", note: "disable-file MTL621", findings: [] },
