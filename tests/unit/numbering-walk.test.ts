@@ -533,6 +533,22 @@ describe("`start:0` (worked examples 7, 8 and 10)", () => {
     expect(walk(source, START0)).toEqual([]);
   });
 
+  it("`from:3:dot:start:0`: each H2 restarts, the H3 carry `0.`, `1.`, the H4 children of the H3 `1.` carry `1.0.`, `1.1.`", () => {
+    const settings = config("dot", 3, 0);
+    const source = lines("## Part one", "### 0. A", "### 1. B", "#### 1.0. x", "#### 1.1. y", "## Part two", "### 0. C", "#### 0.0. z");
+    expect(walk(source, settings)).toEqual([]);
+    // A sub-run whose first expected number is `0.0.`: written without the dots or starting at 1 it is wrong.
+    expect(walk(lines("## Part one", "### 0. A", "#### 0.0 x"), settings)).toEqual([{ line: 3, heading: "0.0 x", cause: "form", found: "0.0", form: "dot" }]);
+    expect(walk(lines("## Part one", "### 0. A", "#### 0.1. x"), settings)).toEqual([{ line: 3, heading: "0.1. x", cause: "sequence", found: "0.1", expected: "0.0.", prev: undefined }]);
+    expect(walk(lines("## Part one", "### 0. A", "## Part two", "### 1. B"), settings)).toEqual([{ line: 4, heading: "1. B", cause: "sequence", found: "1", expected: "0.", prev: undefined }]);
+  });
+
+  it("`dot:start:99`: `99.`, `100.`, the children of `99.` start at `99.99.`", () => {
+    const settings = config("dot", 2, 99);
+    expect(walk(lines("## 99. A", "### 99.99. a", "### 99.100. b", "## 100. B", "### 100.99. c"), settings)).toEqual([]);
+    expect(walk(lines("## 99. A", "### 99.1. a"), settings)).toEqual([{ line: 2, heading: "99.1. a", cause: "sequence", found: "99.1", expected: "99.99.", prev: undefined }]);
+  });
+
   it("sequences with `start:0:dot`: 0., 1., 2.; 0.0., 0.1.; 1.0.", () => {
     const source = lines("## 0. A", "### 0.0. a", "### 0.1. b", "## 1. B", "### 1.0. c", "## 2. C");
     expect(walk(source, START0_DOT)).toEqual([]);
@@ -752,6 +768,9 @@ describe("hints (spec 2.15 `Numbering messages and hints`): four shapes, exact t
     ["*_`~1 Notes", { cause: "missing", hint: MARKUP_HINT }],
     ["**1)** Notes", { cause: "missing", hint: MARKUP_HINT }],
     ["`1`", { cause: "missing", hint: MARKUP_HINT }],
+    // known gap: the hint follows the text only, so a heading that is not a number by intent gets it too
+    ["*3D* printing", { cause: "missing", hint: MARKUP_HINT }],
+    ["_3D_ models", { cause: "missing", hint: MARKUP_HINT }],
     // missing with no hint
     ["Setup", { cause: "missing" }],
     ["(1) Setup", { cause: "missing" }],
@@ -811,6 +830,7 @@ describe("hints (spec 2.15 `Numbering messages and hints`): four shapes, exact t
       ["1)Setup", "'1)Setup': '1)Setup' is not a valid number for [numbering:decimal]; hint: use a dot, not a parenthesis, after the number"],
       ["0. Intro", "'0. Intro': '0.' is not a valid number for [numbering:decimal]; hint: a number part 0 needs :start:0 in the numbering tag"],
       ["**1.** Setup", "'**1.** Setup': no number (expected '1'); hint: write the number first, before any inline markup"],
+      ["*3D* printing", "'*3D* printing': no number (expected '1'); hint: write the number first, before any inline markup"],
       ["\uFF11. Setup", "'\uFF11. Setup': no number (expected '1'); hint: write the number with ASCII digits 0-9"],
     ];
     for (const [text, message] of ROWS2) {
