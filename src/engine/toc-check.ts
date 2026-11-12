@@ -2,9 +2,10 @@
  * TOC check data (spec 2.14 "TOC check and findings", steps 1 to 4, ADR 0017): for each effective
  * TOC heading D and each match M, the ROWS the builder expects (`src/engine/toc.ts`, the only
  * place that computes a slug or an entry text), the list block selected after M, its NOT-LINK
- * items, and the PAIRING of the entries (LINK items) with the rows. The findings (`src/rules/
- * heading.ts`, `MTL630` and up) only format what this module returns, so the rules never
- * re-derive a row, a block or a pair. Pure functions, no I/O.
+ * items, and the PAIRING of the entries (LINK items) with the rows, then the FINDINGS built from
+ * them (`tocFindings`, `MTL630` and up). The rules (`src/rules/heading.ts`) only rank and format
+ * what this module returns, so they never re-derive a row, a block, a pair or a finding. Pure
+ * functions, no I/O.
  *
  * The list reader runs lazily: only for a target whose template has an effective `[toc]`
  * (spec 2.13 "Cost"). The rows and the pairing never depend on the disable directives of the
@@ -12,8 +13,10 @@
  */
 import type { LinkItem, ListBlock, NotLinkItem } from "../tags/ast.js";
 import { readListBlocks } from "../tags/list-reader.js";
-import { matchHeadings, type DocumentModel, type HeadingMatch, type Section } from "./model.js";
+import { matchHeadings, matchLabel, type DocumentModel, type HeadingMatch, type RuleCode, type Section } from "./model.js";
+import type { TargetContext } from "./rule.js";
 import { buildTocRows, tocHeadings, tocRange, type TocRow, type TocSettings } from "./toc.js";
+import { reprValue } from "./values.js";
 
 /** An entry (a LINK item of the block) and the row it is paired with. */
 export interface TocPair {
@@ -114,4 +117,76 @@ export function tocChecks(template: DocumentModel, target: DocumentModel, settin
     const entries = items.flatMap((entry) => (entry.kind === "link" ? [entry] : []));
     return { heading: item, match, rows, block, notLinks, ...pairEntries(rows, entries) };
   });
+}
+
+/**
+ * One TOC finding before it becomes a diagnostic (spec 2.14 "TOC check and findings"): its code,
+ * the message (with the `Heading: ` prefix), the target anchor line (DIR5) and the `heading`
+ * member (spec 8.1: the stored text of M, for every TOC code).
+ */
+export interface TocFinding {
+  readonly code: RuleCode;
+  readonly message: string;
+  readonly line: number;
+  readonly heading: string;
+}
+
+/** A TOC finding of `check`, `text` the message after `{label}: [toc] `. */
+const tocFinding = (code: RuleCode, check: TocCheck, text: string, line: number): TocFinding => ({
+  code,
+  message: `Heading: ${matchLabel(check.heading, check.match)}: [toc] ${text}`,
+  line,
+  heading: check.match.text,
+});
+
+/**
+ * The passes that run once a list block is selected (spec 2.14 step 5): each reads the paired
+ * result of `tocChecks` (`pairs`, `unlisted`, `dead`, `repeated`, `notLinks`) and returns its
+ * findings. The later TOC codes add their pass here; the driver sorts the findings.
+ */
+const TOC_PASSES: readonly ((check: TocCheck) => TocFinding[])[] = [
+  // MTL631: every NOT-LINK item, on its first line (the reason is not in the message).
+  (check) => check.notLinks.map((item) => tocFinding("MTL631", check, "list item is not a link to a heading", item.line)),
+  // MTL632: the rows without a paired entry, one finding per TOC, on the line of M.
+  (check) => (check.unlisted.length === 0 ? [] : [tocFinding("MTL632", check, `${check.unlisted.length} heading(s) not listed: ${reprValue(check.unlisted.map((row) => row.heading.raw))}`, check.match.line)]),
+  // MTL633: every dead entry (an anchor no row has), on its first line.
+  (check) => check.dead.map((entry) => tocFinding("MTL633", check, `entry '${entry.text}' links to '#${entry.anchor}', no listed heading has this anchor`, entry.line)),
+  // MTL634: every paired entry whose text is not the row text (string equality), on its first line.
+  (check) => check.pairs.filter(({ entry, row }) => entry.text !== row.text).map(({ entry, row }) => tocFinding("MTL634", check, `entry '${entry.text}' differs from heading '${row.heading.raw}'`, entry.line)),
+  // MTL635: the paired entries in line order whose row index drops from one to the next; one finding
+  // per TOC for the first such pair (the later entry), `{count}` the number of such pairs.
+  (check) => {
+    const indices = check.pairs.map(({ row }) => check.rows.indexOf(row));
+    const drops = check.pairs.flatMap((pair, at) => ((indices[at] ?? 0) < (indices[at - 1] ?? -1) ? [at] : []));
+    const first = drops[0];
+    const later = first === undefined ? undefined : check.pairs[first];
+    const earlier = first === undefined ? undefined : check.pairs[first - 1];
+    if (later === undefined || earlier === undefined) return [];
+    return [tocFinding("MTL635", check, `entry '${later.entry.text}' is not in document order after '${earlier.entry.text}', ${drops.length} pair(s)`, later.entry.line)];
+  },
+  // MTL636: every paired entry whose reader depth is not the expected depth of its row (never a heading level).
+  (check) => check.pairs.filter(({ entry, row }) => entry.depth !== row.depth).map(({ entry, row }) => tocFinding("MTL636", check, `entry '${entry.text}' is nested at depth ${entry.depth}, heading is at depth ${row.depth}`, entry.line)),
+  // MTL637: every entry past the last row of its anchor, on its first line; `{heading}` the heading of that last row.
+  (check) => check.repeated.map(({ entry, row }) => tocFinding("MTL637", check, `heading '${row.heading.raw}' is listed twice`, entry.line)),
+];
+
+/**
+ * The findings of one TOC, ordered by anchor line, then by code (the findings anchored on M come
+ * first, spec 2.14 "Emission order"). No block: `MTL630` when there is something to list, and
+ * the TOC stops there (step 2); otherwise the passes of `TOC_PASSES`.
+ */
+function tocFindingsOf(check: TocCheck): TocFinding[] {
+  if (check.block === null) return check.rows.length === 0 ? [] : [tocFinding("MTL630", check, "no table of contents entries found", check.match.line)];
+  return TOC_PASSES.flatMap((pass) => pass(check)).sort((a, b) => a.line - b.line || a.code.localeCompare(b.code));
+}
+
+/** The findings of every TOC of a target, in emission order (cached: each TOC rule reads the same list). */
+const TOC_FINDINGS = new WeakMap<TargetContext, readonly TocFinding[]>();
+
+export function tocFindings(context: TargetContext): readonly TocFinding[] {
+  const known = TOC_FINDINGS.get(context);
+  if (known !== undefined) return known;
+  const found = tocChecks(context.template, context.target, context.env.toc).flatMap(tocFindingsOf);
+  TOC_FINDINGS.set(context, found);
+  return found;
 }
