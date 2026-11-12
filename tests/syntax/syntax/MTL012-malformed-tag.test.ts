@@ -48,6 +48,30 @@ const NUMBERING_FORMS = [
   ["[numbering:decimal:from:3:dot]", 29, 34],
 ] as const;
 
+/**
+ * The malformed `start` and `skip` forms of the spec 2.15 table "Exact columns of the MTL012 finding"
+ * (change C17): [tag, standalone column, key-line column]. On a heading every form is at the word
+ * `numbering` (column 7), whatever the argument. The spec table, not the code, is the source.
+ */
+const START_SKIP_FORMS = [
+  ["[numbering:decimal:start:100]", 28, 33],
+  ["[numbering:decimal:start:00]", 28, 33],
+  ["[numbering:decimal:start:01]", 28, 33],
+  ["[numbering:decimal:start:-1]", 28, 33],
+  ["[numbering:decimal:start:+1]", 28, 33],
+  ["[numbering:decimal:start:x]", 28, 33],
+  ["[numbering:decimal:start:1.5]", 29, 34],
+  ["[numbering:decimal:start:]", 28, 33],
+  ["[numbering:decimal:start]", 27, 32],
+  ["[numbering:decimal:start:0:from:3]", 29, 34],
+  ["[numbering:decimal:start:0:dot]", 29, 34],
+  ["[numbering:decimal:start:1:start:2]", 29, 34],
+  ["[numbering:skip:x]", 14, 19],
+  ["[numbering:skip:]", 14, 19],
+] as const;
+/** Key names of the key-line fixture and heading texts of the heading fixture, one per form. */
+const FORM_LETTERS = "abcdefghijklmn";
+
 /** Case -> fixture `<name>.md` -> expected `--verify` result. */
 const CASES: readonly VerifyCase[] = [
   // Field, heading and filename tags with valid arguments.
@@ -262,6 +286,32 @@ const CASES: readonly VerifyCase[] = [
     exitCode: 0,
     status: "ok",
     diagnostics: NUMBERING_FORMS.map(([tag, standaloneColumn], index) => standalone(tag, index + 2, standaloneColumn)),
+  },
+  // Spec 2.15 (change C17): every accepted `start:0` to `start:99`, alone and with `dot`/`nodot`
+  // and `from`, in lower, upper and mixed case. The later lines are ignored silently, so the
+  // fixture proves every form parses (a malformed one would be reported).
+  { name: "pass-numbering-start-forms", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.15 table "Exact columns of the MTL012 finding": every malformed `start` form and the
+  // `skip` forms with an argument, after a key (keys `a` to `n`, lines 2 to 15), alone on a
+  // standalone line (lines 2 to 15, `Filename comment:` wording) and on a heading (`## A` to
+  // `## N`, lines 7, 9 ... 33, column 7 whatever the argument).
+  {
+    name: "fail-numbering-start-skip-malformed-on-key-line",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: START_SKIP_FORMS.map(([tag, , keyColumn], index) => onKey(FORM_LETTERS.charAt(index), tag, index + 2, keyColumn)),
+  },
+  {
+    name: "fail-numbering-start-skip-malformed-on-standalone-line",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: START_SKIP_FORMS.map(([tag, standaloneColumn], index) => standalone(tag, index + 2, standaloneColumn)),
+  },
+  {
+    name: "fail-numbering-start-skip-malformed-on-heading",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: START_SKIP_FORMS.map(([tag], index) => heading(`${FORM_LETTERS.charAt(index).toUpperCase()} ${tag}`, 7 + 2 * index, 7, `## ${FORM_LETTERS.charAt(index).toUpperCase()} ${tag}`)),
   },
   // Spec 2.11 (change C16): an unknown option or an empty one, in the three placements. Column of
   // the token after the `:` (`x` or the closing `]`): 26 standalone, 31 key line, 29 heading.

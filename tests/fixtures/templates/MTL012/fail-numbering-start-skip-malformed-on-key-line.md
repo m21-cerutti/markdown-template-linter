@@ -1,0 +1,16 @@
+---
+a: x # [numbering:decimal:start:100]
+b: x # [numbering:decimal:start:00]
+c: x # [numbering:decimal:start:01]
+d: x # [numbering:decimal:start:-1]
+e: x # [numbering:decimal:start:+1]
+f: x # [numbering:decimal:start:x]
+g: x # [numbering:decimal:start:1.5]
+h: x # [numbering:decimal:start:]
+i: x # [numbering:decimal:start]
+j: x # [numbering:decimal:start:0:from:3]
+k: x # [numbering:decimal:start:0:dot]
+l: x # [numbering:decimal:start:1:start:2]
+m: x # [numbering:skip:x]
+n: x # [numbering:skip:]
+---

@@ -28,7 +28,7 @@ const loadedBodyOnly = (text: string) => {
   if (!result.ok) throw new Error(`load failed: ${result.failure.reason}`);
   return result.model;
 };
-const config = (form: NumberingConfig["form"], from: number): NumberingConfig => ({ style: "decimal", form, from, start: 1 });
+const config = (form: NumberingConfig["form"], from: number, start = 1): NumberingConfig => ({ style: "decimal", form, from, start });
 
 /** The malformed forms of the spec 2.15 placement table: [tag, standalone column, key-line column]. */
 const MALFORMED = [
@@ -43,6 +43,21 @@ const MALFORMED = [
   ["[numbering:decimal:from:12]", 27, 32],
   ["[numbering:decimal:dot:nodot]", 26, 31],
   ["[numbering:decimal:from:3:dot]", 29, 34],
+  // Change C17: the table "Exact columns of the MTL012 finding" of spec 2.15 (`start` and `skip`).
+  ["[numbering:decimal:start:100]", 28, 33],
+  ["[numbering:decimal:start:00]", 28, 33],
+  ["[numbering:decimal:start:01]", 28, 33],
+  ["[numbering:decimal:start:-1]", 28, 33],
+  ["[numbering:decimal:start:+1]", 28, 33],
+  ["[numbering:decimal:start:x]", 28, 33],
+  ["[numbering:decimal:start:1.5]", 29, 34],
+  ["[numbering:decimal:start:]", 28, 33],
+  ["[numbering:decimal:start]", 27, 32],
+  ["[numbering:decimal:start:0:from:3]", 29, 34],
+  ["[numbering:decimal:start:0:dot]", 29, 34],
+  ["[numbering:decimal:start:1:start:2]", 29, 34],
+  ["[numbering:skip:x]", 14, 19],
+  ["[numbering:skip:]", 14, 19],
 ] as const;
 
 describe("[numbering] forms on a standalone frontmatter line (spec 2.15 forms table)", () => {
@@ -293,6 +308,216 @@ describe("[numbering] malformed forms (spec 2.15 placement table and MTL012 colu
       { reason: "unknown", tag: "[numberng:decimal]", subject: { commentLine: 4 }, position: { line: 4, column: 8 } },
     ]);
     expect(model.findings).toHaveLength(3);
+  });
+});
+
+describe("[numbering:...:start:N] (spec 2.15 `start:N`, change C17)", () => {
+  it.each([
+    ["[numbering:decimal:start:0]", "none", 2, 0],
+    ["[numbering:decimal:start:1]", "none", 2, 1],
+    ["[numbering:decimal:start:5]", "none", 2, 5],
+    ["[numbering:decimal:start:10]", "none", 2, 10],
+    ["[numbering:decimal:start:99]", "none", 2, 99],
+    ["[numbering:decimal:dot:start:5]", "dot", 2, 5],
+    ["[numbering:decimal:dot:from:3:start:0]", "dot", 3, 0],
+    ["[numbering:decimal:nodot:start:2]", "nodot", 2, 2],
+    ["[numbering:decimal:nodot:from:6:start:99]", "nodot", 6, 99],
+    ["[numbering:decimal:from:2:start:1]", "none", 2, 1],
+    ["[numbering:decimal:from:3:start:0]", "none", 3, 0],
+    ["[numbering:decimal:from:1:start:7]", "none", 1, 7],
+    ["[NUMBERING:DECIMAL:NoDot:FROM:4:START:7]", "nodot", 4, 7],
+  ] as const)("%s: form %s, from %i, start %i, in the AST and in the model", (written, form, from, start) => {
+    const text = template(`# ${written}`, "title: x");
+    const document = parseDocument(text);
+    expect(document.findings).toEqual([]);
+    expect(document.frontmatter?.numbering).toEqual(config(form, from, start));
+    expect(document.frontmatter?.lines[0]).toMatchObject({
+      kind: "numbering",
+      line: 2,
+      raw: `# ${written}`,
+      tag: { region: "frontmatter", kind: "numbering", form, from, start, raw: written, position: { line: 2, column: 3 } },
+    });
+    const model = loaded(text);
+    expect(model.numbering).toEqual(config(form, from, start));
+    expect(model.findings).toEqual([]);
+  });
+
+  it("defaults `start` to 1 when the part is absent, whatever the form and `from`", () => {
+    for (const written of ["[numbering:decimal]", "[numbering:decimal:dot]", "[numbering:decimal:nodot:from:3]", "[numbering:decimal:from:6]"]) {
+      expect(parseDocument(template(`# ${written}`)).frontmatter?.lines[0], written).toMatchObject({ tag: { start: 1 } });
+      expect(loaded(template(`# ${written}`)).numbering?.start, written).toBe(1);
+    }
+  });
+
+  it("`start:1` and an absent part give the same configuration", () => {
+    expect(loaded(template("# [numbering:decimal:from:2:start:1]")).numbering).toEqual(loaded(template("# [numbering:decimal]")).numbering);
+  });
+
+  it("after a key it is an inert tag with its start: no finding, no switch", () => {
+    const document = parseDocument(template("n: x # [numbering:decimal:dot:from:3:start:0]"));
+    expect(document.findings).toEqual([]);
+    expect(document.frontmatter?.numbering).toBeNull();
+    expect(document.frontmatter?.lines[0]).toMatchObject({ kind: "key", comment: { tags: [], inertTags: [{ kind: "numbering", form: "dot", from: 3, start: 0 }] } });
+  });
+
+  it("a well-formed `start` on a heading is the misplaced frontmatter tag (wrong-region), the bracket stays in the text", () => {
+    const text = "## Setup [numbering:decimal:start:0]";
+    expect(headingsOf(text)).toMatchObject([{ level: 2, text: "Setup [numbering:decimal:start:0]", tags: [] }]);
+    expect(parseDocument(text).findings).toMatchObject([{ region: "body", reason: "wrong-region", tag: "[numbering:decimal:start:0]", position: { line: 1, column: 10 } }]);
+  });
+
+  it("a malformed line before a well-formed one gives one finding and the later line is the switch (m3)", () => {
+    const model = loaded(template("# [numbering:decimal:start:100]", "# [numbering:decimal:start:0]"));
+    expect(model.numbering).toEqual(config("none", 2, 0));
+    expect(model.findings).toMatchObject([{ reason: "malformed", tag: "[numbering:decimal:start:100]", position: { line: 2, column: 28 } }]);
+    expect(model.findings).toHaveLength(1);
+  });
+
+  it("the first well-formed line wins, its start included; a later line is ignored with no finding", () => {
+    const model = loaded(template("# [numbering:decimal:start:0]", "# [numbering:decimal:start:5]", "# [numbering:decimal]"));
+    expect(model.numbering).toEqual(config("none", 2, 0));
+    expect(model.findings).toEqual([]);
+  });
+
+  // The columns of the spec forms (`100`, `00`, `01`, `-1`, `+1`, `x`, `1.5`, ...) are pinned in the
+  // MALFORMED table above, in the three placements; this loop pins the accepted range and extra values.
+  it("`start` accepts 0 to 99 without a leading zero: every other number is malformed at the number token", () => {
+    for (const bad of ["100", "999", "00", "01", "05", "007", "-1", "+1", "x", "1x", "1.5"]) {
+      const model = loaded(template(`# [numbering:decimal:start:${bad}]`));
+      expect(model.numbering, bad).toBeNull();
+      expect(model.findings, bad).toMatchObject([{ reason: "malformed", tag: `[numbering:decimal:start:${bad}]` }]);
+    }
+    for (let start = 0; start <= 99; start++) {
+      expect(loaded(template(`# [numbering:decimal:start:${start}]`)).numbering, String(start)).toEqual(config("none", 2, start));
+    }
+  });
+});
+
+describe("[numbering:skip] (spec 2.15 `Numbering skip`, change C17)", () => {
+  it.each([1, 2, 3, 4, 5, 6])("on an H%i heading: a body tag peeled from the text, at the column of its bracket", (level) => {
+    const text = `${"#".repeat(level)} Appendix [numbering:skip]`;
+    expect(parseDocument(text).findings).toEqual([]);
+    // `Appendix ` is 9 characters, after `#... `.
+    expect(headingsOf(text)).toMatchObject([{ level, text: "Appendix", tags: [{ region: "body", kind: "numbering-skip", raw: "[numbering:skip]", position: { line: 1, column: level + 11 } }] }]);
+  });
+
+  it("is case-insensitive and keeps the tag as written in raw", () => {
+    for (const written of ["[NUMBERING:SKIP]", "[Numbering:Skip]"]) {
+      const result = parseHeadingSuffix(`Appendix ${written}`);
+      expect(result.findings, written).toEqual([]);
+      expect(result.text, written).toBe("Appendix");
+      expect(result.tags, written).toMatchObject([{ region: "body", kind: "numbering-skip", raw: written }]);
+    }
+  });
+
+  it("combines with the other heading tags in any position", () => {
+    const result = parseHeadingSuffix('Release [numbering:skip] [pattern:"Release {semver}"] [repeat-rules:same-level] [order:descending] [toc:omit] [presence:optional]');
+    expect(result.findings).toEqual([]);
+    expect(result.text).toBe("Release");
+    expect(result.tags.map((tag) => tag.kind)).toEqual(["numbering-skip", "pattern", "repeat", "order", "toc", "presence"]);
+    const last = parseHeadingSuffix("Release [presence:optional] [toc] [numbering:skip]");
+    expect(last.findings).toEqual([]);
+    expect(last.tags.map((tag) => tag.kind)).toEqual(["presence", "toc", "numbering-skip"]);
+  });
+
+  it("keeps every copy on a heading, in order, each at its own column (the engine and MTL015 decide)", () => {
+    const result = parseHeadingSuffix("A [numbering:skip] [NUMBERING:Skip]");
+    expect(result.findings).toEqual([]);
+    expect(result.tags).toMatchObject([
+      { kind: "numbering-skip", raw: "[numbering:skip]" },
+      { kind: "numbering-skip", raw: "[NUMBERING:Skip]" },
+    ]);
+  });
+
+  it("is in the loaded template model: the section carries the tag, the model has no switch", () => {
+    const model = loaded(lines("---", "a: x", "---", "# Guide", "", "## Appendix [numbering:skip]"));
+    expect(model.numbering).toBeNull();
+    expect(model.findings).toEqual([]);
+    expect(model.sections).toMatchObject([
+      { text: "Guide", tags: [] },
+      { text: "Appendix", level: 2, line: 6, tags: [{ region: "body", kind: "numbering-skip" }] },
+    ]);
+  });
+
+  it("after a key it is the misplaced heading tag (wrong-region) at its bracket, no switch and no tag", () => {
+    for (const [written, column] of [
+      ["[numbering:skip]", 8],
+      ["[NUMBERING:Skip]", 8],
+    ] as const) {
+      const text = template(`n: x # ${written}`);
+      const document = parseDocument(text);
+      expect(document.findings, written).toMatchObject([{ region: "frontmatter", reason: "wrong-region", tag: written, position: { line: 2, column }, subject: { field: "n" } }]);
+      expect(document.findings, written).toHaveLength(1);
+      expect(document.frontmatter?.numbering, written).toBeNull();
+      expect(document.frontmatter?.lines[0], written).toMatchObject({ kind: "key", comment: { tags: [], inertTags: [] } });
+      expect(loaded(text).numbering, written).toBeNull();
+    }
+  });
+
+  it("alone on a frontmatter line it is misplaced too (no subject: the `Filename comment:` label), it is no switch", () => {
+    const text = template("# [numbering:skip]", "title: x");
+    const document = parseDocument(text);
+    expect(document.findings).toMatchObject([{ region: "frontmatter", reason: "wrong-region", tag: "[numbering:skip]", position: { line: 2, column: 3 }, subject: null }]);
+    expect(document.findings).toHaveLength(1);
+    expect(document.frontmatter?.numbering).toBeNull();
+    expect(loaded(text).numbering).toBeNull();
+  });
+
+  it("alone on a line it does not count as the first numbering line: a later switch still wins", () => {
+    const model = loaded(template("# [numbering:skip]", "# [numbering:decimal:dot:start:0]", "title: x"));
+    expect(model.numbering).toEqual(config("dot", 2, 0));
+    expect(model.findings).toMatchObject([{ reason: "wrong-region", tag: "[numbering:skip]", position: { line: 2, column: 3 } }]);
+    expect(model.findings).toHaveLength(1);
+  });
+
+  it("in mixed comment text it is inert and not reported", () => {
+    for (const comment of ["# note [numbering:skip]", "# [numbering:skip] note", "# before [numbering:skip] after", "# [numbering:skip] [numbering:skip]", "# [presence:optional] [numbering:skip]"]) {
+      const text = template(comment, "a: x");
+      const model = loaded(text);
+      expect(model.findings, comment).toEqual([]);
+      expect(model.numbering, comment).toBeNull();
+      expect(parseDocument(text).frontmatter?.lines[0], comment).toMatchObject({ kind: "comment", line: 2, raw: comment });
+    }
+  });
+
+  it("with an argument it is malformed on a heading at the word `numbering` (column 7), the bracket stays in the text", () => {
+    for (const written of ["[numbering:skip:x]", "[numbering:skip:]"]) {
+      const text = `## A ${written}`;
+      expect(headingsOf(text), written).toMatchObject([{ level: 2, text: `A ${written}`, tags: [] }]);
+      expect(parseDocument(text).findings, written).toMatchObject([{ region: "body", reason: "malformed", tag: written, position: { line: 1, column: 7 } }]);
+    }
+  });
+
+  it("a typo is an unknown tag (MTL011), not the numbering family", () => {
+    const result = parseHeadingSuffix("Appendix [numberng:skip]");
+    expect(result.text).toBe("Appendix [numberng:skip]");
+    expect(result.tags).toEqual([]);
+    expect(result.findings).toMatchObject([{ region: "body", reason: "unknown", tag: "[numberng:skip]" }]);
+  });
+
+  it("`[numbering:skip]` alone in the template BODY is an H1 with empty text carrying the tag, and each lint run reports MTL601 for ''", async () => {
+    const text = lines("---", "a: x", "---", "", "# [numbering:skip]");
+    expect(headingsOf(text)).toMatchObject([{ level: 1, text: "", line: 5, tags: [{ region: "body", kind: "numbering-skip" }] }]);
+    const model = loaded(text);
+    expect(model.findings).toEqual([]);
+    expect(model.numbering).toBeNull();
+    expect(model.sections).toMatchObject([{ level: 1, text: "", line: 5, tags: [{ region: "body", kind: "numbering-skip" }] }]);
+    const registry = createRegistry();
+    const status = await checkTemplate(registry, text);
+    if (status.status !== "ok") throw new Error("template broken");
+    const env = createEnv({ io: createMemoryIo([]) });
+    const found = await checkTarget(registry, status.model, lines("---", "a: x", "---", "", "# Guide", "", "Text."), "t.md", env);
+    expect(found.filter((d) => d.code === "MTL601").map((d) => d.message)).toEqual(["Heading: Missing required heading: ''"]);
+  });
+
+  it("is inert in a TARGET (spec 2.7): no diagnostic, and the recognized tag is peeled from the stored heading text", async () => {
+    const registry = createRegistry();
+    const status = await checkTemplate(registry, lines("---", "a: x", "---", "", "# Guide", "", "## Setup"));
+    if (status.status !== "ok") throw new Error("template broken");
+    const env = createEnv({ io: createMemoryIo([]) });
+    const target = lines("---", "# [numbering:skip]", "a: x # [numbering:skip]", "# note [numbering:skip]", "---", "", "# Guide", "", "## Setup [numbering:skip]");
+    expect(loaded(target).sections).toMatchObject([{ text: "Guide" }, { text: "Setup" }]);
+    expect(await checkTarget(registry, status.model, target, "t.md", env)).toEqual([]);
   });
 });
 

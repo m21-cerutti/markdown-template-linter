@@ -398,6 +398,34 @@ const CASES: readonly VerifyCase[] = [
       reasoned("Both", "[toc:omit]", 45, "## Both [toc:omit] [presence:template-only] [toc:omit]", REASON, 9),
     ],
   },
+  // Spec 2.15 (change C17): a second `[numbering:skip]` on one heading gives `already set by` with
+  // the first copy as written; one warning per later copy. Line 7: column 23 (`## A ` is 5
+  // characters, the tag 16, a space); line 9: columns 23 and 40; line 11: the first copy is
+  // `[NUMBERING:Skip]`.
+  {
+    name: "fail-numbering-skip-second-copy",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      reasoned("A", "[numbering:skip]", 23, "## A [numbering:skip] [numbering:skip]", "(already set by [numbering:skip])"),
+      reasoned("B", "[NUMBERING:Skip]", 23, "## B [numbering:skip] [NUMBERING:Skip] [numbering:skip]", "(already set by [numbering:skip])", 9),
+      reasoned("B", "[numbering:skip]", 40, "## B [numbering:skip] [NUMBERING:Skip] [numbering:skip]", "(already set by [numbering:skip])", 9),
+      reasoned("C", "[numbering:skip]", 23, "## C [NUMBERING:Skip] [numbering:skip]", "(already set by [NUMBERING:Skip])", 11),
+    ],
+  },
+  // Spec 2.15 and worked example 16: `[numbering:skip]` on a template-only heading has no effect,
+  // whatever the tag order. `## Draft notes ` is 15 characters, the presence tag 24, a space:
+  // column 41 (the spec value); line 12: the skip tag comes first, column 11.
+  {
+    name: "fail-numbering-skip-on-template-only-heading",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [reasoned("Draft notes", "[numbering:skip]", 41, "## Draft notes [presence:template-only] [numbering:skip]", REASON, 10), reasoned("Review", "[numbering:skip]", 11, "## Review [numbering:skip] [presence:template-only]", REASON, 12)],
+  },
+  // Spec 2.15: next to presence, content, toc, pattern, repeat and order tags, in any position and
+  // case, on an ordinary heading (skip is not a presence tag, and it is no TOC omission): no finding.
+  // The template has no numbering line, where the tag has no effect and no diagnostic.
+  { name: "pass-numbering-skip-with-other-heading-tags", exitCode: 0, status: "ok", diagnostics: [] },
   // Spec 2.14: `from` larger than `depth`: the LATER of the two tags is reported and ignored, in
   // either order. Reason precedence: a later copy of a form gets `already set by` only (line 11:
   // the third tag is a copy of `[toc:depth:2]`, not a second `from 4 is below depth 3` finding;

@@ -130,6 +130,42 @@ const CASES: readonly VerifyCase[] = [
       misplacedNumbering("###### Six [numbering:decimal:from:6]", "Six", "[numbering:decimal:from:6]", 15),
     ],
   },
+  // Spec 2.15 (change C17): `[numbering:skip]` is a heading tag, so on a heading of any level, any
+  // case, it is in its region: no finding.
+  { name: "pass-numbering-skip-on-headings", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.7: in mixed comment text (other text or other tags on the line) the tag is inert.
+  { name: "pass-numbering-skip-in-mixed-comment-inert", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.15 placement table: only the end of a heading line is read for tags (2.6, 2.7), so on a
+  // paragraph, a list item, a table cell and inside a fence `[numbering:skip]` is text: inert, not reported.
+  { name: "pass-numbering-skip-on-non-heading-lines", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.15 placement table: a well-formed `start` part on a heading is the same misplaced
+  // frontmatter tag; the label keeps the bracket, the tag is as written, column of its `[` (10, 13).
+  {
+    name: "fail-numbering-start-in-heading",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      misplacedNumbering("## Setup [numbering:decimal:start:0]", "Setup", "[numbering:decimal:start:0]", 7),
+      misplacedNumbering("### Install [numbering:decimal:dot:from:3:start:5]", "Install", "[numbering:decimal:dot:from:3:start:5]", 9),
+    ],
+  },
+  // Spec 2.15 placement table: `[numbering:skip]` after a key is the misplaced heading tag, the tag as
+  // written, at the `[` (column 8 after `n: x # `, 14 after `title: "x" # `).
+  {
+    name: "fail-numbering-skip-after-frontmatter-key",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [warning("Field 'n': tag [numbering:skip] is not valid in frontmatter", 2, 8, "n: x # [numbering:skip]"), warning("Field 'title': tag [NUMBERING:Skip] is not valid in frontmatter", 3, 14, 'title: "x" # [NUMBERING:Skip]')],
+  },
+  // Spec 2.15 placement table: `# [numbering:skip]` alone on a frontmatter line is misplaced too,
+  // unlike `[toc]` (the numbering family owns that line shape), with the label of the standalone
+  // numbering line, at the `[` (column 3).
+  {
+    name: "fail-numbering-skip-standalone-line",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [warning("Filename comment: tag [numbering:skip] is not valid in frontmatter", 2, 3, "# [numbering:skip]"), warning("Filename comment: tag [NUMBERING:Skip] is not valid in frontmatter", 3, 3, "# [NUMBERING:Skip]")],
+  },
   // Spec 2.15 placement table: `# [numbering:decimal]` in the template BODY is an H1 whose text is
   // the bracket: misplaced, label `[numbering:decimal]`, column of the `[` (3). The `MTL601`
   // companion is a lint-run finding, outside `--verify`.
