@@ -136,7 +136,7 @@ contract is spec 2.14.
   in verify (the tag has no template-wide form). Lint JSON gains the optional file member
   `tocFixed` when `--fix-toc` rewrote the file. `schemaVersion` stays 1.
 - **Not built.** The research gaps stay gaps and are listed in the spec: backslash escapes and
-  entities in heading text, the vscode punctuation list, the gitlab product suffix, the zola
+  entities in heading text, named entities other than the five, full reference links, the zola
   slug mode (needs a WASM module), setext headings, `#` lines in multi-line HTML comments,
   tab indentation on write, `plaintext`, `omittedFromToc`, `<!-- no toc -->`.
 
@@ -219,8 +219,9 @@ contract is spec 2.14.
   would need an ADR note and is not assumed. T3 confirmed: no dependency; the subset is a
   hand-written scanner (`src/engine/toc-inline.ts`), the slugs are in `src/engine/toc-slug.ts`
   and the rows builder and formatter in `src/engine/toc.ts`. The `vscode` slug punctuation
-  list was recalled from memory, not fetched (no web access); it stays an open known gap, to
-  verify against the extension source.
+  list and the `gitlab` product suffix were first written from memory; phase V1 replaced them
+  by the extension source (Markdown All in One master 066996a) after a run against the real
+  function on markdown-it 13.0.2 (see spec 2.14 "TOC known differences and gaps").
 - The write-failure run code for `--fix-toc` is `MTL914` (exit 2), allocated by T5 and listed
   in the 4.3 tables.
 - Review point after T5: run the extension on a file written by `--fix-toc` and the reverse,

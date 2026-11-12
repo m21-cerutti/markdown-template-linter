@@ -1,7 +1,8 @@
 /**
  * TOC slugs (spec 2.14 "TOC entry text and slugs"): the six slug modes of the `toc:` setting
  * `slugifyMode` and the duplicate rule (quirk Q-T2). Pure functions; the modes follow
- * `src/util/slugify.ts` of Markdown All in One 3.6.3 as traced in the research.
+ * `src/util/slugify.ts` of Markdown All in One 3.6.3 (master 066996a), checked against the real
+ * function with markdown-it 13.0.2.
  */
 import { contentText, plainText, type InlineToken } from "./toc-inline.js";
 
@@ -14,24 +15,26 @@ export type SlugifyMode = (typeof SLUGIFY_MODES)[number];
 const GITHUB_REMOVED = /[^\p{L}\p{M}\p{Nd}\p{Nl}\p{Pc}\- ]/gu;
 
 /**
- * The punctuation list of the `vscode` mode, from `src/util/slugify.ts` of Markdown All in One
- * (itself a copy of the slugifier of VS Code's markdown-language-features). KNOWN GAP of the
- * spec: the research did not copy it; this list is the one of that source as recalled by phase
- * T3, to be confirmed by the sandbox review of ADR 0017.
+ * The punctuation list of the `vscode` mode, copied from `src/util/slugify.ts` of Markdown All in
+ * One (repository `yzhang-gh/vscode-markdown`, master 066996a; the file last changed in 895dfe3;
+ * no `v3.6.3` git tag exists). It removes `_` and does not remove `"` (`encodeURI` then gives `%22`).
  */
-const VSCODE_PUNCTUATION = /[\][!/'"#$%&()*+,./:;<=>?@\\^{|}~`。，、；：？！…—·ˉ¨‘’“”々～‖∶＂＇｀｜〃〔〕〈〉《》「」『』．〖〗【】（）［］｛｝]/g;
+const VSCODE_PUNCTUATION = /[\][!'#$%&()*+,./:;<=>?@\\^_{|}~`。，、；：？！…—·ˉ¨‘’“”々～‖∶＂＇｀｜〃〔〕〈〉《》「」『』．〖〗【】（）［］｛｝]/g;
 
 /** The `github` slug of a plain text: no trimming, no collapsing (`## A & B` gives `a--b`). */
 function githubSlug(plain: string): string {
   return plain.replace(GITHUB_REMOVED, "").toLowerCase().replace(/ /g, "-");
 }
 
-/** GitLab product suffix at the end of a lower-cased text (KNOWN GAP: implemented reading of the spec). */
-const GITLAB_SUFFIX = / *\((?:core|starter|premium|ultimate)(?: ?only)?\)$/;
+/**
+ * GitLab product suffix of Markdown All in One `slugify.ts` (same source as `VSCODE_PUNCTUATION`),
+ * verbatim: global and NOT anchored, so every occurrence anywhere in the lower-cased text goes.
+ */
+const GITLAB_SUFFIX = /[ \t\r\n\f\v]*\**\((?:core|starter|premium|ultimate)(?:[ \t\r\n\f\v]+only)?\)\**/g;
 
 function gitlabSlug(plain: string): string {
   const text = plain
-    .replace(/^[ \t\n\f\r]+|[ \t\n\f\r]+$/g, "")
+    .replace(/^[ \t\r\n\f\v]+|[ \t\r\n\f\v]+$/g, "")
     .toLowerCase()
     .replace(GITLAB_SUFFIX, "");
   const slug = text.replace(GITHUB_REMOVED, "").replace(/ /g, "-").replace(/-+/g, "-");

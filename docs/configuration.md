@@ -53,7 +53,7 @@ allowPrivateNetworks: false # optional, default false
 
 toc: # optional; read by the [toc] check and --fix-toc (spec 2.14)
   levels: 2..4 # optional, default 2..4
-  slugifyMode: github # optional, default github; vscode and gitlab are experimental (see toc below)
+  slugifyMode: github # optional, default github; see toc below for vscode and gitlab
   marker: "-" # optional, "-", "*" or "+", default "-"
   indentSize: 2 # optional, 1 to 8, default 2 (bullet) or 3 (ordered)
   orderedList: false # optional, default false
@@ -80,16 +80,16 @@ pairs:
 
 ## Top-level keys
 
-| Key                    | Type                      | Required | Default | Notes                                                                                                                                                                                                                                                                                                                                 |
-| ---------------------- | ------------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `version`              | integer                   | no       | `1`     | Must be `1`, else `MTL908`.                                                                                                                                                                                                                                                                                                           |
-| `onEmpty`              | `warn`, `error`, `ignore` | no       | `warn`  | Policy when a pair matches no file (full run only), see [`onEmpty`](#onempty).                                                                                                                                                                                                                                                        |
-| `roots`                | map name to path          | no       | empty   | Names match `^[A-Za-z0-9_-]+$`; `project` is reserved (`MTL905`). The declaration order fixes the output order.                                                                                                                                                                                                                       |
-| `aliases`              | map name to path          | no       | empty   | The name is written without `@`, same name rule. Used by `@name/...` values with `[io:exists]`.                                                                                                                                                                                                                                       |
-| `approvedPaths`        | list of path              | no       | empty   | An absolute path value is probed by `[io:exists]` only inside one of these folders.                                                                                                                                                                                                                                                   |
-| `allowPrivateNetworks` | boolean                   | no       | `false` | Lets `[io:exists]` URL probes reach RFC 1918, 100.64.0.0/10 and fc00::/7. Loopback, link-local, cloud metadata and IPv4-mapped IPv6 stay blocked.                                                                                                                                                                                     |
-| `toc`                  | map                       | no       | none    | Settings of the `[toc]` check and of `--fix-toc` (spec 2.14, ADR 0017), global: `levels` (`2..4`), `slugifyMode` (`github`; `vscode` and `gitlab` are experimental, see [`toc`](#toc)), `marker` (`-`), `indentSize` (2, or 3 ordered), `orderedList` (`false`). Validated (`MTL903`, `MTL904`). `.vscode/settings.json` is not read. |
-| `pairs`                | list of pair              | yes      | none    | Non-empty list of template and target pairs.                                                                                                                                                                                                                                                                                          |
+| Key                    | Type                      | Required | Default | Notes                                                                                                                                                                                                                                                                                                                                            |
+| ---------------------- | ------------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `version`              | integer                   | no       | `1`     | Must be `1`, else `MTL908`.                                                                                                                                                                                                                                                                                                                      |
+| `onEmpty`              | `warn`, `error`, `ignore` | no       | `warn`  | Policy when a pair matches no file (full run only), see [`onEmpty`](#onempty).                                                                                                                                                                                                                                                                   |
+| `roots`                | map name to path          | no       | empty   | Names match `^[A-Za-z0-9_-]+$`; `project` is reserved (`MTL905`). The declaration order fixes the output order.                                                                                                                                                                                                                                  |
+| `aliases`              | map name to path          | no       | empty   | The name is written without `@`, same name rule. Used by `@name/...` values with `[io:exists]`.                                                                                                                                                                                                                                                  |
+| `approvedPaths`        | list of path              | no       | empty   | An absolute path value is probed by `[io:exists]` only inside one of these folders.                                                                                                                                                                                                                                                              |
+| `allowPrivateNetworks` | boolean                   | no       | `false` | Lets `[io:exists]` URL probes reach RFC 1918, 100.64.0.0/10 and fc00::/7. Loopback, link-local, cloud metadata and IPv4-mapped IPv6 stay blocked.                                                                                                                                                                                                |
+| `toc`                  | map                       | no       | none    | Settings of the `[toc]` check and of `--fix-toc` (spec 2.14, ADR 0017), global: `levels` (`2..4`), `slugifyMode` (`github`; see [`toc`](#toc) for the known differences of `vscode` and `gitlab`), `marker` (`-`), `indentSize` (2, or 3 ordered), `orderedList` (`false`). Validated (`MTL903`, `MTL904`). `.vscode/settings.json` is not read. |
+| `pairs`                | list of pair              | yes      | none    | Non-empty list of template and target pairs.                                                                                                                                                                                                                                                                                                     |
 
 ## Pair keys
 
@@ -177,10 +177,11 @@ The global `toc:` block sets the list that the `[toc]` check expects and that
 marker, indentation unit and ordinals; `--fix-toc` always writes these settings, so a list the extension
 wrote under other settings is rewritten once.
 
-- `slugifyMode: vscode` and `slugifyMode: gitlab` are experimental. The punctuation set of `vscode` and the
-  suffix pattern of `gitlab` were written from the recalled extension source and are not verified against
-  Markdown All in One 3.6.3. `--fix-toc` writes these anchors, so check the links of a TOC written in these
-  modes. `github` (default), `azureDevops`, `bitbucket-cloud` and `gitea` are not affected.
+- `slugifyMode: vscode` and `slugifyMode: gitlab` copy the punctuation set and the product suffix pattern of
+  Markdown All in One 3.6.3 (checked against its real function). Known differences remain for named HTML
+  entities other than the five (`&copy;`), full reference links (`[text][id]` with a definition) and a few
+  heading text edges (spec 2.14, "TOC known differences and gaps"). The `gitlab` mode follows the extension
+  on purpose: GitLab 17.0 and later (comrak) no longer collapses dashes.
 - `indentSize` is not cross checked: below 3 for an ordered list, or below 2 for a bullet list, the nested
   rows render un-nested although the check passes.
 

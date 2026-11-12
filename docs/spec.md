@@ -3894,7 +3894,8 @@ CommonMark subset and nothing else (the dependency choice is T3's, ADR 0017 Note
    emphasis and strong tokens whose markup is kept as written; an unresolved delimiter
    character is TEXT;
 8. entities: numeric (`&#35;`, `&#x23;`) and the named `&amp;`, `&lt;`, `&gt;`, `&quot;`,
-   `&apos;` are decoded to TEXT; every other named entity stays literal text (KNOWN GAP);
+   `&apos;` are decoded to TEXT; every other named entity stays literal text (confirmed KNOWN GAP:
+   the extension decodes all of them, see "TOC known differences and gaps");
 9. everything else is TEXT. `~~x~~` is not strikethrough and `:smile:` is not an emoji (the
    engine has no such plugin); a Unicode emoji is a TEXT character.
 
@@ -3918,21 +3919,30 @@ extension's fall-back to `github` does not exist here):
   (`\p{Pc}`, which holds `_`), `-` or a space; lower-case; every space becomes `-`. No trimming
   and no collapsing: `## A & B` gives `a--b`, ``## Use `foo_bar` `` gives `use-foo_bar`,
   `## 🚀 Launch` gives `-launch`, `## 1. Scope` gives `1-scope`, `## C#` gives `c`.
-- `gitlab`: PLAIN TEXT; trim ASCII whitespace; lower-case; drop a trailing product suffix
-  `(core)`, `(starter)`, `(premium)` or `(ultimate)`, with an optional `only` (KNOWN GAP: the
-  exact pattern is not in the research; implemented: optional spaces, the parenthesised word
-  with an optional space and `only`, at the end); remove characters as `github`; spaces to `-`;
-  collapse each run of `-` to one; a slug of digits only becomes `anchor-<digits>`.
+- `gitlab`: PLAIN TEXT; trim `[ \t\r\n\f\v]`; lower-case; drop EVERY product suffix, anywhere in
+  the text (global, not anchored), matched by the extension's own pattern
+  `/[ \t\r\n\f\v]*\**\((?:core|starter|premium|ultimate)(?:[ \t\r\n\f\v]+only)?\)\**/g`: optional
+  whitespace, optional `*` run, `(core)`, `(starter)`, `(premium)` or `(ultimate)` with an optional
+  `only` after one or more whitespace characters, optional `*` run (`## (core) things` gives
+  `-things`, `## Feature (core) in the middle` gives `feature-in-the-middle`); remove characters
+  as `github`; spaces to `-`; collapse each run of `-` to one; a slug of digits only becomes
+  `anchor-<digits>`. This follows the extension on purpose, not GitLab: GitLab server-side
+  behaviour since 17.0 differs (comrak, `Gitlab::HeadingSlug`: no dash collapse, no trim, no
+  `anchor-` rule, no product suffix rule), so a TOC in this mode matches the extension and not
+  GitLab 17.0 or later for headings with `--`, `-`, edge spaces or digits only.
 - `gitea`: the RAW CONTENT without inline reading; remove leading and trailing runs of
   characters that are neither a letter (`\p{L}`) nor a number (`\p{N}`); turn every other such
   run into `-`; lower-case.
 - `vscode`: the concatenation of the `.content` of every token (TEXT, code span content, an
   image's alt text and an inline HTML tag as written included); trim; lower-case; each run of
-  whitespace to `-`; remove the ASCII and CJK punctuation list of `slugify.ts` of 3.6.3; strip
-  leading and trailing `-`; `encodeURI`. KNOWN GAP: the research did not copy the punctuation
-  list; T3 implemented it from the recalled extension source (no web access), unverified, and
-  says so in a code comment. It stays open: see the KNOWN GAPS list. EXPERIMENTAL, as is the
-  `gitlab` suffix pattern above: `--fix-toc` writes these anchors (2.14 "TOC generator").
+  whitespace to `-`; remove the ASCII and CJK punctuation list of `slugify.ts` of 3.6.3 (31 ASCII
+  characters: `] [ ! ' # $ % & ( ) * + , . / : ; < = > ? @ \ ^ _ { | } ~` and the backtick, so `_` is
+  removed and `"` is kept, where `encodeURI` gives `%22`; plus the 46 CJK characters of that file);
+  strip leading and trailing `-`; `encodeURI`. The list and the `gitlab` suffix pattern are copied
+  from that source (Markdown All in One master 066996a; `slugify.ts` last changed in 895dfe3; no
+  `v3.6.3` git tag exists) and were checked against the real function run on markdown-it 13.0.2:
+  the hand corpus and the sweep of single ASCII and CJK characters agree for both modes, except
+  for the KNOWN GAPS listed in "TOC known differences and gaps".
 - `azureDevops`: the RAW CONTENT; trim; lower-case; each `\p{Zs}` to `-`; if the slug starts
   with a digit, every UTF-8 byte is percent-encoded in upper-case hex, else `encodeURIComponent`.
 - `bitbucket-cloud`: `markdown-header-` followed by the `github` slug with each run of `-`
@@ -4103,10 +4113,13 @@ Known limits of the generator (documented on purpose, none is validated or refus
   Q-T2 (the duplicate-slug collision `a`, `a-1`, `a-1`) are copied from the extension on purpose, so
   the extension and `--fix-toc` write the same file. The generator can therefore write a link that
   does not resolve in the rendered page.
-- EXPERIMENTAL SLUGS. The punctuation set of the `vscode` mode and the suffix pattern of the `gitlab`
-  mode (2.14 "TOC list builder") were written from the recalled extension source and are not
-  verified against 3.6.3. `--fix-toc` writes these anchors: treat them as experimental, and check
-  the links of a TOC written in these modes.
+- SLUG SOURCES. The punctuation set of the `vscode` mode and the suffix pattern of the `gitlab`
+  mode (2.14 "TOC list builder") are copied from the extension source and checked against its
+  real function (markdown-it 13.0.2); the differences left are the KNOWN GAPS below (named
+  entities, full reference links, heading text extraction edges).
+- `gitlab` MODE VS GITLAB. GitLab server-side behaviour since 17.0 differs from the extension's
+  `gitlab` mode (comrak, no dash collapse, `Gitlab::HeadingSlug`). The mode follows the
+  extension on purpose.
 
 Interplay with heading numbering (2.15, ADR 0018, decided by phase N1; no change to this section).
 The TOC entry text and the slug are built from the RAW content, which keeps the number prefix of
@@ -4241,16 +4254,31 @@ Differences from the extension (all documented, none is a bug of this tool):
 
 KNOWN GAPS (the research does not settle them; the implemented reading is given where the point
 appears): backslash escapes and entities in heading text (`text` or `text_special`); named
-entities other than the five; the exact `gitlab` product suffix pattern; the `vscode`
-punctuation list; the extra spaces of an ordered list with two-digit counters; other spacings
+entities other than the five; the extra spaces of an ordered list with two-digit counters; other spacings
 and cases of the omit comment; whether the extension removes an omit comment from the heading
 text before slugging (implemented: not removed, so `## Foo <!-- omit in toc -->` has the base
 slug `foo-` and takes part in the duplicate map under that slug; since a trailing comment no
 longer omits, this holds for every trailing comment, and for the extension's own trailing form
 only as a documented difference); emoji variation selectors
 (U+FE0F, category `Mn`): by the `github` rule they are kept (`\p{M}`) and are not tested;
-the exact markdown-it version. T3 and the review point of ADR 0017 close them by running the
-extension in a sandbox.
+the exact markdown-it version.
+
+Slug differences CONFIRMED against the real extension function (markdown-it 13.0.2, `commonmark`
+preset; the `vscode` and `gitlab` modes only; not implemented, accepted):
+
+- NAMED ENTITIES. The extension decodes every HTML5 named entity (`&AMP;` too); here only
+  `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;` are decoded, and only in the lower-case spelling. `Copyright &copy; 2024` gives `copyright-%C2%A9-2024`
+  (`vscode`) and `copyright-2024` (`gitlab`) in the extension, `copyright-copy-2024` here;
+  `&eacute;t&eacute;` gives `%C3%A9t%C3%A9` and `été`, here `eacuteteacute`; `a&nbsp;b` gives
+  `a-b` (`vscode`) and `ab` (`gitlab`), here `anbspb`; `&AMP; upper` gives `upper` (`vscode`) and
+  `-upper` (`gitlab`), here `amp-upper`.
+- FULL REFERENCE LINKS. The extension passes the references of the whole document to the inline
+  parser: with `[id]: http://x` in the file, `[ref][id]` has the text `ref` and `![img][id]`
+  has the alt `img` (`vscode`) or nothing (`gitlab`). Here no definition is resolved: `[ref][id]`
+  stays text and gives `refid`, `![img][id]` gives `imgid`. Without a definition both agree.
+- HEADING TEXT EXTRACTION. For a line that is a heading to markdown-it, `## ##` and `## #` have an
+  empty content (here `##` and `#`), and an indented heading (`  # Foo`, `   ## Foo ##`) has the
+  content `Foo` (here `# Foo` and `## Foo`). Setext headings are not compared.
 
 #### TOC worked examples
 

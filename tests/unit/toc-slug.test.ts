@@ -77,13 +77,13 @@ const GITLAB: Table = [
   ["2024", "anchor-2024"],
   ["007", "anchor-007"],
   ["123 456", "123-456"],
-  // KNOWN GAP of the spec (the exact suffix pattern): optional spaces, the word, optional `only`, at the end.
+  // The extension's product suffix pattern (global, anywhere in the text), see spec 2.14.
   ["Pricing (Premium)", "pricing"],
   ["Pricing (Core)", "pricing"],
   ["Pricing (Starter)", "pricing"],
   ["Pricing (Ultimate)", "pricing"],
   ["Pricing (Premium only)", "pricing"],
-  ["(core) things", "core-things"],
+  ["(core) things", "-things"],
 ];
 
 /** `gitea`: raw text (no inline reading), edge runs of non letter/number removed, inner runs to `-`, lower-case. */
@@ -110,8 +110,8 @@ const VSCODE: Table = [
   ["A & B", "a--b"],
   ["C#", "c"],
   ["1. Scope", "1-scope"],
-  ["Foo_bar", "foo_bar"],
-  ["Use `foo_bar`", "use-foo_bar"],
+  ["Foo_bar", "foobar"],
+  ["Use `foo_bar`", "use-foobar"],
   ["🚀 Launch", "%F0%9F%9A%80-launch"],
   ["Café Müller", "caf%C3%A9-m%C3%BCller"],
   ["(x)", "x"],
@@ -120,8 +120,8 @@ const VSCODE: Table = [
   ["Hello, World!", "hello-world"],
   ["a  b", "a-b"],
   ["![alt text](a.png) Z", "alt-text-z"],
-  ["`a_b` c", "a_b-c"],
-  // The punctuation list is the extension's (spec KNOWN GAP): the tag characters `<`, `>`, `/` are in it.
+  ["`a_b` c", "ab-c"],
+  // The punctuation list is the extension's (spec 2.14): the tag characters `<`, `>`, `/` are in it.
   ["a <b>x</b>", "a-bxb"],
 ];
 

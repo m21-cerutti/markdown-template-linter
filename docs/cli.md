@@ -176,8 +176,9 @@ alone on the line above them are left out.
   comment or directive gets an entry text with a trailing space and a slug ending in `-`.
 - `indentSize` below 3 for an ordered list, or below 2 for a bullet list, renders the nested rows
   un-nested although the check passes; it is not validated.
-- The `vscode` slug punctuation set and the `gitlab` suffix pattern are experimental (written from the
-  recalled extension source, not verified against 3.6.3), and `--fix-toc` writes these anchors.
+- The `vscode` and `gitlab` slugs are checked against the real extension function. Known differences
+  remain (named entities other than the five, full reference links, heading text edges; spec 2.14,
+  "TOC known differences and gaps"), and `--fix-toc` writes these anchors.
 - Text output prints `fixed [toc] lines {start}-{end}` under each rewritten file (not with `--quiet`).
   JSON adds `tocFixed: [{ "startLine": n, "endLine": n }]` to the file object, after `warnings`.
 - `--fix-toc` with `--verify` is `MTL923` (exit 2).

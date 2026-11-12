@@ -16,6 +16,7 @@ All notable changes to this project are listed here. The format follows
 - [Unreleased](#unreleased)
   - [Added](#added)
   - [Changed](#changed)
+  - [Fixed](#fixed)
 - [\[0.2.3\] - 2026-11-19](#023---2026-11-19)
   - [Added](#added-1)
   - [Changed](#changed-1)
@@ -72,6 +73,15 @@ All notable changes to this project are listed here. The format follows
   thematic break such as `* * *` or `- - -` now have `kind` `text` instead of `list-item`. The
   list-item and inline-link reader behind this change (spec 2.13) is internal; it backs the
   `[toc]` check.
+
+### Fixed
+
+- TOC slugs of `slugifyMode: vscode` and `gitlab` now equal the Markdown All in One function
+  (checked against it on markdown-it 13.0.2): `vscode` removes `_` and keeps `"` (`%22`);
+  `gitlab` removes the product suffix anywhere in the text, with the extension's whitespace and
+  `*` rules. Named entities other than the five, full reference links and a few heading text
+  edges still differ (spec 2.14, "TOC known differences and gaps"). `--fix-toc` rewrites a TOC
+  whose anchors changed.
 
 ## [0.2.3] - 2026-11-19
 
