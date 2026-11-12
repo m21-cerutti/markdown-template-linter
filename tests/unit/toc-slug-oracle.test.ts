@@ -4,10 +4,10 @@
  * The expected slugs are NOT derived from our code. They were produced by running the real
  * Markdown All in One `slugify` functions (verbatim source: master 066996a, file commit 895dfe3)
  * on top of markdown-it 13.0.2 (preset `commonmark`, the version the extension bundles). The
- * generating script is tmp/slug-verify.ts; its hand corpus (86 headings) and its single character
- * sweep (95 printable ASCII characters and 46 CJK punctuation characters, each wrapped as
- * `a<char>b`) are pinned below as literal tables, one per mode. Rerun it with
- * `pnpm exec tsx tmp/slug-verify.ts <path to markdown-it/index.js>`.
+ * oracle script (not committed) compared both modes on a hand corpus of 86 headings, 85 of
+ * which are pinned below, and on a single character sweep (95 printable ASCII characters and 46
+ * CJK punctuation characters, each wrapped as `a<char>b`). Both are pinned as literal tables,
+ * one per mode. To regenerate, run the verbatim extension functions on markdown-it 13.0.2.
  *
  * Rows where our output differs from the oracle are not in the passing tables. They are in
  * "known gaps" at the end: they pin OUR current output and name the oracle value in a comment, so

@@ -3875,9 +3875,10 @@ the line above is unambiguous (ADR 0017).
 
 The ENTRY TEXT of a heading is its raw content read as inline Markdown, then written back by
 the rule below. The SLUG is made from the same inline reading. The reference is markdown-it in
-the `commonmark` preset, no plugins, parsing the raw content with NO link reference
-definitions (so `[foo]` and `[foo][bar]` are plain text). The scanner implements this
-CommonMark subset and nothing else (the dependency choice is T3's, ADR 0017 Notes):
+the `commonmark` preset, no plugins. The scanner implements the subset below and nothing else
+(the dependency choice is T3's, ADR 0017 Notes). It parses the raw content with NO link
+reference definitions (so `[foo]` and `[foo][bar]` are plain text); the extension passes the
+references of the whole document, a confirmed KNOWN GAP (see "TOC known differences and gaps"):
 
 1. a backslash before an ASCII punctuation character: the character is TEXT, the backslash is
    dropped; any other backslash is TEXT;
@@ -3906,7 +3907,7 @@ link markup (open and close): nothing; image and inline HTML: nothing; a line br
 space (a heading has none). `## A & B` gives `A \& B`; `## Foo_bar` gives `Foo\_bar`;
 ``## Use `foo_bar` and *em* `` gives ``Use `foo_bar` and *em* ``. Decoded entities and
 backslash-escaped characters are TEXT and are escaped with the rule (KNOWN GAP, one flag for
-both: the research does not settle whether markdown-it 3.6.3 gives them as `text`, which the
+both: the research does not settle whether markdown-it gives them as `text`, which the
 extension escapes, or as a `text_special` token, which it does not; `\*` gives `\*` here).
 
 PLAIN TEXT (the slug input for the `github` and `gitlab` modes): TEXT characters unescaped,
@@ -3935,7 +3936,7 @@ extension's fall-back to `github` does not exist here):
   run into `-`; lower-case.
 - `vscode`: the concatenation of the `.content` of every token (TEXT, code span content, an
   image's alt text and an inline HTML tag as written included); trim; lower-case; each run of
-  whitespace to `-`; remove the ASCII and CJK punctuation list of `slugify.ts` of 3.6.3 (31 ASCII
+  whitespace to `-`; remove the ASCII and CJK punctuation list of `slugify.ts` of 3.6.3 (30 ASCII
   characters: `] [ ! ' # $ % & ( ) * + , . / : ; < = > ? @ \ ^ _ { | } ~` and the backtick, so `_` is
   removed and `"` is kept, where `encodeURI` gives `%22`; plus the 46 CJK characters of that file);
   strip leading and trailing `-`; `encodeURI`. The list and the `gitlab` suffix pattern are copied
@@ -4260,8 +4261,7 @@ text before slugging (implemented: not removed, so `## Foo <!-- omit in toc -->`
 slug `foo-` and takes part in the duplicate map under that slug; since a trailing comment no
 longer omits, this holds for every trailing comment, and for the extension's own trailing form
 only as a documented difference); emoji variation selectors
-(U+FE0F, category `Mn`): by the `github` rule they are kept (`\p{M}`) and are not tested;
-the exact markdown-it version.
+(U+FE0F, category `Mn`): by the `github` rule they are kept (`\p{M}`) and are not tested.
 
 Slug differences CONFIRMED against the real extension function (markdown-it 13.0.2, `commonmark`
 preset; the `vscode` and `gitlab` modes only; not implemented, accepted):
