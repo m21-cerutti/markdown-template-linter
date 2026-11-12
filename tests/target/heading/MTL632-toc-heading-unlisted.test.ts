@@ -1,0 +1,71 @@
+/**
+ * MTL632 toc-heading-unlisted (src/rules/heading.ts, docs/spec.md 2.14 "TOC check and findings",
+ * 4.3, 4.4 DIR5, DIR6). Fixtures of phase T4f from the list of 2.14; expected values come from the
+ * spec, not from the code. One finding per TOC, anchored on the line of the TOC heading M, with
+ * `{count}` headings and `{pylist}` their raw contents in row order.
+ */
+import { describe, expect, it } from "vitest";
+import { caseDirs, expectPairCase, finding, lintPair, registry, type PairCase } from "../../helpers/toc-pairs.js";
+
+const CODE = "MTL632";
+const DIR = "tests/fixtures/pairs/MTL632";
+
+/** Case -> fixture dir (same name) -> expected TOC findings. At least 1 pass- and 1 fail-. */
+const CASES: readonly (PairCase & { readonly note: string })[] = [
+  { name: "pass-all-listed", note: "worked example 1", findings: [] },
+  { name: "pass-deeper-than-range-not-listed", note: "a level 5 heading is outside the default range 2..4", findings: [] },
+  { name: "pass-omitted-heading", note: "omit comment at the end of the line, and alone on the line above", findings: [] },
+  { name: "pass-heading-in-fence", note: "a heading line in a fence is not a heading", findings: [] },
+  { name: "pass-depth-argument", note: "[toc:depth:3] hides the level 4 heading", findings: [] },
+  { name: "pass-from-argument", note: "[toc:from:3] lists levels 3 and 4 only; the level 2 headings and M are outside", findings: [] },
+  { name: "pass-leading-deeper-row-dropped", note: "Q-T1: the first row is deeper than the start level, it is dropped and is not unlisted", findings: [] },
+  { name: "pass-suppressed-by-disable-line", note: "disable-line MTL632 on the TOC heading hides the finding", findings: [] },
+  {
+    name: "fail-heading-missing",
+    note: "worked example 1, first variant: line 10 deleted",
+    findings: [finding(CODE, 7, "1 heading(s) not listed: ['Install']")],
+  },
+  {
+    name: "fail-several-missing-one-finding",
+    note: "two headings missing: one finding per TOC, headings in row order",
+    findings: [finding(CODE, 7, "2 heading(s) not listed: ['Install', 'Usage `run`']")],
+  },
+  {
+    name: "fail-toc-heading-not-omitted",
+    note: "the TOC heading is listed like any other heading, so it is missing from the list",
+    findings: [finding(CODE, 7, "1 heading(s) not listed: ['Summary']")],
+  },
+  {
+    name: "fail-dead-entry-leaves-heading-unlisted",
+    note: "worked example 1, second variant: the dead entry pairs with nothing, MTL632 first (anchor on M), then MTL633",
+    findings: [finding(CODE, 7, "1 heading(s) not listed: ['Setup']"), finding("MTL633", 9, "entry 'Setup' links to '#setpu', no listed heading has this anchor")],
+  },
+  {
+    name: "fail-unlisted-heading-prints-raw-content",
+    note: "the pylist holds the raw content of the heading, not the entry text",
+    findings: [finding(CODE, 7, "1 heading(s) not listed: ['Use `foo_bar` & *em*']")],
+  },
+  {
+    name: "fail-two-tocs-second-incomplete",
+    note: "two [toc] headings: the second is its own TOC, label and anchor of its own match",
+    findings: [finding(CODE, 14, "1 heading(s) not listed: ['Usage']", "Index")],
+  },
+];
+
+describe("MTL632 toc-heading-unlisted", { tags: ["MTL632", "heading"] }, () => {
+  it("is registered in category heading, error, target step headings", () => {
+    expect(registry.byCode.get(CODE)).toMatchObject({ name: "toc-heading-unlisted", category: "heading", severity: "error", phase: "target", step: "headings" });
+  });
+
+  it("has at least 1 pass- case and at least 1 fail- case, one fixture dir each", () => {
+    expect(caseDirs(DIR)).toEqual(CASES.map((testCase) => testCase.name).sort());
+    expect(CASES.some((testCase) => testCase.name.startsWith("pass-"))).toBe(true);
+    expect(CASES.some((testCase) => testCase.name.startsWith("fail-"))).toBe(true);
+  });
+
+  for (const testCase of CASES) {
+    it(`${testCase.name}: ${DIR}/${testCase.name} (${testCase.note})`, async () => {
+      expectPairCase(CODE, testCase, await lintPair(DIR, testCase.name));
+    });
+  }
+});

@@ -122,6 +122,26 @@ export function headingMatches(section: Section, text: string): boolean {
   return pieces === null ? text === section.text : matchPattern(pieces, text) !== null;
 }
 
+/** `{pattern}` of spec 4.3: the effective pattern tag's text as written between the quotes. */
+export function writtenPattern(section: Section): string {
+  const tag = section.tags.find((entry) => entry.kind === "pattern");
+  return tag?.kind === "pattern" ? tag.text : "";
+}
+
+/**
+ * `{label}` of spec 4.3 (content table, TOC findings) for a checked template heading and its
+ * target heading `match`: `Section '{text}'` in file scope and `Section '{parent} > {text}'` in
+ * section scope ({parent}: the target parent match). An exact-text heading's `{text}` is its
+ * template text (equal to the target text); a pattern heading's `{text}` is the text of
+ * `match`, followed by ` (pattern "{pattern}")`, the pattern as written in its tag.
+ */
+export function matchLabel(item: HeadingMatch, match: Section): string {
+  const pattern = headingPattern(item.section) === null ? null : writtenPattern(item.section);
+  const text = pattern === null ? item.section.text : match.text;
+  const name = item.parentMatch === null ? text : `${item.parentMatch.text} > ${text}`;
+  return `Section '${name}'${pattern === null ? "" : ` (pattern "${pattern}")`}`;
+}
+
 /**
  * True when template heading `section` is a REPEAT HEADING (spec 2.10 "Kinds of position"): a
  * pattern heading (an effective, valid pattern) with at least one `[repeat-rules:...]` tag. A

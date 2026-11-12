@@ -22,13 +22,15 @@
  * `[content:subheadings:disallow]` heading; MTL615 at the direct children of a
  * `[content:subheadings:no-extra]` heading's match; MTL616 (the only warning) at the tail
  * headings of each run that no error names; MTL613 at the later duplicate names of the
- * `[unique-headings-names]` scopes (spec 2.11). A repeat heading has one
+ * `[unique-headings-names]` scopes (spec 2.11); MTL630 to MTL637 at the list of each effective
+ * `[toc]` heading (spec 2.14: the TOC driver below, `src/engine/toc-check.ts`). A repeat heading has one
  * `matchHeadings` entry per instance (spec 2.10 "Repeat rules"), so the
  * section-scope rules run once per instance; the order lists read entry 0.
  */
-import { defineRule, report, setAnchorLine, type AnyRule } from "../engine/rule.js";
-import { headingMatches, headingPattern, headingPresence, isRepeatHeading, matchHeadings, type Diagnostic, type DocumentModel, type HeadingMatch, type HeadingRun, type Section } from "../engine/model.js";
+import { defineRule, report, setAnchorLine, setSequence, type AnyRule, type TargetContext, type TargetRule } from "../engine/rule.js";
+import { headingMatches, headingPattern, headingPresence, isRepeatHeading, matchHeadings, matchLabel, writtenPattern, type Diagnostic, type DocumentModel, type HeadingMatch, type HeadingRun, type RuleCode, type Section } from "../engine/model.js";
 import { compareOrderKeys, failingPiece, orderKey, orderTagText, type OrderTag } from "../engine/pattern.js";
+import { tocChecks, type TocCheck } from "../engine/toc-check.js";
 import { reprValue } from "../engine/values.js";
 import type { PatternPiece, SourcePosition } from "../tags/ast.js";
 
@@ -40,12 +42,6 @@ import type { PatternPiece, SourcePosition } from "../tags/ast.js";
  * so it never reaches a reporter as a location in the target.
  */
 const anchor = (section: Section): SourcePosition => ({ line: section.line, column: 1 });
-
-/** `{pattern}` of spec 4.3: the effective pattern tag's text as written between the quotes. */
-function writtenPattern(section: Section): string {
-  const tag = section.tags.find((entry) => entry.kind === "pattern");
-  return tag?.kind === "pattern" ? tag.text : "";
-}
 
 /** `{in}` of spec 4.3: empty in file scope, `Section '{parent}': ` in section scope. */
 const scopePrefix = (item: HeadingMatch): string => (item.scope === "section" && item.parentMatch !== null ? `Section '${item.parentMatch.text}': ` : "");
@@ -810,8 +806,217 @@ const headingUniqueNames = defineRule({
   },
 });
 
+/**
+ * One TOC finding before it becomes a diagnostic (spec 2.14 "TOC check and findings"): its code,
+ * the message (with the `Heading: ` prefix), the target anchor line (DIR5) and the `heading`
+ * member (spec 8.1: the stored text of M, for every TOC code).
+ */
+interface TocFinding {
+  readonly code: RuleCode;
+  readonly message: string;
+  readonly line: number;
+  readonly heading: string;
+}
+
+/** A TOC finding of `check`, `text` the message after `{label}: [toc] `. */
+const tocFinding = (code: RuleCode, check: TocCheck, text: string, line: number): TocFinding => ({
+  code,
+  message: `Heading: ${matchLabel(check.heading, check.match)}: [toc] ${text}`,
+  line,
+  heading: check.match.text,
+});
+
+/**
+ * The passes that run once a list block is selected (spec 2.14 step 5): each reads the paired
+ * result of `tocChecks` (`pairs`, `unlisted`, `dead`, `repeated`, `notLinks`) and returns its
+ * findings. The later TOC codes add their pass here; the driver sorts the findings.
+ */
+const TOC_PASSES: readonly ((check: TocCheck) => TocFinding[])[] = [
+  // MTL631: every NOT-LINK item, on its first line (the reason is not in the message).
+  (check) => check.notLinks.map((item) => tocFinding("MTL631", check, "list item is not a link to a heading", item.line)),
+  // MTL632: the rows without a paired entry, one finding per TOC, on the line of M.
+  (check) => (check.unlisted.length === 0 ? [] : [tocFinding("MTL632", check, `${check.unlisted.length} heading(s) not listed: ${reprValue(check.unlisted.map((row) => row.heading.raw))}`, check.match.line)]),
+  // MTL633: every dead entry (an anchor no row has), on its first line.
+  (check) => check.dead.map((entry) => tocFinding("MTL633", check, `entry '${entry.text}' links to '#${entry.anchor}', no listed heading has this anchor`, entry.line)),
+  // MTL634: every paired entry whose text is not the row text (string equality), on its first line.
+  (check) => check.pairs.filter(({ entry, row }) => entry.text !== row.text).map(({ entry, row }) => tocFinding("MTL634", check, `entry '${entry.text}' differs from heading '${row.heading.raw}'`, entry.line)),
+  // MTL635: the paired entries in line order whose row index drops from one to the next; one finding
+  // per TOC for the first such pair (the later entry), `{count}` the number of such pairs.
+  (check) => {
+    const indices = check.pairs.map(({ row }) => check.rows.indexOf(row));
+    const drops = check.pairs.flatMap((pair, at) => ((indices[at] ?? 0) < (indices[at - 1] ?? -1) ? [at] : []));
+    const first = drops[0];
+    const later = first === undefined ? undefined : check.pairs[first];
+    const earlier = first === undefined ? undefined : check.pairs[first - 1];
+    if (later === undefined || earlier === undefined) return [];
+    return [tocFinding("MTL635", check, `entry '${later.entry.text}' is not in document order after '${earlier.entry.text}', ${drops.length} pair(s)`, later.entry.line)];
+  },
+  // MTL636: every paired entry whose reader depth is not the expected depth of its row (never a heading level).
+  (check) => check.pairs.filter(({ entry, row }) => entry.depth !== row.depth).map(({ entry, row }) => tocFinding("MTL636", check, `entry '${entry.text}' is nested at depth ${entry.depth}, heading is at depth ${row.depth}`, entry.line)),
+  // MTL637: every entry past the last row of its anchor, on its first line; `{heading}` the heading of that last row.
+  (check) => check.repeated.map(({ entry, row }) => tocFinding("MTL637", check, `heading '${row.heading.raw}' is listed twice`, entry.line)),
+];
+
+/**
+ * The findings of one TOC, ordered by anchor line, then by code (the findings anchored on M come
+ * first, spec 2.14 "Emission order"). No block: `MTL630` when there is something to list, and
+ * the TOC stops there (step 2); otherwise the passes of `TOC_PASSES`.
+ */
+function tocFindingsOf(check: TocCheck): TocFinding[] {
+  if (check.block === null) return check.rows.length === 0 ? [] : [tocFinding("MTL630", check, "no table of contents entries found", check.match.line)];
+  return TOC_PASSES.flatMap((pass) => pass(check)).sort((a, b) => a.line - b.line || a.code.localeCompare(b.code));
+}
+
+/** The findings of every TOC of a target, in emission order (cached: each TOC rule reads the same list). */
+const TOC_FINDINGS = new WeakMap<TargetContext, readonly TocFinding[]>();
+
+function tocFindings(context: TargetContext): readonly TocFinding[] {
+  const known = TOC_FINDINGS.get(context);
+  if (known !== undefined) return known;
+  const found = tocChecks(context.template, context.target, context.env.toc).flatMap(tocFindingsOf);
+  TOC_FINDINGS.set(context, found);
+  return found;
+}
+
+/**
+ * The diagnostics of `rule` among the TOC findings. The pipeline appends the unanchored findings
+ * in registry order, so each one records its rank in the list of ALL the TOC codes (sequence 1
+ * and up, `setSequence`) and the `headings` step sorts by it (spec 2.14 "Emission order").
+ * No template anchor: the `heading` member is set here, the target anchor line is kept apart.
+ */
+function reportToc(rule: TargetRule, context: TargetContext): Diagnostic[] {
+  return tocFindings(context).flatMap((found, index) => {
+    if (found.code !== rule.code) return [];
+    const diagnostic = { ...report(rule, found.message), heading: found.heading };
+    return [setSequence(setAnchorLine(diagnostic, found.line), index + 1)];
+  });
+}
+
+/**
+ * `[toc]` (spec 2.14) on an effective template heading D: the first list block after the match M
+ * and before the next heading of the file must exist when the file has headings to list. Error
+ * `MTL630`, once per TOC, anchored on the line of M. A list only in a fence, before M or after a
+ * later heading is no block. The check reads the rows of `src/engine/toc.ts`, never its own.
+ */
+const tocEmpty = defineRule({
+  code: "MTL630",
+  name: "toc-empty",
+  severity: "error",
+  category: "heading",
+  phase: "target",
+  step: "headings",
+  check: (context): Diagnostic[] => reportToc(tocEmpty, context),
+});
+
+/**
+ * A NOT-LINK item of the selected block of a TOC (spec 2.13 "Item content": any reason) is not a
+ * table of contents entry: error `MTL631` per item, anchored on its first line; it lists nothing,
+ * so the heading it should list is also `MTL632`.
+ */
+const tocEntryNotLink = defineRule({
+  code: "MTL631",
+  name: "toc-entry-not-link",
+  severity: "error",
+  category: "heading",
+  phase: "target",
+  step: "headings",
+  check: (context): Diagnostic[] => reportToc(tocEntryNotLink, context),
+});
+
+/**
+ * The rows of a TOC without a paired entry (spec 2.14 step 4: entries pair with rows by anchor,
+ * then position): one error `MTL632` per TOC, `{count}` and `{pylist}` the raw contents of the
+ * unlisted headings in row order, anchored on the line of M.
+ */
+const tocHeadingUnlisted = defineRule({
+  code: "MTL632",
+  name: "toc-heading-unlisted",
+  severity: "error",
+  category: "heading",
+  phase: "target",
+  step: "headings",
+  check: (context): Diagnostic[] => reportToc(tocHeadingUnlisted, context),
+});
+
+/**
+ * An ENTRY of the selected block whose anchor no row has (spec 2.14 step 4: a dead anchor, also a
+ * heading renamed after the list was written, or an anchor of another slug mode): error `MTL633`
+ * per entry, anchored on its first line. `{text}` and `{anchor}` are as written; the entry pairs
+ * with nothing, so its heading may also be `MTL632`.
+ */
+const tocEntryDead = defineRule({
+  code: "MTL633",
+  name: "toc-entry-dead",
+  severity: "error",
+  category: "heading",
+  phase: "target",
+  step: "headings",
+  check: (context): Diagnostic[] => reportToc(tocEntryDead, context),
+});
+
+/**
+ * A paired ENTRY (same anchor, same position among the rows of that slug, spec 2.14 step 4) whose
+ * text differs from the entry text of its row (string equality, escapes as written): error
+ * `MTL634` per entry, anchored on its first line. `{heading}` is the raw content of the row heading.
+ */
+const tocEntryText = defineRule({
+  code: "MTL634",
+  name: "toc-entry-text",
+  severity: "error",
+  category: "heading",
+  phase: "target",
+  step: "headings",
+  check: (context): Diagnostic[] => reportToc(tocEntryText, context),
+});
+
+/**
+ * Paired ENTRIES in line order whose row index drops (spec 2.14 step 5, ORDER): one error `MTL635`
+ * per TOC for the first such pair, anchored on the first line of the later entry; `{prev}` is the
+ * earlier entry text and `{count}` the number of such pairs.
+ */
+const tocEntryOrder = defineRule({
+  code: "MTL635",
+  name: "toc-entry-order",
+  severity: "error",
+  category: "heading",
+  phase: "target",
+  step: "headings",
+  check: (context): Diagnostic[] => reportToc(tocEntryOrder, context),
+});
+
+/**
+ * A paired ENTRY whose reader `depth` differs from the expected depth of its row (spec 2.14 step 5,
+ * DEPTH: the nesting algorithm over the relative levels of the rows, never a heading level): error
+ * `MTL636` per entry, anchored on its first line, `{k}` the entry depth and `{d}` the expected one.
+ */
+const tocEntryDepth = defineRule({
+  code: "MTL636",
+  name: "toc-entry-depth",
+  severity: "error",
+  category: "heading",
+  phase: "target",
+  step: "headings",
+  check: (context): Diagnostic[] => reportToc(tocEntryDepth, context),
+});
+
+/**
+ * An ENTRY past the last row of its anchor (spec 2.14 step 4, REPEAT; the entries `a`, `a-1`, `a-1`
+ * of quirk Q-T2 are not repeats): error `MTL637` per entry, anchored on its first line. `{heading}`
+ * is the raw content of the heading of the last row of that anchor.
+ */
+const tocEntryDuplicate = defineRule({
+  code: "MTL637",
+  name: "toc-entry-duplicate",
+  severity: "error",
+  category: "heading",
+  phase: "target",
+  step: "headings",
+  check: (context): Diagnostic[] => reportToc(tocEntryDuplicate, context),
+});
+
 // Registry order is code order: findings on one template line keep it (spec 4.3, stable sort).
-// MTL613 has no template anchor and comes after MTL604, so it is emitted last in step 5 (2.11).
+// MTL613 has no template anchor and comes after MTL604, so it is emitted last in step 5 (2.11);
+// the TOC findings (MTL630 and up, 2.14) follow it, ordered by `setSequence`, not by registry order.
 export const rules: readonly AnyRule[] = [
   headingMissing,
   headingTemplateOnly,
@@ -829,5 +1034,13 @@ export const rules: readonly AnyRule[] = [
   headingExtra,
   headingOrderKeyMissing,
   headingUniqueNames,
+  tocEmpty,
+  tocEntryNotLink,
+  tocHeadingUnlisted,
+  tocEntryDead,
+  tocEntryText,
+  tocEntryOrder,
+  tocEntryDepth,
+  tocEntryDuplicate,
   // new:rule inserts above this line
 ];

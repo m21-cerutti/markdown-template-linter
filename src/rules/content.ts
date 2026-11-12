@@ -9,7 +9,7 @@
  * section (spec 4.4 DIR5).
  */
 import { defineRule, reportSection, type AnyRule, type TargetContext } from "../engine/rule.js";
-import { headingPattern, matchHeadings, type Diagnostic, type Section } from "../engine/model.js";
+import { matchHeadings, matchLabel, type Diagnostic, type Section } from "../engine/model.js";
 import { isUnicodeSpace, stripUnicodeSpace } from "../engine/values.js";
 
 /** A checked template section, its target match and the message label. */
@@ -29,28 +29,14 @@ interface CheckedSection {
  * entry per instance, anchored on it). A sibling taken as a mismatch (MTL606)
  * is no match and is never read. Skipped otherwise: a missing heading is reported once
  * by the heading rules, not here; a template-only heading is not a position.
- * The label is `Section '{text}'` in file scope and
- * `Section '{parent} > {text}'` in section scope ({parent}: the target parent match).
- * An exact-text heading's `{text}` is its template text (equal to the target text); a
- * pattern heading's `{text}` is the text of the checked target heading (the match or
- * instance), followed by ` (pattern "{pattern}")`, the pattern as written in its tag.
+ * The label is `matchLabel` (`src/engine/model.ts`).
  */
 function checkedSections(context: TargetContext): CheckedSection[] {
   return matchHeadings(context.template, context.target).flatMap((item) => {
     const { section, index, match } = item;
     if (!item.checked || match === null) return [];
-    const pattern = headingPattern(section) === null ? null : writtenPattern(section);
-    const text = pattern === null ? section.text : match.text;
-    const name = item.parentMatch === null ? text : `${item.parentMatch.text} > ${text}`;
-    const suffix = pattern === null ? "" : ` (pattern "${pattern}")`;
-    return [{ section, index, found: match, label: `Section '${name}'${suffix}` }];
+    return [{ section, index, found: match, label: matchLabel(item, match) }];
   });
-}
-
-/** `{pattern}` of spec 2.6: the effective pattern tag's text as written between the quotes. */
-function writtenPattern(section: Section): string {
-  const tag = section.tags.find((entry) => entry.kind === "pattern");
-  return tag?.kind === "pattern" ? tag.text : "";
 }
 
 /**

@@ -1000,7 +1000,7 @@ with `Errors:       1` in the summary, exit 1.
     (below).
 
   - The TOC tags (2.14, change C15; the tags parse and are reported since phase T2, the TOC
-    findings `MTL630` to `MTL637` are still planned) add three reasons: `[toc]`, `[toc:from:N]` or
+    findings `MTL630` to `MTL637` are registered since phases T4a to T4c) add three reasons: `[toc]`, `[toc:from:N]` or
     `[toc:depth:N]` on a `[presence:template-only]` heading (`the heading is
 [presence:template-only]`); a later copy of a form already written on the heading
     (`already set by {first}`); and the later tag of a `from`/`depth` pair whose `from` is
@@ -3515,9 +3515,9 @@ the settings of the extension. Every other rule is unchanged by the tag. The lis
 the reader of 2.13.
 
 Status: specified by phase T1 (docs only), implemented by T2 (grammar), T3 (engine), T4
-(rules and fixtures) and T5 (CLI). Until T4 lands the codes `MTL630` to `MTL637` are PLANNED:
-they have no row in 4.3 yet (each rule phase adds the rows of its codes) and are not
-registered. Facts about the extension come from `tmp/research_maio-toc.md` (git-ignored; the
+(rules and fixtures) and T5 (CLI). T4a registered `MTL630` to `MTL632`, T4b `MTL633` and
+`MTL634`, and T4c `MTL635` to `MTL637`: all eight findings are registered and have their rows
+in 4.3. Facts about the extension come from `tmp/research_maio-toc.md` (git-ignored; the
 source of 3.6.3 was read, not run). A point the research does not settle is marked KNOWN GAP
 with what is implemented, and the points are collected in "TOC known differences and gaps".
 
@@ -4387,10 +4387,10 @@ ADR 0013), with its row in the `heading` table of 4.3 and an implemented rule (n
 in `tests/consistency/pending-rules.json`); `MTL614` heading-repeat-miss and `MTL615`
 heading-subheadings-only-declared (ADR 0012); `MTL616` heading-extra (the only heading
 warning); `MTL617` heading-order-key-missing; `MTL618`-`629` free, kept for heading
-numbering; `MTL630`-`637` PLANNED, the TOC findings toc-empty, toc-entry-not-link,
+numbering; `MTL630`-`637` the TOC findings toc-empty, toc-entry-not-link,
 toc-heading-unlisted, toc-entry-dead, toc-entry-text, toc-entry-order, toc-entry-depth and
-toc-entry-duplicate (2.14, ADR 0017, C15; their rows join the `heading` table of 4.3 when
-phases T4a to T4c register the rules, so `check:rules` stays green until then); `MTL638`-`649`
+toc-entry-duplicate (2.14, ADR 0017, C15; all eight are registered with their rows in the
+`heading` table of 4.3, phases T4a to T4c); `MTL638`-`649`
 free, kept for the TOC; `MTL650`-`699` free.
 
 ### 4.3 Code table
@@ -4563,6 +4563,14 @@ All messages carry the prefix `Heading: `.
 | `MTL615` | heading-subheadings-only-declared | error    | `Section '{parent}': heading '{text}' at level H{n} is not declared at this position [content:subheadings:no-extra]`                                                                                                                                                                                                                                                                                                                                                                                      | new (ADR 0012)             |
 | `MTL616` | heading-extra                     | warning  | `{in}{count} extra heading(s) at level H{n} after the template headings: {pylist}`                                                                                                                                                                                                                                                                                                                                                                                                                        | new (AS17)                 |
 | `MTL617` | heading-order-key-missing         | error    | `{in}{count} heading(s) have no {kind} to order by {tag}, use a [pattern:...] with {placeholder}: {pylist}` (2.10 "Order")                                                                                                                                                                                                                                                                                                                                                                                | new (AS17, first revision) |
+| `MTL630` | toc-empty                         | error    | `{label}: [toc] no table of contents entries found` (2.14; anchor: the line of M)                                                                                                                                                                                                                                                                                                                                                                                                                         | new (ADR 0017)             |
+| `MTL631` | toc-entry-not-link                | error    | `{label}: [toc] list item is not a link to a heading` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                                          | new (ADR 0017)             |
+| `MTL632` | toc-heading-unlisted              | error    | `{label}: [toc] {count} heading(s) not listed: {pylist}` (2.14; anchor: the line of M)                                                                                                                                                                                                                                                                                                                                                                                                                    | new (ADR 0017)             |
+| `MTL633` | toc-entry-dead                    | error    | `{label}: [toc] entry '{text}' links to '#{anchor}', no listed heading has this anchor` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                        | new (ADR 0017)             |
+| `MTL634` | toc-entry-text                    | error    | `{label}: [toc] entry '{text}' differs from heading '{heading}'` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                               | new (ADR 0017)             |
+| `MTL635` | toc-entry-order                   | error    | `{label}: [toc] entry '{text}' is not in document order after '{prev}', {count} pair(s)` (2.14; anchor: the first line of the later entry)                                                                                                                                                                                                                                                                                                                                                                | new (ADR 0017)             |
+| `MTL636` | toc-entry-depth                   | error    | `{label}: [toc] entry '{text}' is nested at depth {k}, heading is at depth {d}` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                | new (ADR 0017)             |
+| `MTL637` | toc-entry-duplicate               | error    | `{label}: [toc] heading '{heading}' is listed twice` (2.14; anchor: the first line of the repeated item)                                                                                                                                                                                                                                                                                                                                                                                                  | new (ADR 0017)             |
 
 Since change C10 (2.6) and the positional match (2.10, ADR 0012): the baseline messages of
 `MTL601`, `MTL603` and `MTL604` are unchanged (except the "found later" hint that `MTL601`
@@ -4633,8 +4641,8 @@ section-scope findings:
   written, `{line}` the target line of the earliest heading with the same folded text over
   the scopes that contain it. Anchor: the duplicate's line. Suppressible (DIR6). It has no
   template heading to sort by.
-- `MTL630` to `MTL637` (PLANNED, change C15; no table row until phases T4a to T4c register the
-  rules, 4.2): the TOC findings toc-empty, toc-entry-not-link, toc-heading-unlisted,
+- `MTL630` to `MTL637` (change C15; all eight have their rows above since phases T4a to T4c,
+  4.2): the TOC findings toc-empty, toc-entry-not-link, toc-heading-unlisted,
   toc-entry-dead, toc-entry-text, toc-entry-order, toc-entry-depth and toc-entry-duplicate of a
   target whose template has an effective `[toc]`. All errors, all suppressible (DIR6), each
   anchored on a target line (DIR5), emitted after `MTL613`. The messages, anchors, `{label}`,
@@ -6500,8 +6508,8 @@ Optional frontmatter (2.12, ADR 0015, change C14, decisions of 2026-11-11). It a
   fixtures `schema-pass-frontmatter-optional` and `schema-fail-frontmatter-tag-conflict`.
 
 TOC (2.14, ADR 0017, change C15, planned, decisions of 2026-11-11). It adds the codes `MTL630`
-to `MTL637` (the 4.3 table then holds 93 codes, pinned by `tests/consistency/rules.test.ts`, 85
-today) and reuses `MTL012`, `MTL013` and `MTL015`. Phases: T2 grammar, T2b its tests, T3
+to `MTL637` (the 4.3 table then holds 93 codes, pinned by `tests/consistency/rules.test.ts`; the pin was 90
+after T4b and is 93 since T4c) and reuses `MTL012`, `MTL013` and `MTL015`. Phases: T2 grammar, T2b its tests, T3
 engine, T3b its tests, T4a to T4c the rules, T4f the fixtures, T5 the CLI and the docs.
 
 - Grammar and tags (T2). Lexer keywords `TOC`, `DEPTH`, `FROM` in `TAG_STRICT`; parser

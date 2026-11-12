@@ -370,7 +370,7 @@ Run codes (`MTL9xx`) are not rules; they report problems of the run itself.
 | `format` | `MTL301`–`MTL309` | 9 | error |
 | `bounds` | `MTL401`–`MTL407` | 7 | error |
 | `type` | `MTL501`–`MTL517` | 17 | error, warning |
-| `heading` | `MTL601`–`MTL617` | 16 | error, warning |
+| `heading` | `MTL601`–`MTL637` | 24 | error, warning |
 | `content` | `MTL701`–`MTL705` | 5 | error |
 | `io` | `MTL801`–`MTL805` | 5 | warning |
 | `run` | `MTL901`–`MTL923` | 17 | error, warning |
@@ -458,6 +458,14 @@ Run codes (`MTL9xx`) are not rules; they report problems of the run itself.
 | `MTL615` | heading-subheadings-only-declared | error | heading | implemented | `Section '{parent}': heading '{text}' at level H{n} is not declared at this position [content:subheadings:no-extra]` | Remove the heading, or declare it in the template. |
 | `MTL616` | heading-extra | warning | heading | implemented | `{in}{count} extra heading(s) at level H{n} after the template headings: {pylist}` | Remove the extra headings, or add them to the template. |
 | `MTL617` | heading-order-key-missing | error | heading | implemented | `{in}{count} heading(s) have no {kind} to order by {tag}, use a [pattern:...] with {placeholder}: {pylist}` | Add the number, date or semver the order tag reads to each heading. |
+| `MTL630` | toc-empty | error | heading | implemented | `{label}: [toc] no table of contents entries found` | Write the list of links to the headings right after the heading. |
+| `MTL631` | toc-entry-not-link | error | heading | implemented | `{label}: [toc] list item is not a link to a heading` | Make the item one link `[text](#anchor)`, or remove it. |
+| `MTL632` | toc-heading-unlisted | error | heading | implemented | `{label}: [toc] {count} heading(s) not listed: {pylist}` | Add an entry for each listed heading, or omit the heading with `<!-- omit in toc -->`. |
+| `MTL633` | toc-entry-dead | error | heading | implemented | `{label}: [toc] entry '{text}' links to '#{anchor}', no listed heading has this anchor` | Point the entry at the anchor of a listed heading, or remove the entry. |
+| `MTL634` | toc-entry-text | error | heading | implemented | `{label}: [toc] entry '{text}' differs from heading '{heading}'` | Write the entry text as the heading text read as Markdown, with its special characters escaped. |
+| `MTL635` | toc-entry-order | error | heading | implemented | `{label}: [toc] entry '{text}' is not in document order after '{prev}', {count} pair(s)` | Reorder the entries to the document order of the headings. |
+| `MTL636` | toc-entry-depth | error | heading | implemented | `{label}: [toc] entry '{text}' is nested at depth {k}, heading is at depth {d}` | Indent the entry to the depth of its heading, relative to the shallowest listed level. |
+| `MTL637` | toc-entry-duplicate | error | heading | implemented | `{label}: [toc] heading '{heading}' is listed twice` | Remove the repeated entry: list each heading once. |
 | `MTL701` | content-non-empty | error | content | implemented | `{label}: [content:non-empty] section body is empty` | Write content under the heading. |
 | `MTL702` | content-table | error | content | implemented | `{label}: [content:table] no markdown table row found` | Add a Markdown table row. |
 | `MTL703` | content-list | error | content | implemented | `{label}: [content:list] no markdown list item found` | Add a list item. |

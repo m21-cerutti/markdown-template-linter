@@ -15,6 +15,7 @@
 import type { SourcePosition } from "../tags/ast.js";
 import type { Diagnostic, DocumentModel, Field, ParseFailure, RuleCode, Severity, YamlValue } from "./model.js";
 import ranges from "./ranges.json" with { type: "json" };
+import { TOC_DEFAULTS, type TocSettings } from "./toc.js";
 
 /** The nine rule categories, one file each in src/rules/ (spec 9). */
 export const CATEGORIES = ["syntax", "filename", "presence", "format", "bounds", "type", "heading", "content", "io"] as const;
@@ -70,6 +71,8 @@ export interface RuleEnv {
   /** Root of the pair that matched the target; relative paths resolve here (D11). */
   readonly pairRoot: string;
   readonly io: RuleIo;
+  /** The resolved `toc:` config block (spec 2.14 "TOC settings"), read by the TOC findings. */
+  readonly toc: TocSettings;
 }
 
 /**
@@ -91,6 +94,7 @@ export function createEnv(overrides: Partial<RuleEnv> = {}): RuleEnv {
     approvedPaths: [],
     pairRoot: ".",
     io: createMemoryIo(),
+    toc: TOC_DEFAULTS,
     ...overrides,
   };
 }
@@ -264,16 +268,21 @@ export function recordedSectionIndex(diagnostic: Diagnostic): number | null {
 
 /**
  * Emission order of the `directives` step (spec 4.1 step 7): one sequence over
- * the six directive rules (directive source order, item order, MTL024 last).
+ * the six directive rules (directive source order, item order, MTL024 last), and of the TOC
+ * findings of the `headings` step (spec 2.14: one sequence over their codes, 1 and up).
  * A side table like `ITEM_INDEX`, read once by the pipeline after the step ran.
  */
 const SEQUENCE = new WeakMap<Diagnostic, number>();
 
-/** A diagnostic at `position` with the sort key `sequence`, see `bySequence` in the pipeline. */
-export function reportSequenced(rule: Pick<AnyRule, "code" | "severity">, message: string, position: SourcePosition | null, sequence: number): Diagnostic {
-  const diagnostic = report(rule, message, position);
+/** Record the sort key `sequence` of `diagnostic` (see `sequenceOf`); returns it. */
+export function setSequence(diagnostic: Diagnostic, sequence: number): Diagnostic {
   SEQUENCE.set(diagnostic, sequence);
   return diagnostic;
+}
+
+/** A diagnostic at `position` with the sort key `sequence`, see `bySequence` in the pipeline. */
+export function reportSequenced(rule: Pick<AnyRule, "code" | "severity">, message: string, position: SourcePosition | null, sequence: number): Diagnostic {
+  return setSequence(report(rule, message, position), sequence);
 }
 
 /** Sequence set by `reportSequenced`; 0 for any other diagnostic (sort key only). */

@@ -283,6 +283,7 @@ export async function runLint(loaded: ConfigResult, options: RunOptions): Promis
       approvedPaths: config.approvedPaths,
       pairRoot: rootDir,
       io: options.io,
+      toc: config.toc,
     };
     // Template errors fail the template, not its pair: the targets are still linted (7.5).
     let template: TemplateReport = { path: templateShown, status: "ok" };

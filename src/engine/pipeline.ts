@@ -102,7 +102,8 @@ function byStep<R extends FieldRule | TargetRule>(rules: readonly R[], steps: re
  * MTL611 on its parent; MTL612 and MTL615 on the tagged heading; MTL616 on the
  * last position of its run) in template heading order,
  * then the findings that concern no single heading (MTL604 and
- * MTL613, which carry no template anchor). A heading rule anchors its finding
+ * MTL613, which carry no template anchor), then the TOC findings (MTL630 to MTL637, ordered by
+ * their sequence, spec 2.14). A heading rule anchors its finding
  * on the template heading line (`position`).
  * The sort is stable, so one heading keeps registry order. The anchor is only a
  * sort key (a line of the template, not of the target): it is cleared, and the
@@ -114,7 +115,9 @@ function byStep<R extends FieldRule | TargetRule>(rules: readonly R[], steps: re
  */
 function byTemplateHeading(diagnostics: readonly Diagnostic[], template: DocumentModel): Diagnostic[] {
   const anchored = diagnostics.filter((diagnostic) => diagnostic.position !== null);
-  const loose = diagnostics.filter((diagnostic) => diagnostic.position === null);
+  // The unanchored findings keep registry order, except the TOC findings (MTL630 to MTL637,
+  // spec 2.14): one sequence over their codes, after MTL604 and MTL613 (sequence 0, stable).
+  const loose = diagnostics.filter((diagnostic) => diagnostic.position === null).sort((a, b) => sequenceOf(a) - sequenceOf(b));
   const line = (diagnostic: Diagnostic) => diagnostic.position?.line ?? 0;
   const sorted = [...anchored].sort((a, b) => line(a) - line(b));
   const named = sorted.map((diagnostic): Diagnostic => {
