@@ -161,7 +161,9 @@ export interface TocRow {
 export function buildTocRows(headings: readonly TocHeading[], range: TocRange, settings: TocSettings): TocRow[] {
   const listed = headings.filter((heading) => !heading.omitted && heading.level >= range.start && heading.level <= range.end);
   if (listed.length === 0) return [];
-  const startDepth = Math.max(range.start, Math.min(...listed.map((heading) => heading.level)));
+  let smallest = Number.POSITIVE_INFINITY;
+  for (const heading of listed) if (heading.level < smallest) smallest = heading.level;
+  const startDepth = Math.max(range.start, smallest);
   const unit = " ".repeat(settings.indentSize);
   const order: number[] = Array.from({ length: range.end - startDepth + 1 }, () => 0);
   const rows = listed.map((heading) => {

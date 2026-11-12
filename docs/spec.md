@@ -1,6 +1,6 @@
 ---
 title: md-template-lint specification
-last_updated: 2026-11-11
+last_updated: 2026-11-12
 ---
 
 # md-template-lint Specifications
@@ -62,7 +62,7 @@ Conventions in this file:
     - [TOC grammar at spec level and engine contract](#toc-grammar-at-spec-level-and-engine-contract)
     - [TOC known differences and gaps](#toc-known-differences-and-gaps)
     - [TOC worked examples](#toc-worked-examples)
-    - [TOC fixtures and tests for later phases](#toc-fixtures-and-tests-for-later-phases)
+    - [TOC fixtures and tests](#toc-fixtures-and-tests)
     - [TOC why this design](#toc-why-this-design)
 - [3. Types](#3-types)
   - [3.1 The 17 types](#31-the-17-types)
@@ -3800,7 +3800,8 @@ extension's fall-back to `github` does not exist here):
   whitespace to `-`; remove the ASCII and CJK punctuation list of `slugify.ts` of 3.6.3; strip
   leading and trailing `-`; `encodeURI`. KNOWN GAP: the research did not copy the punctuation
   list; T3 implemented it from the recalled extension source (no web access), unverified, and
-  says so in a code comment. It stays open: see the KNOWN GAPS list.
+  says so in a code comment. It stays open: see the KNOWN GAPS list. EXPERIMENTAL, as is the
+  `gitlab` suffix pattern above: `--fix-toc` writes these anchors (2.14 "TOC generator").
 - `azureDevops`: the RAW CONTENT; trim; lower-case; each `\p{Zs}` to `-`; if the slug starts
   with a digit, every UTF-8 byte is percent-encoded in upper-case hex, else `encodeURIComponent`.
 - `bitbucket-cloud`: `markdown-header-` followed by the `github` slug with each run of `-`
@@ -3919,14 +3920,20 @@ file of the run (a full run or a file list, as the lint), whose template has an 
    `endLine`; every other byte stays: BOM, the line endings of the other lines, the final newline
    or its absence. With several TOCs, apply the replacements from the last to the first, on
    the text that was read.
-6. Write the file only if some TOC changed, then lint the new text as the file now is.
+6. Write the file only if some TOC changed, then lint the new text as the file now is. The write
+   is ATOMIC: the text goes to a temp file in the directory of the real target (a symlink is
+   resolved first, so the link is kept) and is renamed over it, the temp file is removed on any
+   failure (`MTL914`), a read-only target is refused as before, and the permission bits are kept
+   (a hard link is not: the path becomes a new file). The replacement is a new file, so owner and
+   ACL are not kept (permission bits are). A writable file inside a read-only directory is refused
+   with `MTL914` (the temp file cannot be created), where an in-place write would have succeeded.
 
 Behaviour: the exit code is that of the lint step; a file that is fixed and now passes gives 0.
 The flag changes files in place, so it is meant for a developer and for lint-staged:
 `"*.md": "md-template-lint --fix-toc --quiet"` rewrites the staged files, and lint-staged adds
 the changes to the commit (a behaviour of lint-staged, not of this tool). `--fix-toc` with
 `--verify` is `MTL923` (`--fix-toc cannot be used with --verify`); no target is read then. A
-write failure is a run error (code allocated by T5, suggested `MTL914`, exit 2, ADR 0017); the
+write failure is a run error (`MTL914`, allocated by T5, exit 2, ADR 0017); the
 other files are still processed (D14). Output: the text format prints, under the file line and
 before its diagnostics, one row `fixed [toc] lines {start}-{end}` per rewritten TOC (the line
 range of the new list in the written file, 1-based); `--quiet` does not print it; the JSON
@@ -3941,6 +3948,41 @@ report any TOC finding that applies, `MTL630` to `MTL637`: for example `MTL630` 
 `MTL631` for a NOT-LINK item together with `MTL632` for the heading that item leaves unlisted
 (example 1, seventh variant), `MTL633` per dead entry. A second `--fix-toc` writes nothing. Conversely a list that the extension wrote with the settings of the block is a
 fixed point of `--fix-toc`.
+
+Known limits of the generator (documented on purpose, none is validated or refused):
+
+- BLOCK EXTENT. A blank line followed by another item of the SAME list marker continues the block
+  (2.13). A user list right after the TOC with the same marker is therefore part of the TOC block:
+  the generator replaces it, and the check pairs its link items by anchor (the generator overwrites
+  those anchors) while a non-link item gives `MTL631` and makes `--fix-toc` refuse the block. Use
+  another marker for that list, or put a line of text between the two lists.
+- CANONICAL, NOT MINIMAL. The check is lenient (marker, indentation unit, ordinals, 2.14 "TOC
+  check"), the generator is canonical: a list that the extension wrote under other settings passes
+  the check and is rewritten by `--fix-toc` to the `toc:` block (one-time churn; set `toc:` to the
+  settings of the project to avoid it). A loose list becomes tight, and the replaced range
+  (`startLine` to `endLine`) includes the blank lines inside the block.
+- ENTRY SOURCE. A heading inside a multi-line HTML comment is a heading of the builder and is
+  written into the list. A heading with a trailing HTML comment or directive gets an entry text with
+  a trailing space and a slug ending in `-` (the inline HTML contributes nothing, so the space before
+  it stays).
+- `indentSize` below the content offset of the list (an ordered list: at least 3, a bullet list: at
+  least 2) renders the nested rows un-nested for a Markdown reader although the check passes (it
+  compares the reader `depth`, 2.13). Validation (6.6) accepts 1 to 8; no cross check is added.
+- QUIRKS COPIED. The quirks Q-T1 (the leading rows deeper than the shallowest listed level, before its first row, are dropped) and
+  Q-T2 (the duplicate-slug collision `a`, `a-1`, `a-1`) are copied from the extension on purpose, so
+  the extension and `--fix-toc` write the same file. The generator can therefore write a link that
+  does not resolve in the rendered page.
+- EXPERIMENTAL SLUGS. The punctuation set of the `vscode` mode and the suffix pattern of the `gitlab`
+  mode (2.14 "TOC list builder") were written from the recalled extension source and are not
+  verified against 3.6.3. `--fix-toc` writes these anchors: treat them as experimental, and check
+  the links of a TOC written in these modes.
+
+Interplay with heading numbering (planned, Epic E3). Nothing here is contract until the E3 spec
+phase N1 writes it. Planned: the TOC entry text and the slug use the RAW heading content, including
+any number prefix; the stored text of a heading (`{heading}` of a finding) is the raw one. OPEN
+points, decided by N1 and not by this section: the numbering of a heading that the TOC omits, and
+the order of the fixers (numbering before TOC, one write per file, one generic member in the fixed
+report).
 
 #### TOC output (`--verify`, JSON) and code allocation
 
@@ -4251,10 +4293,10 @@ links to '#summary', no listed heading has this anchor` and the same `MTL632`. T
 - `--fix-toc` rewrites the list of each variant to its rows, from the same builder and the same
   omitted-by-tag lines as the check, so a second run writes nothing.
 
-#### TOC fixtures and tests for later phases
+#### TOC fixtures and tests
 
-The contract for T2b, T3b and T4f (the agent that writes a test is not the one that wrote the
-code). Pair fixtures use the default settings; a case that needs other settings is a unit test
+The contract of the TOC tests, written in phases T2b, T3b, T4f, U2b and T5b (the agent that
+writes a test is not the one that wrote the code). Pair fixtures use the default settings; a case that needs other settings is a unit test
 or a CLI fixture with its own config. Names are `pass-<what is true>` and `fail-<what goes
 wrong>`; every code has at least one of each.
 
@@ -4539,7 +4581,7 @@ List text in messages (Q02): messages print a list in bracket form with quoted i
    (`MTL616`), all on the positional match of 2.10 (ADR 0012), then the unique heading
    names (`MTL613`, 2.11; last of the heading findings but the TOC findings below, in target line order), message prefix
    `Heading: `, then the TOC findings of a target whose template has an effective `[toc]`
-   (`MTL630` to `MTL637`, 2.14, planned; after `MTL613`).
+   (`MTL630` to `MTL637`, 2.14; after `MTL613`).
 6. Section content (`MTL701` to `MTL705`).
 7. Directive diagnostics of the target (`MTL020` to `MTL025`, warnings, 4.4), in directive
    source order, `MTL024` last (DIR8).
@@ -4911,6 +4953,7 @@ and 7.
 | `MTL911` | template-not-a-file  | `template path is not a regular file (for example a directory): {path} (pair '{name}')`                        | new (see "Template file checks" below) |
 | `MTL912` | target-not-found     | `target not found: {path}`                                                                                     | baseline                               |
 | `MTL913` | empty-target-set     | `no files matched pair '{name}' in root '{root}'` (changed, C03; severity warning or error from `onEmpty`)     | baseline                               |
+| `MTL914` | fix-write-failed     | `cannot write fixed TOC: {path} ({detail})` (`--fix-toc`, 2.14; the file is linted as it is on disk)           | new                                    |
 | `MTL920` | unknown-option       | `unknown option: {flag}`                                                                                       | baseline                               |
 | `MTL921` | option-missing-arg   | `{flag} requires an argument`                                                                                  | baseline                               |
 | `MTL922` | option-bad-value     | `invalid value '{value}' for {flag} (expected {expected})`                                                     | new                                    |
@@ -5091,8 +5134,8 @@ the text output (change C09).
 | `MTL612`                                                                                          | the line of the unlisted target heading that is reported (2.6; change C10)                                                                                                                                     |
 | `MTL613`                                                                                          | the line of the later duplicate target heading that is reported (2.11)                                                                                                                                         |
 | `MTL615`                                                                                          | the line of the undeclared direct child that is reported (2.6; ADR 0012)                                                                                                                                       |
-| `MTL630`, `MTL632`                                                                                | the line of the target heading matched by the TOC heading (2.14; planned, change C15)                                                                                                                          |
-| `MTL631`, `MTL633`-`MTL637`                                                                       | the first line of the list item reported (`MTL635`: the later entry; 2.14; planned, change C15)                                                                                                                |
+| `MTL630`, `MTL632`                                                                                | the line of the target heading matched by the TOC heading (2.14; change C15)                                                                                                                                   |
+| `MTL631`, `MTL633`-`MTL637`                                                                       | the first line of the list item reported (`MTL635`: the later entry; 2.14; change C15)                                                                                                                         |
 | `MTL701`-`MTL705`                                                                                 | the line of the target heading whose section was checked (the positional match or instance, 2.6, 2.10)                                                                                                         |
 
 A key line is the line of the key itself (for a duplicate key, the last occurrence, Q06),
@@ -5130,7 +5173,7 @@ heading line when it has an anchor, `MTL605` and an anchorless `MTL607` (no inst
 by `disable-file`. `MTL613` (2.11) is suppressible per later duplicate heading line
 (`disable-line`, `disable-next-line`, a range over it, or `disable-file MTL613`); `MTL014`,
 `MTL017`, `MTL018`, `MTL019`, `MTL030` and `MTL031` (C14) are not suppressible. The TOC codes
-`MTL630` to `MTL637` (2.14, change C15, planned) are in `MTL101` to `MTL899`, so they are
+`MTL630` to `MTL637` (2.14, change C15) are in `MTL101` to `MTL899`, so they are
 suppressible, and all eight have an anchor: `MTL630` and `MTL632` on the line of the TOC
 heading, the other six per list item (a directive comment inside the list closes it, so an
 item is suppressed by a range around the list or by `disable-file`, 2.14); `MTL012`, `MTL013`
@@ -5510,7 +5553,7 @@ pairs: # required, at least one
 | `aliases`              | map name to path          | no       | empty             | Names as above. The name is written WITHOUT `@` (changed: a leading `@` used to be stripped, now it is rejected with `MTL905`). Value is a non-empty string, else `MTL904`.                                |
 | `approvedPaths`        | list of path              | no       | empty             | Non-empty strings. An absolute value in a document is probed only inside one of these folders.                                                                                                             |
 | `allowPrivateNetworks` | boolean                   | no       | `false`           | When `true`, URL probes of `[io:exists]` may reach RFC 1918, 100.64.0.0/10 and fc00::/7 addresses. Loopback, link-local, cloud metadata and IPv4-mapped IPv6 stay blocked (AS8). Other types are `MTL904`. |
-| `toc`                  | map                       | no       | defaults below    | Settings of the `[toc]` tag and of `--fix-toc` (2.14, planned, ADR 0017); global, not per pair. Not a map: `MTL904`; unknown key under it: `MTL903`. `.vscode/settings.json` is never read.                |
+| `toc`                  | map                       | no       | defaults below    | Settings of the `[toc]` tag and of `--fix-toc` (2.14, ADR 0017); global, not per pair. Not a map: `MTL904`; unknown key under it: `MTL903`. `.vscode/settings.json` is never read.                         |
 | `toc.levels`           | string `A..B`             | no       | `2..4`            | `A` and `B` from 1 to 6, `A` at most `B`, else `MTL904`. `[toc:from:N]` and `[toc:depth:N]` replace the start and the end of it for one TOC.                                                               |
 | `toc.slugifyMode`      | enum                      | no       | `github`          | `github`, `azureDevops`, `bitbucket-cloud`, `gitea`, `gitlab` or `vscode`, else `MTL904` (`zola` is not supported).                                                                                        |
 | `toc.marker`           | `-`, `*` or `+`           | no       | `-`               | Bullet of an unordered list. Quote `"*"` in YAML. Else `MTL904`.                                                                                                                                           |
@@ -5634,7 +5677,7 @@ md-template-lint --verify [options] [templates...]
 | `--format <name>` | `text` (default, same as `pretty`), `plain` or `json` (8.2). Other value: `MTL922`.                                                                                              |
 | `--quiet`         | Text only: print only failing files, broken templates, templates with template errors and run errors. No headers, no OK lines, no warnings, no summary. JSON is always complete. |
 | `--verify`        | Template-syntax check only. No target is read (7.3).                                                                                                                             |
-| `--fix-toc`       | Before linting, rewrite the list of each `[toc]` section of every target, then lint (2.14, planned, ADR 0017). Not with `--verify`: `MTL923`. No value.                          |
+| `--fix-toc`       | Before linting, rewrite the list of each `[toc]` section of every target, then lint (2.14, ADR 0017). Not with `--verify`: `MTL923`. No value.                                   |
 | `--version`       | Print the package version and exit 0.                                                                                                                                            |
 | `--help`, `-h`    | Print usage and exit 0.                                                                                                                                                          |
 
@@ -5748,7 +5791,7 @@ the first listed tail heading and for `MTL615` the text of the undeclared child 
 for `MTL616` the text of the first listed tail heading, for `MTL617` the text of the first
 listed instance without order key, for `MTL613` the text of the later duplicate heading
 (2.11), for `MTL630` to `MTL637` the stored text of the target heading matched by the TOC
-heading (2.14, planned); for `MTL601` it stays the text of the missing template heading, with or without the
+heading (2.14); for `MTL601` it stays the text of the missing template heading, with or without the
 hint. The template diagnostics `MTL010` to `MTL019`, `MTL030` and `MTL031` carry no `heading` member.
 A `field` member is NOT emitted (change C07). `message` is the message text of 4.3 without
 the code. Comparisons with the output of the earlier linter (ADR 0014) use
@@ -5860,7 +5903,7 @@ Rules:
 - Per file: `✓ <path>` or `✗ <path>`, then one indented line per diagnostic, each followed by its excerpt rows when it has any (EX1): `error` lines
   first, then `warn` lines, each list in emission order (4.1). A passing file shows its
   warnings.
-- With `--fix-toc` (2.14, change C15, planned): under the file line and before its diagnostics,
+- With `--fix-toc` (2.14, change C15): under the file line and before its diagnostics,
   one row `fixed [toc] lines {start}-{end}` per rewritten TOC (the 1-based line range of the new
   list in the written file). A file with no rewritten TOC prints none; `--quiet` never prints it.
 - Broken template: one `TEMPLATE ERROR: <template> - <message>` line under its
@@ -6059,7 +6102,7 @@ Unknown tags found (typo or unimplemented feature):
   content rules, then `content:subheadings:no-extra`, then `unique-headings-names`
   (2.11; once, however often the tag is written), then the TOC tokens last: `toc`,
   `toc:from:N`, `toc:depth:N`, `toc:omit`, the first tag of each form, canonical lower case (2.14,
-  planned, change C15; an ignored copy and a malformed tag print as written). The `MTL012`, `MTL013`
+  change C15; an ignored copy and a malformed tag print as written). The `MTL012`, `MTL013`
   and `MTL015` items of `[toc]` use the sections above.
 - A broken template prints `TEMPLATE ERROR: <template> - <message>` instead of its table.
 - Source excerpt (change C09, AS14). Every item of the tag sections above is followed by
@@ -6195,7 +6238,7 @@ sample.
   `tests/unit/reporters/json.test.ts` and the `summary` object of every
   `tests/fixtures/runner/*/expected.json`.
 - `--quiet` does not shrink JSON.
-- TOC (2.14, planned, change C15): the verify heading `rules` array carries the tokens `toc`,
+- TOC (2.14, change C15): the verify heading `rules` array carries the tokens `toc`,
   `toc:from:N`, `toc:depth:N` and `toc:omit` (8.3); the tag has no template-wide form, so no template member
   is added. A lint file object gains the optional member `tocFixed`, right after `warnings`,
   an array of `{ "startLine": n, "endLine": n }` (the line range of each list that `--fix-toc`
@@ -6712,7 +6755,7 @@ Optional frontmatter (2.12, ADR 0015, change C14, decisions of 2026-11-11). It a
   `tests/fixtures/optional-frontmatter/` with `tests/unit/engine/optional-frontmatter.test.ts`, the CLI
   fixtures `schema-pass-frontmatter-optional` and `schema-fail-frontmatter-tag-conflict`.
 
-TOC (2.14, ADR 0017, change C15, planned, decisions of 2026-11-11). It adds the codes `MTL630`
+TOC (2.14, ADR 0017, change C15, decisions of 2026-11-11). It adds the codes `MTL630`
 to `MTL637` (the 4.3 table then holds 93 codes, pinned by `tests/consistency/rules.test.ts`; the pin was 90
 after T4b and is 93 since T4c) and reuses `MTL012`, `MTL013` and `MTL015`. Phases: T2 grammar, T2b its tests, T3
 engine, T3b its tests, T4a to T4c the rules, T4f the fixtures, T5 the CLI and the docs.
@@ -6740,7 +6783,7 @@ engine, T3b its tests, T4a to T4c the rules, T4f the fixtures, T5 the CLI and th
   the `--verify` tokens in `src/runner/schema.ts` and `src/cli/verify-report.ts`, README,
   `docs/configuration.md`, `docs/cli.md`, `docs/migration.md` (a template that already writes
   `[toc]` activates the rule), `docs/architecture.md`.
-- Tests: the fixture and test list of 2.14 "TOC fixtures and tests for later phases".
+- Tests: the fixture and test list of 2.14 "TOC fixtures and tests".
 
 Coverage check (read by `pnpm run check:rules`): every code of 4.3 appears in exactly one
 category row, except the `MTL9xx` run diagnostics, which belong to the engine and have no
@@ -7334,8 +7377,8 @@ Behaviour that differs from before and is not one of the numbered defects.
   `MTL001`. The warning `MTL031` frontmatter-tag-conflict reports a copy of the tag that has
   no effect. Compatibility: a template without the tag gives the same findings on every
   target. Not breaking, minor release.
-- C15: TOC tag (2.14, 2.7, 4.1, 4.2, 6.3, 7.1, 8.2, 8.3, 8.5, ADR 0017). PLANNED (specified by
-  phase T1; the code lands in phases T2 to T5). Before, nothing checked a table of contents.
+- C15: TOC tag (2.14, 2.7, 4.1, 4.2, 6.3, 7.1, 8.2, 8.3, 8.5, ADR 0017). IMPLEMENTED (specified
+  by phase T1; code in phases T2 to T5, U2). Before, nothing checked a table of contents.
   md-template-lint adds the opt-in heading tag `[toc]` (with `[toc:depth:N]` and
   `[toc:from:N]`): the first list after the matched heading is checked against the headings of
   the file, in the format of Markdown All in One 3.6.3, with the errors `MTL630` to `MTL637`;

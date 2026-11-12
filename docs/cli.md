@@ -1,6 +1,6 @@
 ---
 title: Command line
-last_updated: 2026-11-11
+last_updated: 2026-11-12
 ---
 
 # Command line
@@ -23,6 +23,7 @@ writes `mdtl`. Until the package is published, run it from a built clone: `node 
 - [Exit codes](#exit-codes)
 - [Full run and file arguments](#full-run-and-file-arguments)
 - [`--verify`](#--verify)
+- [`--fix-toc`](#--fix-toc)
 - [Output](#output)
 - [Paths and backslashes](#paths-and-backslashes)
 - [Disable directives](#disable-directives)
@@ -39,14 +40,15 @@ only checks the syntax of templates.
 
 ## Flags
 
-| Flag              | Meaning                                                                                                                 |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `--config <path>` | Config file (also `--config=<path>`). Default: `md-template-lint.yml`, searched in the working directory, then upward.  |
-| `--format <name>` | `text` (default), `plain` or `json` (also `--format=<name>`). Any other value is `MTL922`.                              |
-| `--quiet`         | Text formats only: print only failing files, broken templates, template errors and run errors. JSON is always complete. |
-| `--verify`        | Check the template syntax only. No target is read, and the network is not used.                                         |
-| `--version`       | Print the package version and exit 0.                                                                                   |
-| `--help`, `-h`    | Print the usage and exit 0.                                                                                             |
+| Flag              | Meaning                                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `--config <path>` | Config file (also `--config=<path>`). Default: `md-template-lint.yml`, searched in the working directory, then upward.   |
+| `--format <name>` | `text` (default), `plain` or `json` (also `--format=<name>`). Any other value is `MTL922`.                               |
+| `--quiet`         | Text formats only: print only failing files, broken templates, template errors and run errors. JSON is always complete.  |
+| `--verify`        | Check the template syntax only. No target is read, and the network is not used.                                          |
+| `--fix-toc`       | Rewrite the list of each `[toc]` section of the targets, then lint (see [`--fix-toc`](#--fix-toc)). Not with `--verify`. |
+| `--version`       | Print the package version and exit 0.                                                                                    |
+| `--help`, `-h`    | Print the usage and exit 0.                                                                                              |
 
 - `files...` are the targets to lint (see [Full run and file arguments](#full-run-and-file-arguments)). With `--verify` they are
   the templates to check.
@@ -111,6 +113,51 @@ and the template errors). No target is read.
 ```bash
 mdtl --verify
 mdtl --verify templates/generic/adr.template.md
+```
+
+The heading rules of `--verify` (text and JSON `rules`) end with the TOC tokens `toc`, `toc:from:N`,
+`toc:depth:N` and `toc:omit`, the first tag of each form. `schemaVersion` stays `1`.
+
+## `--fix-toc`
+
+`--fix-toc` rewrites the table of contents of each target whose template has a `[toc]` heading
+(spec [2.14](spec.md#214-toc-toc)), then lints the files as they now are. Only the lines of the first
+list after the matched heading change; the line endings, a BOM and the final newline stay. A second run
+writes nothing. The list is the one the `toc:` block of the config describes (see
+[configuration.md](configuration.md)), and headings omitted by `[toc:omit]` or by `<!-- omit in toc -->`
+alone on the line above them are left out.
+
+- A section with no list, a list with an item that is not a link, or nothing to list is not rewritten:
+  the lint reports it (`MTL630`, `MTL631`). The tool never inserts a list.
+- The exit code is the one of the lint: a file that is fixed and now passes gives `0`. A file that cannot
+  be written is the run error `MTL914` (exit 2); the other files still run.
+- The write is atomic: a temp file in the same directory is renamed over the target, so an interrupted
+  run never leaves a half-written file. A symlink is resolved first (the link is kept) and the permission
+  bits stay; a hard link is not kept. The replacement is a new file, so owner and ACL are not kept
+  (permission bits are). A writable file inside a read-only directory is refused with `MTL914` (the temp
+  file cannot be created), where an in-place write would have succeeded. The temp file is removed on
+  failure.
+- A blank line followed by another item with the same list marker continues the TOC block. A user list
+  right after the TOC with the same marker is part of it: its link items are overwritten and any other
+  item makes the fix refuse (`MTL631`). Use another marker, or put a line of text between the lists.
+- The check is lenient (marker, indentation unit, ordinals), the fix is canonical: a list the extension
+  wrote under other settings is rewritten once to the `toc:` settings. A loose list becomes tight, and the
+  replaced range includes the blank lines inside the block.
+- Known quirks, copied on purpose from the extension: the leading headings deeper than the shallowest
+  listed level are dropped, and duplicate headings get the slugs `a`, `a-1`, `a-1`, so a written link may
+  not resolve. A heading inside a multi-line HTML comment is listed. A heading with a trailing HTML
+  comment or directive gets an entry text with a trailing space and a slug ending in `-`.
+- `indentSize` below 3 for an ordered list, or below 2 for a bullet list, renders the nested rows
+  un-nested although the check passes; it is not validated.
+- The `vscode` slug punctuation set and the `gitlab` suffix pattern are experimental (written from the
+  recalled extension source, not verified against 3.6.3), and `--fix-toc` writes these anchors.
+- Text output prints `fixed [toc] lines {start}-{end}` under each rewritten file (not with `--quiet`).
+  JSON adds `tocFixed: [{ "startLine": n, "endLine": n }]` to the file object, after `warnings`.
+- `--fix-toc` with `--verify` is `MTL923` (exit 2).
+
+```bash
+mdtl --fix-toc                        # every target of the config
+mdtl --fix-toc --quiet CHANGELOG.md   # lint-staged: "*.md": "mdtl --fix-toc --quiet"
 ```
 
 ## Output

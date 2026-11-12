@@ -215,8 +215,9 @@ export const FIX_NOTES: Readonly<Record<string, string>> = {
   MTL911: "Point `template` to a file, not a directory.",
   MTL912: "Fix the file path argument.",
   MTL913: "Fix `include`/`exclude`, or set `onEmpty: ignore`.",
+  MTL914: "Make the target file writable, or run without `--fix-toc`.",
   MTL920: "Remove the unknown flag; see `--help`.",
   MTL921: "Give the flag its argument.",
   MTL922: "Use a value the flag accepts: `text`, `plain` or `json`.",
-  MTL923: "Pass a config or at least one template path to `--verify`.",
+  MTL923: "Pass a config or at least one template path to `--verify`; do not combine `--fix-toc` with `--verify`.",
 };

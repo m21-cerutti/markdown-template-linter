@@ -374,7 +374,7 @@ Run codes (`MTL9xx`) are not rules; they report problems of the run itself.
 | `heading` | `MTL601`–`MTL637` | 24 | error, warning |
 | `content` | `MTL701`–`MTL705` | 5 | error |
 | `io` | `MTL801`–`MTL805` | 5 | warning |
-| `run` | `MTL901`–`MTL923` | 17 | error, warning |
+| `run` | `MTL901`–`MTL923` | 18 | error, warning |
 <!-- END GENERATED: families -->
 <!-- prettier-ignore-end -->
 
@@ -490,10 +490,11 @@ Run codes (`MTL9xx`) are not rules; they report problems of the run itself.
 | `MTL911` | template-not-a-file | error | run | run | `template path is not a regular file (for example a directory): {path} (pair '{name}')` | Point `template` to a file, not a directory. |
 | `MTL912` | target-not-found | error | run | run | `target not found: {path}` | Fix the file path argument. |
 | `MTL913` | empty-target-set | error or warning | run | run | `no files matched pair '{name}' in root '{root}'` | Fix `include`/`exclude`, or set `onEmpty: ignore`. |
+| `MTL914` | fix-write-failed | error | run | run | `cannot write fixed TOC: {path} ({detail})` | Make the target file writable, or run without `--fix-toc`. |
 | `MTL920` | unknown-option | error | run | run | `unknown option: {flag}` | Remove the unknown flag; see `--help`. |
 | `MTL921` | option-missing-arg | error | run | run | `{flag} requires an argument` | Give the flag its argument. |
 | `MTL922` | option-bad-value | error | run | run | `invalid value '{value}' for {flag} (expected {expected})` | Use a value the flag accepts: `text`, `plain` or `json`. |
-| `MTL923` | usage-conflict | error | run | run | e.g. `--verify needs a config or at least one template path` | Pass a config or at least one template path to `--verify`. |
+| `MTL923` | usage-conflict | error | run | run | e.g. `--verify needs a config or at least one template path` | Pass a config or at least one template path to `--verify`; do not combine `--fix-toc` with `--verify`. |
 <!-- END GENERATED: errors -->
 <!-- prettier-ignore-end -->
 

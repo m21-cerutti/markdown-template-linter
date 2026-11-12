@@ -11,7 +11,7 @@ const PREFIXES = KNOWN_PREFIXES.cli ?? [];
 
 describe("cli fixtures: group prefixes", () => {
   it("declares the groups of this folder", () => {
-    expect(PREFIXES).toEqual(["exit-", "list-", "large-", "verify-", "schema-", "format-", "wiring-", "usage-", "suppress-", "template-"]);
+    expect(PREFIXES).toEqual(["exit-", "list-", "large-", "verify-", "schema-", "format-", "wiring-", "usage-", "suppress-", "template-", "fix-toc-"]);
   });
 
   it("every directory of the area starts with a known prefix", () => {

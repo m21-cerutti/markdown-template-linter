@@ -221,7 +221,7 @@ contract is spec 2.14.
   and the rows builder and formatter in `src/engine/toc.ts`. The `vscode` slug punctuation
   list was recalled from memory, not fetched (no web access); it stays an open known gap, to
   verify against the extension source.
-- The write-failure run code for `--fix-toc` is allocated by T5 (suggested `MTL914`, exit 2);
-  it is not reserved in the 4.3 tables until the code exists.
+- The write-failure run code for `--fix-toc` is `MTL914` (exit 2), allocated by T5 and listed
+  in the 4.3 tables.
 - Review point after T5: run the extension on a file written by `--fix-toc` and the reverse,
   in a sandbox, to confirm the round trip on a real editor (the research was not executed).

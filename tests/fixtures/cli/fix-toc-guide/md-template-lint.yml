@@ -1,0 +1,4 @@
+pairs:
+  - name: guides
+    template: templates/guide.template.md
+    include: docs/*.md

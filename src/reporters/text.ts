@@ -88,6 +88,8 @@ function render(result: RunResult, options: TextOptions, glyphs: Glyphs, color: 
   const fileLines = (file: FileResult): void => {
     if (quiet && file.status === "pass") return;
     line(file.status === "pass" ? "green" : "red", `  ${file.status === "pass" ? glyphs.pass : glyphs.fail} ${cleanText(file.path)}`);
+    // Spec 2.14, 8.2: one row per list `--fix-toc` rewrote, before the diagnostics; not with --quiet.
+    if (!quiet) for (const range of file.tocFixed ?? []) line("gray", `      fixed [toc] lines ${range.startLine}-${range.endLine}`);
     diagnosticLines(quiet ? file.errors : [...file.errors, ...file.warnings]);
   };
 

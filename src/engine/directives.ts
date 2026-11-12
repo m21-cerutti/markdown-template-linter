@@ -16,7 +16,7 @@ import { reportSequenced, setAnchorLine, type AnyRule, type TargetContext } from
  * Run diagnostics of the spec 4.3 "run errors" table. They are codes of the
  * 4.3 tables (a directive naming one gives MTL022, not MTL021), but no rule.
  */
-export const RUN_CODES: readonly RuleCode[] = ["MTL901", "MTL902", "MTL903", "MTL904", "MTL905", "MTL906", "MTL907", "MTL908", "MTL909", "MTL910", "MTL911", "MTL912", "MTL913", "MTL920", "MTL921", "MTL922", "MTL923"];
+export const RUN_CODES: readonly RuleCode[] = ["MTL901", "MTL902", "MTL903", "MTL904", "MTL905", "MTL906", "MTL907", "MTL908", "MTL909", "MTL910", "MTL911", "MTL912", "MTL913", "MTL914", "MTL920", "MTL921", "MTL922", "MTL923"];
 
 /** DIR6: the file diagnostics of a parsed target, MTL101 to MTL899. */
 export function isSuppressible(code: string): boolean {

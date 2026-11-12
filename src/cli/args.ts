@@ -14,7 +14,7 @@ import { cleanText } from "../reporters/sanitize.js";
 export const FORMAT_NAMES = ["text", "plain", "json"] as const;
 export type FormatName = (typeof FORMAT_NAMES)[number];
 
-export type UsageCode = "MTL920" | "MTL921" | "MTL922";
+export type UsageCode = "MTL920" | "MTL921" | "MTL922" | "MTL923";
 
 export const SYNTAX_DOC_URL = "https://github.com/m21-cerutti/md-template-lint/blob/main/docs/syntax-reference.md";
 export const SYNTAX_DOC_REMINDER = `Template syntax reference: ${SYNTAX_DOC_URL}`;
@@ -24,6 +24,8 @@ export interface CliOptions {
   readonly format: FormatName;
   readonly quiet: boolean;
   readonly verify: boolean;
+  /** `--fix-toc`: rewrite the `[toc]` lists of the targets, then lint (spec 2.14). */
+  readonly fixToc: boolean;
   /** File arguments (targets, or templates with `--verify`), in command line order. */
   readonly files: readonly string[];
 }
@@ -40,6 +42,7 @@ export const USAGE = [
   "  --format <name>   text (default), plain or json",
   "  --quiet           Text only: failing files, broken templates and run errors",
   "  --verify          Check template syntax only, no target is read",
+  "  --fix-toc         Rewrite the [toc] lists of the targets, then lint",
   "  --version         Print the version and exit",
   "  --help, -h        Print this help and exit",
   "",
@@ -73,6 +76,7 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
   let format: FormatName = "text";
   let quiet = false;
   let verify = false;
+  let fixToc = false;
   const files: string[] = [];
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -85,6 +89,7 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     const name = equals === -1 ? arg : arg.slice(0, equals);
     if (arg === "--quiet") quiet = true;
     else if (arg === "--verify") verify = true;
+    else if (arg === "--fix-toc") fixToc = true;
     else if (name === "--config" || name === "--format") {
       let value = equals === -1 ? undefined : arg.slice(equals + 1);
       if (equals === -1) {
@@ -104,5 +109,6 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
       return error("MTL920", `unknown option: ${cleanText(arg)}`);
     } else files.push(arg);
   }
-  return { kind: "run", options: { configPath, format, quiet, verify, files } };
+  if (fixToc && verify) return error("MTL923", "--fix-toc cannot be used with --verify");
+  return { kind: "run", options: { configPath, format, quiet, verify, fixToc, files } };
 }

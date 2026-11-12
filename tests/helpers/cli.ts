@@ -18,7 +18,12 @@ export interface CliRun extends CliResult {
 }
 
 export async function runCliIn(fixture: string, args: readonly string[], env: Partial<CliEnv> = {}): Promise<CliRun> {
-  const cwd = foldPath(fixturePath("cli", fixture));
+  return runCliAt(fixturePath("cli", fixture), args, env);
+}
+
+/** Like `runCliIn` for any directory (a temporary project that the test may write to). */
+export async function runCliAt(dir: string, args: readonly string[], env: Partial<CliEnv> = {}): Promise<CliRun> {
+  const cwd = foldPath(dir);
   const ioCalls: RealIoOptions[] = [];
   const createIo = (options: RealIoOptions): RuleIo => {
     ioCalls.push(options);

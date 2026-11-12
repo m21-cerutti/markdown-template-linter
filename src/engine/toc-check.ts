@@ -57,6 +57,10 @@ const hasToc = (section: Section): boolean => section.tags.some((tag) => tag.kin
  * headings matched by a template heading that carries `[toc:omit]`, every instance of a repeat or
  * pattern run included. A template heading with no match adds nothing. The one helper the TOC
  * check and `--fix-toc` both give to `tocHeadings`, so they agree by construction.
+ *
+ * No `checked` test is needed: `matchHeadings` gives `match` only to a checked heading (an
+ * unchecked one has no run, so no position and no match), hence an unchecked `[toc:omit]`
+ * heading adds nothing (spec 2.14).
  */
 export function omittedByTocTag(matches: readonly HeadingMatch[]): ReadonlySet<number> {
   const omits = (section: Section): boolean => section.tags.some((tag) => tag.kind === "toc" && tag.form === "omit");

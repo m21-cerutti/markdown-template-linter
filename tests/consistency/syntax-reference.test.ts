@@ -69,7 +69,7 @@ describe("check:rules syntax reference", () => {
   it("reads non-empty inputs (a style change cannot make a check pass on nothing)", () => {
     expect(rows.length).toBeGreaterThan(80);
     expect(forms.length).toBeGreaterThan(40);
-    expect(documentedFlags(cliDoc)).toEqual(["--config", "--format", "--quiet", "--verify", "--version", "--help"]);
+    expect(documentedFlags(cliDoc)).toEqual(["--config", "--format", "--quiet", "--verify", "--fix-toc", "--version", "--help"]);
   });
 
   it("fails: a stale generated block, with the command to run", () => {

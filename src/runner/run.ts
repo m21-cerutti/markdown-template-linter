@@ -16,7 +16,8 @@
  *    pairs still run (C02);
  * 5. each target is read (strict UTF-8) and checked with `io` rooted at the pair
  *    root (D11); aliases and approved paths come from the config. Each diagnostic
- *    gets its target source line from that same text (`excerpt.ts`, spec 8.1).
+ *    gets its target source line from that same text (`excerpt.ts`, spec 8.1). With
+ *    `fixToc` the TOC lists are rewritten first and the written text is linted (2.14).
  *
  * File-list mode (`RunOptions.files`, spec 7.2): the listed files are matched against
  * each pair and root by path only (`list.ts`); a root or pair no file falls into is
@@ -35,11 +36,12 @@
 import { displayPath, foldPath } from "../config/paths.js";
 import type { ConfigResult, PairConfig, RunDiagnostic } from "../config/types.js";
 import { lintTarget } from "../engine/pipeline.js";
-import type { Diagnostic } from "../engine/model.js";
+import type { Diagnostic, DocumentModel } from "../engine/model.js";
 import { createRegistry, runPhase, type RuleRegistry } from "../engine/registry.js";
 import type { RuleEnv, RuleIo } from "../engine/rule.js";
+import { fixTocText, type TocFix } from "../engine/toc-fix.js";
 import { withExcerpts } from "./excerpt.js";
-import { isDirectory, isRegularFile, readUtf8, samePath, templateProblem, type ReadResult } from "./files.js";
+import { isDirectory, isRegularFile, readUtf8, samePath, templateProblem, writeUtf8, type ReadResult } from "./files.js";
 import { listedMatches, resolveFileList, type FileListInput, type ListedFile, type ListedMatch } from "./list.js";
 import { brokenReport, loadTemplate, withoutText, type LintTemplate } from "./template.js";
 import type { Block, ExitCode, FileResult, PairBlock, ReportedDiagnostic, RunResult, RunSummary, TemplateReport } from "./types.js";
@@ -56,6 +58,12 @@ export interface RunOptions {
    * no pair; a matching file that does not exist is `MTL912`.
    */
   readonly files?: FileListInput;
+  /**
+   * `--fix-toc` (spec 2.14): before linting a target, rewrite its TOC lists in place
+   * (`fixTocText`), then lint the written text. A write failure is `MTL914`; the file is then
+   * linted as it is on disk and the other files still run (D14).
+   */
+  readonly fixToc?: boolean;
 }
 
 /** Target reads in flight ahead of the file being linted (bounded memory). */
@@ -198,10 +206,23 @@ export async function runLint(loaded: ConfigResult, options: RunOptions): Promis
     return files;
   };
 
-  const lintFile = async (status: Extract<LintTemplate, { status: "ok" }>, env: RuleEnv, relative: string, read: ReadResult): Promise<FileResult> => {
+  /** `--fix-toc` step of one target: the text to lint and the rewritten ranges (spec 2.14 step 6). */
+  const fixFile = async (template: DocumentModel, path: string, text: string, bom: boolean, env: RuleEnv, pair: string, root: string): Promise<TocFix> => {
+    const fix = fixTocText(template, text, env.toc);
+    if (fix.fixed.length === 0) return fix;
+    const failure = await writeUtf8(path, bom ? `\uFEFF${fix.text}` : fix.text);
+    if (failure === null) return fix;
+    runErrors.push({ code: "MTL914", severity: "error", message: `cannot write fixed TOC: ${displayPath(path, config.dir)} (${failure})`, pair, root });
+    return { text, fixed: [] };
+  };
+
+  const lintFile = async (status: Extract<LintTemplate, { status: "ok" }>, rootDir: string, env: RuleEnv, relative: string, pair: string, root: string, read: ReadResult): Promise<FileResult> => {
+    const path = `${rootDir}/${relative}`;
     let found: Diagnostic[];
+    let fix: TocFix | null = null;
     if (read.ok) {
-      const linted = await lintTarget(registry, status.model, read.text, relative, env);
+      fix = options.fixToc === true ? await fixFile(status.model, path, read.text, read.bom, env, pair, root) : { text: read.text, fixed: [] };
+      const linted = await lintTarget(registry, status.model, fix.text, relative, env);
       found = linted.diagnostics;
       suppressed += linted.suppressed;
     } else {
@@ -209,12 +230,12 @@ export async function runLint(loaded: ConfigResult, options: RunOptions): Promis
       const context = { phase: "parse", role: "target", failure } as const;
       found = await runPhase(registry, "parse", context);
     }
-    // Spec 8.1: the target line of each diagnostic, from the text just read (no second read).
+    // Spec 8.1: the target line of each diagnostic, from the text just linted (no second read).
     const prefixed = found.map(parseErrorPrefix);
-    const diagnostics: readonly ReportedDiagnostic[] = read.ok ? withExcerpts(prefixed, read.text) : prefixed;
+    const diagnostics: readonly ReportedDiagnostic[] = fix !== null ? withExcerpts(prefixed, fix.text) : prefixed;
     const errors = diagnostics.filter((diagnostic) => diagnostic.severity === "error");
     const warnings = diagnostics.filter((diagnostic) => diagnostic.severity === "warning");
-    return { path: relative, status: errors.length > 0 ? "fail" : "pass", errors, warnings };
+    return { path: relative, status: errors.length > 0 ? "fail" : "pass", errors, warnings, ...(fix !== null && fix.fixed.length > 0 ? { tocFixed: fix.fixed } : {}) };
   };
 
   const runPair = async (pair: PairConfig, rootName: string, rootDir: string, matches: readonly ListedMatch[] | null): Promise<void> => {
@@ -293,13 +314,15 @@ export async function runLint(loaded: ConfigResult, options: RunOptions): Promis
     }
     // Reads run up to READ_AHEAD files ahead, but file i is linted (and its result pushed) only
     // after its own read, before file i+1: diagnostics keep the file order. readUtf8 never rejects.
+    // `--fix-toc` writes only the file being linted; the files of a pair are distinct, so the
+    // reads ahead never see a file before its own fix.
     const readAt = (index: number): Promise<ReadResult> => readUtf8(`${rootDir}/${files[index] ?? ""}`);
     const reads = files.slice(0, READ_AHEAD).map((_, index) => readAt(index));
     const results: FileResult[] = [];
     for (const [index, relative] of files.entries()) {
       const read = reads[index % READ_AHEAD] ?? readAt(index);
       if (index + READ_AHEAD < files.length) reads[index % READ_AHEAD] = readAt(index + READ_AHEAD);
-      results.push(await lintFile(status, env, relative, await read));
+      results.push(await lintFile(status, rootDir, env, relative, pair.name, rootName, await read));
     }
     const block: PairBlock = {
       ...head,

@@ -155,7 +155,7 @@ describe("cli usage: --help, --version and --", () => {
   it("-- alone is a run with no files", () => {
     expect(parseArgs(["--"])).toEqual({
       kind: "run",
-      options: { configPath: undefined, format: "text", quiet: false, verify: false, files: [] },
+      options: { configPath: undefined, format: "text", quiet: false, verify: false, fixToc: false, files: [] },
     });
   });
 
@@ -169,7 +169,7 @@ describe("cli usage: parseArgs", () => {
   it("reads --config and --format in both spellings, the last one wins", () => {
     expect(parseArgs(["--config", "a.yml", "--config=b.yml", "--format=json", "--format", "plain"])).toEqual({
       kind: "run",
-      options: { configPath: "b.yml", format: "plain", quiet: false, verify: false, files: [] },
+      options: { configPath: "b.yml", format: "plain", quiet: false, verify: false, fixToc: false, files: [] },
     });
   });
 
@@ -181,6 +181,7 @@ describe("cli usage: parseArgs", () => {
         format: "text",
         quiet: true,
         verify: false,
+        fixToc: false,
         files: ["b.md", "a.md", "--verify", "c.md"],
       },
     });

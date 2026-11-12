@@ -14,27 +14,49 @@ All notable changes to this project are listed here. The format follows
 <!-- prettier-ignore-end -->
 
 - [Unreleased](#unreleased)
-  - [Changed](#changed)
-- [0.2.3 - 2026-11-19](#023---2026-11-19)
   - [Added](#added)
-  - [Changed](#changed-1)
-- [0.2.1 - 2026-11-16](#021---2026-11-16)
-  - [Changed](#changed-2)
-- [0.2.0 - 2026-11-05](#020---2026-11-05)
+  - [Changed](#changed)
+- [\[0.2.3\] - 2026-11-19](#023---2026-11-19)
   - [Added](#added-1)
+  - [Changed](#changed-1)
+- [\[0.2.1\] - 2026-11-16](#021---2026-11-16)
+  - [Changed](#changed-2)
+- [\[0.2.0\] - 2026-11-05](#020---2026-11-05)
+  - [Added](#added-2)
   - [Changed](#changed-3)
   - [Removed](#removed)
-- [0.1.0 - 2026-10-29](#010---2026-10-29)
-  - [Added](#added-2)
+- [\[0.1.0\] - 2026-10-29](#010---2026-10-29)
+  - [Added](#added-3)
 
 ## Unreleased
+
+### Added
+
+- Opt-in `[toc]` heading tag (`[toc:from:N]`, `[toc:depth:N]`, `[toc:omit]`, spec 2.14, ADR
+  0017): the first list after a `[toc]` heading is checked against the headings of the file, in
+  the format of the Markdown All in One extension. New error codes `MTL630` to `MTL637` (no
+  list, NOT-LINK item, unlisted heading, dead entry, text, order, nesting, repeated entry). A
+  template that uses `[toc]` activates the check; templates without it are unchanged. A heading
+  is left out by `[toc:omit]` on its template heading or by `<!-- omit in toc -->` alone on the
+  line above it; the trailing form at the end of the heading line does not omit (see
+  [docs/migration.md](docs/migration.md)).
+- `--fix-toc`: before linting, rewrite the list of each `[toc]` section in place (only the list
+  lines; line endings, BOM and final newline kept; a second run writes nothing), then lint.
+  lint-staged compatible (`md-template-lint --fix-toc --quiet`). Text output prints
+  `fixed [toc] lines {start}-{end}`, JSON adds the file member `tocFixed`; `schemaVersion` stays 1.
+  `--fix-toc --verify` is `MTL923`; a write failure is the new run error `MTL914` (exit 2).
+- `--fix-toc` writes atomically (temp file in the same directory, then rename; a symlink is
+  resolved, permission bits are kept).
+- `toc:` block in `md-template-lint.yml` (`levels`, `slugifyMode`, `marker`, `indentSize`,
+  `orderedList`); `.vscode/settings.json` is never read.
+- `--verify` prints the heading rule tokens `toc`, `toc:from:N`, `toc:depth:N` and `toc:omit`.
 
 ### Changed
 
 - `parseDocument` body lines: a `1)` line, a line with ten or more digits before the `.`, and a
   thematic break such as `* * *` or `- - -` now have `kind` `text` instead of `list-item`. The
-  list-item and inline-link reader behind this change (spec 2.13) is internal and adds no rule
-  code yet.
+  list-item and inline-link reader behind this change (spec 2.13) is internal; it backs the
+  `[toc]` check.
 
 ## [0.2.3] - 2026-11-19
 

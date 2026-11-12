@@ -61,6 +61,8 @@ function pairJson(block: PairBlock): Record<string, unknown> {
       status: file.status,
       errors: file.errors.map(diagnosticJson),
       warnings: file.warnings.map(diagnosticJson),
+      // Spec 2.14, 8.5: optional, right after `warnings`, only when `--fix-toc` rewrote a list.
+      ...(file.tocFixed === undefined ? {} : { tocFixed: file.tocFixed.map(({ startLine, endLine }) => ({ startLine, endLine })) }),
     })),
   };
 }

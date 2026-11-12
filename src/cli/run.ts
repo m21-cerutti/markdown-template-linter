@@ -71,6 +71,7 @@ async function lint(options: CliOptions, env: CliEnv, version: string): Promise<
   const result = await runLint(loaded, {
     io,
     files: options.files.length > 0 ? { cwd: env.cwd, home: env.home, paths: options.files } : undefined,
+    fixToc: options.fixToc,
   });
   const format = FORMATS[options.format];
   const output = report(result, {

@@ -65,6 +65,25 @@ describe("omittedByTocTag: the lines of the target headings matched by a [toc:om
     expect(omittedLines(["## Setup", "## Draft [presence:template-only] [toc:omit]"], ["## Setup", "## Draft"])).toEqual([]);
   });
 
+  // An unchecked heading (invalid pattern, MTL014; or a child of a template-only parent) has no run,
+  // hence no match, hence nothing to omit (spec 2.14: a template heading with no match adds nothing).
+  // The `checked` flag is asserted too, so the cases cannot pass for another reason.
+  it('an invalid-pattern heading with [toc:omit] is unchecked and omits nothing: `[pattern:"{version}"]`', () => {
+    const template = ["## Setup", '## Release [pattern:"{version}"] [toc:omit]', "## Usage"];
+    const target = ["## Setup", "## Release", "## Usage"];
+    const entry = matchHeadings(load(template), load(target)).find((candidate) => candidate.section.text.startsWith("Release"));
+    expect(entry).toMatchObject({ checked: false, match: null });
+    expect(omittedLines(template, target)).toEqual([]);
+  });
+
+  it("a [toc:omit] child of a [presence:template-only] parent is unchecked and omits nothing", () => {
+    const template = ["## Setup", "## Draft [presence:template-only]", "### Child [toc:omit]"];
+    const target = ["## Setup", "## Draft", "### Child"];
+    const entry = matchHeadings(load(template), load(target)).find((candidate) => candidate.section.text.startsWith("Child"));
+    expect(entry).toMatchObject({ checked: false, match: null });
+    expect(omittedLines(template, target)).toEqual([]);
+  });
+
   it("only the matched heading is omitted, not its siblings or its subheadings", () => {
     expect(omittedLines(["## A", "## B [toc:omit]", "### Child", "## C"], ["## A", "## B", "### Child", "## C"])).toEqual([6]);
   });

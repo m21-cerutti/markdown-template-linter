@@ -175,6 +175,7 @@ mdtl                           # full run: every pair of md-template-lint.yml
 mdtl docs/note.md              # only these files (lint-staged mode)
 mdtl --verify                  # check the syntax of every template, lint no target
 mdtl --verify templates/note.template.md   # check this template, needs no config
+mdtl --fix-toc                 # rewrite the [toc] lists of the targets, then lint
 mdtl --config tools/md-template-lint.yml   # another config file
 mdtl --format json             # one JSON document on stdout
 mdtl --quiet                   # print only failures
@@ -183,6 +184,7 @@ mdtl --quiet                   # print only failures
 - **Full run** (no file argument): load the config and run every pair.
 - **File arguments:** a file is a target when it matches the `include` globs of a pair and no `exclude`. A file that matches no pair is skipped silently. A file that matches a pair but does not exist is `MTL912`.
 - **`--verify`:** parse the templates and print their schema and their problems. No target is read and the network is not used.
+- **`--fix-toc`:** rewrite, in place, the list under each heading that a `[toc]` template heading matches (only the list lines; line endings kept; a second run writes nothing), then lint. A section with no list or with a non-link item is not rewritten; the lint reports it. Not with `--verify`.
 - **`--format`:** `text` (default), `plain` (the words `PASS`, `FAIL`, no color) or `json`.
 - **Exit codes:** `0` clean (warnings never fail), `1` a target has an error or a template is broken, `2` a run error (usage, config, missing file).
 
@@ -205,21 +207,21 @@ The CLI accepts the file list that [lint-staged](https://github.com/lint-staged/
 }
 ```
 
-`--quiet` prints nothing when clean. Exit 1 or 2 makes lint-staged abort the commit.
+`--quiet` prints nothing when clean. Exit 1 or 2 makes lint-staged abort the commit. Use `"mdtl --fix-toc --quiet"` to also rewrite the `[toc]` lists of the staged files; lint-staged adds the changes to the commit.
 
 ## Configuration
 
 One `md-template-lint.yml` per project, found in the working directory or in a parent folder (or given with `--config`). It is YAML and it is validated strictly: an unknown key is an error and all config errors are reported together before any linting (exit 2).
 
-| Key                    | Default | Meaning                                                                                  |
-| ---------------------- | ------- | ---------------------------------------------------------------------------------------- |
-| `pairs`                | none    | Required list. Each pair has a `template`, `include` globs and optional `exclude` globs. |
-| `onEmpty`              | `warn`  | What to do when a pair matches no file: `warn`, `error` or `ignore`.                     |
-| `roots`                | empty   | Extra named folders where pairs can run (multi-root, external roots).                    |
-| `aliases`              | empty   | Names for `@name/...` path values checked by `[io:exists]`.                              |
-| `approvedPaths`        | empty   | Folders where absolute path values may be probed by `[io:exists]`.                       |
-| `allowPrivateNetworks` | `false` | Lets `[io:exists]` URL probes reach private network ranges.                              |
-| `toc`                  | none    | Planned: settings of the `[toc]` tag and `--fix-toc` (spec 2.14). Not implemented yet.   |
+| Key                    | Default | Meaning                                                                                                    |
+| ---------------------- | ------- | ---------------------------------------------------------------------------------------------------------- |
+| `pairs`                | none    | Required list. Each pair has a `template`, `include` globs and optional `exclude` globs.                   |
+| `onEmpty`              | `warn`  | What to do when a pair matches no file: `warn`, `error` or `ignore`.                                       |
+| `roots`                | empty   | Extra named folders where pairs can run (multi-root, external roots).                                      |
+| `aliases`              | empty   | Names for `@name/...` path values checked by `[io:exists]`.                                                |
+| `approvedPaths`        | empty   | Folders where absolute path values may be probed by `[io:exists]`.                                         |
+| `allowPrivateNetworks` | `false` | Lets `[io:exists]` URL probes reach private network ranges.                                                |
+| `toc`                  | none    | `[toc]` and `--fix-toc` settings: `levels` (`2..4`), `slugifyMode`, `marker`, `indentSize`, `orderedList`. |
 
 Every key, the pair options, the path rules and the globs are in [docs/configuration.md](docs/configuration.md).
 
@@ -229,20 +231,22 @@ A template starts with a YAML frontmatter block. Each top-level key is a field. 
 
 The rules are grouped by category, each with its own range of codes:
 
-| Category | Codes                | Tags and what they check                                                                                                                                      |
-| -------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| syntax   | `MTL001` to `MTL099` | Parsing, template tag problems and disable directive problems. No tag of its own.                                                                             |
-| filename | `MTL1xx`             | `# [filename:case:<convention>]` on a standalone comment line, `[value:filename]`: the file name and a value that must equal it.                              |
-| presence | `MTL2xx`             | `[presence:required]`, `[presence:optional]`, `[presence:conditional:<text>]`, and `[presence:template-only]` on a heading.                                   |
-| format   | `MTL3xx`             | `[format:constant:<value>]`, `[format:snake_case]`, `[format:kebab-case]`, `[format:semver]`, `[format:date]`, `[format:scheme:<list>]`, `elements:` forms.   |
-| bounds   | `MTL4xx`             | `[count:min:N]`, `[count:max:N]`, `[range:min:N]`, `[range:max:N]`, `[order:ascending]`.                                                                      |
-| type     | `MTL5xx`             | Type hints choose the field type: `[date]`, `[list-of-int]`, `url`, `path`, `@name/`, an option list `a \| b`. Without a hint the type is inferred.           |
-| heading  | `MTL6xx`             | `[pattern:"..."]`, `[repeat-rules:same-level]`, `[order:...]`, `[content:subheadings:disallow]`, `[content:subheadings:no-extra]`, `[unique-headings-names]`. |
-| content  | `MTL7xx`             | `[content:non-empty]`, `[content:table]`, `[content:list]`, `[content:min-lines:N]`, `[content:max-lines:N]` on the section body of a heading.                |
-| io       | `MTL8xx`             | `[io:exists]` checks that a path or a URL exists. Opt-in, warnings only. See [Security](#security).                                                           |
-| run      | `MTL9xx`             | Not rules: problems of the run itself (config, command line, missing files).                                                                                  |
+| Category | Codes                | Tags and what they check                                                                                                                                                             |
+| -------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| syntax   | `MTL001` to `MTL099` | Parsing, template tag problems and disable directive problems. No tag of its own.                                                                                                    |
+| filename | `MTL1xx`             | `# [filename:case:<convention>]` on a standalone comment line, `[value:filename]`: the file name and a value that must equal it.                                                     |
+| presence | `MTL2xx`             | `[presence:required]`, `[presence:optional]`, `[presence:conditional:<text>]`, and `[presence:template-only]` on a heading.                                                          |
+| format   | `MTL3xx`             | `[format:constant:<value>]`, `[format:snake_case]`, `[format:kebab-case]`, `[format:semver]`, `[format:date]`, `[format:scheme:<list>]`, `elements:` forms.                          |
+| bounds   | `MTL4xx`             | `[count:min:N]`, `[count:max:N]`, `[range:min:N]`, `[range:max:N]`, `[order:ascending]`.                                                                                             |
+| type     | `MTL5xx`             | Type hints choose the field type: `[date]`, `[list-of-int]`, `url`, `path`, `@name/`, an option list `a \| b`. Without a hint the type is inferred.                                  |
+| heading  | `MTL6xx`             | `[pattern:"..."]`, `[repeat-rules:same-level]`, `[order:...]`, `[content:subheadings:disallow]`, `[content:subheadings:no-extra]`, `[unique-headings-names]`, `[toc]`, `[toc:omit]`. |
+| content  | `MTL7xx`             | `[content:non-empty]`, `[content:table]`, `[content:list]`, `[content:min-lines:N]`, `[content:max-lines:N]` on the section body of a heading.                                       |
+| io       | `MTL8xx`             | `[io:exists]` checks that a path or a URL exists. Opt-in, warnings only. See [Security](#security).                                                                                  |
+| run      | `MTL9xx`             | Not rules: problems of the run itself (config, command line, missing files).                                                                                                         |
 
 Headings are matched by position, with exact text and exact level. A heading pattern such as `## Release [pattern:"[{semver}] - {date}"]` matches any heading of that shape, and `[repeat-rules:same-level]` lets it repeat.
+
+`## Summary [toc]` makes the list under the matching target heading a table of contents: it must link every heading of the file (levels `2..4` by default; `[toc:from:N]`, `[toc:depth:N]`) in the format of the Markdown All in One extension (`MTL630` to `MTL637`). A heading is left out by `[toc:omit]` on its template heading or by `<!-- omit in toc -->` alone on the line above it. `mdtl --fix-toc` writes the list.
 
 A target file silences codes locally with a comment such as `<!-- md-template-lint disable-line MTL202 -->`. There is no wildcard, no config key that disables a rule, and the run codes cannot be disabled.
 

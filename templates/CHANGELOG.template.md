@@ -7,7 +7,7 @@ last_updated: 2026-11-11 # [presence:required] [format:date] [date]
 All notable changes to this project are listed here. The format follows Keep a
 Changelog and the project uses semantic versioning.
 
-## Summary [presence:optional] [content:non-empty]
+## Summary [presence:optional] [content:non-empty] [toc:depth:3]
 
 - Table of contents: one link per section.
 
@@ -121,7 +121,8 @@ Changelog and the project uses semantic versioning.
   label, and every `## [X.Y.Z] - YYYY-MM-DD` heading in the real file is
   checked against it. `## Unreleased` stays a plain heading.
 - The `Summary` block with its `omit in toc` markers is optional. Its list is
-  maintained by the Markdown All in One extension, not by hand.
+  maintained by the Markdown All in One extension or by `md-template-lint --fix-toc`,
+  not by hand; `[toc:depth:3]` checks it (H2 and H3 entries, no area headings).
 - Keep `## Unreleased` at the top. Put newer releases above older ones: the
   releases must be in descending date order (a release out of order is
   reported). A file with no release yet is valid, the release heading is

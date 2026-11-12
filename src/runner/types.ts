@@ -12,6 +12,7 @@
  */
 import type { Diagnostic, HeadingLevel } from "../engine/model.js";
 import type { RunDiagnostic } from "../config/types.js";
+import type { TocFixRange } from "../engine/toc-fix.js";
 
 /**
  * The source line of a diagnostic (spec 8.1, change C09): one line of the file the
@@ -55,6 +56,11 @@ export interface FileResult {
   readonly errors: readonly ReportedDiagnostic[];
   /** Warning diagnostics in emission order. */
   readonly warnings: readonly ReportedDiagnostic[];
+  /**
+   * `--fix-toc` only (spec 2.14): the line ranges of the lists rewritten in this file, in the
+   * written file; absent when none was rewritten.
+   */
+  readonly tocFixed?: readonly TocFixRange[];
 }
 
 export type TemplateReport =

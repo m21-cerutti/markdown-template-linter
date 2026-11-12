@@ -12,7 +12,8 @@
  * `repeat-rules:same-level`, `repeat-rules:same-level:min:N` and
  * `repeat-rules:same-level:max:N` right after its presence, then its order tag
  * (`order:descending`, `order:first:date:ascending`, ...) (spec 8.3, 2.10), and
- * `unique-headings-names` last (spec 2.11). Rules of one kind that can appear once use the
+ * `unique-headings-names` (spec 2.11), then the TOC tokens `toc`, `toc:from:N`, `toc:depth:N`,
+ * `toc:omit` last (spec 2.14). Rules of one kind that can appear once use the
  * first tag
  * (spec 2.1). Presence is ALWAYS the first rule, as the effective mode (spec 2.2 and 2.6
  * precedence; `required` when no presence tag is written), and a conditional one carries
@@ -108,6 +109,13 @@ function headingRules(section: Section): string[] {
   if (checks.includes("subheadings-no-extra")) rules.push("content:subheadings:no-extra");
   // Spec 2.11, 8.3: the per-heading unique-names switch prints last, once.
   if (section.tags.some((tag) => tag.kind === "unique-names")) rules.push("unique-headings-names");
+  // Spec 2.14, 8.3: the TOC tags last, the first tag of each form, canonical lower case.
+  for (const form of ["bare", "from", "depth", "omit"] as const) {
+    const tag = section.tags.find((other) => other.kind === "toc" && other.form === form);
+    if (tag?.kind !== "toc") continue;
+    if ("level" in tag) rules.push(`toc:${tag.form}:${tag.level}`);
+    else rules.push(tag.form === "bare" ? "toc" : "toc:omit");
+  }
   return rules;
 }
 
