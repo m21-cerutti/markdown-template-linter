@@ -6,7 +6,7 @@
  * anchored on the heading line, `{prefix}` the first word of the heading.
  */
 import { describe, expect, it } from "vitest";
-import { caseDirs, expectPairCase, lintPair, lintTexts, numbered, numberingRows, registry, type PairCase } from "../../helpers/numbering-pairs.js";
+import { caseDirs, codesOf, expectPairCase, lintPair, lintTexts, numbered, numberingRows, registry, type PairCase } from "../../helpers/numbering-pairs.js";
 
 const CODE = "MTL619";
 const DIR = "tests/fixtures/pairs/MTL619";
@@ -68,5 +68,51 @@ describe("MTL619 heading-number-malformed", { tags: ["MTL619", "heading"] }, () 
   it("a malformed heading resyncs on the expected number: the next sibling is checked from there", async () => {
     const result = await lintTexts(template("[numbering:decimal]"), target("## 1)Setup", "", "## 2. Usage"));
     expect(numberingRows(result)).toEqual([bad(7, "1)Setup", "1)Setup", undefined, PARENTHESIS_HINT)]);
+  });
+
+  const ZERO_HINT = "; hint: a number part 0 needs :start:0 in the numbering tag";
+
+  it("worked example 7, variant without `start:0`: six findings in line order, four MTL619 with the zero hint and two MTL622", async () => {
+    const result = await lintTexts(template("[numbering:decimal]"), target("## 0. Intro", "", "### 0.0 Why", "", "### 0.1 Scope", "", "## 1. Setup", "", "### 1.0 Install", "", "### 1.1 Configure", "", "## 2. Usage"));
+    expect(numberingRows(result)).toEqual([
+      bad(7, "0. Intro", "0.", undefined, ZERO_HINT),
+      bad(9, "0.0 Why", "0.0", undefined, ZERO_HINT),
+      bad(11, "0.1 Scope", "0.1", undefined, ZERO_HINT),
+      numbered("MTL622", 13, "1. Setup", "number '1' follows '1', expected '2'"),
+      bad(15, "1.0 Install", "1.0", undefined, ZERO_HINT),
+      numbered("MTL622", 17, "1.1 Configure", "number '1.1' follows '1.1', expected '1.2'"),
+    ]);
+  });
+
+  it("worked example 7 with `start:0`: no finding", async () => {
+    const result = await lintTexts(template("[numbering:decimal:start:0]"), target("## 0. Intro", "", "### 0.0 Why", "", "### 0.1 Scope", "", "## 1. Setup", "", "### 1.0 Install", "", "### 1.1 Configure", "", "## 2. Usage"));
+    expect(codesOf(result)).toEqual([]);
+  });
+
+  it("the zero hint is for a configuration without `start:0` only: `start:2` keeps it, the tag in the message carries `:start:2`", async () => {
+    const result = await lintTexts(template("[numbering:decimal:start:2]"), target("## 0. Intro"));
+    expect(numberingRows(result)).toEqual([bad(7, "0. Intro", "0.", "[numbering:decimal:start:2]", ZERO_HINT)]);
+  });
+
+  it("under `start:0` `00`, `01.` and a lone `0.` are malformed with no hint, and the tag carries `:start:0`", async () => {
+    const result = await lintTexts(template("[numbering:decimal:start:0]"), target("## 00 A", "", "## 01. B", "", "## 0."));
+    const tag = "[numbering:decimal:start:0]";
+    expect(numberingRows(result)).toEqual([bad(7, "00 A", "00", tag), bad(9, "01. B", "01.", tag), bad(11, "0.", "0.", tag)]);
+  });
+
+  it("the four shapes of the hint are one fixed sentence each, and only the parenthesis and zero shapes are MTL619", async () => {
+    const result = await lintTexts(template("[numbering:decimal]"), target("## 1.2) Setup", "", "## 0 Intro", "", "## 1.0 Intro"));
+    expect(numberingRows(result)).toEqual([bad(7, "1.2) Setup", "1.2)", undefined, PARENTHESIS_HINT), bad(9, "0 Intro", "0", undefined, ZERO_HINT), bad(11, "1.0 Intro", "1.0", undefined, ZERO_HINT)]);
+  });
+
+  it("no hint for `01. Setup`, a lone `0.` or `3D models`, and none on a depth finding", async () => {
+    const result = await lintTexts(template("[numbering:decimal]"), target("## 01. Setup", "", "## 0.", "", "## 3D models", "", "## 4. 0. x", "", "### 4.1.1 0. y"));
+    expect(numberingRows(result).map((row) => row.message)).toEqual([
+      "Heading: '01. Setup': '01.' is not a valid number for [numbering:decimal]",
+      "Heading: '0.': '0.' is not a valid number for [numbering:decimal]",
+      "Heading: '3D models': '3D' is not a valid number for [numbering:decimal]",
+      // `4. 0. x` is slot 4 and clean: its bare text is not read; its child has three parts for depth 2.
+      "Heading: '4.1.1 0. y': number '4.1.1' has 3 part(s), expected 2",
+    ]);
   });
 });

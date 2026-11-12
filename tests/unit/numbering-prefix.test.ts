@@ -134,6 +134,125 @@ describe("prefix parser: the four steps, one rule at a time", () => {
   });
 });
 
+describe("prefix parser with `start:0` (change C17): `part = 0 | [1-9][0-9]*`, a zero part only as a lone `0`", () => {
+  const OK_ZERO: readonly Row[] = [
+    ["0. Intro", ok("0.", ["0"], true, "Intro")],
+    ["0 Intro", ok("0", ["0"], false, "Intro")],
+    ["1.0 Intro", ok("1.0", ["1", "0"], false, "Intro")],
+    ["1.0. Intro", ok("1.0.", ["1", "0"], true, "Intro")],
+    ["0.1 Intro", ok("0.1", ["0", "1"], false, "Intro")],
+    ["0.0 Why", ok("0.0", ["0", "0"], false, "Why")],
+    ["0.0. Why", ok("0.0.", ["0", "0"], true, "Why")],
+    ["0.0.0 Deep", ok("0.0.0", ["0", "0", "0"], false, "Deep")],
+    ["10.0 Setup", ok("10.0", ["10", "0"], false, "Setup")],
+    ["0.10 Setup", ok("0.10", ["0", "10"], false, "Setup")],
+    ["100.0.100 Setup", ok("100.0.100", ["100", "0", "100"], false, "Setup")],
+    ["0\tIntro", ok("0", ["0"], false, "Intro")],
+    ["0.   Intro", ok("0.", ["0"], true, "Intro")],
+    // The numbers that were OK without `start:0` read the same.
+    ["1. Setup", ok("1.", ["1"], true, "Setup")],
+    ["1.2 Setup", ok("1.2", ["1", "2"], false, "Setup")],
+  ];
+
+  for (const [text, expected] of OK_ZERO) {
+    it(`${JSON.stringify(text)} is OK with start:0`, () => {
+      expect(parseNumberPrefix(text, true)).toEqual(expected);
+    });
+  }
+
+  const BAD_ZERO: readonly (readonly [text: string, prefix: string])[] = [
+    // Still no leading zero: `00` and `01` never.
+    ["00 Setup", "00"],
+    ["00. Setup", "00."],
+    ["01. Setup", "01."],
+    ["01 Setup", "01"],
+    ["1.00 Setup", "1.00"],
+    ["1.01 Setup", "1.01"],
+    ["0.01 Setup", "0.01"],
+    ["0.00 Setup", "0.00"],
+    ["007 Setup", "007"],
+    // No bare text, however the number is written, the zero included.
+    ["0", "0"],
+    ["0.", "0."],
+    ["0.0", "0.0"],
+    ["1.0", "1.0"],
+    ["0. ", "0."],
+    // Empty part, wrong separator, letter after the zero.
+    ["0..1 Setup", "0..1"],
+    ["0.. Setup", "0.."],
+    ["0) Setup", "0)"],
+    ["0.Setup", "0.Setup"],
+    ["0a Setup", "0a"],
+    ["1.0a Setup", "1.0a"],
+    ["0,1 Setup", "0,1"],
+  ];
+
+  for (const [text, prefix] of BAD_ZERO) {
+    it(`${JSON.stringify(text)} is BAD with start:0, prefix ${JSON.stringify(prefix)}`, () => {
+      expect(parseNumberPrefix(text, true)).toEqual(bad(prefix));
+    });
+  }
+
+  it("NONE does not depend on `start:0`: the first character decides", () => {
+    for (const text of ["", "Setup", "(0) Setup", "-0 Setup", ".0 Setup", "\uFF10. Setup"]) {
+      expect(parseNumberPrefix(text, true), text).toEqual(NONE);
+      expect(parseNumberPrefix(text, false), text).toEqual(NONE);
+    }
+  });
+});
+
+describe("prefix parser WITHOUT `start:0`: a part 0 is BAD, exactly as before change C17", () => {
+  const ZERO: readonly (readonly [text: string, prefix: string])[] = [
+    ["0. Intro", "0."],
+    ["0 Intro", "0"],
+    ["1.0 Intro", "1.0"],
+    ["0.1 Intro", "0.1"],
+    ["0.0 Why", "0.0"],
+    ["10.0 Setup", "10.0"],
+    ["1.2.0 Setup", "1.2.0"],
+    ["00 Setup", "00"],
+    ["01. Setup", "01."],
+    ["1.00 Setup", "1.00"],
+  ];
+
+  for (const [text, prefix] of ZERO) {
+    it(`${JSON.stringify(text)} is BAD, with the flag off and with it left out`, () => {
+      expect(parseNumberPrefix(text, false)).toEqual(bad(prefix));
+      expect(parseNumberPrefix(text)).toEqual(bad(prefix));
+    });
+  }
+});
+
+describe("stripNumberPrefix with `start:0` (spec 2.15 prefix parser: `compare-numbering` calls it with the same line)", () => {
+  const ROWS: readonly (readonly [text: string, zero: boolean, key: string])[] = [
+    ["0. Notes", true, "Notes"],
+    ["0. Notes", false, "0. Notes"],
+    ["0 Notes", true, "Notes"],
+    ["0 Notes", false, "0 Notes"],
+    ["1.0 Notes", true, "Notes"],
+    ["1.0 Notes", false, "1.0 Notes"],
+    ["0.0. Notes", true, "Notes"],
+    ["0.0. Notes", false, "0.0. Notes"],
+    // BAD with and without the flag: kept whole.
+    ["00 Notes", true, "00 Notes"],
+    ["01. Notes", true, "01. Notes"],
+    ["0.", true, "0."],
+    ["0", true, "0"],
+    ["0) Notes", true, "0) Notes"],
+    // Unchanged by the flag.
+    ["1. Notes", true, "Notes"],
+    ["1. Notes", false, "Notes"],
+    ["Notes", true, "Notes"],
+    ["", true, ""],
+  ];
+
+  for (const [text, zero, key] of ROWS) {
+    it(`${JSON.stringify(text)} with zero=${zero} gives ${JSON.stringify(key)}`, () => {
+      expect(stripNumberPrefix(text, zero)).toBe(key);
+    });
+  }
+});
+
 describe("stripNumberPrefix (spec 2.11 comparison key: OK stripped, NONE and BAD kept whole)", () => {
   const ROWS: readonly (readonly [text: string, key: string])[] = [
     // OK: the bare text, the example of 2.11 included.

@@ -77,4 +77,19 @@ describe("MTL623 heading-number-form", { tags: ["MTL623", "heading"] }, () => {
     const result = await lintTexts(template("[numbering:decimal:dot]"), target("## 1 A <!-- md-template-lint disable-line MTL623 -->", "", "## 2. B"));
     expect(codesOf(result)).toEqual([]);
   });
+
+  it("worked example 9 (`:dot:start:5`, change C17): the only finding is the missing dot of `6.5`, `{tag}` is the canonical tag with `:start:5`", async () => {
+    const result = await lintTexts(template("[numbering:decimal:dot:start:5]"), target("## 5. Setup", "", "### 5.5. Install", "", "### 5.6. Configure", "", "## 6. Usage", "", "### 6.5 Options"));
+    expect(numberingRows(result)).toEqual([numbered(CODE, 15, "6.5 Options", "number '6.5' lacks the final dot required by [numbering:decimal:dot:start:5]")]);
+  });
+
+  it("under `:dot:start:0` the form is checked only once the number is right: `0 A` lacks the dot, `1 B` after it passes the number", async () => {
+    const result = await lintTexts(template("[numbering:decimal:dot:start:0]"), target("## 0 A", "", "## 1. B"));
+    expect(numberingRows(result)).toEqual([numbered(CODE, 7, "0 A", "number '0' lacks the final dot required by [numbering:decimal:dot:start:0]")]);
+  });
+
+  it("`:nodot:from:3:start:0` names all three parts in the tag", async () => {
+    const result = await lintTexts(template("[numbering:decimal:nodot:from:3:start:0]"), target("## Part", "", "### 0. A"));
+    expect(numberingRows(result)).toEqual([numbered(CODE, 9, "0. A", "number '0.' has a final dot, forbidden by [numbering:decimal:nodot:from:3:start:0]")]);
+  });
 });

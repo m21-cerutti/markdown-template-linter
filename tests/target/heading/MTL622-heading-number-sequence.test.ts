@@ -128,4 +128,36 @@ describe("MTL622 heading-number-sequence", { tags: ["MTL622", "heading"] }, () =
     const result = await lintTexts(template(), target("## 1. A", "", "### 2.1 X"));
     expect(codesOf(result)).toEqual(["MTL621"]);
   });
+
+  it("worked example 8 (`start:0`, change C17): `1. Setup` is the first of its siblings, expected '0', and `2. Usage` then passes", async () => {
+    const result = await lintTexts(template("[numbering:decimal:start:0]"), target("## 1. Setup", "", "## 2. Usage"));
+    expect(numberingRows(result)).toEqual([sequence(7, "1. Setup", "1", undefined, "0")]);
+  });
+
+  it("worked example 8, variant `:dot:start:0`: the expected number is canonical, `expected '0.'`", async () => {
+    const result = await lintTexts(template("[numbering:decimal:dot:start:0]"), target("## 1. Setup", "", "## 2. Usage"));
+    expect(numberingRows(result)).toEqual([sequence(7, "1. Setup", "1", undefined, "0.")]);
+  });
+
+  it("worked example 8, `start:1` written is the default: `[numbering:decimal:start:1]` expects '1'", async () => {
+    const result = await lintTexts(template("[numbering:decimal:start:1]"), target("## 2. Setup"));
+    expect(numberingRows(result)).toEqual([sequence(7, "2. Setup", "2", undefined, "1")]);
+  });
+
+  it("worked example 10 (`from:3:start:0`): `Part two` restarts the run at 0, `### 1. Install` is the first of its siblings, expected '0'", async () => {
+    const result = await lintTexts(template("[numbering:decimal:from:3:start:0]"), target("## Part one", "", "### 0. Setup", "", "### 1. Usage", "", "## Part two", "", "### 1. Install"));
+    expect(numberingRows(result)).toEqual([sequence(15, "1. Install", "1", undefined, "0")]);
+    const fixed = await lintTexts(template("[numbering:decimal:from:3:start:0]"), target("## Part one", "", "### 0. Setup", "", "### 1. Usage", "", "## Part two", "", "### 0. Install"));
+    expect(numberingRows(fixed)).toEqual([]);
+  });
+
+  it("`start:0`: the second `0.` follows '0' (a last part of 0 is not `no sibling yet`), expected '1'", async () => {
+    const result = await lintTexts(template("[numbering:decimal:start:0]"), target("## 0. A", "", "## 0. B"));
+    expect(numberingRows(result)).toEqual([sequence(9, "0. B", "0", "0", "1")]);
+  });
+
+  it("`start:5` and `start:99`: the first sibling is expected at START", async () => {
+    expect(numberingRows(await lintTexts(template("[numbering:decimal:start:5]"), target("## 6. A", "", "### 6.6 a")))).toEqual([sequence(7, "6. A", "6", undefined, "5"), sequence(9, "6.6 a", "6.6", undefined, "6.5")]);
+    expect(numberingRows(await lintTexts(template("[numbering:decimal:start:99]"), target("## 1. A")))).toEqual([sequence(7, "1. A", "1", undefined, "99")]);
+  });
 });

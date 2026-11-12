@@ -19,7 +19,7 @@ export const doc = (...body: string[]): string => lines("---", "title: x", "---"
 /** A template with the numbering tag `tag` on frontmatter line 2: `body[0]` is file line 6, as in the spec worked examples. */
 export const template = (tag: string, ...body: string[]): string => lines("---", `# ${tag}`, 'title: "string"', "---", "", ...body);
 
-export const config = (form: NumberingConfig["form"], from: number): NumberingConfig => ({ style: "decimal", form, from, start: 1 });
+export const config = (form: NumberingConfig["form"], from: number, start = 1): NumberingConfig => ({ style: "decimal", form, from, start });
 
 /** `[numbering:decimal]`, `:dot`, `:nodot` at the default `from` (2). */
 export const DEFAULT = config("none", 2);

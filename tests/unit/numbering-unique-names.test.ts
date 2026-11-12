@@ -156,7 +156,83 @@ describe("the FIRST copy of the tag decides (spec 2.11)", () => {
   });
 });
 
-describe("overlapping scopes: each scope compares with the key of its OWN tag; the outermost one decides the line", () => {
+describe("compare-numbering with `start:0` (spec 2.15 prefix parser: the key reads the zero part only then)", () => {
+  const START0 = "# [numbering:decimal:start:0]";
+  const target = (first: string, later: string): string => doc("# Guide", "", `## ${first}`, "", `## ${later}`);
+
+  it("`0. Notes` and `Notes` are one name under `start:0` and two names without it", async () => {
+    expect(await duplicates(wide(START0, COMPARE), target("0. Notes", "Notes"))).toEqual([duplicate("Notes", 7, 9)]);
+    expect(await duplicates(wide(COMPARE), target("0. Notes", "Notes"))).toEqual([]);
+    expect(await duplicates(wide("# [numbering:decimal]", COMPARE), target("0. Notes", "Notes"))).toEqual([]);
+    expect(await duplicates(wide("# [numbering:decimal:start:1]", COMPARE), target("0. Notes", "Notes"))).toEqual([]);
+    expect(await duplicates(wide("# [numbering:decimal:start:5]", COMPARE), target("0. Notes", "Notes"))).toEqual([]);
+  });
+
+  it("the numbering line may come before or after the compare line, any form and `from`", async () => {
+    expect(await duplicates(wide(COMPARE, START0), target("0. Notes", "Notes"))).toEqual([duplicate("Notes", 7, 9)]);
+    expect(await duplicates(wide(COMPARE, "# [numbering:decimal:dot:from:4:start:0]"), target("0. Notes", "Notes"))).toEqual([duplicate("Notes", 7, 9)]);
+  });
+
+  it("every zero shape of the key under `start:0`: `0 Notes`, `1.0 Notes`, `0.0. Notes` strip; `00`, `01.`, a lone `0.` do not", async () => {
+    const ROWS: readonly (readonly [string, boolean])[] = [
+      ["0 Notes", true],
+      ["1.0 Notes", true],
+      ["0.0. Notes", true],
+      ["0.1 Notes", true],
+      ["00 Notes", false],
+      ["01. Notes", false],
+      ["1.00 Notes", false],
+      ["0) Notes", false],
+    ];
+    for (const [first, stripped] of ROWS) {
+      expect(await duplicates(wide(START0, COMPARE), target(first, "Notes")), first).toEqual(stripped ? [duplicate("Notes", 7, 9)] : []);
+    }
+  });
+
+  it("the plain form never strips, whatever `start` says", async () => {
+    expect(await duplicates(wide(START0, PLAIN), target("0. Notes", "Notes"))).toEqual([]);
+    expect(await duplicates(wide(START0, PLAIN), target("0. Notes", "0. Notes"))).toEqual([duplicate("0. Notes", 7, 9)]);
+  });
+
+  it("a region with the option reads the zero part when the template says `start:0`", async () => {
+    const REGION = doc("# Guide", "", "## Section", "", "### 0. Notes", "", "### Notes");
+    expect(await duplicates(regional("[unique-headings-names:compare-numbering]", START0), REGION)).toEqual([duplicate("Notes", 9, 11)]);
+    expect(await duplicates(regional("[unique-headings-names:compare-numbering]"), REGION)).toEqual([]);
+  });
+
+  it("the printed text of the duplicate keeps its number", async () => {
+    expect(await duplicates(wide(START0, COMPARE), target("Notes", "0. Notes"))).toEqual([duplicate("0. Notes", 7, 9)]);
+  });
+});
+
+describe("nested scopes, m6 (spec 2.15 small decisions): own-tag key, the EARLIEST same-key heading gives the line", () => {
+  const NESTED = lines("---", 'title: "string"', "---", "", "# Guide", "", "## Section [unique-headings-names]", "", "### Sub [unique-headings-names:compare-numbering]");
+
+  it("outer region plain, inner region with the option: the inner key finds the earlier pair (line 11 for line 15, not 13)", async () => {
+    // Sub (9) holds `1. Notes` (11), `Notes` (13), `Notes` (15).
+    const target = doc("# Guide", "", "## Section", "", "### Sub", "", "#### 1. Notes", "", "#### Notes", "", "#### Notes");
+    expect(await duplicates(NESTED, target)).toEqual([duplicate("Notes", 11, 13), duplicate("Notes", 11, 15)]);
+  });
+
+  it("template-wide plain, region with the option: line 13 names the earlier `1. Notes` (line 9) and not the identical `Notes` of line 11", async () => {
+    // Section (7) holds `1. Notes` (9), `Notes` (11), `Notes` (13).
+    const target = doc("# Guide", "", "## Section", "", "### 1. Notes", "", "### Notes", "", "### Notes");
+    expect(await duplicates(regional("[unique-headings-names:compare-numbering]", PLAIN), target)).toEqual([duplicate("Notes", 9, 11), duplicate("Notes", 9, 13)]);
+  });
+
+  it("a region and the template-wide scope with the same option add nothing to each other", async () => {
+    const target = doc("# Guide", "", "## Section", "", "### 1. Notes", "", "### Notes", "", "### Notes");
+    expect(await duplicates(regional("[unique-headings-names:compare-numbering]", COMPARE), target)).toEqual([duplicate("Notes", 9, 11), duplicate("Notes", 9, 13)]);
+  });
+
+  it("a heading in two scopes gets ONE finding even when both scopes see it", async () => {
+    const target = doc("# Guide", "", "## Section", "", "### 1. Notes", "", "### Notes");
+    const found = await duplicates(regional("[unique-headings-names:compare-numbering]", COMPARE), target);
+    expect(found).toHaveLength(1);
+  });
+});
+
+describe("overlapping scopes: each scope compares with the key of its OWN tag; the EARLIEST same-key heading gives the line (m6)", () => {
   it("template-wide plain, region with the option: only the region ignores the numbers (line 11); the whole file repeats the identical texts (lines 15 and 17)", async () => {
     const found = await duplicates(regional("[unique-headings-names:compare-numbering]", PLAIN), REGIONS);
     expect(found).toEqual([duplicate("2. Notes", 9, 11), duplicate("1. Notes", 9, 15), duplicate("2. Notes", 11, 17)]);

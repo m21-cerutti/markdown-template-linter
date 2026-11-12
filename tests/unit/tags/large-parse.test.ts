@@ -95,7 +95,7 @@ function bodyBlock(index: number): string[] {
     case 19:
       return [`## Spaced ${n}   [presence:optional]   [content:list]   <!-- md-template-lint disable-line MTL601 -->`];
     case 20:
-      return [`## Bare ${n} [toc:from:2] [toc:depth:3]`, ""];
+      return [`## Bare ${n} [toc:from:2] [toc:depth:3] [numbering:skip]`, ""];
     case 21:
       return [`##    Wide ${n}    `, `#NoSpace ${n}`, `####### Seven ${n}`];
     case 22:
@@ -224,7 +224,7 @@ const PINS: Readonly<Record<string, unknown>> = {
     },
     blockKinds: { blank: 40, fence: 40, heading: 400, "html-comment": 140, "list-item": 60, "table-row": 60, text: 260 },
     headingLevels: { "1": 20, "2": 280, "3": 40, "4": 20, "5": 20, "6": 20 },
-    headingTags: { content: 120, "content-lines": 40, order: 100, pattern: 80, presence: 100, repeat: 40, toc: 40, "unique-names": 20 },
+    headingTags: { content: 120, "content-lines": 40, "numbering-skip": 20, order: 100, pattern: 80, presence: 100, repeat: 40, toc: 40, "unique-names": 20 },
     fieldTags: {
       count: 10,
       "filename-case": 5,
@@ -268,7 +268,7 @@ const PINS: Readonly<Record<string, unknown>> = {
         ["body", "wrong-region", "[filename:case:snake_case]", 1312, 42, "[filename:case:snake_case]"],
       ],
     },
-    digest: "1b776d3d73fe055369a40b747a6e84f1",
+    digest: "dd02e06933a4f6cf254e8a12a38cbd71",
   },
   "sink unclosed": {
     document: { unclosed: true, blocks: 0 },

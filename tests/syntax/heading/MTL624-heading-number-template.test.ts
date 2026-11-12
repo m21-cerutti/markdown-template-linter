@@ -108,6 +108,59 @@ describe("MTL624 heading-number-template (--verify)", { tags: ["MTL624", "headin
     expect(status.errors.map(({ message }) => message)).toEqual(["Heading '1. Setup': template number: number '1.' has a final dot, forbidden by [numbering:decimal:nodot:from:3]"]);
   });
 
+  /** The MTL624 messages and the warning codes of a template with the numbering `tag` and the body `rows` after `# Guide`. */
+  async function templateResult(tag: string, ...rows: string[]) {
+    const text = ["---", `# ${tag}`, 'title: "string"', "---", "", "# Guide", "", ...rows, ""].join("\n");
+    const status = await checkTemplate(registry, text);
+    if (status.status !== "ok") throw new Error("template is broken");
+    return { errors: status.errors.map(({ code, message }) => ({ code, message })), warnings: status.warnings.map(({ code }) => code) };
+  }
+  const error = (message: string) => ({ code: CODE, message });
+
+  it("change C17: the hint of the shared detail reaches the template message, `Heading '{text}': template number: {detail}; hint: {text}`", async () => {
+    const ROWS: readonly (readonly [string, string])[] = [
+      ["## 2)Usage", "Heading '2)Usage': template number: '2)Usage' is not a valid number for [numbering:decimal]; hint: use a dot, not a parenthesis, after the number"],
+      ["## 0. Intro", "Heading '0. Intro': template number: '0.' is not a valid number for [numbering:decimal]; hint: a number part 0 needs :start:0 in the numbering tag"],
+      ["## **1.** Usage", "Heading '**1.** Usage': template number: no number (expected '1'); hint: write the number first, before any inline markup"],
+      ["## \uFF11. Usage", "Heading '\uFF11. Usage': template number: no number (expected '1'); hint: write the number with ASCII digits 0-9"],
+    ];
+    for (const [row, message] of ROWS) expect((await templateResult("[numbering:decimal]", row)).errors, row).toEqual([error(message)]);
+  });
+
+  it("worked example 7 (`start:0`): `0. Intro`, `1. Setup`, `2. Usage` is clean; without `start:0` two errors, the second after the BAD `0.` took slot 1", async () => {
+    const rows = ["## 0. Intro", "", "## 1. Setup", "", "## 2. Usage"];
+    expect((await templateResult("[numbering:decimal:start:0]", ...rows)).errors).toEqual([]);
+    expect((await templateResult("[numbering:decimal]", ...rows)).errors).toEqual([
+      error("Heading '0. Intro': template number: '0.' is not a valid number for [numbering:decimal]; hint: a number part 0 needs :start:0 in the numbering tag"),
+      error("Heading '1. Setup': template number: number '1' follows '1', expected '2'"),
+    ]);
+  });
+
+  it("under `start:0` a template whose first H2 reads `1. Setup` is `the first of its siblings, expected '0'`; the tag in a malformed message carries `:start:0`", async () => {
+    expect((await templateResult("[numbering:decimal:start:0]", "## 1. Setup")).errors).toEqual([error("Heading '1. Setup': template number: number '1' is the first of its siblings, expected '0'")]);
+    expect((await templateResult("[numbering:decimal:dot:from:3:start:0]", "### 01. Setup")).errors).toEqual([error("Heading '01. Setup': template number: '01.' is not a valid number for [numbering:decimal:dot:from:3:start:0]")]);
+  });
+
+  it("change C17, worked example 12: `## Appendix [numbering:skip]` needs no number and takes no slot", async () => {
+    const found = await templateResult("[numbering:decimal]", "## 1. Setup", "", "## Appendix [numbering:skip]", "", "### Notes", "", "## 2. Usage");
+    expect(found.errors).toEqual([]);
+    expect(found.warnings).toEqual([]);
+    const gap = await templateResult("[numbering:decimal]", "## 1. Setup", "", "## Appendix [numbering:skip]", "", "## 3. Usage");
+    expect(gap.errors).toEqual([error("Heading '3. Usage': template number: number '3' follows '1', expected '2'")]);
+  });
+
+  it("change C17, worked example 14: the skip heading is no gap even with a pattern, the pattern heading without it is", async () => {
+    const release = '## Release [pattern:"Release {semver}"] [repeat-rules:same-level]';
+    expect((await templateResult("[numbering:decimal]", "## 1. Setup", "", `${release} [numbering:skip]`, "", "## 3. Usage")).errors).toEqual([error("Heading '3. Usage': template number: number '3' follows '1', expected '2'")]);
+    expect((await templateResult("[numbering:decimal]", "## 1. Setup", "", release, "", "## 3. Usage")).errors).toEqual([]);
+  });
+
+  it("change C17, worked example 16: the tag on a `[presence:template-only]` heading is `MTL015`, a warning, and the heading is skipped by the walk as before", async () => {
+    const found = await templateResult("[numbering:decimal]", "## 1. Setup", "", "## Draft notes [presence:template-only] [numbering:skip]", "", "## 2. Usage");
+    expect(found.errors).toEqual([]);
+    expect(found.warnings).toEqual(["MTL015"]);
+  });
+
   it("a target directive cannot disable it (DIR6: MTL022), though the code lies in MTL101 to MTL899", async () => {
     const status = await checkTemplate(registry, '---\n# [numbering:decimal]\ntitle: "string"\n---\n\n# Guide\n\n## 1. Setup\n\n## 3. Usage\n');
     if (status.status !== "ok") throw new Error("template is broken");

@@ -8,6 +8,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { loadDocument } from "../../src/engine/load.js";
+import { numberingTagText } from "../../src/engine/numbering.js";
 import { checkTarget, checkTemplate } from "../../src/engine/pipeline.js";
 import { createRegistry } from "../../src/engine/registry.js";
 import { createEnv, createMemoryIo } from "../../src/engine/rule.js";
@@ -637,6 +638,88 @@ describe("[unique-headings-names:compare-numbering] (spec 2.11, change C16)", ()
   it("a TARGET heading carrying the option has it peeled from the stored text", () => {
     const model = loaded(lines("---", "a: x", "---", "# Guide [unique-headings-names:compare-numbering]"));
     expect(model.sections).toMatchObject([{ text: "Guide" }]);
+    expect(model.findings).toEqual([]);
+  });
+});
+
+describe("the canonical printed tag `numberingTagText` (spec 2.15, change C17: defaults `from:2` and `start:1` left out)", () => {
+  it.each([
+    [config("none", 2), "[numbering:decimal]"],
+    [config("none", 2, 0), "[numbering:decimal:start:0]"],
+    [config("none", 2, 5), "[numbering:decimal:start:5]"],
+    [config("none", 2, 99), "[numbering:decimal:start:99]"],
+    [config("dot", 2), "[numbering:decimal:dot]"],
+    [config("dot", 2, 0), "[numbering:decimal:dot:start:0]"],
+    [config("dot", 2, 5), "[numbering:decimal:dot:start:5]"],
+    [config("nodot", 2), "[numbering:decimal:nodot]"],
+    [config("nodot", 2, 0), "[numbering:decimal:nodot:start:0]"],
+    [config("nodot", 2, 99), "[numbering:decimal:nodot:start:99]"],
+    [config("none", 1), "[numbering:decimal:from:1]"],
+    [config("none", 1, 0), "[numbering:decimal:from:1:start:0]"],
+    [config("none", 3), "[numbering:decimal:from:3]"],
+    [config("none", 3, 0), "[numbering:decimal:from:3:start:0]"],
+    [config("none", 3, 99), "[numbering:decimal:from:3:start:99]"],
+    [config("none", 4), "[numbering:decimal:from:4]"],
+    [config("none", 5, 7), "[numbering:decimal:from:5:start:7]"],
+    [config("none", 6), "[numbering:decimal:from:6]"],
+    [config("none", 6, 0), "[numbering:decimal:from:6:start:0]"],
+    [config("dot", 1), "[numbering:decimal:dot:from:1]"],
+    [config("dot", 3), "[numbering:decimal:dot:from:3]"],
+    [config("dot", 3, 0), "[numbering:decimal:dot:from:3:start:0]"],
+    [config("dot", 6, 99), "[numbering:decimal:dot:from:6:start:99]"],
+    [config("nodot", 1), "[numbering:decimal:nodot:from:1]"],
+    [config("nodot", 1, 99), "[numbering:decimal:nodot:from:1:start:99]"],
+    [config("nodot", 3, 5), "[numbering:decimal:nodot:from:3:start:5]"],
+    [config("nodot", 6, 0), "[numbering:decimal:nodot:from:6:start:0]"],
+  ] as const)("%j prints as %s", (settings, text) => {
+    expect(numberingTagText(settings)).toBe(text);
+  });
+
+  it.each([
+    ["[numbering:decimal:from:2:start:1]", "[numbering:decimal]"],
+    ["[numbering:decimal:start:1]", "[numbering:decimal]"],
+    ["[numbering:decimal:dot:from:2]", "[numbering:decimal:dot]"],
+    ["[numbering:decimal:from:2:start:0]", "[numbering:decimal:start:0]"],
+    ["[numbering:decimal:nodot:from:6:start:1]", "[numbering:decimal:nodot:from:6]"],
+    ["[numbering:decimal:dot:from:3:start:0]", "[numbering:decimal:dot:from:3:start:0]"],
+    ["[NUMBERING:DECIMAL:DOT:FROM:3:START:0]", "[numbering:decimal:dot:from:3:start:0]"],
+    ["[Numbering:Decimal:NoDot:From:1:Start:99]", "[numbering:decimal:nodot:from:1:start:99]"],
+  ] as const)("a template written %s prints as %s (the written text is not stored)", (written, printed) => {
+    const settings = loaded(template(`# ${written}`)).numbering;
+    if (settings === null) throw new Error("no switch");
+    expect(numberingTagText(settings)).toBe(printed);
+  });
+});
+
+describe("m3, which numbering line is the switch (spec 2.15 small decisions)", () => {
+  it("a malformed line AFTER the switch is reported once and changes nothing", () => {
+    const model = loaded(template("# [numbering:decimal:dot]", "# [numbering:roman]"));
+    expect(model.numbering).toEqual(config("dot", 2));
+    expect(model.findings).toMatchObject([{ reason: "malformed", tag: "[numbering:roman]", position: { line: 3, column: 14 } }]);
+    expect(model.findings).toHaveLength(1);
+  });
+
+  it("every malformed line is reported once, and the first well-formed line after them is the switch", () => {
+    const model = loaded(template("# [numbering:roman]", "# [numbering:decimal:start:100]", "# [numbering]", "# [NUMBERING:DECIMAL:NODOT:START:3]", "# [numbering:decimal:dot]"));
+    expect(model.numbering).toEqual(config("nodot", 2, 3));
+    expect(model.findings.map((finding) => [finding.reason, finding.tag, finding.position.line])).toEqual([
+      ["malformed", "[numbering:roman]", 2],
+      ["malformed", "[numbering:decimal:start:100]", 3],
+      ["malformed", "[numbering]", 4],
+    ]);
+  });
+
+  it("a later well-formed line, equal or different, is ignored with no diagnostic; the first line's `start` is the switch's", () => {
+    for (const later of ["# [numbering:decimal:start:0]", "# [numbering:decimal:start:5]", "# [numbering:decimal:dot:from:4:start:9]", "# [NUMBERING:DECIMAL:START:0]"]) {
+      const model = loaded(template("# [numbering:decimal:start:0]", later, "a: x"));
+      expect(model.numbering, later).toEqual(config("none", 2, 0));
+      expect(model.findings, later).toEqual([]);
+    }
+  });
+
+  it("a numbering word after a key or in other comment text is not a numbering line: the first standalone line is the switch", () => {
+    const model = loaded(lines("---", "a: x # [numbering:decimal:start:5]", "# note [numbering:decimal:dot]", "# [numbering:decimal:from:3]", "---", "", "# Guide"));
+    expect(model.numbering).toEqual(config("none", 3));
     expect(model.findings).toEqual([]);
   });
 });

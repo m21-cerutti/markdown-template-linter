@@ -47,7 +47,8 @@ describe("default formats (spec 2.10 'Each format')", () => {
     ["{text}", ["Release notes", "1.2.0", "v1", "Épique", "my_heading"], ["", "2026", "1.5", "-3", "1e5"]],
     // `human` written explicitly is the default (spec 2.10).
     ["{text:format:human}", ["Release notes", "1.2.0"], ["", "2026"]],
-    ["{number}", ["0", "10", "007", "01.5", "1.5", "0.25", "-1.5"], ["+1", "1.", ".5", "1e5", "1,5", "1 000"]],
+    // A final dot and a third part are no decimal value: `[pattern:"{number} {text}"]` never matches `1. Setup` (spec 2.15 small decisions).
+    ["{number}", ["0", "10", "007", "01.5", "1.5", "0.25", "-1.5"], ["+1", "1.", "1.2.", "1.2.3", ".5", "1e5", "1,5", "1 000"]],
     ["{number:format:decimal}", ["007", "-1.5"], ["1e5"]],
     ["{digits}", ["0", "7", "42", "2026"], ["-1", "+1", "07", "1.0", "1e3", ""]],
     ["{semver}", ["1.2.0", "1.1.1-hotfix", "1.0.0+build.1", "2.0.0-rc.1"], ["1.2", "v1.2.0", "01.2.0", " 1.2.0"]],
@@ -66,6 +67,16 @@ describe("default formats (spec 2.10 'Each format')", () => {
       }
     });
   }
+
+  it("`{number} {text}` reads a numbered heading of one or two parts and never a dotted or three-part number (spec 2.15, `:dot` and `:nodot` alike)", () => {
+    expect(values("{number} {text}", "1 Setup")).toEqual(["1", "Setup"]);
+    expect(values("{number} {text}", "1.2 Setup")).toEqual(["1.2", "Setup"]);
+    expect(values("{number} {text}", "007 Setup")).toEqual(["007", "Setup"]);
+    for (const text of ["1. Setup", "1.2. Setup", "1.2.3 Setup"]) expect(values("{number} {text}", text), text).toBeUndefined();
+    expect(values("{digits}. {text}", "1. Setup")).toEqual(["1", "Setup"]);
+    expect(values("{digits}.{digits}. {text}", "1.2. Setup")).toEqual(["1", "2", "Setup"]);
+    expect(values("{digits} {text}", "1 Setup")).toEqual(["1", "Setup"]);
+  });
 
   it("a non-default format (phase Pf) is checked: major-minor takes 1.2, padding:3 takes 007", () => {
     expect(isPlaceholderValue(holder("{semver:format:major-minor}"), "1.2")).toBe(true);
