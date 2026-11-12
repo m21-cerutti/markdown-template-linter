@@ -21,7 +21,7 @@ makes `MTL613` compare heading names without the decimal prefix. Additive: a tem
 the tags behaves as before. History: specified by phase N1 (docs only); implemented by N2
 (grammar), N3 (engine), N4 (rules) and N5 (CLI and docs); `start`, `skip`, the message hints and
 the small decisions (change C17, owner decisions of 2026-11-12) were specified by phase F1
-(docs only) and are built by F2 to F4. The contract is spec 2.15 and 2.11.
+(docs only) and implemented by F2 (grammar), F3 (engine) and F4 (rules, `--verify`, docs). The contract is spec 2.15 and 2.11.
 
 ## Context
 

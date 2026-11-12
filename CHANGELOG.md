@@ -62,11 +62,11 @@ All notable changes to this project are listed here. The format follows
 - Option `[unique-headings-names:compare-numbering]` (template-wide or on a heading): the duplicate
   test ignores the number prefix of the headings (spec 2.11).
 - `--verify` prints the line `Numbering: [numbering:decimal]` for a template with the tag (the tag
-  is rebuilt from its settings: lower case, the default `:from:2` is not echoed), the
+  is rebuilt from its settings: lower case, the defaults `:from:2` and `:start:1` are not echoed), the
   section `Template heading numbers:` for `MTL624`, and the token
   `unique-headings-names:compare-numbering`. The JSON template object gains the member `numbering`
   (a string, or `null`) right after `frontmatterOptional`; `schemaVersion` stays 1.
-- Numbering follow-up, specified (spec 2.15, ADR 0018, change C17), to be built: the part
+- Numbering follow-up (spec 2.15, ADR 0018, change C17): the part
   `[numbering:decimal:start:N]` (N 0 to 99, first number of every sibling run; a `0` part only with
   `start:0`), the template heading tag `[numbering:skip]` (the heading and its subtree are left out
   of both numbering checks and take no slot), four hints on `MTL618` and `MTL619` messages (`1)`,

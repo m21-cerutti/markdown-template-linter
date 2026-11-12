@@ -127,7 +127,8 @@ mdtl --verify templates/generic/adr.template.md
 ```
 
 The heading rules of `--verify` (text and JSON `rules`) end with the token `numbering:skip` (heading tag
-`[numbering:skip]`, spec 2.15, change C17: specified, built in a later phase), then the TOC tokens `toc`,
+`[numbering:skip]`, spec 2.15, change C17; printed once however often it is written, after
+`unique-headings-names`), then the TOC tokens `toc`,
 `toc:from:N`, `toc:depth:N` and `toc:omit`, the first tag of each form. A heading with `[unique-headings-names:compare-numbering]`
 prints the token `unique-headings-names:compare-numbering` (and the template-wide line prints the tag with the
 option). `schemaVersion` stays `1`.
@@ -139,8 +140,9 @@ headings of level 2 and deeper carry decimal numbers by nesting depth (`## 1. Se
 forms are `[numbering:decimal]`, `:dot` (every number ends with a dot), `:nodot` (none does) and `:from:N`
 (first numbered level, a digit 1 to 6; default 2) and `:start:N` (first number of every sibling run, 0 to 99,
 default 1; a `0` part only with `start:0`), for example `[numbering:decimal:dot:from:3:start:0]`. The heading tag
-`[numbering:skip]` on a template heading leaves it and its subtree out of the checks. `start`, `skip` and the
-message hints (spec 2.15, change C17) are specified and not built yet. The
+`[numbering:skip]` on a template heading leaves it and its subtree out of the checks (spec 2.15, change C17).
+The messages `MTL618` and `MTL619` (and `MTL624`) end with a short `; hint: ...` for `1)`, a `0` part without
+`start:0`, non-ASCII digits and inline markup before the number. The
 errors are `MTL618` to `MTL623` (missing, malformed, depth, parent, sequence, final dot), one per heading, on
 the target; `MTL624` is the template error, and it cannot be suppressed (a directive naming it gives `MTL022`).
 The tool only reports: there is no `--fix-numbering`, so renumber by hand and then run `mdtl --fix-toc` when a

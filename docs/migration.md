@@ -33,7 +33,7 @@ legacy linter and the breaking changes of 0.2.0 are in
   An absent optional numbered section gives one `MTL622` on the next heading: numbering and optional sections
   combine badly, use patterns (`[pattern:"{digits}. {text}"]`) or `disable-line`. The printed tag is rebuilt
   from its settings (lower case, `:from:2` and `:start:1` not echoed).
-- **`:start:N`, `[numbering:skip]` and message hints (specified, change C17, built in a later phase).**
+- **`:start:N`, `[numbering:skip]` and message hints (change C17).**
   `[numbering:decimal:start:0]` (N 0 to 99) makes every sibling run start at N and is the only form where a
   `0` number part (`0.`, `1.0`) is valid; without it nothing changes. `[numbering:skip]` on a template
   heading leaves that heading and its subtree out of the numbering checks, so a heading such as `Appendix`

@@ -1026,7 +1026,7 @@ with `Errors:       1` in the summary, exit 1.
     (`Field '{key}': tag {tag} is not valid in frontmatter`), one per tag; on a standalone
     frontmatter comment line it is inert and not reported (2.1). The bare `[toc]` is a known
     body-only tag, never `MTL010` (2.14 "TOC grammar at spec level").
-  - The heading tag `[numbering:skip]` (2.15, change C17, specified by phase F1) adds two
+  - The heading tag `[numbering:skip]` (2.15, change C17) adds two
     reasons: `[numbering:skip]` on a `[presence:template-only]` heading (`the heading is
 [presence:template-only]`), and a later copy on one heading (`already set by
 [numbering:skip]`). After a frontmatter key it is `MTL013`
@@ -4608,16 +4608,15 @@ matcher is UNCHANGED (option C of the proposal): the template carries the number
 matches a heading on its exact text, so numbering adds findings and changes no match, run, tail,
 extra list or order list. Every other rule is unchanged by the tag.
 
-Status: the base tag (`decimal`, `dot`, `nodot`, `from:N`) is IMPLEMENTED. History: specified by
-phase N1 (docs only), implemented by N2 (grammar), N3 (engine), N4 (rules and fixtures; N4a
-registered `MTL618` and `MTL619`, N4b `MTL620` to `MTL622`, N4c `MTL623` and `MTL624`) and N5 (CLI
-and docs). Change C17 (owner decisions of 2026-11-12, plan Epic F) adds, in this section only,
-and is SPECIFIED by phase F1 (docs only) and to be implemented by F2 (grammar), F3 (engine), F4
-(rules, `--verify`, docs) and their test phases: the part `:start:N`, the heading tag
-`[numbering:skip]`, the hints of the messages `MTL618` and `MTL619`, the decisions of "Numbering
-small decisions" and the nested `compare-numbering` rule of 2.11. Until F2 to F4 land, the code
-does not know `start` and `skip` and the hints; everything else in this section is as built. The
-4.3 table holds the rows of the seven codes (the table is read by `pnpm run check:rules`, which
+Status: IMPLEMENTED, the base tag (`decimal`, `dot`, `nodot`, `from:N`) and change C17. History:
+specified by phase N1 (docs only), implemented by N2 (grammar), N3 (engine), N4 (rules and
+fixtures; N4a registered `MTL618` and `MTL619`, N4b `MTL620` to `MTL622`, N4c `MTL623` and
+`MTL624`) and N5 (CLI and docs). Change C17 (owner decisions of 2026-11-12, plan Epic F) adds, in
+this section only, specified by phase F1 (docs only) and implemented by F2 (grammar), F3 (engine)
+and F4 (rules, `--verify`, docs): the part `:start:N`, the heading tag `[numbering:skip]`, the
+hints of the messages `MTL618` and `MTL619`, the decisions of "Numbering small decisions" and the
+nested `compare-numbering` rule of 2.11. The test phases of C17 (F2b, F3b, F4f) are the ones that
+pin it. The 4.3 table holds the rows of the seven codes (the table is read by `pnpm run check:rules`, which
 needs a registered rule per row). The allocation is in "Numbering output (`--verify`, JSON) and
 code allocation"; the known limitations are in "Numbering known gaps and why this design".
 
@@ -4760,9 +4759,8 @@ The moved column. After `from:N` the grammar gains the optional group `(COLON ST
 numberingStart)?`, so the `:` that follows `from:N` is no longer refused: it enters that group
 and the refused token becomes the next one. `[numbering:decimal:from:3:dot]` (wrong order,
 `dot` after `from`) used to be refused at the `:` after the `3` (standalone 28, key 33); it is
-now refused at `dot`, one position later: standalone 29, key 34. F2 (grammar) must make the
-code give 29/34 and F2b must update, as a deliberate change, every existing assertion of the old
-column. I searched every numbering test and fixture; the complete list of what moves:
+now refused at `dot`, one position later: standalone 29, key 34 (F2 made the code give 29/34 and
+F2b updated, as a deliberate change, every existing assertion of the old column). I searched every numbering test and fixture; the complete list of what moves:
 
 | File                                               | Where                                                                                                                                                                | Old (standalone / key) | New (standalone / key) |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------- |
@@ -5019,8 +5017,8 @@ Decided by the owner on 2026-11-12 and removed from the known gaps. One answer e
   of the EARLIEST such heading over all those scopes. A region with the option inside a
   template-wide scope without it, or the reverse, therefore adds pairs of its own (it is not
   redundant), and a region and the template-wide scope with the same option add nothing to
-  each other. 2.11 states the same rule; F3 makes the code and its comments say exactly this
-  (the wording "the outermost decides" in the rule comment is replaced by "the earliest").
+  each other. 2.11 states the same rule; the code and its comments say exactly this (F3: the
+  wording "the outermost decides" in the rule comment was replaced by "the earliest").
 - `{number}` under `:dot`. 2.15 has no `{number}` placeholder: the `{number}` of its messages is
   a message field (the number as written, above). The only `{number}` placeholder is that of
   the heading patterns (2.10): the decimal value `-?D+(\.D+)?`, leading zeros allowed, identical
@@ -5231,8 +5229,8 @@ Names are normative where written; `grammar/*.g4` stays normative for the shape.
   `DECIMAL`, `DOT_WORD` and `NODOT` (case-insensitive by the grammar option; `DOT` is already
   the `.` token, so the word `dot` is `DOT_WORD`, as `NUMBER_WORD` is the word `number`); `FROM`
   exists (2.14) and the argument is the existing `NUMBER` token. The digit check is a grammar
-  semantic predicate like `tocLevel` (2.14): exactly one digit from 1 to 6. Change C17 (to be
-  built by F2) adds the keyword tokens `START` and `SKIP_WORD` (`SKIP` is reserved by ANTLR, as `DOT` is taken by the `.` token) in the same mode, and a second
+  semantic predicate like `tocLevel` (2.14): exactly one digit from 1 to 6. Change C17 (built
+  by F2) adds the keyword tokens `START` and `SKIP_WORD` (`SKIP` is reserved by ANTLR, as `DOT` is taken by the `.` token) in the same mode, and a second
   predicate `numberingStart` on the `NUMBER` token: an integer 0 to 99 without a leading zero.
 - Parser `grammar/MdTemplateParser.g4`: `tagFamily` gains `NUMBERING`; `fmTagBody` gains the
   alternative `fmNumberingTag : NUMBERING COLON DECIMAL (COLON (DOT_WORD | NODOT))? (COLON FROM
@@ -5553,7 +5551,7 @@ Worked example 6, `from:3`: each H2 restarts the numbering. Template line 2 read
   that copies them gets `MTL618` on both; their H3 children are then judged under them
   (`Part one` has the reference `1`, so `### 1. Setup` is `MTL620`, depth 2).
 
-Worked examples of change C17 (`start` and `skip`; SPECIFIED by phase F1, built by F2 to F4; the
+Worked examples of change C17 (`start` and `skip`; specified by phase F1, built by F2 to F4; the
 target files carry the usual four frontmatter lines, so `# Guide` is line 5 as above, and the
 line numbers shown are those of the file).
 
@@ -5863,7 +5861,7 @@ not the one that wrote the code). Names are `pass-<what is true>` and
     last).
     The lint-run behaviour of `MTL624` (exit 1, targets linted, `--quiet` keeps it) is not a CLI
     fixture: see the `MTL624` test and the pair fixture above.
-- Change C17 tests (to be written by F2b, F3b and F4f, not by the agents that write the code;
+- Change C17 tests (written by F2b, F3b and F4f, not by the agents that wrote the code;
   names chosen then, one pass and one fail case per row at least): every row of the placement
   table for `start` and `skip` (template fixtures under `tests/fixtures/templates/MTL012/`,
   `MTL013/`, `MTL015/`, with the columns above); the worked examples 7 to 16 as pair fixtures;
@@ -8399,7 +8397,7 @@ gen:syntax-doc`) landed with each rule.
 - Tests: the fixture and test list of 2.15 "Numbering fixtures and tests" and of 2.11.
 - Follow-up, change C17 (owner decisions of 2026-11-12, specified by phase F1, docs only; built
   by F2 grammar `START`/`SKIP_WORD`/`numberingStart`/`bodyNumberingTag`, F3 engine, F4 rules,
-  `--verify` and docs, each with its test phase). No new code: the 4.3 pin stays at 100. See
+  `--verify` and docs, each with its test phase). Implemented. No new code: the 4.3 pin stays at 100. See
   2.15 "Numbering tag forms and placement", "Numbering messages and hints", "Numbering small
   decisions" and "Numbering skip".
 
@@ -9029,8 +9027,8 @@ Behaviour that differs from before and is not one of the numbered defects.
   template without the tags gives the same findings on every target, and the verify JSON
   gains the member `numbering` (`null`); a template that already writes `[numbering:...]`
   (a malformed or unknown tag today) activates the rule. Not breaking, minor release.
-- C17: heading numbering follow-up (2.15, 2.11, 2.7, 8.3, 8.5, ADR 0018). SPECIFIED by phase
-  F1 (docs only); grammar F2, engine F3, rules and `--verify` F4. Before, a numbering
+- C17: heading numbering follow-up (2.15, 2.11, 2.7, 8.3, 8.5, ADR 0018). Specified by phase
+  F1 (docs only); implemented by grammar F2, engine F3, rules and `--verify` F4. Before, a numbering
   line could not change the first number of a run, could not exempt a heading, and some
   corner cases were gaps. The numbering line gains the part `:start:N` (N 0 to 99, default 1;
   a number part `0` is valid only with `start:0`), the heading tag `[numbering:skip]` leaves a
