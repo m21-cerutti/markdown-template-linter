@@ -38,7 +38,8 @@ options {
 
 // The only embedded code of this grammar: two predicates, for the count of
 // `[repeat-rules:same-level:min:N]` (N is 1 or more, spec 2.10) and for the level of
-// `[toc:depth:N]` / `[toc:from:N]` (one digit from 1 to 6, spec 2.14).
+// `[toc:depth:N]` / `[toc:from:N]` / `[numbering:decimal:from:N]` (one digit from 1 to 6, spec
+// 2.14, 2.15).
 @members {
     /** True when the next token does not start with `0`. */
     private startsWithNonZero(): boolean {
@@ -317,6 +318,7 @@ tagFamily
     | UNIQUE_HEADINGS_NAMES
     | FRONTMATTER
     | TOC
+    | NUMBERING
     ;
 
 tagFreeText
@@ -340,6 +342,7 @@ fmTagBody
     | fmFilenameTag
     | fmUniqueNamesTag
     | fmFrontmatterTag
+    | fmNumberingTag
     ;
 
 fmPresenceTag
@@ -417,10 +420,30 @@ fmConvention
     | PASCAL_CASE
     ;
 
-// spec 2.11, no colon and no argument. Effective only on a standalone comment line; after a key
-// it is accepted here so that it stays inert (and `[unique-headings-names:x]` stays malformed).
+// spec 2.11, no argument or the one argument `compare-numbering` (change C16). Effective only on
+// a standalone comment line; after a key it is accepted here so that it stays inert (and
+// `[unique-headings-names:x]` stays malformed).
 fmUniqueNamesTag
-    : UNIQUE_HEADINGS_NAMES
+    : UNIQUE_HEADINGS_NAMES (COLON COMPARE_NUMBERING)?
+    ;
+
+// spec 2.15 (ADR 0018). Effective only on a standalone comment line of a template frontmatter;
+// inert after a key. No body alternative: on a heading the tag is the wrong region (MTL013). The
+// parts come in this order only; `dot` / `nodot` is the FORM, omitted means it is not checked.
+fmNumberingTag
+    : NUMBERING COLON DECIMAL (COLON (DOT_WORD | NODOT))? (COLON FROM COLON numberingLevel)?
+    ;
+
+// One digit from 1 to 6 (like tocLevel): `0`, `7`, `12` and `03` fail the predicate and are a
+// malformed tag at that token.
+numberingLevel
+    : {this.isTocLevel()}? NUMBER
+    ;
+
+// `[numbering]`: the family word alone. It is a bracket of a known family with a bad argument
+// (malformed, spec 2.15), unlike the other colon-less family words, which stay unknown tags.
+tagNumberingWordEntry
+    : LBRACK NUMBERING RBRACK EOF
     ;
 
 // --- body tags (body*), spec 2.6 ---
@@ -488,9 +511,9 @@ bodyOrderTag
     : ORDER COLON (FIRST COLON (NUMBER_WORD | DATE | SEMVER) COLON)? (ASCENDING | DESCENDING)
     ;
 
-// spec 2.11: `[unique-headings-names]`, no colon and no argument.
+// spec 2.11: `[unique-headings-names]`, or with the one argument `compare-numbering` (change C16).
 bodyUniqueNamesTag
-    : UNIQUE_HEADINGS_NAMES
+    : UNIQUE_HEADINGS_NAMES (COLON COMPARE_NUMBERING)?
     ;
 
 // spec 2.14: `[toc]`, `[toc:depth:N]`, `[toc:from:N]`, `[toc:omit]` on heading lines only

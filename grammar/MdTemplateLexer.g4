@@ -322,6 +322,11 @@ FRONTMATTER : 'frontmatter' ;
 // `[toc]`, `[toc:depth:N]`, `[toc:from:N]`, `[toc:omit]` (spec 2.14, ADR 0017): heading tags only. The level N is
 // the NUMBER token, checked by a parser predicate.
 TOC : 'toc' ;
+// `[numbering:decimal(:dot|:nodot)(:from:N)]` (spec 2.15, ADR 0018): a standalone template frontmatter
+// comment line only. The level N is the NUMBER token, checked by a parser predicate.
+NUMBERING : 'numbering' ;
+// `[unique-headings-names:compare-numbering]` (spec 2.11, change C16): the only argument of that tag.
+COMPARE_NUMBERING : 'compare-numbering' ;
 
 // Arguments.
 REQUIRED      : 'required' ;
@@ -355,6 +360,11 @@ DEPTH         : 'depth' ;
 FROM          : 'from' ;
 // The form `[toc:omit]` (spec 2.14, change C15): no argument.
 OMIT          : 'omit' ;
+// The arguments of `[numbering:decimal...]` (spec 2.15). DOT is already the `.` token, so the word
+// `dot` is DOT_WORD, as NUMBER_WORD is the word `number`.
+DECIMAL       : 'decimal' ;
+DOT_WORD      : 'dot' ;
+NODOT         : 'nodot' ;
 
 // Keywords followed by a free argument switch mode on their colon.
 CONDITIONAL_ARG : 'conditional:' -> pushMode(TAG_FREE) ;

@@ -42,8 +42,10 @@ import type {
   FrontmatterOptionalPlacement,
   FrontmatterOptionalTag,
   FrontmatterTag,
+  FrontmatterUniqueNamesTag,
   HeadingSuffix,
   MarkdownDocument,
+  NumberingConfig,
   Region,
   SourcePosition,
   TagFinding,
@@ -150,14 +152,22 @@ class ParseSession {
   }
 
   /** Family of a `[word:` candidate, or null when the family is unknown. */
-  family(bracket: ParserRuleContext): "filename" | "unique-names" | "frontmatter" | "other" | null {
+  family(bracket: ParserRuleContext): "filename" | "unique-names" | "frontmatter" | "numbering" | "other" | null {
     const { parser, log } = this.strict(bracket);
     const probe = parser.tagFamilyEntry();
     if (!log.isEmpty) return null;
     const family = probe.tagFamily();
     if (family.FILENAME_CS() !== null) return "filename";
     if (family.FRONTMATTER() !== null) return "frontmatter";
+    if (family.NUMBERING() !== null) return "numbering";
     return family.UNIQUE_HEADINGS_NAMES() !== null ? "unique-names" : "other";
+  }
+
+  /** True for the bare bracket `[numbering]`: a known family with no argument (malformed, spec 2.15). */
+  private isNumberingWord(bracket: ParserRuleContext): boolean {
+    const { parser, log } = this.strict(bracket);
+    parser.tagNumberingWordEntry();
+    return log.isEmpty;
   }
 
   frontmatterTag(bracket: ParserRuleContext): Resolved<FrontmatterTag> {
@@ -239,9 +249,10 @@ class ParseSession {
     if (shape.kind === "unknown") return { finding: this.unknown("frontmatter", shape.ctx) };
     if (shape.kind === "bare") {
       // Colon-less tag (spec 2.11) when stage 2 knows the name; a colon-less body tag
-      // (`[toc]`, spec 2.14) is known but misplaced; anything else is an unknown bracket.
+      // (`[toc]`, spec 2.14) is known but misplaced; `[numbering]` is a known family with a bad
+      // argument (spec 2.15); anything else is an unknown bracket.
       const result = this.frontmatterTag(shape.ctx);
-      return "tag" in result || result.finding.reason === "wrong-region" ? result : { finding: this.unknown("frontmatter", shape.ctx) };
+      return "tag" in result || result.finding.reason === "wrong-region" || this.isNumberingWord(shape.ctx) ? result : { finding: this.unknown("frontmatter", shape.ctx) };
     }
     if (this.family(shape.ctx) === null) {
       return shape.shaped ? { finding: this.unknown("frontmatter", shape.ctx) } : null;
@@ -255,7 +266,7 @@ class ParseSession {
     if (shape.kind === "unknown") return { finding: this.unknown("body", shape.ctx) };
     if (shape.kind === "bare") {
       const result = this.bodyTag(shape.ctx);
-      return "tag" in result ? result : { finding: this.unknown("body", shape.ctx) };
+      return "tag" in result || this.isNumberingWord(shape.ctx) ? result : { finding: this.unknown("body", shape.ctx) };
     }
     if (this.family(shape.ctx) === null) {
       return shape.shaped ? { finding: this.unknown("body", shape.ctx) } : null;
@@ -350,7 +361,7 @@ function buildComment(session: ParseSession, items: readonly ParserRuleContext[]
     const result = session.classifyFrontmatter(item);
     if (result !== null) {
       if ("finding" in result) findings.push(result.finding);
-      else if (result.tag.kind === "filename-case" || result.tag.kind === "unique-names" || result.tag.kind === "frontmatter-optional") {
+      else if (result.tag.kind === "filename-case" || result.tag.kind === "unique-names" || result.tag.kind === "frontmatter-optional" || result.tag.kind === "numbering") {
         inertTags.push(result.tag);
       } else tags.push(result.tag);
     }
@@ -419,11 +430,19 @@ function buildFrontmatter(session: ParseSession, ctx: FrontmatterContext, direct
   const lines: FrontmatterLine[] = [];
   let filename: FrontmatterFilenameTag | null = null;
   let uniqueHeadingNames = false;
+  let uniqueHeadingNamesCompareNumbering = false;
+  let numbering: NumberingConfig | null = null;
   const optionalTags: FrontmatterOptionalPlacement[] = [];
   let firstOptionalLine: number | null = null;
   const at = (tag: FrontmatterOptionalTag) => ({ line: tag.position.line, column: tag.position.column });
   const collect = (directive: Directive | null) => {
     if (directive !== null) directives.push(directive);
+  };
+  // Spec 2.11: the template-wide switch counts once; the FIRST well-formed line decides the option.
+  const setUniqueNames = (tag: FrontmatterUniqueNamesTag) => {
+    if (uniqueHeadingNames) return;
+    uniqueHeadingNames = true;
+    uniqueHeadingNamesCompareNumbering = tag.compareNumbering;
   };
   // Spec 2.1: a standalone comment line reports its UNKNOWN brackets only (known tags are inert
   // there, malformed or wrong-region ones are not reported), subject `Comment line N`.
@@ -444,10 +463,21 @@ function buildFrontmatter(session: ParseSession, ctx: FrontmatterContext, direct
     }
     const family = body instanceof FmFilenameLineContext ? session.family(body.tagCandidate()) : null;
     if (body instanceof FmFilenameLineContext && family === "unique-names") {
-      // `# [unique-headings-names:x]` alone: the template-wide switch with an argument (MTL012).
+      // `# [unique-headings-names:compare-numbering]` alone: the template-wide switch with its
+      // option; any other argument is malformed (MTL012).
       const result = session.frontmatterTag(body.tagCandidate());
       session.collector.report("finding" in result ? withSubject([result.finding], null) : []);
-      lines.push({ kind: "unique-names", line, raw, tag: null });
+      const tag = "tag" in result && result.tag.kind === "unique-names" ? result.tag : null;
+      if (tag !== null) setUniqueNames(tag);
+      lines.push({ kind: "unique-names", line, raw, tag });
+    } else if (body instanceof FmFilenameLineContext && family === "numbering") {
+      // `# [numbering:...]` alone (spec 2.15): the switch, the first well-formed line wins; a
+      // later line is ignored silently; malformed is MTL012.
+      const result = session.frontmatterTag(body.tagCandidate());
+      session.collector.report("finding" in result ? withSubject([result.finding], null) : []);
+      const tag = "tag" in result && result.tag.kind === "numbering" ? result.tag : null;
+      if (tag !== null) numbering ??= { style: "decimal", form: tag.form, from: tag.from };
+      lines.push({ kind: "numbering", line, raw, tag });
     } else if (body instanceof FmFilenameLineContext && family === "frontmatter") {
       // `# [frontmatter:optional]` alone (ADR 0015): the switch; malformed is MTL012.
       const result = session.frontmatterTag(body.tagCandidate());
@@ -475,8 +505,12 @@ function buildFrontmatter(session: ParseSession, ctx: FrontmatterContext, direct
       // type names are inert).
       const result = session.classifyFrontmatter(body.tagBareBracket());
       const tag = result !== null && "tag" in result && result.tag.kind === "unique-names" ? result.tag : null;
-      uniqueHeadingNames ||= tag !== null;
-      if (tag === null) {
+      if (tag !== null) setUniqueNames(tag);
+      if (result !== null && "finding" in result && result.finding.reason === "malformed") {
+        // `# [numbering]` alone: a known family with no argument, like the filename line (MTL012).
+        session.collector.report(withSubject([result.finding], null));
+        lines.push({ kind: "numbering", line, raw, tag: null });
+      } else if (tag === null) {
         reportUnknown(line, [result]);
         lines.push({ kind: "comment", line, raw });
       } else lines.push({ kind: "unique-names", line, raw, tag });
@@ -526,6 +560,8 @@ function buildFrontmatter(session: ParseSession, ctx: FrontmatterContext, direct
     lines,
     filename,
     uniqueHeadingNames,
+    uniqueHeadingNamesCompareNumbering,
+    numbering,
     frontmatterOptional: firstOptionalLine !== null,
     optionalTags,
   };

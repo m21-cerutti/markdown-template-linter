@@ -18,7 +18,7 @@ import type { BodyTag, FrontmatterTag } from "../../src/tags/ast.js";
 import { parseDocument } from "../../src/tags/parser.js";
 import { KNOWN_TYPE_NAMES } from "../../src/tags/types.js";
 import { firstSymbols, sentences, sentenceText, specCodes, specRunCodes, type SpecCode, type SpecRunCode } from "../../tests/consistency/consistency.js";
-import { FIX_NOTES, TAG_FIXTURES, TAG_NOTES } from "./notes.ts";
+import { FIX_NOTES, TAG_FIXTURES, TAG_FORM_NOTES, TAG_NOTES } from "./notes.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DEFAULT_DOC = join(root, "docs", "syntax-reference.md");
@@ -232,6 +232,7 @@ const FRONTMATTER_FAMILY = {
   "filename-case": "filename",
   "unique-names": "unique-headings-names",
   "frontmatter-optional": "frontmatter",
+  numbering: "numbering",
 } satisfies Record<FrontmatterTag["kind"], string>;
 
 const BODY_FAMILY = {
@@ -248,7 +249,7 @@ const BODY_FAMILY = {
 /**
  * Families of the well-formed tags of a template, per region (`heading` is the `body` region of the AST),
  * as parsed by src/tags/parser.ts. A malformed or misplaced bracket, a standalone comment line other than
- * the filename, unique-names and frontmatter-optional switches, a fenced heading and body prose give no tag.
+ * the filename, unique-names, frontmatter-optional and numbering switches, a fenced heading and body prose give no tag.
  */
 export function documentTagFamilies(text: string): Record<TagForm["region"], ReadonlySet<string>> {
   const document = parseDocument(text);
@@ -256,7 +257,7 @@ export function documentTagFamilies(text: string): Record<TagForm["region"], Rea
   for (const line of document.frontmatter?.lines ?? []) {
     if (line.kind === "key") {
       for (const tag of [...(line.comment?.tags ?? []), ...(line.comment?.inertTags ?? [])]) frontmatter.add(FRONTMATTER_FAMILY[tag.kind]);
-    } else if ((line.kind === "filename" || line.kind === "unique-names" || line.kind === "frontmatter-optional") && line.tag !== null) {
+    } else if ((line.kind === "filename" || line.kind === "unique-names" || line.kind === "frontmatter-optional" || line.kind === "numbering") && line.tag !== null) {
       frontmatter.add(FRONTMATTER_FAMILY[line.tag.kind]);
     }
   }
@@ -292,9 +293,12 @@ export function renderTags(forms: readonly TagForm[], fixtures: Readonly<Record<
   let previous = "";
   for (const entry of forms) {
     const key = `${entry.region}:${entry.family}`;
-    const first = key !== previous;
-    previous = key;
-    const note = TAG_NOTES[key];
+    const formKey = `${entry.region}:${entry.form}`;
+    const formNote = TAG_FORM_NOTES[formKey];
+    const noteKey = formNote === undefined ? key : formKey;
+    const first = noteKey !== previous;
+    previous = noteKey;
+    const note = formNote ?? TAG_NOTES[key];
     const description = first ? cell(note?.description ?? "") : SAME_AS_ABOVE;
     const example = first ? cell(note?.example ?? "") : SAME_AS_ABOVE;
     const form = touchesUrlsOrFiles(entry) ? `${code(entry.form)} ${WARNING}` : code(entry.form);

@@ -1,0 +1,175 @@
+---
+id: 0018-numbering-tag
+title: A template-wide [numbering:decimal] tag that checks decimal heading numbers, and a compare-numbering option for unique names
+status: proposed
+date: 2026-11-12
+deciders: [owner]
+---
+
+# ADR 0018: The `[numbering:decimal]` tag, a heading numbering check
+
+One opt-in template-wide tag, `# [numbering:decimal]` (with the optional `:dot` or `:nodot` and
+`:from:N`), written as a standalone comment line in the template frontmatter, asks that the
+target headings from level `from` (default 2) carry decimal numbers by nesting depth (`1`,
+`1.1`, `1.1.2`, an optional final dot). The linter checks the numbers (six findings,
+`MTL618` to `MTL623`) and checks the numbers written in the template (one template error,
+`MTL624`). It never writes a number. The matcher is unchanged: the template carries the numbers
+and still matches on exact text. A new option `[unique-headings-names:compare-numbering]` makes
+`MTL613` compare heading names without the decimal prefix. Additive: a template without the tags
+behaves as before. Specified by phase N1 (docs only); implemented by N2 (grammar), N3
+(engine), N4 (rules) and N5 (CLI and docs). The contract is spec 2.15 and 2.11.
+
+## Context
+
+- Mission B asks for numbered headings next to the TOC (ADR 0017). Authors number sections by
+  hand (`## 1. Setup`, `### 1.1 Install`) and no tool checks that the numbers stay in order
+  after a section is inserted or deleted.
+- The proposal (`docs/proposals/toc-and-heading-numbering.md`, not tracked) offered a bare-text
+  matching view (option A): inside a numbering scope a heading would be matched on its text
+  without the number. That changes what the matcher reads, the first change to the core model,
+  and needs level-by-level settling for a per-heading scope (proposal risk R2).
+- Owner decisions (2026-11-11, plan assumptions 1, 8 to 12, 20):
+  1. tag `[numbering:decimal]`, optional `:dot` / `:nodot` (omitted: the form is not checked),
+     optional `:from:N` (default 2: the level-1 title is not numbered);
+  2. decimal only, template-wide only, declared as a frontmatter line;
+  3. depth counts nesting (a level skip adds one part), resync on the written number;
+  4. the matcher is UNCHANGED (option C): the template carries the numbers and matches on exact
+     text; the template numbers are checked by the same rules and reported as errors;
+  5. `[unique-headings-names:compare-numbering]`, heading suffix and frontmatter line: `MTL613`
+     compares the text without the decimal prefix; the default is unchanged;
+  6. all findings are errors, each suppressible per anchor line; codes `MTL618` to `MTL629`.
+- The E2 critical review left four interplay points open for this phase: the TOC entry text and
+  slug of a numbered heading, a heading that the TOC omits, the order of fixers, and the
+  `--verify` shape.
+- Project rules: no tag regex outside `grammar/*.g4` (ADR 0002); a rule author and a test
+  author differ; a finding anchors on one target line so `disable-line` works (4.4).
+
+## Decision
+
+- **Tag and placement.** `# [numbering:decimal]` alone on a template frontmatter comment line
+  (the family of the filename comment and of `# [unique-headings-names]`), forms
+  `decimal`, `decimal:dot`, `decimal:nodot`, each with an optional `:from:N` (one digit, 1 to
+  6, a grammar predicate), in this order only. After a key or in mixed comment text it is inert;
+  a second line is ignored silently; on a template heading it is a misplaced tag (`MTL013`,
+  as `[frontmatter:optional]`); a bad argument is malformed (`MTL012`, standalone line
+  `Filename comment:` form); a typo is unknown (`MTL010`/`MTL011`). Lexer keywords
+  `NUMBERING`, `DECIMAL`, `DOT_WORD` (`DOT` is the `.` token), `NODOT`; parser `fmNumberingTag` in `fmTagBody`, no body
+  alternative, no new `fmLine` alternative (the line parses as `fmFilenameLine`).
+- **Prefix.** One parser reads the number from the stored heading text: a first character
+  that is a digit, the first word `part ("." part)* "."?` with `part = [1-9][0-9]*`, and bare
+  text after it. No digit first: NONE (missing); a digit first and anything else: BAD
+  (malformed). One reader serves the walker, the template check and `compare-numbering`.
+- **Walk.** One cause per heading, in this order: missing, malformed, depth, parent,
+  sequence, form (the form only with `:dot` or `:nodot`). A stack of numbered ancestors gives
+  the depth (nesting, as the TOC depth of 2.14), a heading above `from` empties the stack and
+  restarts the numbering, and the walk resyncs on the written last part, so one deleted section
+  is one `MTL622` and a wrong heading does not cascade onto its subtree. Suppression filters
+  output only: a suppressed finding still moves the reference.
+- **Codes.** `MTL618` heading-number-missing, `MTL619` heading-number-malformed, `MTL620`
+  heading-number-depth, `MTL621` heading-number-parent, `MTL622` heading-number-sequence,
+  `MTL623` heading-number-form (category `heading`, phase `target`, step `headings`, emitted
+  after `MTL613` and before the TOC findings, target line order, anchored on the heading
+  line), and `MTL624` heading-number-template (category `heading`, phase `template`, a
+  template error like `MTL017`: printed on the template file in a lint run, `--verify` FAIL,
+  not suppressible, section `Template heading numbers:`). `MTL625` to `MTL629` stay free.
+- **Template numbers.** The same walker runs over the template headings of level `from` or
+  deeper (template-only headings and pattern headings with their descendants are skipped; a
+  pattern heading is an unknown gap for the next sibling). Because the matcher is unchanged
+  the template pins the numbers of the headings it names, so the six target findings arise for
+  headings the template does not pin: free detail, extras, pattern and repeat instances.
+- **`compare-numbering`.** The only argument of `[unique-headings-names]`, in both placements.
+  The key of a heading is its folded bare text when the prefix parser gives OK, else its whole
+  folded stored text; at every level and whatever `from` says, so it works with or without a
+  numbering line. Each scope uses the key of its own tag.
+- **Interplay.** (a) The TOC entry text and slug use the raw heading content including the
+  number (`[1. Scope](#1-scope)`); no change to 2.14; a finding prints the stored text, never
+  the text without its number. (b) A heading omitted from the TOC is still numbered. (c)
+  Numbering is report-only: no `--fix-numbering`, so no fixer order and no generic fixed-report
+  member; renumbering by hand changes later slugs, the TOC reports and `--fix-toc` repairs it,
+  and dead links outside the TOC are not reported. (d) `--verify` prints `Numbering:
+[numbering:...]` after `Frontmatter:` and the JSON member `numbering` (string or `null`)
+  after `frontmatterOptional`; the heading token `unique-headings-names:compare-numbering`;
+  `schemaVersion` stays 1. (e) Fences, HTML comments, setext headings and CRLF follow the
+  reader (2.13) and TOC (2.14) conventions.
+
+## Consequences
+
+- Positive: numbering is checked with no change to the matcher, so every existing fixture is
+  the parity gate and a template without the tags gives the same findings.
+- Positive: one cause per heading and a resync give short, actionable output; every finding
+  has an anchor line, so `disable-line` removes it.
+- Positive: one prefix parser and one walker for the target check, the template check and
+  `MTL613`: no drift between them.
+- Negative: option C. The template pins the numbers it names: inserting or deleting a matched
+  numbered section means editing the template too, and a missing optional section in the
+  middle gives one `MTL622` in a target that the template accepts. Pattern headings
+  (`[pattern:"{digits}. {text}"]`) are the way to number instances.
+- Negative: a heading that starts with a number by nature (`2026 plans`, `3D models`) reads as
+  numbered or malformed, with no escape syntax and no per-heading scope; `disable-line` is the
+  remedy.
+- Negative: a malformed number on a template-named heading gives two findings for one cause
+  (`MTL601` missing, from the unchanged matcher, and `MTL619`); they say different things and
+  are separately suppressible.
+- Negative: a new class of template error (`MTL624`) in the `heading` range, phase `template`;
+  every place that lists the template errors gains a code.
+- Negative: the unique-names option has no JSON member in `--verify`.
+- Follow-up: N2 grammar, N2b tests, N3 engine, N3b tests, N4a to N4c rules, N4f fixtures, N5
+  CLI, README, `docs/migration.md` (a template that already writes `[numbering:...]` activates
+  the rule), `docs/architecture.md`, CHANGELOG; the spec 4.3 rows and the pins of
+  `tests/consistency/rules.test.ts` (93 codes now, 100 after N4c) land with the rules.
+
+## Alternatives considered
+
+| Option                                                            | Pros                                                     | Cons                                                                                                          | Verdict                          |
+| ----------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Template carries the numbers, matcher unchanged (option C)        | No matching change; parity gate is the existing fixtures | Template pins numbers; inserting a section edits the template                                                 | **Chosen** (decision 4)          |
+| Bare-text matching view (option A of the proposal)                | `## Scope` matches `## 2. Scope`; sections insert freely | First change to what the matcher reads; per-heading scope needs level-by-level settling; patterns need a rule | Rejected (decision 4)            |
+| Numbers by pattern only (`[pattern:"{digits}. Scope"]`, option B) | Works today                                              | Verbose; cannot express the sequence                                                                          | Kept as the way for instances    |
+| Template-wide frontmatter line only                               | One place; additive grammar (the filename-line family)   | No per-heading scope                                                                                          | **Chosen** (decision 2)          |
+| Per-heading tag with region scope                                 | Number one subtree                                       | Needs the match first; not asked                                                                              | Not built                        |
+| Number by level (a part per level)                                | Simple                                                   | A skipped level leaves a hole in the number                                                                   | Rejected: depth counts nesting   |
+| Strict sequence (no resync)                                       | Every wrong number reported                              | One deleted section floods the output                                                                         | Rejected: resync on written      |
+| Resync on the expected number                                     | Simple                                                   | A deleted section reports every later heading                                                                 | Rejected                         |
+| Check the form always (consistent per level)                      | Catches mixed `1.` and `2`                               | Not asked; a default the owner rejected                                                                       | Rejected: `:dot` / `:nodot` only |
+| `alpha` and `roman` styles                                        | Appendix letters                                         | Roman and alpha ambiguity (`C.`, `I.`); not asked                                                             | Not built                        |
+| `--fix-numbering`                                                 | Renumber in one step                                     | A decision for every inserted or deleted section; changes later slugs; a fixer order against `--fix-toc`      | Rejected: report-only            |
+| Strip the number from the TOC entry text and slug                 | Stable anchors across renumbering                        | Differs from the extension's list; no change to 2.14 wanted                                                   | Rejected (decision a)            |
+| Exempt TOC-omitted headings from numbering                        | Numbers follow what the TOC shows                        | Numbering would depend on presentation comments                                                               | Rejected (decision b)            |
+| `compare-numbering` as the default of `MTL613`                    | One rule for numbered files                              | Changes every existing template with numbered names                                                           | Rejected: opt-in option          |
+| `compare-numbering` only inside a numbering scope                 | Tied to the tag                                          | Needs a numbering line and a scope; the owner wants it to work without                                        | Rejected                         |
+| One code for the six findings                                     | One row                                                  | One suppression for six causes; less precise                                                                  | Rejected: one per cause          |
+| Template numbers as warnings                                      | Template stays usable                                    | Hidden outside `--verify`; the owner asked errors                                                             | Rejected (decision 4)            |
+
+## Research
+
+- `docs/proposals/toc-and-heading-numbering.md` (not tracked): the placement table (4.2), the
+  numbering check (5.3), the finding list (section 6), the interplay table (section 7) and the
+  fixture outline (section 12).
+- Owner decisions of 2026-11-11 and 2026-11-12, recorded above.
+- Contract: `docs/spec.md` 2.6, 2.7, 2.10, 2.11, 2.12, 2.13, 2.14, 4.1 to 4.4, 8.3, 8.5; ADR
+  0012 (positional matching), ADR 0013 (unique names), ADR 0015 (a frontmatter switch line),
+  ADR 0017 (the TOC).
+- Code collision check (2026-11-12): `MTL618` to `MTL629` appear only as reserved prose in
+  `docs/spec.md` 4.2 and 2.14 and in this ADR; no rule, test, fixture or source file uses
+  them. `MTL010` to `MTL013` and `MTL601` exist and are reused.
+
+## Notes
+
+- Spec 2.15 and 2.11 are the normative text. When this ADR and the spec disagree, fix both in
+  one change.
+- Readings the owner may overturn (the spec states each): a level skip is not itself a
+  finding, a number by level (`1.1.1` for an H4 under an H2) is `MTL620`; a heading above
+  `from` restarts the numbering; the `compare-numbering` key reads the prefix at every level;
+  `{expected}`, `{parent}` and `{prev}` print in the canonical form (the final dot only under
+  `:dot`), `{number}` as written; the JSON `numbering` member follows `frontmatterOptional`.
+- Spec 4.3 rows are not written by this phase: `pnpm run check:rules` needs a registered rule
+  for every row, so each rule phase adds its rows (spec 2.15, 4.3).
+
+## Open points
+
+- A diagnostic for a second numbering line (today ignored silently; `MTL625` is free).
+- A JSON member for the `compare-numbering` option of the template-wide line.
+- Per-heading scope and an `alpha` style, if a real template needs them.
+- Revisit the bare-text view (option A) if option C proves too noisy for templates with many
+  optional numbered sections.
+- Whether a template heading below a pattern heading should be checked (today skipped).

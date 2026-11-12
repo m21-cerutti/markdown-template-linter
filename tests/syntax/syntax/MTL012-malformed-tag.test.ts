@@ -17,6 +17,37 @@ const heading = (text: string, line: number, column: number, sourceLine: string)
   return warning(`Heading '${text}': malformed tag ${tag}`, line, column, sourceLine);
 };
 
+/** A malformed tag alone on a standalone frontmatter line: the message of the filename line (spec 2.15). */
+const standalone = (tag: string, line: number, column: number) => warning(`Filename comment: malformed tag ${tag}`, line, column, `# ${tag}`);
+/** A malformed tag after the key `field` (value `x`). */
+const onKey = (field: string, tag: string, line: number, column: number) => warning(`Field '${field}': malformed tag ${tag}`, line, column, `${field}: x # ${tag}`);
+/**
+ * One malformed tag in the three placements of the shared fixture layout: the standalone line 2
+ * (column `standaloneColumn`), the key line 3 (`n`, column `keyColumn`) and the heading `## A` on
+ * line 8 (spec 2.15 column paragraph: on a heading the finding is at the word `numbering`, the
+ * column 7 after `## A [`).
+ */
+const threePlaces = (tag: string, standaloneColumn: number, keyColumn: number) => [standalone(tag, 2, standaloneColumn), onKey("n", tag, 3, keyColumn), heading(`A ${tag}`, 8, 7, `## A ${tag}`)];
+
+/**
+ * The malformed numbering forms of the spec 2.15 placement table with the column of the first
+ * token each placement refuses (spec 2.15 column paragraph): [tag, standalone column, key-line
+ * column]. `# [numbering:` is 13 characters, `n: x # [numbering:` 18.
+ */
+const NUMBERING_FORMS = [
+  ["[numbering:roman]", 14, 19],
+  ["[numbering:alpha]", 14, 19],
+  ["[numbering]", 13, 18],
+  ["[numbering:]", 14, 19],
+  ["[numbering:decimal:x]", 22, 27],
+  ["[numbering:decimal:from:0]", 27, 32],
+  ["[numbering:decimal:from:7]", 27, 32],
+  ["[numbering:decimal:from:03]", 27, 32],
+  ["[numbering:decimal:from:12]", 27, 32],
+  ["[numbering:decimal:dot:nodot]", 26, 31],
+  ["[numbering:decimal:from:3:dot]", 28, 33],
+] as const;
+
 /** Case -> fixture `<name>.md` -> expected `--verify` result. */
 const CASES: readonly VerifyCase[] = [
   // Field, heading and filename tags with valid arguments.
@@ -171,17 +202,105 @@ const CASES: readonly VerifyCase[] = [
   // finding: the standalone switch line (twice, any case), a mixed comment line, after a key,
   // on H1 to H6, any case, next to another tag, twice on one heading.
   { name: "pass-unique-headings-names-tags", exitCode: 0, status: "ok", diagnostics: [] },
-  // Spec 2.11: the colon-less tag with an argument is malformed anywhere: on the standalone
-  // line (reported like the filename line), after a key, on a heading (the bracket stays in
-  // the heading text). Column of the `:` (the first token that does not fit).
+  // Spec 2.15: a well-formed standalone `# [numbering:...]` line; the second line is ignored
+  // silently. Parse-layer fixture added by N2 for the syntax reference (TAG_FIXTURES); the
+  // numbering fixtures proper are N2b.
+  { name: "pass-numbering-standalone-line", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.15 forms table (N2b): every form on a standalone line, lower, upper and mixed case,
+  // `from` 1 and 6; the later lines are ignored silently, so the fixture also proves every form
+  // parses (a malformed one would be reported).
+  { name: "pass-numbering-forms", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.15 placement table: a second or later well-formed numbering line is ignored, no diagnostic.
+  { name: "pass-numbering-second-line-ignored", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.11 (change C16): `[unique-headings-names:compare-numbering]` on headings of H1 to H4,
+  // any case, twice on one heading, next to another tag and next to the plain form: no finding.
+  { name: "pass-unique-names-compare-numbering-heading", exitCode: 0, status: "ok", diagnostics: [] },
+  // The same on the template-wide standalone line (any case, twice, mixed with the plain form),
+  // in a mixed comment line and after a key (inert): no finding.
+  { name: "pass-unique-names-compare-numbering-frontmatter", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.15 placement table, malformed rows: one fixture per form, each in the three placements
+  // (standalone line, key line, heading). Columns follow the "Column of the MTL012 finding"
+  // paragraph: the first token the frontmatter grammar refuses, the word `numbering` on a heading.
+  { name: "fail-numbering-roman", exitCode: 0, status: "ok", diagnostics: threePlaces("[numbering:roman]", 14, 19) },
+  { name: "fail-numbering-alpha", exitCode: 0, status: "ok", diagnostics: threePlaces("[numbering:alpha]", 14, 19) },
+  // `[numbering]` (the closing `]`) and `[numbering:]` (the closing `]` after the colon).
+  {
+    name: "fail-numbering-no-style",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      standalone("[numbering]", 2, 13),
+      standalone("[numbering:]", 3, 14),
+      onKey("n", "[numbering]", 4, 18),
+      onKey("m", "[numbering:]", 5, 19),
+      heading("A [numbering]", 10, 7, "## A [numbering]"),
+      heading("B [numbering:]", 12, 7, "## B [numbering:]"),
+    ],
+  },
+  // An argument after the style that is neither `dot`, `nodot` nor `from`.
+  { name: "fail-numbering-unknown-argument", exitCode: 0, status: "ok", diagnostics: threePlaces("[numbering:decimal:x]", 22, 27) },
+  // The digit predicate: exactly one digit 1 to 6; column of the digit token.
+  { name: "fail-numbering-from-zero", exitCode: 0, status: "ok", diagnostics: threePlaces("[numbering:decimal:from:0]", 27, 32) },
+  { name: "fail-numbering-from-seven", exitCode: 0, status: "ok", diagnostics: threePlaces("[numbering:decimal:from:7]", 27, 32) },
+  { name: "fail-numbering-from-two-digits", exitCode: 0, status: "ok", diagnostics: threePlaces("[numbering:decimal:from:12]", 27, 32) },
+  { name: "fail-numbering-from-leading-zero", exitCode: 0, status: "ok", diagnostics: threePlaces("[numbering:decimal:from:03]", 27, 32) },
+  // `dot` and `nodot` together: the second one is refused.
+  { name: "fail-numbering-dot-and-nodot", exitCode: 0, status: "ok", diagnostics: threePlaces("[numbering:decimal:dot:nodot]", 26, 31) },
+  // Wrong order (`from:3` before `dot`): the `:` after the level is refused.
+  { name: "fail-numbering-wrong-order", exitCode: 0, status: "ok", diagnostics: threePlaces("[numbering:decimal:from:3:dot]", 28, 33) },
+  // Every malformed form of the table after a key (keys `a` to `k`, lines 2 to 12) and alone on a
+  // standalone line (lines 2 to 12, `Filename comment:` wording, no switch).
+  {
+    name: "fail-numbering-malformed-on-key-line",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: NUMBERING_FORMS.map(([tag, , keyColumn], index) => onKey("abcdefghijk".charAt(index), tag, index + 2, keyColumn)),
+  },
+  {
+    name: "fail-numbering-malformed-on-standalone-line",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: NUMBERING_FORMS.map(([tag, standaloneColumn], index) => standalone(tag, index + 2, standaloneColumn)),
+  },
+  // Spec 2.11 (change C16): an unknown option or an empty one, in the three placements. Column of
+  // the token after the `:` (`x` or the closing `]`): 26 standalone, 31 key line, 29 heading.
+  {
+    name: "fail-unique-names-unknown-option",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      standalone("[unique-headings-names:x]", 2, 26),
+      standalone("[unique-headings-names:]", 3, 26),
+      onKey("n", "[unique-headings-names:x]", 4, 31),
+      onKey("m", "[unique-headings-names:]", 5, 31),
+      heading("A [unique-headings-names:x]", 10, 29, "## A [unique-headings-names:x]"),
+      heading("B [unique-headings-names:]", 12, 29, "## B [unique-headings-names:]"),
+    ],
+  },
+  // `compare-numbering` takes no argument: the second `:` is refused (columns 43, 48 and 46).
+  {
+    name: "fail-unique-names-option-with-extra-argument",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      standalone("[unique-headings-names:compare-numbering:x]", 2, 43),
+      onKey("n", "[unique-headings-names:compare-numbering:x]", 3, 48),
+      heading("A [unique-headings-names:compare-numbering:x]", 8, 46, "## A [unique-headings-names:compare-numbering:x]"),
+    ],
+  },
+  // Spec 2.11: the tag with an argument other than `compare-numbering` is malformed anywhere:
+  // on the standalone line (reported like the filename line), after a key, on a heading (the
+  // bracket stays in the heading text). Column of the first token that does not fit: since
+  // change C16 the `:` is accepted (it can start `:compare-numbering`), so it is the argument
+  // (or the `]` of the empty argument), one column after the `:` (pin moved by N2).
   {
     name: "fail-unique-headings-names-argument",
     exitCode: 0,
     status: "ok",
     diagnostics: [
-      warning("Filename comment: malformed tag [unique-headings-names:x]", 2, 25, "# [unique-headings-names:x]"),
-      warning("Field 'n': malformed tag [unique-headings-names:]", 3, 30, "n: x # [unique-headings-names:]"),
-      heading("R [unique-headings-names:x]", 5, 28, "## R [unique-headings-names:x]"),
+      warning("Filename comment: malformed tag [unique-headings-names:x]", 2, 26, "# [unique-headings-names:x]"),
+      warning("Field 'n': malformed tag [unique-headings-names:]", 3, 31, "n: x # [unique-headings-names:]"),
+      heading("R [unique-headings-names:x]", 5, 29, "## R [unique-headings-names:x]"),
     ],
   },
   // ADR 0015: `[frontmatter:optional]` with an argument, or another word than `optional`, on

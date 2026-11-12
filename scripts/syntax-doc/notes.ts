@@ -33,6 +33,10 @@ export const TAG_NOTES: Readonly<Record<string, TagNote>> = {
     description: "Opt-in existence or reachability check of a path or URL value; findings are warnings.",
     example: "`home: https://example.org # [io:exists]`",
   },
+  "frontmatter:numbering": {
+    description: "Standalone comment line: template-wide decimal heading numbering from level `from` (one digit, default 2); optional `dot` or `nodot` form. Binds to no key; the first line wins.",
+    example: "`# [numbering:decimal:dot:from:2]`",
+  },
   "frontmatter:order": {
     description: "A list of dates must be in ascending order.",
     example: "`milestones: [2026-01] # [order:ascending]`",
@@ -84,6 +88,22 @@ export const TAG_NOTES: Readonly<Record<string, TagNote>> = {
 };
 
 /**
+ * Notes of one tag form that gets its own row description and example instead of the family note,
+ * keyed by `<region>:<form>` as the generator writes the form (e.g. `frontmatter:[unique-headings-names:compare-numbering]`).
+ * Optional: a form without an entry shares the family note in TAG_NOTES.
+ */
+export const TAG_FORM_NOTES: Readonly<Record<string, TagNote>> = {
+  "frontmatter:[unique-headings-names:compare-numbering]": {
+    description: "Standalone comment line: as the plain form, but the headings are compared without their decimal number prefix, so `1. Notes` and `2. Notes` are duplicates.",
+    example: "`# [unique-headings-names:compare-numbering]`",
+  },
+  "heading:[unique-headings-names:compare-numbering]": {
+    description: "As the plain form, but the headings of the matched section are compared without their decimal number prefix.",
+    example: "`## Changes [unique-headings-names:compare-numbering]`",
+  },
+};
+
+/**
  * One pass fixture (a template) per tag family, keyed like TAG_NOTES, as a path from the repository root.
  * The generator checks that the file exists, is a `pass-` case and holds the family tag in its region.
  */
@@ -93,6 +113,7 @@ export const TAG_FIXTURES: Readonly<Record<string, string>> = {
   "frontmatter:frontmatter": "tests/fixtures/optional-frontmatter/pass-target-without-frontmatter/template.md",
   "frontmatter:format": "tests/fixtures/pairs/MTL301/pass-value-equals-constant/template.md",
   "frontmatter:io": "tests/fixtures/pairs/MTL804/pass-existing-paths-or-not-checked/template.md",
+  "frontmatter:numbering": "tests/fixtures/templates/MTL012/pass-numbering-standalone-line.md",
   "frontmatter:order": "tests/fixtures/pairs/MTL407/pass-dates-ascending-and-other-values-stay-silent/template.md",
   "frontmatter:presence": "tests/fixtures/pairs/MTL201/pass-all-required-present/template.md",
   "frontmatter:range": "tests/fixtures/pairs/MTL403/pass-values-at-or-above-minimum-and-other-values-stay-silent/template.md",

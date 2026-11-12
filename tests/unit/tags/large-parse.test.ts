@@ -115,7 +115,7 @@ function bodyBlock(index: number): string[] {
 
 /** A document with `keys` frontmatter keys and `blocks` body blocks, every construct above in turn. */
 function kitchenSink(keys: number, blocks: number, closed = true): string {
-  const lines = ["---", "# [filename:case:snake_case]", "# [unique-headings-names]", "# [frontmatter:optional]", "# md-template-lint disable-file MTL202"];
+  const lines = ["---", "# [filename:case:snake_case]", "# [unique-headings-names]", "# [numbering:decimal]", "# [frontmatter:optional]", "# md-template-lint disable-file MTL202"];
   for (let key = 0; key < keys; key += 1) {
     const comment = KEY_COMMENTS[key % KEY_COMMENTS.length] ?? "";
     lines.push(`key${key}: value${key}${comment === "" ? "" : ` ${comment}`}`);
@@ -215,8 +215,8 @@ const PINS: Readonly<Record<string, unknown>> = {
     grammarErrors: 0,
     frontmatter: {
       startLine: 1,
-      endLine: 210,
-      lineKinds: { comment: 25, filename: 2, "frontmatter-optional": 2, key: 159, other: 19, "unique-names": 1 },
+      endLine: 211,
+      lineKinds: { comment: 25, filename: 2, "frontmatter-optional": 2, key: 159, numbering: 1, other: 19, "unique-names": 1 },
       filename: "snake_case",
       uniqueHeadingNames: true,
       frontmatterOptional: true,
@@ -246,29 +246,29 @@ const PINS: Readonly<Record<string, unknown>> = {
       count: 166,
       verbs: { "begin disable": 20, "disable-file": 21, "disable-line": 65, "disable-next-line": 20, "end disable": 20, null: 20 },
       head: [
-        ["frontmatter", 5, 1, "# md-template-lint disable-file MTL202", "disable-file"],
-        ["frontmatter", 41, 16, "# md-template-lint disable-line MTL201", "disable-line"],
-        ["frontmatter", 82, 16, "# md-template-lint disable-line MTL201", "disable-line"],
+        ["frontmatter", 6, 1, "# md-template-lint disable-file MTL202", "disable-file"],
+        ["frontmatter", 42, 16, "# md-template-lint disable-line MTL201", "disable-line"],
+        ["frontmatter", 83, 16, "# md-template-lint disable-line MTL201", "disable-line"],
       ],
       tail: [
-        ["body", 1314, 56, "<!-- md-template-lint disable-line MTL601 -->", "disable-line"],
-        ["body", 1323, 1, "<!-- md-template-lint disable-line MTL601 -->", "disable-line"],
+        ["body", 1315, 56, "<!-- md-template-lint disable-line MTL601 -->", "disable-line"],
+        ["body", 1324, 1, "<!-- md-template-lint disable-line MTL601 -->", "disable-line"],
       ],
     },
     findings: {
       count: 120,
       reasons: { malformed: 90, unknown: 5, "wrong-region": 25 },
       head: [
-        ["frontmatter", "malformed", "[count:min:abc]", 37, 29, "abc"],
-        ["frontmatter", "unknown", "[bogus]", 38, 18, "[bogus]"],
-        ["frontmatter", "wrong-region", "[content:table]", 39, 18, "[content:table]"],
+        ["frontmatter", "malformed", "[count:min:abc]", 38, 29, "abc"],
+        ["frontmatter", "unknown", "[bogus]", 39, 18, "[bogus]"],
+        ["frontmatter", "wrong-region", "[content:table]", 40, 18, "[content:table]"],
       ],
       tail: [
-        ["body", "malformed", '[pattern:"unterminated]', 1287, 36, "<EOF>"],
-        ["body", "wrong-region", "[filename:case:snake_case]", 1311, 42, "[filename:case:snake_case]"],
+        ["body", "malformed", '[pattern:"unterminated]', 1288, 36, "<EOF>"],
+        ["body", "wrong-region", "[filename:case:snake_case]", 1312, 42, "[filename:case:snake_case]"],
       ],
     },
-    digest: "04f54712af2302adbdbf175e63cb65ec",
+    digest: "1b776d3d73fe055369a40b747a6e84f1",
   },
   "sink unclosed": {
     document: { unclosed: true, blocks: 0 },
@@ -292,7 +292,7 @@ const PINS: Readonly<Record<string, unknown>> = {
     fieldTags: { "format-shape": 1, presence: 1 },
     directives: NO_DIRECTIVES,
     findings: NO_FINDINGS,
-    digest: "8221c34e7c1d4b2530baea789ede39ce",
+    digest: "e65d829e427e82ff45d24f96c0661835",
   },
   "book target, fault level 0": {
     document: { unclosed: false, blocks: 806 },
@@ -304,7 +304,7 @@ const PINS: Readonly<Record<string, unknown>> = {
     fieldTags: {},
     directives: NO_DIRECTIVES,
     findings: NO_FINDINGS,
-    digest: "92147ca49b713e335706f975ad65371b",
+    digest: "232e562ab06f7d2d56ebac29186911a7",
   },
   "book target, fault level 4": {
     document: { unclosed: false, blocks: 796 },
@@ -316,7 +316,7 @@ const PINS: Readonly<Record<string, unknown>> = {
     fieldTags: {},
     directives: NO_DIRECTIVES,
     findings: NO_FINDINGS,
-    digest: "159d3baf450cc0737656bc7e697f7363",
+    digest: "610379f08a5ed1709f964c31cc674eb4",
   },
   "wide template": {
     document: { unclosed: false, blocks: 17 },
@@ -328,7 +328,7 @@ const PINS: Readonly<Record<string, unknown>> = {
     fieldTags: {},
     directives: NO_DIRECTIVES,
     findings: NO_FINDINGS,
-    digest: "a4be274919ef9508698efbe1940ef1ff",
+    digest: "6514e2f8a21e687a27af3da99c77eca1",
   },
   "wide target (5308 headings)": {
     document: { unclosed: false, blocks: 5619 },
@@ -340,27 +340,27 @@ const PINS: Readonly<Record<string, unknown>> = {
     fieldTags: {},
     directives: NO_DIRECTIVES,
     findings: NO_FINDINGS,
-    digest: "d6c12de3a9da91578eddc20b71319b51",
+    digest: "be4a550c08c09c67a4c4bd784108e5db",
   },
   // Name -> [findings, directives, digest of the whole analysis]. "bom" and "crlf" share one digest: both analyze to the same tree as the plain document.
   odd: {
     empty: [0, 0, "dbef793117ee6ea3c0c00150444017d4"],
     "only newline": [0, 0, "f0ba5214ac42349b9b8b010a3ca1c406"],
-    "nul in value": [0, 0, "58a891de235099aeed06d10c5e5cc911"],
-    bom: [0, 0, "5ab6d5591e94a067b1085a31ea96f93c"],
+    "nul in value": [0, 0, "6796f92d3eb58eb6bf9231103bea6e49"],
+    bom: [0, 0, "ffd3dc3b612ad497de4103e2471e4450"],
     "unclosed frontmatter": [0, 0, "a520f5af35acc30bd9447b95c38f1326"],
-    "tab key": [1, 0, "311bd1e81b91ad1f9e24c3bda9d057ac"],
-    "open brackets": [2, 0, "a6b11c487aa7e55ee0dc401e6b2855ca"],
+    "tab key": [1, 0, "6209365ecb2edea26ac00db1c92875f9"],
+    "open brackets": [2, 0, "448a4fb40feeca8bb7dbc65e7aac22a3"],
     "control characters": [0, 0, "eb9e8b1475acb0ac7535184b19326776"],
-    "lone surrogate": [0, 0, "99721c7d8e31ab0e58390d754701546c"],
+    "lone surrogate": [0, 0, "c5fa339b9fe462115e3314e4ecf27260"],
     "5000 open brackets": [0, 0, "4f59a8bb5cbcf1096dddec491e33ec6a"],
-    "empty frontmatter": [0, 0, "aeb2afabca16c8e06040dab2975e12c9"],
+    "empty frontmatter": [0, 0, "9bfe001aaab4ed0e13544e4f2ae17283"],
     "directive in fence": [0, 0, "b821cef96978f54382ac9af89af1015c"],
-    crlf: [0, 0, "5ab6d5591e94a067b1085a31ea96f93c"],
-    "empty arguments": [1, 0, "4510f546810a914abdd42ad1e7956091"],
-    "malformed comment lines": [3, 0, "ab2a8d722a129a1345f327e79d795c1c"],
+    crlf: [0, 0, "ffd3dc3b612ad497de4103e2471e4450"],
+    "empty arguments": [1, 0, "197bceafa4435289fc46579d5fe637b4"],
+    "malformed comment lines": [3, 0, "bef088e8c4e6e13fb1a7ba086388d94e"],
     "nested fences": [0, 0, "d701423a69cd08457031e8f113d202e2"],
-    "no final newline": [0, 0, "d3d147ecd5448456e5f3112fd95ac7b0"],
+    "no final newline": [0, 0, "4206e28e4f542924df6c3d3047dc0edd"],
   },
 };
 
@@ -377,7 +377,7 @@ describe("G1: analyzeDocument on a document with every construct (generated)", (
       (analysis.document?.frontmatter?.lines ?? []).flatMap((line) =>
         line.kind === "key"
           ? [...(line.comment?.tags ?? []), ...(line.comment?.inertTags ?? [])].map((tag) => tag.kind)
-          : line.kind === "filename" || line.kind === "unique-names" || line.kind === "frontmatter-optional"
+          : line.kind === "filename" || line.kind === "unique-names" || line.kind === "frontmatter-optional" || line.kind === "numbering"
             ? line.tag === null
               ? []
               : [line.tag.kind]

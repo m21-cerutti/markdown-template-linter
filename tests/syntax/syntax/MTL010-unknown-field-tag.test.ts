@@ -74,6 +74,18 @@ const CASES: readonly VerifyCase[] = [
       warning("Comment line 4: unknown tag [tocs]", 4, 8, "# note [tocs]"),
     ],
   },
+  // Spec 2.15 placement table: the typo `[numberng:decimal]` is no numbering tag: unknown on a
+  // standalone line (column 3), after a key (column 14) and in mixed text (column 8); no switch.
+  {
+    name: "fail-numbering-typo",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      warning("Comment line 2: unknown tag [numberng:decimal]", 2, 3, "# [numberng:decimal]"),
+      warning("Field 'title': unknown tag [numberng:decimal]", 3, 14, 'title: "x" # [numberng:decimal]'),
+      warning("Comment line 4: unknown tag [numberng:decimal]", 4, 8, "# note [numberng:decimal]"),
+    ],
+  },
 ];
 
 describe("MTL010 unknown-field-tag (--verify)", { tags: ["MTL010", "syntax"] }, () => {

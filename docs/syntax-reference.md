@@ -107,12 +107,19 @@ written `[a:b:c]`, every colon part is a literal keyword.
 | frontmatter | `format` | `[format:scheme:<schemes>]` | " | " | [MTL301 pass](../tests/fixtures/pairs/MTL301/pass-value-equals-constant/template.md) |
 | frontmatter | `frontmatter` | `[frontmatter:optional]` | Standalone comment line: a target may omit its frontmatter block; field rules are then skipped, heading and content rules still run. | `# [frontmatter:optional]` | [fixture pass](../tests/fixtures/optional-frontmatter/pass-target-without-frontmatter/template.md) |
 | frontmatter | `io` | `[io:exists]` ⚠️ | Opt-in existence or reachability check of a path or URL value; findings are warnings. | `home: https://example.org # [io:exists]` | [MTL804 pass](../tests/fixtures/pairs/MTL804/pass-existing-paths-or-not-checked/template.md) |
+| frontmatter | `numbering` | `[numbering:decimal:dot:from:N]` | Standalone comment line: template-wide decimal heading numbering from level `from` (one digit, default 2); optional `dot` or `nodot` form. Binds to no key; the first line wins. | `# [numbering:decimal:dot:from:2]` | [MTL012 pass](../tests/fixtures/templates/MTL012/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal:dot]` | " | " | [MTL012 pass](../tests/fixtures/templates/MTL012/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal:nodot:from:N]` | " | " | [MTL012 pass](../tests/fixtures/templates/MTL012/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal:nodot]` | " | " | [MTL012 pass](../tests/fixtures/templates/MTL012/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal:from:N]` | " | " | [MTL012 pass](../tests/fixtures/templates/MTL012/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal]` | " | " | [MTL012 pass](../tests/fixtures/templates/MTL012/pass-numbering-standalone-line.md) |
 | frontmatter | `order` | `[order:ascending]` | A list of dates must be in ascending order. | `milestones: [2026-01] # [order:ascending]` | [MTL407 pass](../tests/fixtures/pairs/MTL407/pass-dates-ascending-and-other-values-stay-silent/template.md) |
 | frontmatter | `presence` | `[presence:required]` | Required (default), optional, or conditional (documentation only, behaves like optional). | `owner: x # [presence:optional]` | [MTL201 pass](../tests/fixtures/pairs/MTL201/pass-all-required-present/template.md) |
 | frontmatter | `presence` | `[presence:optional]` | " | " | [MTL201 pass](../tests/fixtures/pairs/MTL201/pass-all-required-present/template.md) |
 | frontmatter | `presence` | `[presence:conditional:<text>]` | " | " | [MTL201 pass](../tests/fixtures/pairs/MTL201/pass-all-required-present/template.md) |
 | frontmatter | `range` | `[range:min:N]` | Bounds a numeric value, or each numeric item of a list. | `rating: 3 # [int] [range:min:1] [range:max:5]` | [MTL403 pass](../tests/fixtures/pairs/MTL403/pass-values-at-or-above-minimum-and-other-values-stay-silent/template.md) |
 | frontmatter | `range` | `[range:max:N]` | " | " | [MTL403 pass](../tests/fixtures/pairs/MTL403/pass-values-at-or-above-minimum-and-other-values-stay-silent/template.md) |
+| frontmatter | `unique-headings-names` | `[unique-headings-names:compare-numbering]` | Standalone comment line: as the plain form, but the headings are compared without their decimal number prefix, so `1. Notes` and `2. Notes` are duplicates. | `# [unique-headings-names:compare-numbering]` | [MTL613 pass](../tests/fixtures/pairs/MTL613/pass-differs-after-folding/template.md) |
 | frontmatter | `unique-headings-names` | `[unique-headings-names]` | Standalone comment line: no two target headings may share a name (case folded, any level). | `# [unique-headings-names]` | [MTL613 pass](../tests/fixtures/pairs/MTL613/pass-differs-after-folding/template.md) |
 | frontmatter | `value` | `[value:filename]` | The value must equal the target file name without its extension. | `id: x # [value:filename]` | [MTL102 pass](../tests/fixtures/pairs/MTL102/pass-value-equals-file-stem/template.md) |
 | heading | `content` | `[content:non-empty]` | Section body rules (non-empty, table, list, line bounds) and sub-heading rules (disallow, no-extra). | `## Overview [content:non-empty] [content:min-lines:3]` | [MTL701 pass](../tests/fixtures/pairs/MTL701/pass-section-has-text/template.md) |
@@ -142,6 +149,7 @@ written `[a:b:c]`, every colon part is a literal keyword.
 | heading | `toc` | `[toc:from:N]` | " | " | [MTL011 pass](../tests/fixtures/templates/MTL011/pass-toc-forms.md) |
 | heading | `toc` | `[toc:omit]` | " | " | [MTL011 pass](../tests/fixtures/templates/MTL011/pass-toc-forms.md) |
 | heading | `toc` | `[toc]` | " | " | [MTL011 pass](../tests/fixtures/templates/MTL011/pass-toc-forms.md) |
+| heading | `unique-headings-names` | `[unique-headings-names:compare-numbering]` | As the plain form, but the headings of the matched section are compared without their decimal number prefix. | `## Changes [unique-headings-names:compare-numbering]` | [MTL613 pass](../tests/fixtures/pairs/MTL613/pass-repeat-instances-each-their-own-region/template.md) |
 | heading | `unique-headings-names` | `[unique-headings-names]` | No two target headings inside the matched section (heading included) may share a name. | `## Changes [unique-headings-names]` | [MTL613 pass](../tests/fixtures/pairs/MTL613/pass-repeat-instances-each-their-own-region/template.md) |
 <!-- END GENERATED: tags -->
 <!-- prettier-ignore-end -->

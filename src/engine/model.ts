@@ -3,7 +3,7 @@
  * target, its fields (top-level frontmatter keys) and sections (every
  * heading level, H1 to H6, each with its parent).
  */
-import type { BodyTag, Directive, FrontmatterComment, FrontmatterFilenameTag, FrontmatterOptionalPlacement, MarkdownDocument, PatternPiece, SourcePosition, TagFinding } from "../tags/ast.js";
+import type { BodyTag, Directive, FrontmatterComment, FrontmatterFilenameTag, FrontmatterOptionalPlacement, MarkdownDocument, NumberingConfig, PatternPiece, SourcePosition, TagFinding } from "../tags/ast.js";
 import { matchPattern } from "./pattern.js";
 
 /** A frontmatter value loaded with the `failsafe` schema (spec 1.2): strings, lists, mappings. */
@@ -442,6 +442,17 @@ export interface DocumentModel {
    * switch (spec 2.11). Read by the rule of phase A80c.
    */
   readonly uniqueHeadingNames: boolean;
+  /**
+   * True when the effective (first) template-wide unique-names line carries the option
+   * `compare-numbering` (spec 2.11, change C16). False without such a line.
+   */
+  readonly uniqueHeadingNamesCompareNumbering: boolean;
+  /**
+   * The effective template-wide `# [numbering:decimal...]` switch (spec 2.15): style, form and
+   * `from` of the first well-formed standalone line, or null when there is none. Always null
+   * for a body-only target.
+   */
+  readonly numbering: NumberingConfig | null;
   /**
    * True when a standalone `# [frontmatter:optional]` line outside a multi-line YAML value is
    * present (ADR 0015, spec 2.1): a target of this template may omit its frontmatter. Always

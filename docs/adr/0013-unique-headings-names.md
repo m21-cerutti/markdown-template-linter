@@ -113,3 +113,13 @@ and tags) and A80c (rule); A80d adds the full fixture list (spec section 9).
 
 - Since phase A80b the bracket is a known tag (grammar and tag parsing); since phase A80c the
   rule MTL613 is implemented.
+- Addendum (ADR 0018, 2026-11-12, phase N1, proposed): the tag gains ONE optional argument,
+  `[unique-headings-names:compare-numbering]`, in both placements (frontmatter line and heading
+  suffix). With it, `MTL613` compares heading texts without their decimal number prefix, read by
+  the prefix parser of spec 2.15 (OK prefix stripped; none or malformed prefix keeps the whole
+  text), so `1. Notes`, `2. Notes` and `Notes` are one name. It works with or without a
+  `[numbering:...]` line. The default is unchanged: without the argument the stored texts are
+  compared as decided above, and a bad argument is still malformed (`MTL012`). The decision
+  "no colon or argument" in "Tag and placements" now reads "no argument except this one". The
+  `--verify` token is `unique-headings-names:compare-numbering` and the template-wide line prints
+  the tag as written; `uniqueHeadingNames` stays a boolean. Spec 2.11 has the contract.

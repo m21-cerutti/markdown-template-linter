@@ -75,10 +75,28 @@ export type FrontmatterFilenameTag = Fm<{
 }>;
 
 /**
- * spec 2.11: `[unique-headings-names]`, no colon and no argument. Effective only on a standalone
- * comment line (the template-wide switch); inert after a key.
+ * spec 2.11: `[unique-headings-names]` or `[unique-headings-names:compare-numbering]`
+ * (`compareNumbering`, change C16). Effective only on a standalone comment line (the
+ * template-wide switch); inert after a key.
  */
-export type FrontmatterUniqueNamesTag = Fm<{ readonly kind: "unique-names" }>;
+export type FrontmatterUniqueNamesTag = Fm<{ readonly kind: "unique-names"; readonly compareNumbering: boolean }>;
+
+/** The FORM of a numbering tag: `none` is omitted (the final dot is not checked), `dot` and `nodot` check it. */
+export type NumberingForm = "none" | "dot" | "nodot";
+
+/**
+ * spec 2.15, ADR 0018: `[numbering:decimal(:dot|:nodot)(:from:N)]`. `from` is the first numbered
+ * level, one digit 1 to 6 (default 2). Effective only on a standalone comment line of a template
+ * frontmatter; inert after a key.
+ */
+export type FrontmatterNumberingTag = Fm<{ readonly kind: "numbering"; readonly form: NumberingForm; readonly from: number }>;
+
+/** The effective template-wide numbering switch (the first well-formed standalone line, spec 2.15). */
+export interface NumberingConfig {
+  readonly style: "decimal";
+  readonly form: NumberingForm;
+  readonly from: number;
+}
 
 /**
  * ADR 0015: `[frontmatter:optional]`. Effective only on a standalone comment line of a template
@@ -89,8 +107,8 @@ export type FrontmatterOptionalTag = Fm<{ readonly kind: "frontmatter-optional" 
 /** Tags that take effect on the field whose key line carries them. */
 export type FrontmatterFieldTag = FrontmatterPresenceTag | FrontmatterValueTag;
 
-/** Tags that are well-formed after a key but take no effect there (spec 2.5, 2.11, ADR 0015). */
-export type FrontmatterInertTag = FrontmatterFilenameTag | FrontmatterUniqueNamesTag | FrontmatterOptionalTag;
+/** Tags that are well-formed after a key but take no effect there (spec 2.5, 2.11, 2.15, ADR 0015). */
+export type FrontmatterInertTag = FrontmatterFilenameTag | FrontmatterUniqueNamesTag | FrontmatterOptionalTag | FrontmatterNumberingTag;
 
 /** Every well-formed frontmatter tag. */
 export type FrontmatterTag = FrontmatterFieldTag | FrontmatterInertTag;
@@ -183,8 +201,8 @@ export type BodyPatternTag =
       readonly by: "text" | "first-number" | "first-date" | "first-semver";
     }>;
 
-/** spec 2.11: `[unique-headings-names]`, the per-heading switch. */
-export type BodyUniqueNamesTag = Body<{ readonly kind: "unique-names" }>;
+/** spec 2.11: `[unique-headings-names]` or `[unique-headings-names:compare-numbering]`, the per-heading switch. */
+export type BodyUniqueNamesTag = Body<{ readonly kind: "unique-names"; readonly compareNumbering: boolean }>;
 
 /**
  * spec 2.14: `[toc]` (`bare`), `[toc:from:N]`, `[toc:depth:N]` and `[toc:omit]` (`omit`, no
@@ -219,6 +237,7 @@ const FRONTMATTER_KIND_SET = {
   "filename-case": true,
   "unique-names": true,
   "frontmatter-optional": true,
+  numbering: true,
 } satisfies Record<FrontmatterTag["kind"], true>;
 
 const BODY_KIND_SET = {
@@ -283,9 +302,9 @@ export interface FrontmatterComment {
   /** Well-formed field tags in source order. */
   readonly tags: readonly FrontmatterFieldTag[];
   /**
-   * Well-formed `[filename:case:...]`, `[unique-headings-names]` and `[frontmatter:optional]`
-   * tags written after a key. Inert by spec 2.5, 2.11 and ADR 0015 (only a standalone comment
-   * line takes effect) and not tag findings.
+   * Well-formed `[filename:case:...]`, `[unique-headings-names...]`, `[frontmatter:optional]` and
+   * `[numbering:...]` tags written after a key. Inert by spec 2.5, 2.11, 2.15 and ADR 0015 (only
+   * a standalone comment line takes effect) and not tag findings.
    */
   readonly inertTags: readonly FrontmatterInertTag[];
   readonly hints: readonly TypeHint[];
@@ -321,6 +340,13 @@ export type FrontmatterLine =
       readonly raw: string;
       /** The tag, or null when it is malformed (`# [frontmatter:optional:x]`, MTL012). */
       readonly tag: FrontmatterOptionalTag | null;
+    }
+  | {
+      readonly kind: "numbering";
+      readonly line: number;
+      readonly raw: string;
+      /** The tag, or null when it is malformed (`# [numbering:roman]`, MTL012). */
+      readonly tag: FrontmatterNumberingTag | null;
     }
   | { readonly kind: "comment" | "blank" | "other"; readonly line: number; readonly raw: string };
 
@@ -366,6 +392,16 @@ export interface Frontmatter {
    * the template-wide switch). Written on several lines, it counts once.
    */
   readonly uniqueHeadingNames: boolean;
+  /**
+   * True when the effective (first) template-wide unique-names line carries the option
+   * `compare-numbering` (spec 2.11, change C16). False without such a line.
+   */
+  readonly uniqueHeadingNamesCompareNumbering: boolean;
+  /**
+   * The effective template-wide `# [numbering:decimal...]` switch: the first well-formed
+   * standalone line; later lines are ignored silently (spec 2.15). Null when there is none.
+   */
+  readonly numbering: NumberingConfig | null;
   /**
    * True when a well-formed standalone `# [frontmatter:optional]` line is present (ADR 0015).
    * Written on several lines, it counts once (the first line is the effective one). Parser

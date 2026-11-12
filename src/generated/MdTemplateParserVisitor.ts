@@ -64,6 +64,9 @@ import { FmFilenameTagContext } from "./MdTemplateParser.js";
 import { FmFrontmatterTagContext } from "./MdTemplateParser.js";
 import { FmConventionContext } from "./MdTemplateParser.js";
 import { FmUniqueNamesTagContext } from "./MdTemplateParser.js";
+import { FmNumberingTagContext } from "./MdTemplateParser.js";
+import { NumberingLevelContext } from "./MdTemplateParser.js";
+import { TagNumberingWordEntryContext } from "./MdTemplateParser.js";
 import { BodyTagEntryContext } from "./MdTemplateParser.js";
 import { BodyTagBodyContext } from "./MdTemplateParser.js";
 import { BodyPresenceTagContext } from "./MdTemplateParser.js";
@@ -482,6 +485,24 @@ export class MdTemplateParserVisitor<Result> extends AbstractParseTreeVisitor<Re
      * @return the visitor result
      */
     visitFmUniqueNamesTag?: (ctx: FmUniqueNamesTagContext) => Result;
+    /**
+     * Visit a parse tree produced by `MdTemplateParser.fmNumberingTag`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitFmNumberingTag?: (ctx: FmNumberingTagContext) => Result;
+    /**
+     * Visit a parse tree produced by `MdTemplateParser.numberingLevel`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitNumberingLevel?: (ctx: NumberingLevelContext) => Result;
+    /**
+     * Visit a parse tree produced by `MdTemplateParser.tagNumberingWordEntry`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitTagNumberingWordEntry?: (ctx: TagNumberingWordEntryContext) => Result;
     /**
      * Visit a parse tree produced by `MdTemplateParser.bodyTagEntry`.
      * @param ctx the parse tree

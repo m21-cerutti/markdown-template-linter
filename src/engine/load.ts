@@ -134,6 +134,8 @@ export function loadDocument(text: string, options?: LoadOptions): LoadResult {
       fields: new Map(),
       filename: null,
       uniqueHeadingNames: false,
+      uniqueHeadingNamesCompareNumbering: false,
+      numbering: null,
       frontmatterOptional: false,
       findings: analysis.findings.filter(isBodyRegion),
       optionalTags: [],
@@ -153,8 +155,8 @@ export function loadDocument(text: string, options?: LoadOptions): LoadResult {
   const commentLines = new Set<number>();
   for (const line of frontmatter.lines) {
     if (line.kind === "key") comments.set(line.line, line.comment);
-    else if (line.kind === "filename" || line.kind === "unique-names" || line.kind === "frontmatter-optional") filenameLines.add(line.line);
-    if (line.kind === "comment" || line.kind === "filename" || line.kind === "unique-names" || line.kind === "frontmatter-optional") {
+    else if (line.kind === "filename" || line.kind === "unique-names" || line.kind === "frontmatter-optional" || line.kind === "numbering") filenameLines.add(line.line);
+    if (line.kind === "comment" || line.kind === "filename" || line.kind === "unique-names" || line.kind === "frontmatter-optional" || line.kind === "numbering") {
       commentLines.add(line.line);
     }
   }
@@ -196,6 +198,8 @@ export function loadDocument(text: string, options?: LoadOptions): LoadResult {
     fields,
     filename: frontmatter.filename,
     uniqueHeadingNames: frontmatter.uniqueHeadingNames,
+    uniqueHeadingNamesCompareNumbering: frontmatter.uniqueHeadingNamesCompareNumbering,
+    numbering: frontmatter.numbering,
     frontmatterOptional: firstLine !== null,
     findings,
     optionalTags,

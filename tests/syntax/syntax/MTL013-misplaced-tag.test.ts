@@ -11,6 +11,9 @@ const DIR = "tests/fixtures/templates/MTL013";
 
 const warning = (message: string, line: number, column: number, sourceLine: string) => ({ code: CODE, severity: "warning", message, line, column, sourceLine }) as const;
 
+/** A numbering tag on a heading line (spec 2.15): column of its `[`, the label keeps the bracket. */
+const misplacedNumbering = (sourceLine: string, text: string, tag: string, line: number) => warning(`Heading '${text} ${tag}': tag ${tag} is not valid in a heading`, line, sourceLine.indexOf("[") + 1, sourceLine);
+
 /** Case -> fixture `<name>.md` -> expected `--verify` result. */
 const CASES: readonly VerifyCase[] = [
   // A field tag on a key line and a heading tag on a heading.
@@ -108,6 +111,34 @@ const CASES: readonly VerifyCase[] = [
   { name: "pass-toc-standalone-with-argument", exitCode: 0, status: "ok", diagnostics: [] },
   // Other text or other tags on the comment line: inert, not reported.
   { name: "pass-toc-in-mixed-comment-line", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.15 placement table: `[numbering:...]` after a key is inert and not reported (as the
+  // filename tag and `[unique-headings-names:compare-numbering]`), any form and case.
+  { name: "pass-numbering-on-key-line-inert", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.15: other text or tags on the comment line make it inert, not reported.
+  { name: "pass-numbering-in-mixed-comment-inert", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.15 placement table: the tag is frontmatter-only, so on a heading of any level and in
+  // any form it is misplaced; the label keeps the bracket; column of the `[` (10, 13, 13, 12, 12).
+  {
+    name: "fail-numbering-in-heading",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      misplacedNumbering("## Setup [numbering:decimal]", "Setup", "[numbering:decimal]", 7),
+      misplacedNumbering("### Install [numbering:decimal:dot]", "Install", "[numbering:decimal:dot]", 9),
+      misplacedNumbering("#### Detail [NUMBERING:DECIMAL:NODOT:FROM:3]", "Detail", "[NUMBERING:DECIMAL:NODOT:FROM:3]", 11),
+      misplacedNumbering("##### Deep [numbering:decimal:dot:from:3]", "Deep", "[numbering:decimal:dot:from:3]", 13),
+      misplacedNumbering("###### Six [numbering:decimal:from:6]", "Six", "[numbering:decimal:from:6]", 15),
+    ],
+  },
+  // Spec 2.15 placement table: `# [numbering:decimal]` in the template BODY is an H1 whose text is
+  // the bracket: misplaced, label `[numbering:decimal]`, column of the `[` (3). The `MTL601`
+  // companion is a lint-run finding, outside `--verify`.
+  {
+    name: "fail-numbering-in-body-h1",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [warning("Heading '[numbering:decimal]': tag [numbering:decimal] is not valid in a heading", 5, 3, "# [numbering:decimal]")],
+  },
 ];
 
 describe("MTL013 misplaced-tag (--verify)", { tags: ["MTL013", "syntax"] }, () => {

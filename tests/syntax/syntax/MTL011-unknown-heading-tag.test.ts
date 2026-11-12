@@ -47,6 +47,14 @@ const CASES: readonly VerifyCase[] = [
   // combined as `[toc] [TOC:Omit]`), the case-insensitive spelling (`[TOC:DEPTH:3]`, `[Toc:From:3]`)
   // on headings, and `# [toc]` / `# note [toc]` / `# [toc:omit]` on frontmatter comment lines (inert).
   { name: "pass-toc-forms", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.15 placement table: the typo `[numberng:decimal]` is not the numbering family: unknown
+  // on a heading (the well-formed tag would be the misplaced MTL013), column of the `[`.
+  {
+    name: "fail-numbering-typo",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [warning("Heading 'Setup [numberng:decimal]': unknown tag [numberng:decimal]", 5, 10, "## Setup [numberng:decimal]")],
+  },
 ];
 
 describe("MTL011 unknown-heading-tag (--verify)", { tags: ["MTL011", "syntax"] }, () => {

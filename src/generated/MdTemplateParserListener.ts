@@ -64,6 +64,9 @@ import { FmFilenameTagContext } from "./MdTemplateParser.js";
 import { FmFrontmatterTagContext } from "./MdTemplateParser.js";
 import { FmConventionContext } from "./MdTemplateParser.js";
 import { FmUniqueNamesTagContext } from "./MdTemplateParser.js";
+import { FmNumberingTagContext } from "./MdTemplateParser.js";
+import { NumberingLevelContext } from "./MdTemplateParser.js";
+import { TagNumberingWordEntryContext } from "./MdTemplateParser.js";
 import { BodyTagEntryContext } from "./MdTemplateParser.js";
 import { BodyTagBodyContext } from "./MdTemplateParser.js";
 import { BodyPresenceTagContext } from "./MdTemplateParser.js";
@@ -731,6 +734,36 @@ export class MdTemplateParserListener implements ParseTreeListener {
      * @param ctx the parse tree
      */
     exitFmUniqueNamesTag?: (ctx: FmUniqueNamesTagContext) => void;
+    /**
+     * Enter a parse tree produced by `MdTemplateParser.fmNumberingTag`.
+     * @param ctx the parse tree
+     */
+    enterFmNumberingTag?: (ctx: FmNumberingTagContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.fmNumberingTag`.
+     * @param ctx the parse tree
+     */
+    exitFmNumberingTag?: (ctx: FmNumberingTagContext) => void;
+    /**
+     * Enter a parse tree produced by `MdTemplateParser.numberingLevel`.
+     * @param ctx the parse tree
+     */
+    enterNumberingLevel?: (ctx: NumberingLevelContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.numberingLevel`.
+     * @param ctx the parse tree
+     */
+    exitNumberingLevel?: (ctx: NumberingLevelContext) => void;
+    /**
+     * Enter a parse tree produced by `MdTemplateParser.tagNumberingWordEntry`.
+     * @param ctx the parse tree
+     */
+    enterTagNumberingWordEntry?: (ctx: TagNumberingWordEntryContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.tagNumberingWordEntry`.
+     * @param ctx the parse tree
+     */
+    exitTagNumberingWordEntry?: (ctx: TagNumberingWordEntryContext) => void;
     /**
      * Enter a parse tree produced by `MdTemplateParser.bodyTagEntry`.
      * @param ctx the parse tree
