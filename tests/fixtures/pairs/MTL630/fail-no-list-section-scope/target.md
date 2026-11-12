@@ -5,7 +5,7 @@ title: Guide
 # Guide
 
 ## Docs
-
-### Contents <!-- omit in toc -->
+<!-- omit in toc -->
+### Contents
 
 ## Setup

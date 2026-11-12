@@ -3,8 +3,8 @@ title: Guide
 ---
 
 # Guide
-
-## Summary <!-- omit in toc -->
+<!-- omit in toc -->
+## Summary
 
 - [A \& B](#a--b)
   - [Use `foo_bar` and *em*](#use-foo_bar-and-em)

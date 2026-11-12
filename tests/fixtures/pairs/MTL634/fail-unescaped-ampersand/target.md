@@ -3,8 +3,8 @@ title: Guide
 ---
 
 # Guide
-
-## Summary <!-- omit in toc -->
+<!-- omit in toc -->
+## Summary
 
 - [A & B](#a--b)
 - [Usage](#usage)

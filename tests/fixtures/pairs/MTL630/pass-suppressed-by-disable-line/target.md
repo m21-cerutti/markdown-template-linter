@@ -3,8 +3,8 @@ title: Guide
 ---
 
 # Guide
-
-## Summary <!-- md-template-lint disable-line MTL630 --> <!-- omit in toc -->
+<!-- omit in toc -->
+## Summary <!-- md-template-lint disable-line MTL630 -->
 
 ## Setup
 

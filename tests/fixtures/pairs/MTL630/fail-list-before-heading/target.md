@@ -5,7 +5,7 @@ title: Guide
 # Guide
 
 - [Setup](#setup)
-
-## Summary <!-- omit in toc -->
+<!-- omit in toc -->
+## Summary
 
 ## Setup

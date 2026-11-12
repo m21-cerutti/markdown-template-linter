@@ -143,13 +143,14 @@ const TEMPLATE_ONLY_REASON = "the heading is [presence:template-only]";
 /**
  * The MTL015 reason of a `[toc...]` tag on a heading that is not template-only (spec 2.14), or
  * null when the tag applies: a later copy of a form (`already set by {first}`, the first copy of
- * the form as written), or the later of the first `from` and the first `depth` when `from` is
+ * the form as written: `already set by [toc:omit]` for a second `[toc:omit]`), or the later of the first `from` and the first `depth` when `from` is
  * larger than `depth` (`from {n} is below depth {m}`).
  */
 function tocReason(tag: Extract<BodyTag, { kind: "toc" }>, tags: readonly BodyTag[]): string | null {
   const first = tags.find((other) => other.kind === "toc" && other.form === tag.form);
   if (first !== undefined && first !== tag) return `already set by ${first.raw}`;
-  if (tag.form === "bare") return null;
+  // `bare` and `omit` take no part in the `from`/`depth` pair.
+  if (tag.form === "bare" || tag.form === "omit") return null;
   const { from, depth, ignored } = tocBounds(tags);
   return ignored === tag && from !== undefined && depth !== undefined ? `from ${from.level} is below depth ${depth.level}` : null;
 }

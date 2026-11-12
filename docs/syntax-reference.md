@@ -138,8 +138,9 @@ written `[a:b:c]`, every colon part is a literal keyword.
 | heading | `repeat-rules` | `[repeat-rules:same-level:min:N]` | Pattern heading may repeat as one consecutive run; optional explicit minimum or maximum (N is 1 or more). | `## Release [pattern:"{semver}"] [repeat-rules:same-level:max:5]` | [MTL607 pass](../tests/fixtures/pairs/MTL607/pass-count-above-minimum/template.md) |
 | heading | `repeat-rules` | `[repeat-rules:same-level:max:N]` | " | " | [MTL607 pass](../tests/fixtures/pairs/MTL607/pass-count-above-minimum/template.md) |
 | heading | `repeat-rules` | `[repeat-rules:same-level]` | " | " | [MTL607 pass](../tests/fixtures/pairs/MTL607/pass-count-above-minimum/template.md) |
-| heading | `toc` | `[toc:depth:N]` | Marks the heading whose section holds a table of contents; `from:N` and `depth:N` (one digit, 1 to 6) set the first and last listed level. | `## Summary [toc:from:2] [toc:depth:3]` | [MTL011 pass](../tests/fixtures/templates/MTL011/pass-toc-forms.md) |
+| heading | `toc` | `[toc:depth:N]` | Marks the heading whose section holds a table of contents; `from:N` and `depth:N` (one digit, 1 to 6) set the first and last listed level; `omit` leaves the matched target heading out of every TOC of the file. | `## Summary [toc:from:2] [toc:depth:3]` | [MTL011 pass](../tests/fixtures/templates/MTL011/pass-toc-forms.md) |
 | heading | `toc` | `[toc:from:N]` | " | " | [MTL011 pass](../tests/fixtures/templates/MTL011/pass-toc-forms.md) |
+| heading | `toc` | `[toc:omit]` | " | " | [MTL011 pass](../tests/fixtures/templates/MTL011/pass-toc-forms.md) |
 | heading | `toc` | `[toc]` | " | " | [MTL011 pass](../tests/fixtures/templates/MTL011/pass-toc-forms.md) |
 | heading | `unique-headings-names` | `[unique-headings-names]` | No two target headings inside the matched section (heading included) may share a name. | `## Changes [unique-headings-names]` | [MTL613 pass](../tests/fixtures/pairs/MTL613/pass-repeat-instances-each-their-own-region/template.md) |
 <!-- END GENERATED: tags -->
@@ -460,7 +461,7 @@ Run codes (`MTL9xx`) are not rules; they report problems of the run itself.
 | `MTL617` | heading-order-key-missing | error | heading | implemented | `{in}{count} heading(s) have no {kind} to order by {tag}, use a [pattern:...] with {placeholder}: {pylist}` | Add the number, date or semver the order tag reads to each heading. |
 | `MTL630` | toc-empty | error | heading | implemented | `{label}: [toc] no table of contents entries found` | Write the list of links to the headings right after the heading. |
 | `MTL631` | toc-entry-not-link | error | heading | implemented | `{label}: [toc] list item is not a link to a heading` | Make the item one link `[text](#anchor)`, or remove it. |
-| `MTL632` | toc-heading-unlisted | error | heading | implemented | `{label}: [toc] {count} heading(s) not listed: {pylist}` | Add an entry for each listed heading, or omit the heading with `<!-- omit in toc -->`. |
+| `MTL632` | toc-heading-unlisted | error | heading | implemented | `{label}: [toc] {count} heading(s) not listed: {pylist}` | Add an entry for each listed heading, or omit the heading with `<!-- omit in toc -->` alone on the line above it, or `[toc:omit]` on its template heading. |
 | `MTL633` | toc-entry-dead | error | heading | implemented | `{label}: [toc] entry '{text}' links to '#{anchor}', no listed heading has this anchor` | Point the entry at the anchor of a listed heading, or remove the entry. |
 | `MTL634` | toc-entry-text | error | heading | implemented | `{label}: [toc] entry '{text}' differs from heading '{heading}'` | Write the entry text as the heading text read as Markdown, with its special characters escaped. |
 | `MTL635` | toc-entry-order | error | heading | implemented | `{label}: [toc] entry '{text}' is not in document order after '{prev}', {count} pair(s)` | Reorder the entries to the document order of the headings. |

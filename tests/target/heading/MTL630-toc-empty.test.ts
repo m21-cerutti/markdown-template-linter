@@ -15,7 +15,7 @@ const EMPTY = "no table of contents entries found";
 const CASES: readonly (PairCase & { readonly note: string })[] = [
   { name: "pass-list-after-heading", note: "worked example 1: the list follows the omitted TOC heading", findings: [] },
   { name: "pass-list-written-by-extension", note: "list in the format of Markdown All in One 3.6.3 (escapes, code span, emphasis, emoji, number, hash)", findings: [] },
-  { name: "pass-nothing-to-list", note: "every heading omitted or out of range: no row, no list needed", findings: [] },
+  { name: "pass-nothing-to-list", note: "every heading omitted (comment above, [toc:omit]) or out of range: no row, no list needed", findings: [] },
   { name: "pass-toc-heading-without-match", note: "D has no match: MTL601 only, no TOC finding", findings: [], others: ["MTL601"] },
   { name: "pass-suppressed-by-disable-line", note: "disable-line on the TOC heading", findings: [] },
   { name: "fail-no-list", note: "the section has no list (worked example 1, eighth variant)", findings: [finding(CODE, 7, EMPTY)] },

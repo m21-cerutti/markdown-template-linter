@@ -3,9 +3,9 @@ title: Guide
 ---
 
 # Guide
+<!-- omit in toc -->
+## Summary
 
-## Summary <!-- omit in toc -->
-
-## Notes <!-- omit in toc -->
+## Notes
 
 # Appendix

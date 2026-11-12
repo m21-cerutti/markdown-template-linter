@@ -319,7 +319,7 @@ REPEAT_RULES : 'repeat-rules' ;
 UNIQUE_HEADINGS_NAMES : 'unique-headings-names' ;
 // `[frontmatter:optional]` (ADR 0015): effective on a standalone template frontmatter comment line.
 FRONTMATTER : 'frontmatter' ;
-// `[toc]`, `[toc:depth:N]`, `[toc:from:N]` (spec 2.14, ADR 0017): heading tags only. The level N is
+// `[toc]`, `[toc:depth:N]`, `[toc:from:N]`, `[toc:omit]` (spec 2.14, ADR 0017): heading tags only. The level N is
 // the NUMBER token, checked by a parser predicate.
 TOC : 'toc' ;
 
@@ -353,6 +353,8 @@ NUMBER_WORD   : 'number' ;
 // The arguments of `[toc:depth:N]` and `[toc:from:N]` (spec 2.14).
 DEPTH         : 'depth' ;
 FROM          : 'from' ;
+// The form `[toc:omit]` (spec 2.14, change C15): no argument.
+OMIT          : 'omit' ;
 
 // Keywords followed by a free argument switch mode on their colon.
 CONDITIONAL_ARG : 'conditional:' -> pushMode(TAG_FREE) ;

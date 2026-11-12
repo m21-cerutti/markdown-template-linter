@@ -237,6 +237,21 @@ const CASES: readonly VerifyCase[] = [
     status: "ok",
     diagnostics: [heading("A [toc:depth]", 7, 16, "## A [toc:depth]"), heading("B [toc:from]", 9, 15, "## B [toc:from]"), heading("C [toc:depth:]", 11, 17, "## C [toc:depth:]")],
   },
+  // Spec 2.14 (`omit` takes no argument): `[toc:omit:3]` and `[toc:omit:x]` do not parse, a closing
+  // bracket is expected after `omit`; the first token that does not fit is the `:` after `omit`
+  // (column 15: `## A ` is 5 characters, `[toc:omit` 9 more). The bracket stays in the heading text.
+  // After a key it is MTL012 too (not MTL013), at the word `toc` (columns 15 and 16).
+  {
+    name: "fail-toc-omit-with-argument",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      warning("Field 'title': malformed tag [toc:omit:3]", 2, 15, 'title: "x" # [toc:omit:3]'),
+      warning("Field 'author': malformed tag [toc:omit:x]", 3, 16, 'author: "y" # [toc:omit:x]'),
+      heading("A [toc:omit:3]", 8, 15, "## A [toc:omit:3]"),
+      heading("B [toc:omit:x]", 10, 15, "## B [toc:omit:x]"),
+    ],
+  },
   // Spec 2.14 "TOC grammar": after a key the grammar alone decides between MTL012 (the
   // numeric argument fails the predicate) and MTL013 (a well-formed body tag): these are MTL012.
   // The position is the first token the frontmatter grammar refuses, the word `toc` right after

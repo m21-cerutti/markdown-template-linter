@@ -372,6 +372,32 @@ const CASES: readonly VerifyCase[] = [
       reasoned("E", "[toc]", 26, "## E [toc] [toc:depth:3] [toc]", "(already set by [toc])", 15),
     ],
   },
+  // Spec 2.14: a second `[toc:omit]` gives `already set by [toc:omit]` (the first copy as written,
+  // one warning per later copy); `omit` combines with the other forms and takes no part in the
+  // `from`/`depth` pair. Line 7 column 17; line 9 columns 23 (`[TOC:Omit]`, tag as written) and 34.
+  {
+    name: "fail-toc-omit-second-copy",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      reasoned("A", "[toc:omit]", 17, "## A [toc:omit] [toc:omit]", "(already set by [toc:omit])"),
+      reasoned("B", "[TOC:Omit]", 23, "## B [toc] [toc:omit] [TOC:Omit] [toc:omit]", "(already set by [toc:omit])", 9),
+      reasoned("B", "[toc:omit]", 34, "## B [toc] [toc:omit] [TOC:Omit] [toc:omit]", "(already set by [toc:omit])", 9),
+    ],
+  },
+  // Spec 2.14: `[toc:omit]` on a template-only heading has no effect; on such a heading every toc
+  // tag gets the template-only reason only, a second copy included (line 7 column 35; line 9
+  // columns 9 and 45).
+  {
+    name: "fail-toc-omit-on-template-only-heading",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      reasoned("Draft", "[toc:omit]", 35, "## Draft [presence:template-only] [toc:omit]", REASON),
+      reasoned("Both", "[toc:omit]", 9, "## Both [toc:omit] [presence:template-only] [toc:omit]", REASON, 9),
+      reasoned("Both", "[toc:omit]", 45, "## Both [toc:omit] [presence:template-only] [toc:omit]", REASON, 9),
+    ],
+  },
   // Spec 2.14: `from` larger than `depth`: the LATER of the two tags is reported and ignored, in
   // either order. Reason precedence: a later copy of a form gets `already set by` only (line 11:
   // the third tag is a copy of `[toc:depth:2]`, not a second `from 4 is below depth 3` finding;
@@ -393,6 +419,9 @@ const CASES: readonly VerifyCase[] = [
   // equal to `depth`, a range that lists nothing (`[toc:from:5]` against the default end 4,
   // `[toc:depth:1]` against the default start 2) and `[toc]` on several headings.
   { name: "pass-toc-valid-combinations", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.14: `[toc:omit]` alone, with `[toc]`, with `from` / `depth`, in both orders, next to
+  // another heading tag, any case: no finding (`omit` takes no part in the `from`/`depth` pair).
+  { name: "pass-toc-omit-forms", exitCode: 0, status: "ok", diagnostics: [] },
   // Spec 2.14: next to other heading tags (not template-only), in any position, any case.
   { name: "pass-toc-with-other-heading-tags", exitCode: 0, status: "ok", diagnostics: [] },
   // Spec 2.14: the tag is read on every heading level, H1 to H6.

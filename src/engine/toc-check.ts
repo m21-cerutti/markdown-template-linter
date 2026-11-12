@@ -46,8 +46,22 @@ export interface TocCheck {
   readonly repeated: readonly TocPair[];
 }
 
-/** True when the heading carries a `[toc]` tag of any form (the later copies of a form are inert, 2.14). */
-const hasToc = (section: Section): boolean => section.tags.some((tag) => tag.kind === "toc");
+/**
+ * True when the heading is a TOC heading: it carries `[toc]`, `[toc:from:N]` or `[toc:depth:N]`
+ * (the later copies of a form are inert; `[toc:omit]` alone does not make a TOC heading, 2.14).
+ */
+const hasToc = (section: Section): boolean => section.tags.some((tag) => tag.kind === "toc" && tag.form !== "omit");
+
+/**
+ * The OMITTED-BY-TAG LINES (spec 2.14 builder input, change C15): the lines of the target
+ * headings matched by a template heading that carries `[toc:omit]`, every instance of a repeat or
+ * pattern run included. A template heading with no match adds nothing. The one helper the TOC
+ * check and `--fix-toc` both give to `tocHeadings`, so they agree by construction.
+ */
+export function omittedByTocTag(matches: readonly HeadingMatch[]): ReadonlySet<number> {
+  const omits = (section: Section): boolean => section.tags.some((tag) => tag.kind === "toc" && tag.form === "omit");
+  return new Set(matches.flatMap((item) => (item.match !== null && omits(item.section) ? [item.match.line] : [])));
+}
 
 /** Spec 2.14 step 4: group the entries by anchor and the rows by slug, pair by position. */
 function pairEntries(rows: readonly TocRow[], entries: readonly LinkItem[]): Pick<TocCheck, "pairs" | "unlisted" | "dead" | "repeated"> {
@@ -81,10 +95,11 @@ function pairEntries(rows: readonly TocRow[], entries: readonly LinkItem[]): Pic
  * and the list reader is not called then.
  */
 export function tocChecks(template: DocumentModel, target: DocumentModel, settings: TocSettings): TocCheck[] {
-  const tagged = matchHeadings(template, target).flatMap((item) => (item.checked && item.match !== null && hasToc(item.section) ? [{ item, match: item.match }] : []));
+  const matches = matchHeadings(template, target);
+  const tagged = matches.flatMap((item) => (item.checked && item.match !== null && hasToc(item.section) ? [{ item, match: item.match }] : []));
   if (tagged.length === 0) return [];
   const { body } = target.document;
-  const headings = tocHeadings(body, settings.slugifyMode);
+  const headings = tocHeadings(body, settings.slugifyMode, omittedByTocTag(matches));
   const blocks = readListBlocks(body);
   return tagged.map(({ item, match }) => {
     const rows = buildTocRows(headings, tocRange(item.section.tags, settings.levels), settings);

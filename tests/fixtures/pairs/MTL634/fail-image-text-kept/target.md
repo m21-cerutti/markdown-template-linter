@@ -3,8 +3,8 @@ title: Guide
 ---
 
 # Guide
-
-## Summary <!-- omit in toc -->
+<!-- omit in toc -->
+## Summary
 
 - [Pre alt text post](#pre--post)
 - [Usage](#usage)

@@ -23,7 +23,17 @@ const CASES: readonly (PairCase & { readonly note: string })[] = [
     note: "worked example 1, second variant: `#setpu`; the heading it leaves is unlisted",
     findings: [finding("MTL632", 7, "1 heading(s) not listed: ['Setup']"), dead(9, "Setup", "setpu")],
   },
-  { name: "fail-entry-for-omitted-heading", note: "an omitted heading has no row, so its entry is dead", findings: [dead(10, "Hidden", "hidden")] },
+  {
+    name: "fail-entry-summary-slug-of-trailing-toc-heading",
+    note: "worked example 4: the slug of `## Summary <!-- omit in toc -->` is `summary-`, so the entry `#summary` is dead; the heading is also unlisted",
+    findings: [finding("MTL632", 7, "1 heading(s) not listed: ['Summary <!-- omit in toc -->']"), dead(9, "Summary", "summary")],
+  },
+  { name: "fail-entry-for-omitted-heading", note: "a heading omitted by the comment above has no row, so its entry is dead", findings: [dead(10, "Hidden", "hidden")] },
+  {
+    name: "fail-entry-for-heading-omitted-by-tag",
+    note: "[toc:omit] on the TOC heading: it has no row, so the entry `Summary` is dead",
+    findings: [dead(9, "Summary", "summary")],
+  },
   { name: "fail-entry-for-heading-out-of-range", note: "a level 5 heading is outside the range 2..4, so its entry is dead", findings: [dead(12, "Deep", "deep")] },
   {
     name: "fail-two-dead-entries",

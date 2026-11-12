@@ -493,10 +493,11 @@ bodyUniqueNamesTag
     : UNIQUE_HEADINGS_NAMES
     ;
 
-// spec 2.14: `[toc]`, `[toc:depth:N]`, `[toc:from:N]` on heading lines only (`fmTagBody` has no
-// toc rule: after a key the grammar rejects it and the orchestrator reports it as misplaced).
+// spec 2.14: `[toc]`, `[toc:depth:N]`, `[toc:from:N]`, `[toc:omit]` on heading lines only
+// (`fmTagBody` has no toc rule: after a key the grammar rejects it and the orchestrator reports
+// it as misplaced). `omit` takes no argument: `[toc:omit:3]` is malformed.
 bodyTocTag
-    : TOC (COLON (DEPTH | FROM) COLON tocLevel)?
+    : TOC (COLON (DEPTH | FROM) COLON tocLevel | COLON OMIT)?
     ;
 
 // One digit from 1 to 6: `0`, `7`, `12` and `03` fail the predicate and are a malformed tag at

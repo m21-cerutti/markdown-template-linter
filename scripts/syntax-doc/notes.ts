@@ -74,7 +74,7 @@ export const TAG_NOTES: Readonly<Record<string, TagNote>> = {
     example: '`## Release [pattern:"{semver}"] [repeat-rules:same-level:max:5]`',
   },
   "heading:toc": {
-    description: "Marks the heading whose section holds a table of contents; `from:N` and `depth:N` (one digit, 1 to 6) set the first and last listed level.",
+    description: "Marks the heading whose section holds a table of contents; `from:N` and `depth:N` (one digit, 1 to 6) set the first and last listed level; `omit` leaves the matched target heading out of every TOC of the file.",
     example: "`## Summary [toc:from:2] [toc:depth:3]`",
   },
   "heading:unique-headings-names": {
@@ -186,7 +186,7 @@ export const FIX_NOTES: Readonly<Record<string, string>> = {
   MTL617: "Add the number, date or semver the order tag reads to each heading.",
   MTL630: "Write the list of links to the headings right after the heading.",
   MTL631: "Make the item one link `[text](#anchor)`, or remove it.",
-  MTL632: "Add an entry for each listed heading, or omit the heading with `<!-- omit in toc -->`.",
+  MTL632: "Add an entry for each listed heading, or omit the heading with `<!-- omit in toc -->` alone on the line above it, or `[toc:omit]` on its template heading.",
   MTL633: "Point the entry at the anchor of a listed heading, or remove the entry.",
   MTL634: "Write the entry text as the heading text read as Markdown, with its special characters escaped.",
   MTL635: "Reorder the entries to the document order of the headings.",

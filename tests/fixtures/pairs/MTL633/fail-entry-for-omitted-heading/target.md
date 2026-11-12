@@ -3,15 +3,15 @@ title: Guide
 ---
 
 # Guide
-
-## Summary <!-- omit in toc -->
+<!-- omit in toc -->
+## Summary
 
 - [Setup](#setup)
 - [Hidden](#hidden)
 - [Usage](#usage)
 
 ## Setup
-
-## Hidden <!-- omit in toc -->
+<!-- omit in toc -->
+## Hidden
 
 ## Usage

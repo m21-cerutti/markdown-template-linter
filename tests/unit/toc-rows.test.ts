@@ -5,7 +5,8 @@
  * and the research, not from the code.
  */
 import { describe, expect, it } from "vitest";
-import { TOC_DEFAULTS, TOC_MARKERS, buildTocRows, formatToc, type TocRange, type TocSettings } from "../../src/engine/toc.js";
+import { TOC_DEFAULTS, TOC_MARKERS, buildTocRows, formatToc, tocHeadings, type TocRange, type TocSettings } from "../../src/engine/toc.js";
+import { parseDocument } from "../../src/tags/parser.js";
 import { SPEC_DEFAULTS, headingsOf, rowsOf, text, tocOf } from "../helpers/toc.js";
 
 const ALL: TocRange = { start: 1, end: 6 };
@@ -23,7 +24,7 @@ interface Case {
 const CASES: readonly Case[] = [
   {
     name: "worked example 1: the omitted TOC heading and the H1 are not listed (levels 2..4)",
-    source: text("# Guide", "", "## Summary <!-- omit in toc -->", "", "## Setup", "", "### Install", "", "## Usage `run`"),
+    source: text("# Guide", "<!-- omit in toc -->", "## Summary", "", "## Setup", "", "### Install", "", "## Usage `run`"),
     toc: text("- [Setup](#setup)", "  - [Install](#install)", "- [Usage `run`](#usage-run)", ""),
   },
   {
@@ -91,13 +92,23 @@ const CASES: readonly Case[] = [
   },
   {
     name: "an omitted heading is not listed, its subheadings are",
-    source: text("## B", "## A <!-- omit in toc -->", "### Child"),
+    source: text("## B", "<!-- omit in toc -->", "## A", "### Child"),
     toc: text("- [B](#b)", "  - [Child](#child)", ""),
   },
   {
     name: "Q-T1 after an omitted heading: the subheading becomes a leading deeper row and is dropped",
-    source: text("## A <!-- omit in toc -->", "### Child", "## B"),
+    source: text("<!-- omit in toc -->", "## A", "### Child", "## B"),
     toc: text("- [B](#b)", ""),
+  },
+  {
+    name: "the trailing omit comment does not omit: the heading is listed, the comment is in its raw content (entry `A `, anchor `a-`)",
+    source: text("## B", "## A <!-- omit in toc -->", "### Child"),
+    toc: text("- [B](#b)", "- [A ](#a-)", "  - [Child](#child)", ""),
+  },
+  {
+    name: "a blank line between the omit comment and the heading breaks it: the heading is listed",
+    source: text("<!-- omit in toc -->", "", "## A"),
+    toc: text("- [A](#a)", ""),
   },
   {
     name: "an omitted heading still counts for the duplicate slugs",
@@ -229,7 +240,7 @@ const CASES: readonly Case[] = [
   },
   // Nothing to list: the text is empty.
   { name: "a file with no heading", source: text("plain text"), toc: "" },
-  { name: "every heading is omitted", source: text("## A <!-- omit in toc -->", "<!-- omit from toc -->", "## B"), toc: "" },
+  { name: "every heading is omitted", source: text("<!-- omit in toc -->", "## A", "<!-- omit from toc -->", "## B"), toc: "" },
   { name: "every heading is outside the range", source: text("# A", "##### B"), toc: "" },
   { name: "an empty range (start above end) lists nothing", source: text("## A", "### B"), range: { start: 5, end: 4 }, toc: "" },
   { name: "a range of one level", source: text("## A", "### B", "## C"), range: { start: 3, end: 3 }, toc: text("- [B](#b)", "") },
@@ -243,9 +254,42 @@ describe("rows and formatted list (spec 2.14 builder steps 3 to 6)", () => {
   }
 });
 
+describe("omitted-by-tag lines (spec 2.14 builder input, `[toc:omit]`)", () => {
+  /** The TOC text of `source` when the headings on `omittedLines` are omitted by `[toc:omit]`. */
+  const tocWithTagOmits = (source: string, ...omittedLines: number[]): string => formatToc(buildTocRows(tocHeadings(parseDocument(source).body, "github", new Set(omittedLines)), SPEC_DEFAULTS.levels, SPEC_DEFAULTS));
+
+  it("a heading on an omitted line is not listed, its subheadings are", () => {
+    expect(tocWithTagOmits(text("## B", "## A", "### Child", "## C"), 2)).toBe(text("- [B](#b)", "  - [Child](#child)", "- [C](#c)", ""));
+  });
+
+  it("Q-T1 applies after the omitted heading: its subheading becomes a leading deeper row and is dropped", () => {
+    expect(tocWithTagOmits(text("## A", "### Child", "## B"), 1)).toBe(text("- [B](#b)", ""));
+  });
+
+  it("the omitted heading still takes part in the slug map: the next `A` is `a-1`", () => {
+    expect(tocWithTagOmits(text("## A", "## A"), 1)).toBe(text("- [A](#a-1)", ""));
+  });
+
+  it("the comment above and the tag together omit the heading once", () => {
+    expect(tocWithTagOmits(text("## B", "<!-- omit in toc -->", "## A"), 3)).toBe(text("- [B](#b)", ""));
+  });
+
+  it("the same set applies at every level, also a level outside the range (no effect there)", () => {
+    expect(tocWithTagOmits(text("# Top", "## A", "##### Deep"), 1, 3)).toBe(text("- [A](#a)", ""));
+  });
+
+  it("a line that is not a heading line changes nothing", () => {
+    expect(tocWithTagOmits(text("## A", "text", "## B"), 2, 99)).toBe(text("- [A](#a)", "- [B](#b)", ""));
+  });
+
+  it("an empty set (the default) omits nothing", () => {
+    expect(tocWithTagOmits(text("## A", "## B"))).toBe(text("- [A](#a)", "- [B](#b)", ""));
+  });
+});
+
 describe("rows (spec 2.14 builder steps 4 and 5, check steps DEPTH and PAIRING input)", () => {
   it("fields of a row: heading, entry text, anchor, relative level, depth, marker, indent, source", () => {
-    const rows = rowsOf(text("# Guide", "", "## Summary <!-- omit in toc -->", "", "## Setup", "", "### Install", "", "## Usage `run`"));
+    const rows = rowsOf(text("# Guide", "<!-- omit in toc -->", "## Summary", "", "## Setup", "", "### Install", "", "## Usage `run`"));
     expect(rows.map(({ heading, text: entry, anchor, relativeLevel, depth, marker, indent, source }) => ({ line: heading.line, entry, anchor, relativeLevel, depth, marker, indent, source }))).toEqual([
       { line: 5, entry: "Setup", anchor: "setup", relativeLevel: 0, depth: 0, marker: "-", indent: "", source: "- [Setup](#setup)" },
       { line: 7, entry: "Install", anchor: "install", relativeLevel: 1, depth: 1, marker: "-", indent: "  ", source: "  - [Install](#install)" },

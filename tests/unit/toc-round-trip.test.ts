@@ -17,7 +17,8 @@ const ALL = { start: 1, end: 6 } as const;
 
 /** Heading sets of the fixtures: every shape the builder has a rule for. */
 const SETS: readonly (readonly [name: string, source: string])[] = [
-  ["guide (worked example 1)", text("# Guide", "", "## Summary <!-- omit in toc -->", "", "## Setup", "", "### Install", "", "## Usage `run`")],
+  ["guide (worked example 1)", text("# Guide", "<!-- omit in toc -->", "## Summary", "", "## Setup", "", "### Install", "", "## Usage `run`")],
+  ["trailing omit comment (not omitted)", text("# Guide", "", "## Summary <!-- omit in toc -->", "", "## Setup")],
   ["research nesting", text("# A", "## B", "### C", "## D")],
   ["research ordered example", text("# A", "## B", "## C", "# D")],
   ["quirk Q-T2 duplicates", text("## A", "## A", "## A-1")],
@@ -119,7 +120,7 @@ describe("round trip: format then read back (spec 2.14, 2.13)", () => {
   });
 
   it("the worked example 1 list is one block of lines 1 to 3 with depths 0, 1, 0", () => {
-    const toc = tocOf(text("# Guide", "", "## Summary <!-- omit in toc -->", "", "## Setup", "", "### Install", "", "## Usage `run`"));
+    const toc = tocOf(text("# Guide", "<!-- omit in toc -->", "## Summary", "", "## Setup", "", "### Install", "", "## Usage `run`"));
     const [block, ...rest] = readListBlocks(parseDocument(toc).body);
     expect(rest).toEqual([]);
     expect([block?.startLine, block?.endLine]).toEqual([1, 3]);
@@ -127,8 +128,8 @@ describe("round trip: format then read back (spec 2.14, 2.13)", () => {
   });
 
   it("the list text placed in a document after a heading is the first block of that section", () => {
-    const toc = tocOf(text("## Summary <!-- omit in toc -->", "## Setup", "### Install"));
-    const doc = text("# Guide", "", "## Summary <!-- omit in toc -->", "", toc.trimEnd(), "", "## Setup", "", "### Install");
+    const toc = tocOf(text("<!-- omit in toc -->", "## Summary", "## Setup", "### Install"));
+    const doc = text("# Guide", "<!-- omit in toc -->", "## Summary", "", toc.trimEnd(), "", "## Setup", "", "### Install");
     const [block] = readListBlocks(parseDocument(doc).body);
     expect([block?.startLine, block?.endLine]).toEqual([5, 6]);
     expect(block?.items.map((item) => (item.kind === "link" ? item.anchor : null))).toEqual(["setup", "install"]);

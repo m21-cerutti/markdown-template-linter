@@ -88,8 +88,22 @@ const CASES: readonly VerifyCase[] = [
       warning("Field 'both': tag [toc:from:2] is not valid in frontmatter", 4, 19, 'both: "z" # [toc] [toc:from:2]'),
     ],
   },
+  // Spec 2.14 placement table: `[toc:omit]` after a key is misplaced too, one finding per tag,
+  // with the tag as written (`[TOC:Omit]`), at the `[` of the tag (columns 14, 15 and 26).
+  {
+    name: "fail-toc-omit-after-frontmatter-key",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      warning("Field 'title': tag [toc:omit] is not valid in frontmatter", 2, 14, 'title: "x" # [toc:omit]'),
+      warning("Field 'author': tag [TOC:Omit] is not valid in frontmatter", 3, 15, 'author: "y" # [TOC:Omit] [toc]'),
+      warning("Field 'author': tag [toc] is not valid in frontmatter", 3, 26, 'author: "y" # [TOC:Omit] [toc]'),
+    ],
+  },
   // Spec 2.14: `# [toc]` alone on a frontmatter line is inert and not reported, any case.
   { name: "pass-toc-standalone-frontmatter-line", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.14: `# [toc:omit]` alone on a frontmatter line is inert, any case.
+  { name: "pass-toc-omit-standalone", exitCode: 0, status: "ok", diagnostics: [] },
   // The same with an argument (`from`, `depth`).
   { name: "pass-toc-standalone-with-argument", exitCode: 0, status: "ok", diagnostics: [] },
   // Other text or other tags on the comment line: inert, not reported.

@@ -6,6 +6,6 @@ title: "string"
 
 ## Summary [toc]
 
-## Notes
+## Notes [toc:omit]
 
 # Appendix

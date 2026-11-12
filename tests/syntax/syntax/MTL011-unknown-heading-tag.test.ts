@@ -43,8 +43,9 @@ const CASES: readonly VerifyCase[] = [
     status: "ok",
     diagnostics: [warning("Heading 'Notes [tocs]': unknown tag [tocs]", 7, 10, "## Notes [tocs]"), warning("Heading 'More [table-of-contents]': unknown tag [table-of-contents]", 9, 9, "## More [table-of-contents]")],
   },
-  // Spec 2.14: the three forms, the case-insensitive spelling (`[TOC:DEPTH:3]`, `[Toc:From:3]`)
-  // on headings, and `# [toc]` / `# note [toc]` on frontmatter comment lines (inert).
+  // Spec 2.14: the four forms (`[toc]`, `[toc:from:N]`, `[toc:depth:N]`, `[toc:omit]`, alone or
+  // combined as `[toc] [TOC:Omit]`), the case-insensitive spelling (`[TOC:DEPTH:3]`, `[Toc:From:3]`)
+  // on headings, and `# [toc]` / `# note [toc]` / `# [toc:omit]` on frontmatter comment lines (inert).
   { name: "pass-toc-forms", exitCode: 0, status: "ok", diagnostics: [] },
 ];
 

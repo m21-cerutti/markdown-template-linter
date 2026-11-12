@@ -3,8 +3,8 @@ title: Guide
 ---
 
 # Guide
-
-## Summary <!-- omit in toc -->
+<!-- omit in toc -->
+## Summary
 
 <!-- md-template-lint begin disable MTL631 -->
 - [Setup](#setup)

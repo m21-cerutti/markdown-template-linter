@@ -187,11 +187,12 @@ export type BodyPatternTag =
 export type BodyUniqueNamesTag = Body<{ readonly kind: "unique-names" }>;
 
 /**
- * spec 2.14: `[toc]` (`bare`), `[toc:from:N]` and `[toc:depth:N]`. `level` is the single digit 1 to
- * 6 of a bound (the grammar refuses any other). Heading tags only: after a frontmatter key the
- * tag is a finding, never a tag of the frontmatter AST.
+ * spec 2.14: `[toc]` (`bare`), `[toc:from:N]`, `[toc:depth:N]` and `[toc:omit]` (`omit`, no
+ * argument). `level` is the single digit 1 to 6 of a bound (the grammar refuses any other).
+ * Heading tags only: after a frontmatter key the tag is a finding, never a tag of the
+ * frontmatter AST.
  */
-export type BodyTocTag = Body<{ readonly kind: "toc"; readonly form: "bare" }> | Body<{ readonly kind: "toc"; readonly form: "from" | "depth"; readonly level: number }>;
+export type BodyTocTag = Body<{ readonly kind: "toc"; readonly form: "bare" | "omit" }> | Body<{ readonly kind: "toc"; readonly form: "from" | "depth"; readonly level: number }>;
 
 export type BodyTag = BodyPresenceTag | BodyContentTag | BodyPatternTag | BodyUniqueNamesTag | BodyTocTag;
 

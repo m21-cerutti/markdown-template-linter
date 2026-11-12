@@ -76,7 +76,8 @@ const SETTINGS: readonly (readonly [label: string, settings: TocSettings])[] = [
   ...SLUGIFY_MODES.map((slugifyMode): [string, TocSettings] => [`levels 1..6, slug mode ${slugifyMode}`, { ...SPEC_DEFAULTS, levels: ALL, slugifyMode }]),
 ];
 
-const SUMMARY = "## Summary <!-- omit in toc -->";
+/** The TOC heading, omitted by the comment alone on the line above (spec 2.14 OMIT): one block of two lines, the heading is the second. */
+const SUMMARY = "<!-- omit in toc -->\n## Summary";
 
 /** The pair of a heading set: the template with the TOC heading, and the target with the generated list after it. */
 function generated(headings: readonly string[], settings: TocSettings) {
@@ -138,7 +139,7 @@ describe('TOC check: lenient on what the extension makes configurable (spec 2.14
 
   it("a top-level marker change is two blocks: only the first is the TOC, the rest is unlisted", async () => {
     const result = await lintTexts(tpl, guide("- [Setup](#setup)\n  - [Install](#install)\n* [Usage](#usage)"));
-    expect(tocRows(result)).toEqual([finding("MTL632", 7, "1 heading(s) not listed: ['Usage']")]);
+    expect(tocRows(result)).toEqual([finding("MTL632", 8, "1 heading(s) not listed: ['Usage']")]);
   });
 
   it("the ordered example of the research (levels 1..6, orderedList): `1. [A](#a)`, three-space child indent", async () => {
@@ -176,7 +177,7 @@ describe("TOC check: slug mode of the toc: block (spec 2.14 entry text and slugs
         expect({ mode, other, rows: tocRows(result) }).toEqual({
           mode,
           other,
-          rows: [finding("MTL632", 5, "1 heading(s) not listed: ['Foo  Bar']"), finding("MTL633", 7, `entry 'Foo  Bar' links to '#${otherAnchor}', no listed heading has this anchor`)],
+          rows: [finding("MTL632", 6, "1 heading(s) not listed: ['Foo  Bar']"), finding("MTL633", 8, `entry 'Foo  Bar' links to '#${otherAnchor}', no listed heading has this anchor`)],
         });
       }
     });
@@ -193,8 +194,8 @@ describe('TOC check: levels and the arguments of the TOC heading (spec 2.14 "TOC
     expect(codesOf(await lintTexts(tpl, doc, createEnv({ toc: settings(1, 6) })))).toEqual([]);
     const byDefault = await lintTexts(tpl, doc);
     expect(tocRows(byDefault).map((row) => [row.code, row.line])).toEqual([
-      ["MTL633", 9],
-      ["MTL636", 10],
+      ["MTL633", 10],
+      ["MTL636", 11],
     ]);
   });
 
@@ -232,22 +233,22 @@ describe('TOC check: levels and the arguments of the TOC heading (spec 2.14 "TOC
   it("an empty effective range with a list: every entry is dead, no row is unlisted", async () => {
     const tpl = template("## Summary [toc:from:5]", ...headings);
     const result = await lintTexts(tpl, target(SUMMARY, "- [Setup](#setup)\n- [Install](#install)", ...headings));
-    expect(tocRows(result)).toEqual([finding("MTL633", 7, "entry 'Setup' links to '#setup', no listed heading has this anchor"), finding("MTL633", 8, "entry 'Install' links to '#install', no listed heading has this anchor")]);
+    expect(tocRows(result)).toEqual([finding("MTL633", 8, "entry 'Setup' links to '#setup', no listed heading has this anchor"), finding("MTL633", 9, "entry 'Install' links to '#install', no listed heading has this anchor")]);
   });
 });
 
 /** The file with all eight findings (worked out from the rules of 2.14, step by step in the comments). */
 const COMBINED_TEMPLATE = template("# Guide", "## Summary [toc]", "## A", "### B", "## C", "## D", "## E", "## Index [toc]", "## F");
 const COMBINED_LIST = [
-  "- [A](#a)", // line 9: paired with row A
-  "  - [B](#b)", // line 10: paired with row B (depth 1)
-  "- [E](#e)", // line 11: paired with row E (row index 4)
-  "  - [Cee](#c)", // line 12: paired with row C (index 2), text differs, drops after E, depth 1 instead of 0
-  "- Prose", // line 13: NOT-LINK
-  "- [Gone](#gone)", // line 14: dead
-  "- [A](#a)", // line 15: a repeat of A
+  "- [A](#a)", // line 10: paired with row A
+  "  - [B](#b)", // line 11: paired with row B (depth 1)
+  "- [E](#e)", // line 12: paired with row E (row index 4)
+  "  - [Cee](#c)", // line 13: paired with row C (index 2), text differs, drops after E, depth 1 instead of 0
+  "- Prose", // line 14: NOT-LINK
+  "- [Gone](#gone)", // line 15: dead
+  "- [A](#a)", // line 16: a repeat of A
 ].join("\n");
-const COMBINED_TARGET = target("# Guide", SUMMARY, COMBINED_LIST, "## A", "### B", "## C", "## D", "## E", "## Index <!-- omit in toc -->");
+const COMBINED_TARGET = target("# Guide", SUMMARY, COMBINED_LIST, "## A", "### B", "## C", "## D", "## E", "<!-- omit in toc -->\n## Index");
 
 /** The emission of the spec: TOC findings by TOC, in a TOC by anchor line then code, after the other heading findings. */
 const COMBINED_CODES = ["MTL601", "MTL632", "MTL634", "MTL635", "MTL636", "MTL631", "MTL633", "MTL637", "MTL630"];
@@ -258,14 +259,14 @@ describe('TOC check: the eight findings together (spec 2.14 "Emission order", "I
     expect(codesOf(result)).toEqual(COMBINED_CODES);
     expect(otherCodes(result)).toEqual(["MTL601"]);
     expect(tocRows(result)).toEqual([
-      finding("MTL632", 7, "1 heading(s) not listed: ['D']"),
-      finding("MTL634", 12, "entry 'Cee' differs from heading 'C'"),
-      finding("MTL635", 12, "entry 'Cee' is not in document order after 'E', 1 pair(s)"),
-      finding("MTL636", 12, "entry 'Cee' is nested at depth 1, heading is at depth 0"),
-      finding("MTL631", 13, "list item is not a link to a heading"),
-      finding("MTL633", 14, "entry 'Gone' links to '#gone', no listed heading has this anchor"),
-      finding("MTL637", 15, "heading 'A' is listed twice"),
-      finding("MTL630", 27, "no table of contents entries found", "Index"),
+      finding("MTL632", 8, "1 heading(s) not listed: ['D']"),
+      finding("MTL634", 13, "entry 'Cee' differs from heading 'C'"),
+      finding("MTL635", 13, "entry 'Cee' is not in document order after 'E', 1 pair(s)"),
+      finding("MTL636", 13, "entry 'Cee' is nested at depth 1, heading is at depth 0"),
+      finding("MTL631", 14, "list item is not a link to a heading"),
+      finding("MTL633", 15, "entry 'Gone' links to '#gone', no listed heading has this anchor"),
+      finding("MTL637", 16, "heading 'A' is listed twice"),
+      finding("MTL630", 29, "no table of contents entries found", "Index"),
     ]);
   });
 
@@ -309,7 +310,7 @@ describe("TOC check: [content:list] (MTL703) on the TOC section keeps its own de
 
   it("a list of prose items is a list for MTL703 but not a TOC: MTL632 and MTL631 only", async () => {
     const result = await lintTexts(tpl, target("# Guide", SUMMARY, "- Setup", "## Setup"));
-    expect(tocRows(result)).toEqual([finding("MTL632", 7, "1 heading(s) not listed: ['Setup']"), finding("MTL631", 9, "list item is not a link to a heading")]);
+    expect(tocRows(result)).toEqual([finding("MTL632", 8, "1 heading(s) not listed: ['Setup']"), finding("MTL631", 10, "list item is not a link to a heading")]);
     expect(otherCodes(result)).toEqual([]);
   });
 });

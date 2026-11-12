@@ -5,7 +5,7 @@
  * `--fix-toc` (phase T5) read only this module: neither computes a slug or an entry text.
  * Pure functions, no I/O; `.vscode/settings.json` is never read.
  *
- * Use: `tocHeadings(document.body, settings.slugifyMode)` once per file, then for each TOC
+ * Use: `tocHeadings(document.body, settings.slugifyMode, omittedByTocTag(matches))` once per file, then for each TOC
  * `buildTocRows(headings, tocRange(D.tags, settings.levels), settings)`; the check pairs entries
  * with rows by `anchor` (spec "Pairing") and compares `text` and `depth`; the generator writes
  * `formatToc(rows, eol)`.
@@ -57,7 +57,7 @@ export interface TocBounds {
   readonly ignored: TocBoundTag | undefined;
 }
 
-/** The first `from`, the first `depth` and the one of the pair that is ignored, of a heading's tags. */
+/** The first `from`, the first `depth` and the one of the pair that is ignored, of a heading's tags (`bare` and `omit` ignored). */
 export function tocBounds(tags: readonly BodyTag[]): TocBounds {
   const bound = (form: "from" | "depth") => tags.find((other): other is TocBoundTag => other.kind === "toc" && other.form === form);
   const from = bound("from");
@@ -89,7 +89,10 @@ export interface TocHeading {
   readonly text: string;
   /** Slug after the duplicate rule; may be empty. */
   readonly slug: string;
-  /** `<!-- omit in toc -->` or `<!-- omit from toc -->` at the end of the line or alone on the line above. */
+  /**
+   * `<!-- omit in toc -->` or `<!-- omit from toc -->` alone on the line above, or the line is in
+   * the omitted-by-tag lines (`[toc:omit]` on the matching template heading).
+   */
   readonly omitted: boolean;
 }
 
@@ -99,11 +102,12 @@ const OMIT_COMMENTS: ReadonlySet<string> = new Set(["<!-- omit in toc -->", "<!-
  * Every heading of a document body (`MarkdownDocument.body`: ATX headings outside fences, no
  * frontmatter) in file order, with its raw content, entry text, slug (every heading takes part
  * in the duplicate map, omitted and unlisted ones too) and omit flag. Exact string comparison,
- * no regex: the omit comment must END the heading line (trailing blanks removed), or BE the
- * whole previous line (trailing blanks removed, so it starts at column 0); a blank line between
- * breaks it.
+ * no regex: the omit comment must BE the whole previous line (trailing blanks removed, so it
+ * starts at column 0); a blank line between breaks it, and a comment at the end of the heading
+ * line omits nothing (spec 2.14 "OMIT", change C15). `omittedByTag` holds the lines of the
+ * headings omitted by `[toc:omit]` (`omittedByTocTag`, computed by the caller).
  */
-export function tocHeadings(body: readonly BodyBlock[], mode: SlugifyMode): TocHeading[] {
+export function tocHeadings(body: readonly BodyBlock[], mode: SlugifyMode, omittedByTag: ReadonlySet<number> = new Set()): TocHeading[] {
   const lines = new Map<number, string>();
   for (const block of body) if (block.kind !== "fence") lines.set(block.line, block.raw);
   const headings = body.flatMap((block) => (block.kind === "heading" ? [block] : []));
@@ -115,9 +119,8 @@ export function tocHeadings(body: readonly BodyBlock[], mode: SlugifyMode): TocH
   const slugs = uniqueSlugs(parsed.map((item) => item.base));
   return headings.map((heading, index) => {
     const item = parsed[index];
-    const line = trimBlankEnd(heading.raw);
     const before = lines.get(heading.line - 1);
-    const omitted = [...OMIT_COMMENTS].some((comment) => line.endsWith(comment)) || (before !== undefined && OMIT_COMMENTS.has(trimBlankEnd(before)));
+    const omitted = omittedByTag.has(heading.line) || (before !== undefined && OMIT_COMMENTS.has(trimBlankEnd(before)));
     return {
       line: heading.line,
       level: heading.level,

@@ -254,8 +254,8 @@ The heading patterns of 2.10 (change C12) bring two exceptions to `tag`:
   - A malformed form alone on the line (`[unique-headings-names:x]`) keeps its `MTL012`
     behaviour. A malformed or misplaced known-family tag mixed with text
     (`# note [count:min:abc]`) gives no finding. The TOC tags (2.14) are known body-only tags:
-    `# [toc]` and `# [toc:depth:3]` are inert there, and a malformed `# [toc:x]` is not reported
-    either (`MTL012` is for key lines and headings only).
+    `# [toc]`, `# [toc:depth:3]` and `# [toc:omit]` are inert there, and a malformed `# [toc:x]`
+    or `# [toc:omit:3]` is not reported either (`MTL012` is for key lines and headings only).
   - There is no escape syntax. To keep a note with brackets out of the warning, write it
     without square brackets.
   - This applies to template FRONTMATTER comment lines only: not to the template body text and
@@ -1000,14 +1000,16 @@ with `Errors:       1` in the summary, exit 1.
     (below).
 
   - The TOC tags (2.14, change C15; the tags parse and are reported since phase T2, the TOC
-    findings `MTL630` to `MTL637` are registered since phases T4a to T4c) add three reasons: `[toc]`, `[toc:from:N]` or
-    `[toc:depth:N]` on a `[presence:template-only]` heading (`the heading is
+    findings `MTL630` to `MTL637` are registered since phases T4a to T4c; the form `[toc:omit]` is added by change C15,
+    phases U1 to U2) add three reasons: `[toc]`, `[toc:from:N]`, `[toc:depth:N]` or `[toc:omit]`
+    on a `[presence:template-only]` heading (`the heading is
 [presence:template-only]`); a later copy of a form already written on the heading
-    (`already set by {first}`); and the later tag of a `from`/`depth` pair whose `from` is
-    larger than its `depth` (`from {n} is below depth {m}`). A TOC tag (bare `[toc]` included)
-    after a frontmatter key is `MTL013` (`Field '{key}': tag {tag} is not valid in frontmatter`),
-    one per tag; on a standalone frontmatter comment line it is inert and not reported (2.1).
-    The bare `[toc]` is a known body-only tag, never `MTL010` (2.14 "TOC grammar at spec level").
+    (`already set by {first}`, also `already set by [toc:omit]`); and the later tag of a
+    `from`/`depth` pair whose `from` is larger than its `depth` (`from {n} is below depth
+{m}`). A TOC tag (bare `[toc]` and `[toc:omit]` included) after a frontmatter key is `MTL013`
+    (`Field '{key}': tag {tag} is not valid in frontmatter`), one per tag; on a standalone
+    frontmatter comment line it is inert and not reported (2.1). The bare `[toc]` is a known
+    body-only tag, never `MTL010` (2.14 "TOC grammar at spec level").
 - An INVALID PATTERN is an unknown placeholder, an unknown format option, a bad escape or
   another invalid pattern in a `[pattern:"..."]` tag. It gives the warning `MTL014` with the
   line and column of the offending part and is never suppressible (DIR6). New code (change
@@ -3521,11 +3523,23 @@ in 4.3. Facts about the extension come from `tmp/research_maio-toc.md` (git-igno
 source of 3.6.3 was read, not run). A point the research does not settle is marked KNOWN GAP
 with what is implemented, and the points are collected in "TOC known differences and gaps".
 
+Revision of the omit rule (owner decision 2026-11-11, phase U1 docs only, code U2, tests U2b;
+ADR 0017): the omit comments now act only ALONE on the line directly before the heading, never at
+the end of the heading line, and the new template tag `[toc:omit]` omits the target heading that a
+template heading matches. Both are described in "TOC list builder" (OMIT) and "TOC tag forms and
+placement".
+
 Terms:
 
-- TOC HEADING: a template heading D that carries a `[toc]` tag (any form). Its MATCH M is the
-  target heading that D takes by the positional match of 2.10; each instance of a repeat
-  heading is its own M. The TOC of M is the list checked and written for M.
+- TOC HEADING: a template heading D that carries a `[toc]`, `[toc:from:N]` or `[toc:depth:N]`
+  tag. Its MATCH M is the target heading that D takes by the positional match of 2.10; each
+  instance of a repeat heading is its own M. The TOC of M is the list checked and written for M.
+  A heading with `[toc:omit]` alone is not a TOC heading: the tag only hides the target heading
+  (below).
+- OMITTED-BY-TAG HEADING: a target heading that is the match M of a template heading D that
+  carries `[toc:omit]` (for a `[repeat]` or pattern heading, every instance of the run). It is
+  not listed in any TOC of the file. The OMITTED-BY-TAG SET of a target is the set of the lines
+  of these target headings.
 - HEADINGS OF THE FILE: the target headings of 2.6 and `grammar.md` "Heading extraction rules",
   in file order, whatever their level: ATX lines `#` to `######` at column 0 followed by a
   space or a tab, outside fenced code. The frontmatter is not part of the body. The whole file
@@ -3543,13 +3557,14 @@ Terms:
 
 #### TOC tag forms and placement
 
-Three forms, keywords case-insensitive (section 2), `N` is a single digit from 1 to 6:
+Four forms, keywords case-insensitive (section 2), `N` is a single digit from 1 to 6:
 
-| Form            | Meaning                                                                     |
-| --------------- | --------------------------------------------------------------------------- |
-| `[toc]`         | The heading is a TOC heading; the level range is the one of the config      |
-| `[toc:from:N]`  | TOC heading; the FIRST listed level is `N` (replaces the start of `levels`) |
-| `[toc:depth:N]` | TOC heading; the LAST listed level is `N` (replaces the end of `levels`)    |
+| Form            | Meaning                                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `[toc]`         | The heading is a TOC heading; the level range is the one of the config                                                          |
+| `[toc:from:N]`  | TOC heading; the FIRST listed level is `N` (replaces the start of `levels`)                                                     |
+| `[toc:depth:N]` | TOC heading; the LAST listed level is `N` (replaces the end of `levels`)                                                        |
+| `[toc:omit]`    | The target heading this template heading matches is not listed in any TOC of the file; no argument; not a TOC heading by itself |
 
 Meaning of the arguments: the effective range of a TOC is `start..end`, where `start` is the
 `from` argument if written, else the first number of the config `levels` (default `2..4`, 6.3),
@@ -3560,6 +3575,17 @@ lists nothing; no diagnostic (the extension does the same). Both arguments in on
 (`[toc:from:2] [toc:depth:3]`) are two tags, in any order. The name `depth` is a LEVEL (the
 deepest heading level listed), not a nesting depth.
 
+`[toc:omit]` has the same effect as the omit comment alone on the line above the target heading
+(OMIT in "TOC list builder"): the target heading is not listed in ANY TOC of the file, whatever
+its level, and it still takes part in the slug map; its subheadings stay listed. The target
+heading is the one that the template heading D matches by the positional match of 2.10, and for a
+`[repeat]` or pattern heading every instance of the run. It may be combined with `[toc]` and the
+other `[toc:...]` forms on one heading: `## Summary [toc] [toc:omit]` is a TOC heading that does
+not list itself. Writing the comment above the target heading too is allowed and gives no finding
+(the heading is omitted once). A template heading with `[toc:omit]` that has no match in the
+target (an absent optional heading, a heading that is not checked, a sibling taken as a mismatch,
+`MTL606`) omits nothing and gives no finding of its own.
+
 There is no template-wide switch: a TOC needs a place, and the tagged heading is the place
 (proposal question 2). The TOC is the FIRST list block that starts after M and before the next
 heading of the file, of any level (2.13 "List blocks": "List selection"); `<!-- no toc -->`
@@ -3567,30 +3593,39 @@ heading of the file, of any level (2.13 "List blocks": "List selection"); `<!-- 
 
 Placement cases (one answer per case):
 
-| Written as                                                                                                      | Where                               | Result                                                                                                                                                                                                        |
-| --------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `## Summary [toc]`                                                                                              | template body, any level            | TOC heading; its match M gets the TOC check                                                                                                                                                                   |
-| `[toc:from:2]`, `[toc:depth:3]`, or both, after a heading text                                                  | template body heading               | TOC heading with that bound (each bound once)                                                                                                                                                                 |
-| `[toc] [toc:depth:3]` (the bare form with a bound)                                                              | template body heading               | one TOC heading; the bare form adds nothing and gives no warning                                                                                                                                              |
-| a second copy of one form (`[toc:depth:2] [toc:depth:3]`, `[toc] [toc]`)                                        | template body heading               | the first copy stays; the later copy gives `MTL015` (reason below); one warning per later copy                                                                                                                |
-| `[toc:from:4]` and `[toc:depth:2]` on one heading (`from` below `depth`)                                        | template body heading               | the LATER of the two tags gives `MTL015` (reason below) and is ignored; the earlier one stays                                                                                                                 |
-| `[toc]` on a `[presence:template-only]` heading                                                                 | template body                       | no effect; `MTL015` with the reason `the heading is [presence:template-only]` (2.7)                                                                                                                           |
-| `[toc]` on two headings                                                                                         | template body                       | each heading is its own TOC, checked on its own match                                                                                                                                                         |
-| `# [toc]` alone on a line, `# [toc:depth:3]` alone on a line                                                    | template frontmatter                | inert, not reported (a known tag that is not a switch on a standalone comment line, 2.1)                                                                                                                      |
-| `title: "x" # [toc]`, `title: "x" # [toc:depth:3]`                                                              | template frontmatter key line       | misplaced body-only tag (as `[pattern:...]`, 2.10): `MTL013` `Field 'title': tag [toc] is not valid in frontmatter`, one per tag; no effect                                                                   |
-| `# note [toc]` (other text or tags on the line)                                                                 | template frontmatter comment line   | inert, not reported (as the other standalone-line tags, 2.5, 2.11)                                                                                                                                            |
-| `[toc:x]`, `[toc:depth]`, `[toc:depth:0]`, `[toc:depth:7]`, `[toc:depth:12]`, `[toc:from:03]`, `[toc:levels:2]` | heading, or after a frontmatter key | malformed (`MTL012`); on a heading the bracket stays in the text (peeling stops, 2.6) and the position is the level token; after a key it is the first token the frontmatter grammar refuses (the word `toc`) |
-| the same malformed forms                                                                                        | standalone frontmatter comment line | not reported (only unknown tags are reported there, `MTL012` only on key lines and headings, 2.1); inert                                                                                                      |
-| `[tocs]`, `[table-of-contents]` (typo or other spelling)                                                        | key line, comment line or heading   | unknown tag (`MTL010` / `MTL011`)                                                                                                                                                                             |
-| any form                                                                                                        | a target file                       | inert; on a target heading the recognized tag is peeled from the stored text (2.6), but the raw content (above) keeps it: do not write tags in target headings                                                |
+| Written as                                                                                                                                                                 | Where                               | Result                                                                                                                                                                                                        |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `## Summary [toc]`                                                                                                                                                         | template body, any level            | TOC heading; its match M gets the TOC check                                                                                                                                                                   |
+| `[toc:from:2]`, `[toc:depth:3]`, or both, after a heading text                                                                                                             | template body heading               | TOC heading with that bound (each bound once)                                                                                                                                                                 |
+| `[toc] [toc:depth:3]` (the bare form with a bound)                                                                                                                         | template body heading               | one TOC heading; the bare form adds nothing and gives no warning                                                                                                                                              |
+| a second copy of one form (`[toc:depth:2] [toc:depth:3]`, `[toc] [toc]`)                                                                                                   | template body heading               | the first copy stays; the later copy gives `MTL015` (reason below); one warning per later copy                                                                                                                |
+| `[toc:from:4]` and `[toc:depth:2]` on one heading (`from` below `depth`)                                                                                                   | template body heading               | the LATER of the two tags gives `MTL015` (reason below) and is ignored; the earlier one stays                                                                                                                 |
+| `[toc]` on a `[presence:template-only]` heading                                                                                                                            | template body                       | no effect; `MTL015` with the reason `the heading is [presence:template-only]` (2.7)                                                                                                                           |
+| `[toc]` on two headings                                                                                                                                                    | template body                       | each heading is its own TOC, checked on its own match                                                                                                                                                         |
+| `## Setup [toc:omit]`                                                                                                                                                      | template body, any level            | the target heading matched by it (every instance of a repeat or pattern run) is not listed in any TOC of the file; it is not a TOC heading; it still takes part in the slug map                               |
+| `## Summary [toc] [toc:omit]` (also with `[toc:from:N]`, `[toc:depth:N]`)                                                                                                  | template body heading               | a TOC heading that omits itself; `[toc:omit]` combines with every other form, in any order                                                                                                                    |
+| `[toc:omit] [toc:omit]`                                                                                                                                                    | template body heading               | the first copy stays; the later copy gives `MTL015` with the reason `already set by [toc:omit]`; one warning per later copy                                                                                   |
+| `[toc:omit]` on a `[presence:template-only]` heading                                                                                                                       | template body                       | no effect; `MTL015` with the reason `the heading is [presence:template-only]` (as the other toc forms: this reason wins)                                                                                      |
+| `[toc:omit]` on a heading with no match in the target                                                                                                                      | template body                       | nothing is omitted, no finding                                                                                                                                                                                |
+| omit comment above the target heading AND `[toc:omit]` on its template heading                                                                                             | template and target                 | allowed, no finding: the heading is omitted once                                                                                                                                                              |
+| `# [toc]` alone on a line, `# [toc:depth:3]` alone on a line, `# [toc:omit]` alone on a line                                                                               | template frontmatter                | inert, not reported (a known tag that is not a switch on a standalone comment line, 2.1)                                                                                                                      |
+| `title: "x" # [toc]`, `title: "x" # [toc:depth:3]`, `title: "x" # [toc:omit]`                                                                                              | template frontmatter key line       | misplaced body-only tag (as `[pattern:...]`, 2.10): `MTL013` `Field 'title': tag [toc] is not valid in frontmatter`, one per tag; no effect                                                                   |
+| `# note [toc]` (other text or tags on the line)                                                                                                                            | template frontmatter comment line   | inert, not reported (as the other standalone-line tags, 2.5, 2.11)                                                                                                                                            |
+| `[toc:x]`, `[toc:depth]`, `[toc:depth:0]`, `[toc:depth:7]`, `[toc:depth:12]`, `[toc:from:03]`, `[toc:levels:2]`, `[toc:omit:x]`, `[toc:omit:3]` (`omit` takes no argument) | heading, or after a frontmatter key | malformed (`MTL012`); on a heading the bracket stays in the text (peeling stops, 2.6) and the position is the level token; after a key it is the first token the frontmatter grammar refuses (the word `toc`) |
+| the same malformed forms                                                                                                                                                   | standalone frontmatter comment line | not reported (only unknown tags are reported there, `MTL012` only on key lines and headings, 2.1); inert                                                                                                      |
+| `[tocs]`, `[table-of-contents]` (typo or other spelling)                                                                                                                   | key line, comment line or heading   | unknown tag (`MTL010` / `MTL011`)                                                                                                                                                                             |
+| any form                                                                                                                                                                   | a target file                       | inert; on a target heading the recognized tag is peeled from the stored text (2.6), but the raw content (above) keeps it: do not write tags in target headings                                                |
 
 The `MTL015` message is `Heading '{text}': tag {tag} has no effect ({reason})` (2.7), `{tag}` as
 written, template line and column of the tag. The reasons added by this tag: `the heading is
-[presence:template-only]`; `already set by {first}` (`{first}` the earlier tag of the same form
-as written); `from {n} is below depth {m}` (`{n}` and `{m}` the two arguments, for the later
-tag of the pair `from`/`depth` when `n` is larger than `m`). Precedence: the pair is the FIRST
-`from` and the FIRST `depth` of the heading, so a later copy of a form gets `already set by
-{first}` only and never `from {n} is below depth {m}`.
+[presence:template-only]` (every form, `[toc:omit]` included); `already set by {first}`
+(`{first}` the earlier tag of the same form as written: `already set by [toc:omit]` for a second
+`[toc:omit]`); `from {n} is below depth {m}` (`{n}` and `{m}` the two arguments, for the later
+tag of the pair `from`/`depth` when `n` is larger than `m`; `omit` has no argument and takes no
+part in it). Precedence: the pair is the FIRST `from` and the FIRST `depth` of the heading, so a
+later copy of a form gets `already set by {first}` only and never `from {n} is below depth
+{m}`. On a `[presence:template-only]` heading every toc tag gets the template-only reason only,
+also a second copy.
 
 A TOC heading is EFFECTIVE like `[unique-headings-names]` (2.11): D is checked, has a match M,
 and is not `[presence:template-only]`. An absent optional or conditional D, a D that is not
@@ -3629,16 +3664,31 @@ One module builds the ROWS of a TOC from the headings of the file and the settin
 (effective range, `marker`, `indentSize`, `orderedList`, `slugifyMode`), and one formats rows to
 text. The check compares the block with the rows; `--fix-toc` writes the formatted rows. Slugs
 and entry text are computed nowhere else (drift between check and generator is the main
-risk, ADR 0017). Steps:
+risk, ADR 0017).
+
+Builder input (contract of change C15, owner decision 3, phase U1): the headings of the file,
+the effective range, the settings, AND the OMITTED-BY-TAG LINES (the lines of the target headings
+omitted by `[toc:omit]`, a set of line numbers, empty when the template has no `[toc:omit]`). The
+builder does not know the template: it never matches headings and never reads a tag. The set
+comes from the CALLER, the check driver and the `--fix-toc` driver, which compute it from the
+template/target match (2.10) with ONE shared helper, so the check and the generator agree by
+construction. The helper takes the matched template headings of the target and returns the lines
+of the target headings matched by a template heading that carries `[toc:omit]`, every instance
+of a repeat or pattern run included. A template heading with `[toc:omit]` and no matched heading
+adds nothing and gives no finding. The set does not depend on the TOC: the same set is given to
+every TOC of the file. Steps:
 
 1. HEADINGS. Take the headings of the file in file order. For each one compute its raw content,
    its level, its line and its OMIT flag (below).
 2. SLUGS. Compute the slug of EVERY heading, listed or not (TOC heading, omitted headings and
    headings outside the range included), with the duplicate rule (below).
 3. LISTED SET. Keep the headings whose level is in the effective range and whose omit flag is
-   false. The TOC heading M itself is listed like any other heading: the usual way to leave it
-   out is `<!-- omit in toc -->` on it (this specification does that). Proposal question 3
-   ("only after the TOC") is replaced: the listed set is the whole file.
+   false. The omit flag of a heading is true when the omit comment is alone on the line above it
+   (below) OR its line is in the omitted-by-tag lines. The TOC heading M itself is listed like
+   any other heading: to leave it out, write `[toc:omit]` on its template heading (as in
+   `## Summary [toc] [toc:omit]`) or the omit comment alone on the line above it (this
+   specification's own `Summary` does the latter). Proposal question 3 ("only after the TOC") is replaced: the listed
+   set is the whole file.
 4. RELATIVE LEVELS. `startDepth` is the smallest level in the listed set (the extension writes
    `max(levels start, that level)`, and no listed heading is above the start); the relative
    level of a heading is `level - startDepth`. A skipped level is not normalised: `## A`
@@ -3664,19 +3714,31 @@ purpose): `## A`, `## A`, `## A-1` give `a`, `a-1`, `a-1` (the third heading's b
 finds no entry). The map is filled by every heading of the file, omitted and unlisted ones too.
 
 OMIT (applies to every level; it hides that heading only, never its subheadings; the heading
-still takes part in the slug map): a heading is omitted when
+still takes part in the slug map): a heading is omitted when ONE of these holds (owner decision
+1, 2026-11-11, change C15, phase U1; both ways may be used together, the heading is omitted once):
 
-- its heading line, with trailing spaces and tabs removed, ENDS with the exact comment
-  `<!-- omit in toc -->` or `<!-- omit from toc -->` (single spaces, lower case; KNOWN GAP: the
-  research gives the words, not other spacings or cases, so only these two strings are read); or
-- the line directly before it, whole, with trailing spaces and tabs removed, IS exactly one of
-  those two comments (starting at column 0). A blank line between them breaks it.
+- COMMENT ABOVE: the line directly before the heading, whole, with trailing spaces and tabs
+  removed, IS exactly one of the two comments `<!-- omit in toc -->` or `<!-- omit from toc -->`,
+  starting at column 0 (single spaces, lower case; KNOWN GAP: the research gives the words, not
+  other spacings or cases, so only these two strings are read). The comment is alone on its line.
+  A blank line between the comment and the heading breaks it; so does any other text or an
+  indent before the comment, or another line between them;
+- TAG: the heading is in the omitted-by-tag lines (builder input above), that is, a template
+  heading with `[toc:omit]` matches it.
 
-A trailing comment of another kind (a disable directive, 4.4) stays in the raw content. To
-combine them, write the directive BEFORE the omit comment (`## Summary <!-- md-template-lint
-disable-line MTL632 --> <!-- omit in toc -->`), so that the omit comment still ends the line.
-`markdown.extension.toc.omittedFromToc` and the `plaintext` mode of the extension are not
-supported.
+The TRAILING form does NOT omit: `## Summary <!-- omit in toc -->` (with any spaces before the
+comment) is an ordinary heading, listed like any other. Like every trailing HTML comment (a
+disable directive, 4.4, included) the comment is dropped from the STORED heading text (2.6), so
+the heading still matches its template heading (`Summary`, no `MTL601`); it stays in the RAW
+content, which is what the entry text and the slug are built from, so the base slug is
+`summary-`, as for `## Foo <!-- omit in toc -->` (`foo-`, see the KNOWN GAPS list and worked
+example 4). The same holds for every trailing comment of any kind, so no ordering advice between
+a directive and an omit comment is needed. `markdown.extension.toc.omittedFromToc` and the
+`plaintext` mode of the extension are not supported.
+
+Why the trailing form was dropped: the end of a heading line is where the disable directives
+live, a heading's raw content with extra comments gives surprising entry texts and slugs, and
+the line above is unambiguous (ADR 0017).
 
 #### TOC entry text and slugs
 
@@ -3753,7 +3815,9 @@ For each effective TOC heading D and each match M, the check runs these steps. T
 `toc:` and the arguments of D give the effective range. Nothing runs for a target whose template
 has no effective `[toc]` (the reader is called lazily, 2.13 "Cost").
 
-1. ROWS. Build the rows E of M (above).
+1. ROWS. Build the rows E of M (above), giving the builder the omitted-by-tag lines of the
+   target, computed by the shared helper of "TOC list builder" from the match that the check
+   already holds.
 2. BLOCK. Select the first list block that starts after M and before the next heading of the
    file (2.13). None: `MTL630` when E is not empty (a file with nothing to list needs no list),
    then stop for this TOC.
@@ -3840,7 +3904,9 @@ file of the run (a full run or a file list, as the lint), whose template has an 
 1. Parse the target and match the headings as the lint does. A target that does not parse
    (`MTL001` to `MTL004`), a broken template, and a D without a match are left alone.
 2. For each M of each effective TOC heading, build the rows and select the block as the check
-   does (same builder, same selection).
+   does (same builder, same selection, and the same omitted-by-tag lines from the same helper,
+   computed from the match of step 1; so a `[toc:omit]` heading is left out of the rewritten
+   list exactly as the check expects).
 3. REFUSE, writing nothing for that TOC, when: no block is selected (no list after M before the
    next heading: the generator never inserts a TOC), the block holds a NOT-LINK item (its text is
    not a TOC: a list of prose items is not overwritten), or the rows are empty. The lint step of
@@ -3880,8 +3946,8 @@ fixed point of `--fix-toc`.
 
 - `--verify` heading rule tokens (8.3): the tag body in its canonical lower-case form, the first
   tag of each form, printed last in the rules list, after `unique-headings-names`, in this
-  order: `toc`, `toc:from:N`, `toc:depth:N` (an ignored copy and a malformed tag still print as
-  written, as the patterns of 2.10). The sections `Malformed tags:`, `Misplaced tags:` and
+  order: `toc`, `toc:from:N`, `toc:depth:N`, `toc:omit` (an ignored copy and a malformed tag
+  still print as written, as the patterns of 2.10). The sections `Malformed tags:`, `Misplaced tags:` and
   `Conflicting tags:` hold the `MTL012`, `MTL013` and `MTL015` items; no new section.
 - JSON verify (8.5): no new template member. The tag has no template-wide form, so the heading
   `rules` array, which carries the tokens above, is the whole output. A lint JSON file object
@@ -3898,8 +3964,10 @@ fixed point of `--fix-toc`.
 Names are normative; `grammar/*.g4` stays normative for the shape.
 
 - Lexer `grammar/MdTemplateLexer.g4`, mode `TAG_STRICT` only: the keyword tokens `TOC : 'toc' ;`,
-  `DEPTH : 'depth' ;`, `FROM : 'from' ;` (case-insensitive by the grammar option). The
-  argument is the existing `NUMBER` token. The digit check is a grammar semantic predicate in the
+  `DEPTH : 'depth' ;`, `FROM : 'from' ;` and (change C15, phase U2) `OMIT : 'omit' ;`, appended
+  as a lexer rule after `FROM` (case-insensitive by the grammar option; no other tag form uses
+  the word `omit`). The argument of `from` and `depth` is the existing `NUMBER` token; `omit` has
+  none. The digit check is a grammar semantic predicate in the
   parser, like `repeatCount : {this.startsWithNonZero()}? NUMBER` (2.10), not a visitor check:
   a visitor cannot produce a malformed finding, and after a frontmatter key the grammar alone
   decides between `MTL012` (malformed) and `MTL013` (well-formed but misplaced). The predicate
@@ -3911,12 +3979,22 @@ Names are normative; `grammar/*.g4` stays normative for the shape.
   tag rule `bodyTocTag : TOC (COLON (DEPTH | FROM) COLON tocLevel)? ;` with
   `tocLevel : {this.isTocLevel()}? NUMBER ;` (predicate name is T2's choice), which covers `[toc]`,
   `[toc:depth:N]` and `[toc:from:N]` on heading lines only. `fmTagBody` stays unchanged: it is
-  the grammar of the inert key-line tags and gets no toc rule.
+  the grammar of the inert key-line tags and gets no toc rule. Change C15 (phase U2) gives
+  `bodyTocTag` the alternative `TOC COLON OMIT`, so the rule reads `TOC (COLON (DEPTH | FROM)
+COLON tocLevel | COLON OMIT)?`. `[toc:omit:x]` and `[toc:omit:3]` do not parse (a closing
+  bracket is expected after `omit`): a malformed tag, `MTL012`, at the level token of a heading
+  and at the word `toc` after a frontmatter key.
 - Bare `[toc]` in frontmatter (decision of the second fix round of T1, implemented by T2). Before
   T2 the bare `[toc]` was NOT known to the frontmatter classification: after a key it became an unknown tag
   (`MTL010`), and alone on a standalone comment line it went through `reportUnknown`
   (`MTL010`). `[toc:depth:N]` and `[toc:from:N]` take the `family()` path once `tagFamily` gains
-  `TOC` (the line above), and need nothing else. T2 changed exactly two bare-tag paths in `src/tags/parser.ts` so that bare `[toc]` is
+  `TOC` (the line above), and need nothing else. `[toc:omit]` and a malformed `[toc:omit:x]` take
+  that same `family()` path (they have a colon, so `tagFamily` `TOC` reaches them; path decision
+  of change C15): after a key the well-formed `[toc:omit]` is `wrong-region` (`MTL013`) and the
+  malformed one is `MTL012`; alone on a standalone comment line the `wrong-region` and the
+  `malformed` findings are dropped by `reportUnknown` (inert, unreported). Only the bare `[toc]`
+  needed the two bare-tag paths below, so `omit` needs no change in `src/tags/parser.ts`: the
+  grammar, the AST form and the visitor are enough. T2 changed exactly two bare-tag paths in `src/tags/parser.ts` so that bare `[toc]` is
   a KNOWN body-only tag:
   - the bare branch of `ParseSession.classifyFrontmatter` (`shape.kind === "bare"`): it calls
     `frontmatterTag`, which rejects `[toc]` with a finding of reason `wrong-region` (the body
@@ -3934,11 +4012,19 @@ Names are normative; `grammar/*.g4` stays normative for the shape.
   - A malformed `[toc:...]` on a standalone comment line is not reported either: only unknown
     tags are reported there, `MTL012` only on key lines and headings (`# [toc:x]` goes through
     `family()` to `frontmatterTag`, and the `malformed` finding is dropped by `reportUnknown`).
-- AST kind `toc` (body kind only), carrying the form (`bare`, `from`, `depth`) and the level;
-  visitor in its own family file of `src/tags/visitors/`, registered in `visitors/index.ts`. No tag
-  regex outside the grammar.
+- AST kind `toc` (body kind only), carrying the form (`bare`, `from`, `depth`, and since change
+  C15 `omit`) and the level (none for `bare` and `omit`); visitor in its own family file of
+  `src/tags/visitors/`, registered in `visitors/index.ts`. No tag regex outside the grammar.
 - The heading carries the parsed TOC tags; the engine derives per template heading the
-  effective range arguments (first copy of each form) and the `MTL015` reasons.
+  effective range arguments (first copy of each form) and the `MTL015` reasons. The `omit` form
+  takes no part in the range arguments (`tocBounds` ignores it) and a heading that carries only
+  `omit` is not a TOC heading (2.14 "Terms"); the `MTL015` reasons use the first copy of the
+  form `omit` as written.
+- The omitted-by-tag lines (change C15, phase U2): ONE helper in the engine, given the matched
+  template headings of a target, returns the set of target heading lines matched by a template
+  heading with `[toc:omit]`; the TOC check and `--fix-toc` both call it and give its result to
+  the rows builder (2.14 "TOC list builder", builder input). The helper is called only for a
+  target whose template has an effective `[toc]`.
 - Engine modules (names are T3's choice): the settings reader of `toc:` (defaults, `MTL903`,
   `MTL904`), the inline scanner, the slugger, the rows builder, the formatter, the block
   selector. The check (T4) and the generator (T5) import the rows builder and the formatter;
@@ -3964,6 +4050,17 @@ Differences from the extension (all documented, none is a bug of this tool):
   heading.
 - Settings that fail: a bad `levels` or an unknown mode is a config error here, silently ignored
   there.
+- Omit comment: the extension also accepts the TRAILING form, a comment at the end of the
+  heading line (`## Summary <!-- omit in toc -->`); this tool does not (the end of a heading
+  line is where the disable directives live, and the raw content with extra comments gives
+  surprising entry texts and slugs, ADR 0017). For this tool that heading is listed like any
+  other; its stored text is `Summary` (the comment is dropped, 2.6), so it still matches its
+  template heading, and its raw content `Summary <!-- omit in toc -->` has the base slug
+  `summary-`. A file that the extension updates with a trailing omit comment therefore gives
+  `MTL632` (the list lacks the heading, which is named by its raw content), or the entry the
+  extension wrote is read as an ordinary entry of that heading. Fix: move the comment to its
+  own line directly above the heading, or write `[toc:omit]` on the template heading.
+  `[toc:omit]` has no counterpart in the extension.
 
 KNOWN GAPS (the research does not settle them; the implemented reading is given where the point
 appears): backslash escapes and entities in heading text (`text` or `text_special`); named
@@ -3971,7 +4068,9 @@ entities other than the five; the exact `gitlab` product suffix pattern; the `vs
 punctuation list; the extra spaces of an ordered list with two-digit counters; other spacings
 and cases of the omit comment; whether the extension removes an omit comment from the heading
 text before slugging (implemented: not removed, so `## Foo <!-- omit in toc -->` has the base
-slug `foo-` and takes part in the duplicate map under that slug); emoji variation selectors
+slug `foo-` and takes part in the duplicate map under that slug; since a trailing comment no
+longer omits, this holds for every trailing comment, and for the extension's own trailing form
+only as a documented difference); emoji variation selectors
 (U+FE0F, category `Mn`): by the `github` rule they are kept (`\p{M}`) and are not tested;
 the exact markdown-it version. T3 and the review point of ADR 0017 close them by running the
 extension in a sandbox.
@@ -4006,45 +4105,53 @@ Target `docs/guide.md`:
 4
 5  # Guide
 6
-7  ## Summary <!-- omit in toc -->
-8
-9  - [Setup](#setup)
-10   - [Install](#install)
-11 - [Usage `run`](#usage-run)
-12
-13 ## Setup
-14
-15 ### Install
-16
-17 ## Usage `run`
+7  <!-- omit in toc -->
+8  ## Summary
+9
+10 - [Setup](#setup)
+11   - [Install](#install)
+12 - [Usage `run`](#usage-run)
+13
+14 ## Setup
+15
+16 ### Install
+17
+18 ## Usage `run`
 ```
 
-- Headings of the file: lines 5, 7, 13, 15 and 17. Range `2..4`; the line 7 heading is omitted
-  (its stored text is `Summary`, so it matches the template); the H1 is outside the range. Listed
-  set: Setup (H2), Install (H3), Usage `run` (H2). `startDepth` 2, relative levels 0, 1, 0.
-  Slugs `setup`, `install`, `usage-run`; entry texts `Setup`, `Install`, ``Usage `run` ``.
-  Rows: the three lines 9 to 11. No finding: `PASS docs/guide.md`.
+- Headings of the file: lines 5, 8, 14, 16 and 18. Range `2..4`; the line 8 heading is omitted
+  (the comment alone on line 7, directly before it; its stored text is `Summary`, so it matches
+  the template); the H1 is outside the range. Listed set: Setup (H2), Install (H3), Usage `run`
+  (H2). `startDepth` 2, relative levels 0, 1, 0. Slugs `setup`, `install`, `usage-run`; entry
+  texts `Setup`, `Install`, ``Usage `run` ``. Rows: the three lines 10 to 12. No finding: `PASS
+docs/guide.md`.
 - Variants of the list, each alone (`plain` format, errors anchored as in the table above):
-  - line 10 deleted: `MTL632` `Heading: Section 'Summary': [toc] 1 heading(s) not listed:
-['Install']`, anchor line 7;
-  - line 9 `- [Setup](#setpu)`: `MTL632` for `['Setup']` (anchor line 7) and `MTL633` `entry 'Setup'
-links to '#setpu', no listed heading has this anchor` (anchor line 9), in that order;
-  - line 10 without its two spaces: `MTL636` `entry 'Install' is nested at depth 0, heading is at
-depth 1` (line 10);
-  - lines 9 to 11 in the order Usage, Setup, Install (Install indented): `MTL635` `entry 'Setup'
-is not in document order after 'Usage `run`', 1 pair(s)` (line 10);
-  - line 9 `- [Set up](#setup)`: `MTL634` `entry 'Set up' differs from heading 'Setup'` (line 9);
-  - the line `- [Setup](#setup)` added after line 11: `MTL637` `heading 'Setup' is listed twice`
-    (line 12);
-  - line 11 `- Usage run`: `MTL631` (line 11) and `MTL632` for ``['Usage `run`']`` (line 7);
+  - line 11 deleted: `MTL632` `Heading: Section 'Summary': [toc] 1 heading(s) not listed:
+['Install']`, anchor line 8;
+  - line 10 `- [Setup](#setpu)`: `MTL632` for `['Setup']` (anchor line 8) and `MTL633` `entry
+'Setup' links to '#setpu', no listed heading has this anchor` (anchor line 10), in that order;
+  - line 11 without its two spaces: `MTL636` `entry 'Install' is nested at depth 0, heading is at
+depth 1` (line 11);
+  - lines 10 to 12 in the order Usage, Setup, Install (Install indented): `MTL635` `entry
+'Setup' is not in document order after 'Usage `run`', 1 pair(s)` (line 11);
+  - line 10 `- [Set up](#setup)`: `MTL634` `entry 'Set up' differs from heading 'Setup'` (line 10);
+  - the line `- [Setup](#setup)` added after line 12: `MTL637` `heading 'Setup' is listed twice`
+    (line 13);
+  - line 12 `- Usage run`: `MTL631` (line 12) and `MTL632` for ``['Usage `run`']`` (line 8);
   - the whole list deleted: `MTL630` `Section 'Summary': [toc] no table of contents entries found`
-    (line 7).
+    (line 8).
 - `--fix-toc` on the first, second, third, fourth, fifth and sixth variants rewrites its block
-  to the three rows above (lines 9 to 11 of the written file), and lints the result: `PASS`. The
-  block read is `startLine` 9 to `endLine` 10 in the first variant (line 10 deleted, two lines),
-  9 to 11 in the second to fifth, and 9 to 12 in the sixth (one line added). On the seventh and eighth it writes nothing (a NOT-LINK item, no
+  to the three rows above (lines 10 to 12 of the written file), and lints the result: `PASS`. The
+  block read is `startLine` 10 to `endLine` 11 in the first variant (line 11 deleted, two lines),
+  10 to 12 in the second to fifth, and 10 to 13 in the sixth (one line added). On the seventh and eighth it writes nothing (a NOT-LINK item, no
   list) and the lint step reports the findings above. A second `--fix-toc` on the first six
   writes nothing.
+- The omit comment must be ALONE on its line, directly before the heading. With the trailing
+  form `## Summary <!-- omit in toc -->` (and no comment line) does not omit: the heading still
+  matches the template (its stored text is `Summary`, no `MTL601`) and is listed, so the list
+  of lines 10 to 12 lacks it and `MTL632` reports `['Summary <!-- omit in toc -->']`, the raw
+  content (see worked example 4). With a blank line between the comment and the heading, the
+  heading is not omitted either: it is listed and `MTL632` reports `['Summary']`.
 - A list with a `*` marker and a four-space indent for Install, or a tab, passes the check
   (lenient), and `--fix-toc` rewrites it to the canonical `-` and two spaces.
 
@@ -4078,6 +4185,72 @@ Ordered example (`orderedList: true`, `levels: 1..6`, from the research): `# A`,
 `# D` give `1. [A](#a)`, `   1. [B](#b)`, `   2. [C](#c)`, `2. [D](#d)`: the child indent is 3
 spaces.
 
+Worked example 4, the TOC heading that lists itself and the omit forms (default settings, owner
+example of 2026-11-11). Template:
+
+```text
+1  ---
+2  title: "string"
+3  ---
+4
+5  # Guide
+6
+7  ## Summary [toc]
+8
+9  ## Setup
+10
+11 ## Usage
+```
+
+Target, passing (the TOC heading is listed like any other heading):
+
+```text
+1  ---
+2  title: Guide
+3  ---
+4
+5  # Guide
+6
+7  ## Summary
+8
+9  - [Summary](#summary)
+10 - [Setup](#setup)
+11 - [Usage](#usage)
+12
+13 ## Setup
+14
+15 ## Usage
+```
+
+- Headings of the file: lines 5, 7, 13 and 15. Range `2..4`: Summary, Setup, Usage are listed
+  (H2), the H1 is outside the range. Rows `- [Summary](#summary)`, `- [Setup](#setup)`,
+  `- [Usage](#usage)` are the lines 9 to 11. No finding.
+- The same target with the comment alone on the line above the heading (`<!-- omit in toc -->`
+  on line 7, `## Summary` on line 8, the list `- [Setup](#setup)` and `- [Usage](#usage)` on
+  lines 10 and 11; `## Setup` and `## Usage` stay on lines 13 and 15, the extra comment line
+  cancels the removed `Summary` row): Summary is omitted, the rows are Setup and Usage. No
+  finding.
+- The same target with the trailing form `## Summary <!-- omit in toc -->` on line 7 (the
+  comment omits nothing) and the list `- [Setup](#setup)` and `- [Usage](#usage)` on lines 9 and
+  10 (`## Setup` on line 12, `## Usage` on line 14): the stored text of the heading is `Summary`
+  (the trailing comment is dropped, 2.6), so it matches the template heading `Summary` and there
+  is no `MTL601`. The heading is listed like any other: its raw content is `Summary <!-- omit in
+toc -->` and its base slug is `summary-` (the KNOWN GAP reading). The list lacks it:
+  `MTL632` `Heading: Section 'Summary': [toc] 1 heading(s) not listed: ['Summary <!-- omit in
+toc -->']`, anchor line 7. With the list of the first target (the entry `- [Summary](#summary)`
+  too) the entry is dead, because the heading's slug is `summary-`: `MTL633` `entry 'Summary'
+links to '#summary', no listed heading has this anchor` and the same `MTL632`. The spec does
+  not derive the list text that would make this heading pass; `--fix-toc` writes the rows of
+  the builder.
+- The template `## Summary [toc] [toc:omit]` with the plain target `## Summary` (no comment) and
+  the list `- [Setup](#setup)` and `- [Usage](#usage)`: no finding. The tag omits the target
+  heading that the template heading matches; the heading still takes part in the slug map. With
+  the list of the first target (Summary listed) the entry `Summary` is dead: `MTL633` `entry
+'Summary' links to '#summary', no listed heading has this anchor`, and `MTL632` is not given
+  (no row is missing).
+- `--fix-toc` rewrites the list of each variant to its rows, from the same builder and the same
+  omitted-by-tag lines as the check, so a second run writes nothing.
+
 #### TOC fixtures and tests for later phases
 
 The contract for T2b, T3b and T4f (the agent that writes a test is not the one that wrote the
@@ -4085,22 +4258,39 @@ code). Pair fixtures use the default settings; a case that needs other settings 
 or a CLI fixture with its own config. Names are `pass-<what is true>` and `fail-<what goes
 wrong>`; every code has at least one of each.
 
+- Revision C15 (phase U1): the pair fixtures written before it put the omit comment at the END of
+  the heading line (`## Summary <!-- omit in toc -->`, also with a disable directive before it).
+  That form no longer omits, so phase U2b rewrites every such target to the line-above form
+  (`<!-- omit in toc -->` alone on the line before `## Summary`, a disable directive stays at
+  the end of the heading line) and re-pins the line numbers of the expected findings.
 - Pair fixtures `tests/fixtures/pairs/<CODE>/<case>/template.md` and `target.md`, tests
   `tests/target/heading/<CODE>-<name>.test.ts`:
   - `MTL630`: `pass-list-after-heading`, `pass-list-written-by-extension`,
-    `pass-nothing-to-list` (every heading omitted or out of range, no list), `fail-no-list`,
+    `pass-nothing-to-list` (every heading omitted, by comment above or by `[toc:omit]`, or out
+    of range, no list), `fail-no-list`,
     `fail-list-after-next-heading`, `fail-list-only-in-fence`, `fail-list-before-heading`;
   - `MTL631`: `pass-all-items-links`, `pass-nested-links`, `fail-text-item`,
     `fail-reference-link-item`, `fail-external-link-item`, `fail-task-box-item`,
     `fail-multi-line-item`;
   - `MTL632`: `pass-all-listed`, `pass-deeper-than-range-not-listed`, `pass-omitted-heading`
-    (comment at the end of the line and comment alone on the line above), `pass-heading-in-fence`,
+    (both omit comments, alone on the line above), `pass-omitted-by-comment-above` (the
+    owner example: `<!-- omit in toc -->` above the TOC heading, list `Setup`, `Usage`),
+    `pass-omitted-by-template-tag` (template `## Summary [toc] [toc:omit]`, plain `## Summary`
+    in the target, list `Setup`, `Usage`; see also the two cases that follow), `pass-omitted-by-template-tag-on-repeat-run` (a `[toc:omit]` on a `[repeat]` heading, every instance left out), `pass-omitted-by-comment-and-template-tag` (the comment and the tag on one heading,
+    no finding), `pass-heading-lists-itself` (template `## Summary [toc]`, the list holds
+    `Summary`, `Setup`, `Usage`; the owner example), `pass-heading-in-fence`,
     `pass-depth-argument`, `pass-from-argument`, `pass-leading-deeper-row-dropped` (Q-T1),
     `fail-heading-missing`, `fail-several-missing-one-finding`, `fail-toc-heading-not-omitted`,
-    `fail-dead-entry-leaves-heading-unlisted`;
+    `fail-dead-entry-leaves-heading-unlisted`, `fail-trailing-omit-comment-does-not-omit` (a
+    heading `### Hidden <!-- omit in toc -->` is listed, its stored text is `Hidden` and it
+    still matches; the list lacks it, so `MTL632` names the raw content
+    `Hidden <!-- omit in toc -->`), `fail-omit-comment-after-blank-line` (a blank line
+    between the comment and the heading breaks the omit: `MTL632` names the plain raw
+    content);
   - `MTL633`: `pass-code-span-and-emoji-slug`, `pass-duplicate-suffix-anchors` (Q-T2),
-    `pass-numbered-heading-slug`, `fail-anchor-typo`, `fail-entry-for-omitted-heading`,
-    `fail-entry-for-heading-out-of-range`;
+    `pass-numbered-heading-slug`, `fail-anchor-typo`, `fail-entry-for-omitted-heading` (comment
+    above), `fail-entry-for-heading-omitted-by-tag` (the entry `Summary` for a heading omitted
+    by `[toc:omit]`), `fail-entry-for-heading-out-of-range`;
   - `MTL634`: `pass-escaped-text` (`A \& B`, `Foo\_bar`), `pass-code-span-and-emphasis`,
     `pass-link-image-and-html-dropped`, `fail-renamed-heading`, `fail-unescaped-ampersand`,
     `fail-image-text-kept`;
@@ -4110,32 +4300,45 @@ wrong>`; every code has at least one of each.
     `pass-skipped-level`, `fail-flat-list`, `fail-child-too-deep`;
   - `MTL637`: `pass-same-name-twice-each-once`, `fail-heading-listed-twice`,
     `fail-third-entry-for-two-same-slugs`.
-  - Common: a target where `D` has no match gives no TOC finding (only `MTL601`); two `[toc]`
+  - Common: a target where `D` has no match gives no TOC finding (only `MTL601`); a trailing
+    omit comment on the TOC heading (`## Summary <!-- omit in toc -->`) does not stop the match
+    (its stored text is `Summary`): the heading is listed and the usual findings apply; a
+    `[toc:omit]` template heading with no match omits nothing and
+    gives no finding; two `[toc]`
     headings; `[toc:depth:N]` and `[toc:from:N]`; `disable-line` on the TOC heading
     (`MTL630`, `MTL632`) and a `begin disable` range around the list (`MTL633`); CRLF input.
 - Template fixtures `tests/fixtures/templates/<CODE>/<case>.md`, tests under `tests/syntax/`:
   - `MTL012`: `fail-toc-depth-zero`, `fail-toc-depth-seven`, `fail-toc-depth-two-digits`,
     `fail-toc-from-leading-zero`, `fail-toc-unknown-argument`, `fail-toc-depth-without-number`
     (on a heading), `fail-toc-malformed-on-key-line` (after a frontmatter key, with a numeric
-    argument such as `[toc:depth:0]`, which pins the predicate: it is `MTL012`, not `MTL013`);
+    argument such as `[toc:depth:0]`, which pins the predicate: it is `MTL012`, not `MTL013`),
+    `fail-toc-omit-with-argument` (`[toc:omit:x]` and `[toc:omit:3]` on a heading, and after a
+    key);
   - `MTL013`: `fail-toc-after-frontmatter-key` (bare `[toc]` after a key, one finding per tag,
-    also with `[toc:depth:3]`), `pass-toc-standalone-frontmatter-line` (`# [toc]`, inert),
+    also with `[toc:depth:3]`), `fail-toc-omit-after-frontmatter-key` (`[toc:omit]` after a
+    key, the `Field '{key}'` form), `pass-toc-standalone-frontmatter-line` (`# [toc]`, inert),
     `pass-toc-standalone-with-argument` (`# [toc:depth:3]`, inert),
-    `pass-toc-in-mixed-comment-line` (`# note [toc]`, inert);
-  - `MTL012` pass: `pass-toc-standalone-malformed-argument` (`# [toc:x]` on a standalone
-    comment line is not reported);
+    `pass-toc-in-mixed-comment-line` (`# note [toc]`, inert), `pass-toc-omit-standalone`
+    (`# [toc:omit]` alone on a line, inert);
+  - `MTL012` pass: `pass-toc-standalone-malformed-argument` (`# [toc:x]` and `# [toc:omit:3]` on
+    a standalone comment line are not reported);
   - `MTL010` pass: `pass-toc-bare-is-known` (no `MTL010` for a bare `[toc]` anywhere in the
     frontmatter);
   - `MTL015`: `fail-toc-on-template-only-heading`, `fail-toc-second-copy-of-form`,
-    `fail-toc-from-below-depth`;
-  - `MTL011`: `fail-toc-typo`; plus a pass case for the three forms, the case-insensitive
-    spelling and `# note [toc]` (inert).
+    `fail-toc-from-below-depth`, `fail-toc-omit-second-copy` (`[toc:omit] [toc:omit]`, reason
+    `already set by [toc:omit]`), `fail-toc-omit-on-template-only-heading` (reason `the heading is
+[presence:template-only]`, also for a second copy); `pass-toc-omit-forms` (`[toc:omit]`
+    alone, with `[toc]`, with `[toc:from:N]` and `[toc:depth:N]`, in both orders: no finding);
+  - `MTL011`: `fail-toc-typo`; plus a pass case for the four forms (`pass-toc-forms` gains
+    `[toc:omit]`), the case-insensitive spelling and `# note [toc]` (inert).
 - Unit tests (`tests/unit/`): the settings reader (defaults, each `MTL903` and `MTL904` case of
   "TOC settings"); the inline scanner (a table of the 9 rules and the examples above); entry text
   (the escape set, code spans, emphasis, links, images, HTML); the slugger (a table per mode,
   including `a--b`, `-launch`, `1-scope`, `use-foo_bar`); the duplicate map (`a`, `a-1`, `a-1`);
-  omit (both comments, both placements, a blank line between, indented comment, another trailing
-  comment); levels and arguments (`2..4`, `from`, `depth`, empty range); the rows builder
+  omit (both comments alone on the line above, the trailing form that does NOT omit with any
+  number of spaces before the comment, a blank line between, an indented comment, text before the
+  comment, another trailing comment, the omitted-by-tag lines through the builder input and
+  the helper that computes them from a match, with a repeat run and with no match); levels and arguments (`2..4`, `from`, `depth`, empty range); the rows builder
   (relative levels, Q-T1, skipped levels); the formatter (each marker, `indentSize`, ordered
   counters and resets, two-digit counters, the empty list); the pairing (anchor groups,
   repeat, dead); the expected-depth stack against the reader on the formatter output; the block
@@ -4150,7 +4353,9 @@ wrong>`; every code has at least one of each.
   `tocFixed` in JSON and the `fixed [toc] lines` row in text, `--quiet`, a `.vscode/settings.json`
   with other settings that changes nothing, a `toc:` block with each key, a config error per
   key; `--verify` of a template with `[toc]`, `[toc:from:2]`, `[toc:depth:3]` (text token order
-  and JSON `rules`), with a pin that the verify JSON template keys are unchanged.
+  and JSON `rules`, `[toc:omit]` printed after `toc:depth:N`), with a pin that the verify JSON
+  template keys are unchanged; `--fix-toc` with a `[toc:omit]` heading (the list leaves it out and
+  the check passes) and with an omit comment above a heading.
 
 #### TOC why this design
 
@@ -5853,8 +6058,8 @@ Unknown tags found (typo or unimplemented feature):
   `<#s>` prefix; `content:subheadings:disallow` prints in the rules list after the other
   content rules, then `content:subheadings:no-extra`, then `unique-headings-names`
   (2.11; once, however often the tag is written), then the TOC tokens last: `toc`,
-  `toc:from:N`, `toc:depth:N`, the first tag of each form, canonical lower case (2.14, planned,
-  change C15; an ignored copy and a malformed tag print as written). The `MTL012`, `MTL013`
+  `toc:from:N`, `toc:depth:N`, `toc:omit`, the first tag of each form, canonical lower case (2.14,
+  planned, change C15; an ignored copy and a malformed tag print as written). The `MTL012`, `MTL013`
   and `MTL015` items of `[toc]` use the sections above.
 - A broken template prints `TEMPLATE ERROR: <template> - <message>` instead of its table.
 - Source excerpt (change C09, AS14). Every item of the tag sections above is followed by
@@ -5991,7 +6196,7 @@ sample.
   `tests/fixtures/runner/*/expected.json`.
 - `--quiet` does not shrink JSON.
 - TOC (2.14, planned, change C15): the verify heading `rules` array carries the tokens `toc`,
-  `toc:from:N` and `toc:depth:N` (8.3); the tag has no template-wide form, so no template member
+  `toc:from:N`, `toc:depth:N` and `toc:omit` (8.3); the tag has no template-wide form, so no template member
   is added. A lint file object gains the optional member `tocFixed`, right after `warnings`,
   an array of `{ "startLine": n, "endLine": n }` (the line range of each list that `--fix-toc`
   rewrote in that file, 1-based, in the written file), present only when at least one was
@@ -6512,7 +6717,7 @@ to `MTL637` (the 4.3 table then holds 93 codes, pinned by `tests/consistency/rul
 after T4b and is 93 since T4c) and reuses `MTL012`, `MTL013` and `MTL015`. Phases: T2 grammar, T2b its tests, T3
 engine, T3b its tests, T4a to T4c the rules, T4f the fixtures, T5 the CLI and the docs.
 
-- Grammar and tags (T2). Lexer keywords `TOC`, `DEPTH`, `FROM` in `TAG_STRICT`; parser
+- Grammar and tags (T2; `OMIT` and `[toc:omit]` by U2, 2.14). Lexer keywords `TOC`, `DEPTH`, `FROM` (and `OMIT`) in `TAG_STRICT`; parser
   `bodyTocTag` (no frontmatter rule, `fmTagBody` unchanged), `tagFamily` gains `TOC` (2.14 "TOC
   grammar at spec level"). Parser code in `src/tags/parser.ts`: the bare branch of
   `ParseSession.classifyFrontmatter` returns the `wrong-region` finding of a bare `[toc]` (so a
@@ -7135,6 +7340,12 @@ Behaviour that differs from before and is not one of the numbered defects.
   `[toc:from:N]`): the first list after the matched heading is checked against the headings of
   the file, in the format of Markdown All in One 3.6.3, with the errors `MTL630` to `MTL637`;
   the new flag `--fix-toc` rewrites that list; the new `toc:` block of `md-template-lint.yml`
-  holds its settings. Compatibility: a template without the tag gives the same findings on
+  holds its settings. Revision (owner decision 2026-11-11, phase U1 docs, U2 code): the heading
+  tag `[toc:omit]` leaves the target heading it matches out of every TOC of the file (with the
+  new lexer keyword `OMIT`, the AST form `omit` and the `MTL012`, `MTL013`, `MTL015` cases of
+  the other forms), and the omit comments `<!-- omit in toc -->` and `<!-- omit from toc -->`
+  act only alone on the line directly before the heading; the trailing form no longer omits
+  (a narrower rule than the extension's; the trailing comment stays in the raw content of the
+  heading, which is listed like any other). Compatibility: a template without the tag gives the same findings on
   every target; a template that already writes `[toc]` (an unknown or malformed tag today)
   activates the rule. Not breaking, minor release.

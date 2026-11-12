@@ -58,27 +58,30 @@ describe("omit comments (spec 2.14 OMIT; research section 5)", () => {
   const omittedOf = (...lines: string[]): boolean => headingsOf(text(...lines)).at(-1)?.omitted ?? false;
 
   const OMITTED: readonly (readonly [name: string, lines: string[]])[] = [
-    ["end of the line, in", ["## A <!-- omit in toc -->"]],
-    ["end of the line, from", ["## A <!-- omit from toc -->"]],
-    ["end of the line, trailing spaces", ["## A <!-- omit in toc -->   "]],
-    ["end of the line, trailing tab", ["## A <!-- omit from toc -->\t"]],
-    ["end of the line, no space before the comment", ["## A<!-- omit in toc -->"]],
-    ["end of the line, level 1", ["# A <!-- omit in toc -->"]],
-    ["end of the line, level 6", ["###### A <!-- omit in toc -->"]],
-    ["end of the line, after another comment", ["## A <!-- note --> <!-- omit in toc -->"]],
-    ["end of the line, after a tag", ["## A [toc] <!-- omit in toc -->"]],
-    ["end of the line, after a closing sequence", ["## A ## <!-- omit in toc -->"]],
     ["line above, in", ["<!-- omit in toc -->", "## A"]],
     ["line above, from", ["<!-- omit from toc -->", "## A"]],
     ["line above, trailing spaces on the comment", ["<!-- omit in toc -->  ", "## A"]],
     ["line above, trailing tab on the comment", ["<!-- omit from toc -->\t", "## A"]],
     ["line above, after other text", ["text", "<!-- omit in toc -->", "## A"]],
+    ["line above, after a heading", ["# Top", "<!-- omit in toc -->", "## A"]],
     ["line above, level 1", ["<!-- omit in toc -->", "# A"]],
-    ["line above, both placements", ["<!-- omit in toc -->", "## A <!-- omit from toc -->"]],
+    ["line above, level 6", ["<!-- omit in toc -->", "###### A"]],
+    ["line above, and a trailing comment too: the line above decides", ["<!-- omit in toc -->", "## A <!-- omit from toc -->"]],
   ];
 
   const LISTED: readonly (readonly [name: string, lines: string[]])[] = [
     ["no comment", ["## A"]],
+    // The TRAILING form does not omit (spec 2.14 OMIT, change C15): the heading is listed like any other.
+    ["trailing, in", ["## A <!-- omit in toc -->"]],
+    ["trailing, from", ["## A <!-- omit from toc -->"]],
+    ["trailing, trailing spaces", ["## A <!-- omit in toc -->   "]],
+    ["trailing, trailing tab", ["## A <!-- omit from toc -->\t"]],
+    ["trailing, no space before the comment", ["## A<!-- omit in toc -->"]],
+    ["trailing, level 1", ["# A <!-- omit in toc -->"]],
+    ["trailing, level 6", ["###### A <!-- omit in toc -->"]],
+    ["trailing, after another comment", ["## A <!-- note --> <!-- omit in toc -->"]],
+    ["trailing, after a tag", ["## A [toc] <!-- omit in toc -->"]],
+    ["trailing, after a closing sequence", ["## A ## <!-- omit in toc -->"]],
     ["blank line between the comment and the heading", ["<!-- omit in toc -->", "", "## A"]],
     ["two blank lines between", ["<!-- omit in toc -->", "", "", "## A"]],
     ["indented comment above (two spaces)", ["  <!-- omit in toc -->", "## A"]],
@@ -116,8 +119,13 @@ describe("omit comments (spec 2.14 OMIT; research section 5)", () => {
   }
 
   it("omits that heading only: the subheadings and the next heading stay", () => {
-    const source = text("## A <!-- omit in toc -->", "### Child", "#### Grandchild", "## B");
+    const source = text("<!-- omit in toc -->", "## A", "### Child", "#### Grandchild", "## B");
     expect(headingsOf(source).map((heading) => heading.omitted)).toEqual([true, false, false, false]);
+  });
+
+  it("the trailing form stays in the raw content, so the entry text keeps the space before it and the slug ends with a dash", () => {
+    const [heading] = headingsOf("## A <!-- omit in toc -->");
+    expect(heading).toMatchObject({ raw: "A <!-- omit in toc -->", text: "A ", slug: "a-", omitted: false });
   });
 
   it("a comment above applies to the next heading only", () => {

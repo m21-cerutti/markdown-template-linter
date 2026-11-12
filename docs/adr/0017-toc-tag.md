@@ -8,10 +8,12 @@ deciders: [owner]
 
 # ADR 0017: The `[toc]` tag, a table of contents check and generator
 
-One opt-in tag, `[toc]` (with `[toc:depth:N]` and `[toc:from:N]`), written on a template
-heading, makes the matching target section a table of contents (TOC). The linter checks the
+One opt-in tag, `[toc]` (with `[toc:depth:N]`, `[toc:from:N]` and `[toc:omit]`), written on a
+template heading, makes the matching target section a table of contents (TOC). The linter checks the
 first list of that section against the headings of the file (eight findings, `MTL630` to
-`MTL637`), and `--fix-toc` rewrites that list. Both read one list builder whose output is the
+`MTL637`), and `--fix-toc` rewrites that list. Revised on 2026-11-11 (phase U1, docs only): the
+omit comments act only alone on the line above the heading, and `[toc:omit]` omits the target
+heading that a template heading matches (decision 6 and 10 below). Both read one list builder whose output is the
 output of the VS Code extension Markdown All in One 3.6.3 ("the extension"), so a list written
 by either tool passes the check of the other. A new `toc:` block of `md-template-lint.yml`
 holds the list settings. Additive: a template without the tag behaves as before. Specified by
@@ -48,20 +50,32 @@ contract is spec 2.14.
   4. a `toc:` config block (`levels` default `2..4`, `slugifyMode` default `github`, `marker`,
      `indentSize`, `orderedList`), `.vscode/settings.json` is not read;
   5. mimic the extension, copy its two quirks on purpose and document them;
-  6. omit comments `<!-- omit in toc -->` and `<!-- omit from toc -->`;
+  6. omit comments `<!-- omit in toc -->` and `<!-- omit from toc -->`, REVISED 2026-11-11: they
+     omit only when alone on the line directly before the heading (the whole line, trailing
+     spaces and tabs removed, is exactly one of the two comments, from column 0; a blank line
+     breaks it). The trailing form (`## Summary <!-- omit in toc -->`) no longer omits;
   7. all eight findings are errors, each suppressible on its anchor line;
   8. codes `MTL630` to `MTL649`, the template side reuses `MTL012`, `MTL013`, `MTL015`;
-  9. the reader is consumed as a lenient syntactic reader (below).
+  9. the reader is consumed as a lenient syntactic reader (below);
+  10. NEW 2026-11-11: the template heading tag `[toc:omit]` omits the target heading the template
+      heading matches (every instance of a repeat or pattern run) from every TOC of the file; it
+      combines with `[toc]` and the other forms (`## Summary [toc] [toc:omit]`); the builder
+      receives the omitted-by-tag lines from the check and the generator drivers, computed by
+      one helper.
 
 ## Decision
 
-- **Tag and placement.** `[toc]`, `[toc:depth:N]` and `[toc:from:N]` (`N` is one digit, 1 to 6) as heading suffix tags on a template heading of any level. After a frontmatter key
+- **Tag and placement.** `[toc]`, `[toc:depth:N]` and `[toc:from:N]` (`N` is one digit, 1 to 6)
+  and `[toc:omit]` (no argument; `[toc:omit:x]` and `[toc:omit:3]` are malformed, `MTL012`) as heading suffix tags on a template heading of any level. After a frontmatter key
   the tag is a misplaced body-only tag (`MTL013`, `Field '{key}'` form, as `[pattern:...]`, one
   per tag); on a standalone frontmatter comment line it is inert and unreported (spec 2.1), also
   when its argument is malformed (`MTL012` is for key lines and headings only). A bad argument on
   a heading or after a key is malformed (`MTL012`), a copy that cannot act is a conflict
-  (`MTL015`). Lexer keywords `TOC`, `DEPTH`, `FROM`; parser rule `bodyTocTag`; `fmTagBody` is
-  unchanged. The `NUMBER` token exists; the digit check (one digit, 1 to 6) is a grammar
+  (`MTL015`: a second copy `already set by [toc:omit]`, and any toc tag on a
+  `[presence:template-only]` heading). Lexer keywords `TOC`, `DEPTH`, `FROM`, `OMIT`; parser rule
+  `bodyTocTag` (with the alternative `TOC COLON OMIT`); `fmTagBody` is
+  unchanged. `[toc:omit]` takes the `family()` path of `[toc:depth:N]` after a key, so it needs no
+  change in the two bare-tag paths. The `NUMBER` token exists; the digit check (one digit, 1 to 6) is a grammar
   semantic predicate like `repeatCount`, so `[toc:depth:0]` is `MTL012` even after a key. Today the bare `[toc]` is not known to the frontmatter
   classification (`MTL010` after a key and on a standalone line), so T2 changes two paths in
   `src/tags/parser.ts`: the bare branch of `classifyFrontmatter` (returns the `wrong-region`
@@ -73,8 +87,18 @@ contract is spec 2.14.
   relative to the shallowest listed level, rows `[text](#slug)`, entry text escaped as the
   extension does (`& * < > [ \ ] _` and the backtick are escaped in plain text, code spans,
   emphasis and `strong` kept, links, images and inline HTML dropped), slugs by the selected
-  mode, duplicate suffixes `-1`, `-2`, omit comments, `levels` default `2..4` (the extension
-  default is `1..6`: a documented difference).
+  mode, duplicate suffixes `-1`, `-2`, omit (comment alone on the line above, or `[toc:omit]`),
+  `levels` default `2..4` (the extension default is `1..6`: a documented difference).
+- **Omit rule.** An omitted heading hides that heading only, never its subheadings, and still
+  takes part in the slug map. Two ways, usable together: the omit comment alone on the line
+  directly before the heading, and the tag `[toc:omit]` on the matching template heading. The
+  trailing form omits nothing: like every trailing HTML comment it is dropped from the stored
+  heading text (so the heading still matches its template heading, no `MTL601`) and kept in the
+  raw content that entry text and slug are built from (`## Foo <!-- omit in toc -->` has the
+  base slug `foo-`); the heading is listed like any other. The builder never reads the template: it receives the omitted-by-tag lines from the
+  caller, and the check and `--fix-toc` compute them with one shared helper from the same match.
+  A `[toc:omit]` heading with no match omits nothing and gives no finding; a heading with
+  `[toc:omit]` alone is not a TOC heading.
 - **The two quirks are copied on purpose.** Leading rows that are indented are dropped from the
   list, and a suffixed slug is not registered, so `## A`, `## A`, `## A-1` give `a`, `a-1`,
   `a-1`. Reason: the goal is a list the extension would write, byte for byte; a "fixed" list
@@ -108,7 +132,7 @@ contract is spec 2.14.
   `MTL633` toc-entry-dead, `MTL634` toc-entry-text, `MTL635` toc-entry-order, `MTL636`
   toc-entry-depth, `MTL637` toc-entry-duplicate. Category `heading`, phase `target`, step
   `headings`, emitted after `MTL613`. `MTL638` to `MTL649` stay free.
-- **`--verify`.** Heading rule tokens `toc`, `toc:from:N`, `toc:depth:N`; no new JSON member
+- **`--verify`.** Heading rule tokens `toc`, `toc:from:N`, `toc:depth:N`, `toc:omit`; no new JSON member
   in verify (the tag has no template-wide form). Lint JSON gains the optional file member
   `tocFixed` when `--fix-toc` rewrote the file. `schemaVersion` stays 1.
 - **Not built.** The research gaps stay gaps and are listed in the spec: backslash escapes and
@@ -137,6 +161,15 @@ contract is spec 2.14.
   extension for such a file can differ.
 - Negative: the default `levels` `2..4` differs from the extension default `1..6`; a project
   that uses the extension defaults sets `levels: 1..6`.
+- Negative: the omit comment is narrower than the extension's. The extension also accepts the
+  trailing form; this tool does not, so such a heading is listed like any other (its stored
+  text is still `Summary`, the comment stays in the raw content and the slug). A file that the
+  extension updates with a trailing omit comment gives `MTL632` when its list lacks the heading
+  (named by its raw content), and needs the comment moved to its own line above the heading, or
+  `[toc:omit]` on the template heading (spec 2.14 "Known differences and gaps").
+- Positive: the heading line stays free of an omit comment; the end of a heading line is where
+  the disable directives live, and a raw content with extra comments gives surprising entry
+  texts and slugs. The line above is unambiguous.
 - Negative: a rewritten list loses tab indentation and any marker mix. A directive comment
   cannot sit inside the list (a comment line closes the block, 2.13), so suppressing one
   entry needs a range around the list.
@@ -146,19 +179,22 @@ contract is spec 2.14.
 
 ## Alternatives considered
 
-| Option                                                        | Pros                                          | Cons                                                                                       | Verdict                          |
-| ------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------- |
-| Check and generator, extension-compatible output, `[toc]` tag | One format in editor, CI and hooks            | Copies two quirks; tracks a moving reference                                               | **Chosen**                       |
-| Template-wide switch (`# [toc]` on a frontmatter line)        | One line, no heading needed                   | Needs a location heuristic ("which list?"); a TOC needs a place, and the heading is it     | Rejected (question 2)            |
-| Report-only check, no generator                               | Smaller; no write path                        | A failing check with no fix; the editor extension and the linter would still need to agree | Rejected (non-goal N1 reversed)  |
-| Own list format and slug rule                                 | No quirks, a cleaner spec                     | Every list the extension writes fails; the extension rewrites ours on save                 | Rejected                         |
-| Fix the two quirks                                            | Better lists                                  | The extension then rewrites them; the check and the editor disagree                        | Rejected (decision 5)            |
-| Read `.vscode/settings.json`                                  | Zero config for a project that already set it | A lint result depends on an editor file that CI lacks; two sources of truth                | Rejected (decision 4)            |
-| Strict check (marker kind, ordinals and indentation unit)     | The check equals the generator byte for byte  | Flags a list the extension wrote under other settings; many noisy findings                 | Rejected: lenient check          |
-| `markdown-it` as a dependency for entry text and slugs        | Exact extension fidelity, escapes gap closed  | A runtime dependency with transitive packages, for one narrow job                          | Rejected for now (see Notes)     |
-| Marker comments `<!-- toc -->` ... `<!-- tocstop -->`         | Explicit range                                | The extension does not use them; a second convention                                       | Rejected (proposal N4)           |
-| Compare entry text only, never anchors                        | Ignores slug drift between hosts              | A dead link passes; the main point of a TOC check is working anchors                       | Rejected                         |
-| Findings merged (unlisted and dead, order and depth)          | Fewer codes                                   | Less precise anchors; one cause per finding is the project style                           | Rejected (decision 7: all eight) |
+| Option                                                        | Pros                                          | Cons                                                                                                                                                        | Verdict                          |
+| ------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Check and generator, extension-compatible output, `[toc]` tag | One format in editor, CI and hooks            | Copies two quirks; tracks a moving reference                                                                                                                | **Chosen**                       |
+| Template-wide switch (`# [toc]` on a frontmatter line)        | One line, no heading needed                   | Needs a location heuristic ("which list?"); a TOC needs a place, and the heading is it                                                                      | Rejected (question 2)            |
+| Report-only check, no generator                               | Smaller; no write path                        | A failing check with no fix; the editor extension and the linter would still need to agree                                                                  | Rejected (non-goal N1 reversed)  |
+| Own list format and slug rule                                 | No quirks, a cleaner spec                     | Every list the extension writes fails; the extension rewrites ours on save                                                                                  | Rejected                         |
+| Fix the two quirks                                            | Better lists                                  | The extension then rewrites them; the check and the editor disagree                                                                                         | Rejected (decision 5)            |
+| Read `.vscode/settings.json`                                  | Zero config for a project that already set it | A lint result depends on an editor file that CI lacks; two sources of truth                                                                                 | Rejected (decision 4)            |
+| Strict check (marker kind, ordinals and indentation unit)     | The check equals the generator byte for byte  | Flags a list the extension wrote under other settings; many noisy findings                                                                                  | Rejected: lenient check          |
+| `markdown-it` as a dependency for entry text and slugs        | Exact extension fidelity, escapes gap closed  | A runtime dependency with transitive packages, for one narrow job                                                                                           | Rejected for now (see Notes)     |
+| Marker comments `<!-- toc -->` ... `<!-- tocstop -->`         | Explicit range                                | The extension does not use them; a second convention                                                                                                        | Rejected (proposal N4)           |
+| Omit comment: keep the trailing form as the extension does    | Same files as the extension; no moved comment | The end of a heading line is where the disable directives live, and the raw content with extra comments gives surprising entry texts and slugs (`summary-`) | Rejected (2026-11-11)            |
+| Omit comment alone on the line above only, plus `[toc:omit]`  | Heading text stays exact; one rule, two ways  | Narrower than the extension: a trailing comment must be moved above the heading                                                                             | **Chosen** (2026-11-11)          |
+| Omit by template tag only (no comment)                        | No comment in the target at all               | Cannot omit a heading that the template does not constrain; breaks files written by the extension                                                           | Rejected                         |
+| Compare entry text only, never anchors                        | Ignores slug drift between hosts              | A dead link passes; the main point of a TOC check is working anchors                                                                                        | Rejected                         |
+| Findings merged (unlisted and dead, order and depth)          | Fewer codes                                   | Less precise anchors; one cause per finding is the project style                                                                                            | Rejected (decision 7: all eight) |
 
 ## Research
 

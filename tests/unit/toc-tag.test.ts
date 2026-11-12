@@ -105,6 +105,61 @@ describe("[toc] forms (spec 2.14)", () => {
   });
 });
 
+describe("[toc:omit] form (spec 2.14, change C15)", () => {
+  it("parses as form omit, with no level", () => {
+    const result = parseHeadingSuffix("Setup [toc:omit]");
+    expect(result).toMatchObject({ text: "Setup", findings: [], tags: [{ region: "body", kind: "toc", form: "omit", raw: "[toc:omit]" }] });
+    expect(result.tags[0]).not.toHaveProperty("level");
+  });
+
+  it("is case-insensitive and keeps the tag as written in raw", () => {
+    expect(parseHeadingSuffix("Setup [TOC:Omit]")).toMatchObject({ text: "Setup", findings: [], tags: [{ kind: "toc", form: "omit", raw: "[TOC:Omit]" }] });
+  });
+
+  it("combines with every other form on one heading, in any order, each tag at its own column", () => {
+    const [summary] = headingsOf("## Summary [toc] [toc:omit] [toc:from:2]");
+    expect(summary).toMatchObject({
+      text: "Summary",
+      tags: [
+        { form: "bare", position: { line: 1, column: 12 } },
+        { form: "omit", position: { line: 1, column: 18 } },
+        { form: "from", level: 2, position: { line: 1, column: 29 } },
+      ],
+    });
+    const before = parseHeadingSuffix("Summary [toc:omit] [toc:depth:3]");
+    expect(before.findings).toEqual([]);
+    expect(before.tags.map((tag) => (tag.kind === "toc" ? tag.form : tag.kind))).toEqual(["omit", "depth"]);
+  });
+
+  it("keeps a second copy as a tag with no parse finding (the MTL015 reason belongs to the rule)", () => {
+    const result = parseHeadingSuffix("Setup [toc:omit] [toc:omit]");
+    expect(result.findings).toEqual([]);
+    expect(result.text).toBe("Setup");
+    expect(result.tags.map((tag) => tag.raw)).toEqual(["[toc:omit]", "[toc:omit]"]);
+  });
+
+  it.each([1, 2, 3, 4, 5, 6])("is peeled from an H%i heading", (level) => {
+    const text = `${"#".repeat(level)} A [toc:omit]`;
+    expect(parseDocument(text).findings).toEqual([]);
+    expect(headingsOf(text)).toMatchObject([{ level, text: "A", tags: [{ kind: "toc", form: "omit" }] }]);
+  });
+
+  it("takes no argument: `[toc:omit:3]` and `[toc:omit:x]` are malformed and stay in the heading text", () => {
+    for (const written of ["[toc:omit:3]", "[toc:omit:x]"]) {
+      const result = parseHeadingSuffix(`A ${written}`);
+      expect(result.text).toBe(`A ${written}`);
+      expect(result.tags).toEqual([]);
+      expect(result.findings).toMatchObject([{ reason: "malformed", tag: written }]);
+    }
+  });
+
+  it("is not peeled when it is not trailing", () => {
+    for (const text of ["Notes [toc:omit] tail", "[toc:omit] Notes"]) {
+      expect(parseHeadingSuffix(text)).toEqual({ text, tags: [], findings: [] });
+    }
+  });
+});
+
 /**
  * The predicate of `tocLevel` (spec 2.14 grammar): exactly one digit from 1 to 6. Every other
  * level is a malformed tag at the level token, the bracket stays in the heading text.
