@@ -1,0 +1,4 @@
+toc: {}
+pairs:
+  - template: a.md
+    include: "*.md"

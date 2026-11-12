@@ -1,0 +1,5 @@
+toc:
+  slugifyMode: gitea
+pairs:
+  - template: a.md
+    include: "*.md"

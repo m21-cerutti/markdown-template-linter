@@ -1,0 +1,5 @@
+toc:
+  slugifyMode: azureDevops
+pairs:
+  - template: a.md
+    include: "*.md"

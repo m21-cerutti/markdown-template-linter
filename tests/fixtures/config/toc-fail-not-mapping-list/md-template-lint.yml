@@ -1,0 +1,4 @@
+toc: [levels, marker]
+pairs:
+  - template: a.md
+    include: "*.md"

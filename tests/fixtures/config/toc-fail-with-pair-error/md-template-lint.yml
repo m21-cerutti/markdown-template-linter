@@ -1,0 +1,4 @@
+toc:
+  marker: "#"
+pairs:
+  - template: a.md

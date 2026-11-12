@@ -1,0 +1,9 @@
+toc:
+  levels: "3..5"
+  slugifyMode: gitlab
+  marker: "*"
+  indentSize: 4
+  orderedList: true
+pairs:
+  - template: a.md
+    include: "*.md"

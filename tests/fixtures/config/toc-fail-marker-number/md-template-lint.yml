@@ -1,0 +1,5 @@
+toc:
+  marker: 1
+pairs:
+  - template: a.md
+    include: "*.md"

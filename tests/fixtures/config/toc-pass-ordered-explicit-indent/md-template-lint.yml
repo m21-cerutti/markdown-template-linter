@@ -1,0 +1,6 @@
+toc:
+  orderedList: true
+  indentSize: 2
+pairs:
+  - template: a.md
+    include: "*.md"

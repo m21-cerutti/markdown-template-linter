@@ -1,0 +1,5 @@
+toc:
+  slugifyMode: GitHub
+pairs:
+  - template: a.md
+    include: "*.md"

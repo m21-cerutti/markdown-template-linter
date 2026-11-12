@@ -1,0 +1,5 @@
+toc:
+  indentSize: 2.5
+pairs:
+  - template: a.md
+    include: "*.md"

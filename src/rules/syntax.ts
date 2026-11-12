@@ -14,6 +14,7 @@ import { directiveDiagnostics } from "../engine/directives.js";
 import { defineRule, report, type AnyRule, type TemplateContext } from "../engine/rule.js";
 import { hasInvalidPattern, headingPattern, headingPresence, isFileScope, isRepeatHeading, type Diagnostic, type DocumentModel, type Section } from "../engine/model.js";
 import { formatName } from "../engine/pattern.js";
+import { tocBounds } from "../engine/toc.js";
 import type { BodyTag, PatternPiece, TagFinding, TagFindingReason, TagSubject } from "../tags/ast.js";
 
 /**
@@ -139,8 +140,6 @@ const headingPatternInvalid = defineRule({
 /** The MTL015 reason of a tag on a `[presence:template-only]` heading (spec 2.7). */
 const TEMPLATE_ONLY_REASON = "the heading is [presence:template-only]";
 
-type TocBoundTag = Extract<BodyTag, { kind: "toc"; form: "from" | "depth" }>;
-
 /**
  * The MTL015 reason of a `[toc...]` tag on a heading that is not template-only (spec 2.14), or
  * null when the tag applies: a later copy of a form (`already set by {first}`, the first copy of
@@ -151,12 +150,8 @@ function tocReason(tag: Extract<BodyTag, { kind: "toc" }>, tags: readonly BodyTa
   const first = tags.find((other) => other.kind === "toc" && other.form === tag.form);
   if (first !== undefined && first !== tag) return `already set by ${first.raw}`;
   if (tag.form === "bare") return null;
-  const bound = (form: "from" | "depth") => tags.find((other): other is TocBoundTag => other.kind === "toc" && other.form === form);
-  const from = bound("from");
-  const depth = bound("depth");
-  if (from === undefined || depth === undefined || from.level <= depth.level) return null;
-  const later = tags.indexOf(from) > tags.indexOf(depth) ? from : depth;
-  return later === tag ? `from ${from.level} is below depth ${depth.level}` : null;
+  const { from, depth, ignored } = tocBounds(tags);
+  return ignored === tag && from !== undefined && depth !== undefined ? `from ${from.level} is below depth ${depth.level}` : null;
 }
 
 /**

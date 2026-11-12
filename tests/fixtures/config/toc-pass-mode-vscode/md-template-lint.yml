@@ -1,0 +1,5 @@
+toc:
+  slugifyMode: vscode
+pairs:
+  - template: a.md
+    include: "*.md"

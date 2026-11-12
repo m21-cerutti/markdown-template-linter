@@ -1,0 +1,8 @@
+toc:
+  levels: "5..2"
+  marker: "#"
+  leveles: x
+  orderedList: "yes"
+pairs:
+  - template: a.md
+    include: "*.md"

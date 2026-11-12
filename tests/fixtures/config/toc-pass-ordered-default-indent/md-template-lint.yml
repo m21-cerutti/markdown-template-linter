@@ -1,0 +1,5 @@
+toc:
+  orderedList: true
+pairs:
+  - template: a.md
+    include: "*.md"

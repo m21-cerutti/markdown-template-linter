@@ -17,6 +17,8 @@ import { readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { isAlias, isMap, isNode, isScalar, isSeq, LineCounter, parseDocument, type Pair, type YAMLMap } from "yaml";
 import type { RuleCode } from "../engine/model.js";
+import { TOC_DEFAULTS, TOC_MARKERS, type TocRange, type TocSettings } from "../engine/toc.js";
+import { SLUGIFY_MODES } from "../engine/toc-slug.js";
 import { compileGlob, type CompiledGlob } from "./glob.js";
 import { displayPath, foldPath, resolvePath, toSlashes } from "./paths.js";
 import { ON_EMPTY_VALUES, type ConfigResult, type LintConfig, type OnEmpty, type PairConfig, type RunDiagnostic } from "./types.js";
@@ -38,8 +40,9 @@ const ROOT_OR_ALIAS_NAME = /^[A-Za-z0-9_-]+$/;
 const PAIR_NAME = /^[A-Za-z0-9_.-]+$/;
 const RESERVED_ROOT = "project";
 
-const TOP_KEYS = ["version", "onEmpty", "roots", "aliases", "approvedPaths", "allowPrivateNetworks", "pairs"];
+const TOP_KEYS = ["version", "onEmpty", "roots", "aliases", "approvedPaths", "allowPrivateNetworks", "toc", "pairs"];
 const PAIR_KEYS = ["name", "template", "templateRoot", "roots", "include", "exclude", "description", "onEmpty"];
+const TOC_KEYS = ["levels", "slugifyMode", "marker", "indentSize", "orderedList"];
 
 async function isFile(path: string): Promise<boolean> {
   try {
@@ -241,6 +244,55 @@ function readGlobs(errors: Errors, entry: Entry, key: string, allowEmptyList: bo
     errors.add("MTL904", entry.key, key, `${key}: expected string or list of strings, got ${describe(entry.value)}`);
   }
   return { sources, compiled };
+}
+
+/** `toc.levels`: `A..B`, A and B single digits 1 to 6, A at most B (read without a regex). */
+function readLevels(errors: Errors, entry: Entry): TocRange | null {
+  const text = stringOf(entry.value);
+  if (text !== null && text.length === 4 && text.slice(1, 3) === "..") {
+    const start = Number(text.charAt(0));
+    const end = Number(text.charAt(3));
+    const digit = (value: number) => Number.isInteger(value) && value >= 1 && value <= 6;
+    if (digit(start) && digit(end) && start <= end) return { start, end };
+  }
+  const actual = text === null ? describe(entry.value) : `'${text}'`;
+  errors.add("MTL904", entry.key, "toc.levels", `toc.levels: expected a range 'A..B' with 1 <= A <= B <= 6, got ${actual}`);
+  return null;
+}
+
+/**
+ * The `toc:` block (spec 2.14 "TOC settings", 6.3): every key optional, defaults filled, the
+ * `indentSize` default following `orderedList`. Never reads `.vscode/settings.json`.
+ */
+function readToc(errors: Errors, entry: Entry | undefined): TocSettings {
+  if (entry === undefined) return TOC_DEFAULTS;
+  if (!isMap(entry.value)) {
+    errors.add("MTL904", entry.key, "toc", `toc: expected a mapping, got ${describe(entry.value)}`);
+    return TOC_DEFAULTS;
+  }
+  const entries = entriesOf(errors, entry.value, "toc");
+  checkKnown(errors, entries, TOC_KEYS, "toc");
+  const levelsEntry = find(entries, "levels");
+  const levels = (levelsEntry === undefined ? null : readLevels(errors, levelsEntry)) ?? TOC_DEFAULTS.levels;
+  const modeEntry = find(entries, "slugifyMode");
+  const slugifyMode = (modeEntry === undefined ? null : readEnum(errors, modeEntry, "toc.slugifyMode", SLUGIFY_MODES)) ?? TOC_DEFAULTS.slugifyMode;
+  const markerEntry = find(entries, "marker");
+  const marker = (markerEntry === undefined ? null : readEnum(errors, markerEntry, "toc.marker", TOC_MARKERS)) ?? TOC_DEFAULTS.marker;
+  let orderedList = TOC_DEFAULTS.orderedList;
+  const orderedEntry = find(entries, "orderedList");
+  if (orderedEntry !== undefined) {
+    const value: unknown = isScalar(orderedEntry.value) ? orderedEntry.value.value : undefined;
+    if (typeof value === "boolean") orderedList = value;
+    else errors.add("MTL904", orderedEntry.key, "toc.orderedList", "toc.orderedList: expected a boolean");
+  }
+  let indentSize = orderedList ? 3 : 2;
+  const indentEntry = find(entries, "indentSize");
+  if (indentEntry !== undefined) {
+    const value: unknown = isScalar(indentEntry.value) ? indentEntry.value.value : undefined;
+    if (typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 8) indentSize = value;
+    else errors.add("MTL904", indentEntry.key, "toc.indentSize", "toc.indentSize: expected an integer from 1 to 8");
+  }
+  return { levels, slugifyMode, marker, indentSize, orderedList };
 }
 
 interface Context {
@@ -477,6 +529,8 @@ function validate(errors: Errors, root: YAMLMap, file: string, display: string, 
     }
   }
 
+  const toc = readToc(errors, find(entries, "toc"));
+
   const context: Context = {
     errors,
     declared,
@@ -511,6 +565,7 @@ function validate(errors: Errors, root: YAMLMap, file: string, display: string, 
     aliases,
     approvedPaths,
     allowPrivateNetworks,
+    toc,
     pairs: namePairs(drafts),
   };
 }

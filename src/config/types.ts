@@ -3,6 +3,7 @@
  * (`MTL9xx`, spec 4.3).
  */
 import type { RuleCode, Severity } from "../engine/model.js";
+import type { TocSettings } from "../engine/toc.js";
 import type { CompiledGlob } from "./glob.js";
 
 export const ON_EMPTY_VALUES = ["warn", "error", "ignore"] as const;
@@ -72,6 +73,8 @@ export interface LintConfig {
    * and cloud metadata addresses stay blocked. Default false.
    */
   readonly allowPrivateNetworks: boolean;
+  /** The `toc:` block, defaults filled (spec 2.14 "TOC settings"); `TOC_DEFAULTS` when absent. */
+  readonly toc: TocSettings;
   readonly pairs: readonly PairConfig[];
 }
 

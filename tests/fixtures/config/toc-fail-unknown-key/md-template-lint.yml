@@ -1,0 +1,5 @@
+toc:
+  leveles: 2..3
+pairs:
+  - template: a.md
+    include: "*.md"

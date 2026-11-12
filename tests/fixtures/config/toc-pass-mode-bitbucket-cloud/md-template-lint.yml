@@ -1,0 +1,5 @@
+toc:
+  slugifyMode: bitbucket-cloud
+pairs:
+  - template: a.md
+    include: "*.md"

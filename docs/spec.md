@@ -3737,7 +3737,8 @@ extension's fall-back to `github` does not exist here):
   image's alt text and an inline HTML tag as written included); trim; lower-case; each run of
   whitespace to `-`; remove the ASCII and CJK punctuation list of `slugify.ts` of 3.6.3; strip
   leading and trailing `-`; `encodeURI`. KNOWN GAP: the research did not copy the punctuation
-  list; T3 copies it from that source and says so in a code comment.
+  list; T3 implemented it from the recalled extension source (no web access), unverified, and
+  says so in a code comment. It stays open: see the KNOWN GAPS list.
 - `azureDevops`: the RAW CONTENT; trim; lower-case; each `\p{Zs}` to `-`; if the slug starts
   with a digit, every UTF-8 byte is percent-encoded in upper-case hex, else `encodeURIComponent`.
 - `bitbucket-cloud`: `markdown-header-` followed by the `github` slug with each run of `-`
