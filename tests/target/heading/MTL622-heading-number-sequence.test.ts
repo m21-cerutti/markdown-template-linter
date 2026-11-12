@@ -41,7 +41,7 @@ const CASES: readonly (PairCase & { readonly note: string })[] = [
   {
     name: "pass-resync-no-cascade",
     note: "a malformed `1)Setup` (MTL619) resyncs on the expected 1: `2. Usage` and `2.1 Options` pass",
-    findings: [numbered("MTL619", 7, "1)Setup", "'1)Setup' is not a valid number for [numbering:decimal]")],
+    findings: [numbered("MTL619", 7, "1)Setup", "'1)Setup' is not a valid number for [numbering:decimal]; hint: use a dot, not a parenthesis, after the number")],
   },
   { name: "pass-trailing-dot-variants-unchecked-form", note: "`1.`, `2`, `2.1.`, `2.2` mixed, no `:dot` or `:nodot`: no finding", findings: [] },
   { name: "pass-two-h1-restart", note: "`from:2` and a second H1 `Appendix` (an MTL616 extra): its `## 1. C` restarts at 1", findings: [], others: ["MTL616"] },

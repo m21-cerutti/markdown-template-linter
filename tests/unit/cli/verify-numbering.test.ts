@@ -191,7 +191,7 @@ describe("--verify `Template heading numbers:` (MTL624, spec 2.15, 8.3, 8.5)", (
   /** [name, tag, body, [message after the prefix `Heading '<text>': template number: `...], line, column, sourceLine]. */
   const CASES: readonly (readonly [name: string, tag: string, body: readonly string[], message: string, line: number, column: number, sourceLine: string])[] = [
     ["missing number", "[numbering:decimal]", ["## Usage"], "Heading 'Usage': template number: no number (expected '1')", 6, 4, "## Usage"],
-    ["malformed number", "[numbering:decimal]", ["## 1)Setup"], "Heading '1)Setup': template number: '1)Setup' is not a valid number for [numbering:decimal]", 6, 4, "## 1)Setup"],
+    ["malformed number", "[numbering:decimal]", ["## 1)Setup"], "Heading '1)Setup': template number: '1)Setup' is not a valid number for [numbering:decimal]; hint: use a dot, not a parenthesis, after the number", 6, 4, "## 1)Setup"],
     ["depth", "[numbering:decimal]", ["## 1. A", "", "### 1.1.1 B"], "Heading '1.1.1 B': template number: number '1.1.1' has 3 part(s), expected 2", 8, 5, "### 1.1.1 B"],
     ["form :dot", "[numbering:decimal:dot]", ["## 1 Setup"], "Heading '1 Setup': template number: number '1' lacks the final dot required by [numbering:decimal:dot]", 6, 4, "## 1 Setup"],
     ["form :nodot", "[numbering:decimal:nodot]", ["## 1. Setup"], "Heading '1. Setup': template number: number '1.' has a final dot, forbidden by [numbering:decimal:nodot]", 6, 4, "## 1. Setup"],

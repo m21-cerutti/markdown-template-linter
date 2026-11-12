@@ -11,13 +11,15 @@ import { caseDirs, expectPairCase, lintPair, lintTexts, numbered, numberingRows,
 const CODE = "MTL619";
 const DIR = "tests/fixtures/pairs/MTL619";
 
-const bad = (line: number, text: string, prefix: string, tag = "[numbering:decimal]") => numbered(CODE, line, text, `'${prefix}' is not a valid number for ${tag}`);
+const PARENTHESIS_HINT = "; hint: use a dot, not a parenthesis, after the number";
+
+const bad = (line: number, text: string, prefix: string, tag = "[numbering:decimal]", hint = "") => numbered(CODE, line, text, `'${prefix}' is not a valid number for ${tag}${hint}`);
 
 /** Case -> fixture dir (same name) -> expected numbering findings. At least 1 pass- and 1 fail-. */
 const CASES: readonly (PairCase & { readonly note: string })[] = [
   { name: "pass-all-numbered", note: "H2 `1. Setup`, H3 `1.1 Install`, H2 `2. Usage`", findings: [] },
   { name: "pass-suppressed-by-disable-line", note: "disable-line MTL619 on the heading line hides the finding", findings: [] },
-  { name: "fail-parenthesis-no-space", note: "`1)Setup`: the first word is not a number", findings: [bad(7, "1)Setup", "1)Setup")] },
+  { name: "fail-parenthesis-no-space", note: "`1)Setup`: the first word is not a number", findings: [bad(7, "1)Setup", "1)Setup", undefined, PARENTHESIS_HINT)] },
   { name: "fail-dot-no-space", note: "`1.Setup`: no blank after the number, the prefix is the whole word", findings: [bad(7, "1.Setup", "1.Setup")] },
   { name: "fail-leading-zero", note: "`01. Usage`: a part has no leading zero", findings: [bad(7, "01. Usage", "01.")] },
   { name: "fail-double-dot", note: "`1..2 Notes`: an empty part", findings: [bad(7, "1..2 Notes", "1..2")] },
@@ -60,11 +62,11 @@ describe("MTL619 heading-number-malformed", { tags: ["MTL619", "heading"] }, () 
 
   it("the message names the numbering tag with its form and `from`", async () => {
     const result = await lintTexts(template("[numbering:decimal:dot:from:3]"), target("## Setup", "", "### 1)Install"));
-    expect(numberingRows(result)).toEqual([bad(9, "1)Install", "1)Install", "[numbering:decimal:dot:from:3]")]);
+    expect(numberingRows(result)).toEqual([bad(9, "1)Install", "1)Install", "[numbering:decimal:dot:from:3]", PARENTHESIS_HINT)]);
   });
 
   it("a malformed heading resyncs on the expected number: the next sibling is checked from there", async () => {
     const result = await lintTexts(template("[numbering:decimal]"), target("## 1)Setup", "", "## 2. Usage"));
-    expect(numberingRows(result)).toEqual([bad(7, "1)Setup", "1)Setup")]);
+    expect(numberingRows(result)).toEqual([bad(7, "1)Setup", "1)Setup", undefined, PARENTHESIS_HINT)]);
   });
 });

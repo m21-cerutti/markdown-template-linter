@@ -12,7 +12,9 @@ import { walkNumbering, type NumberedHeading, type NumberingFinding } from "./nu
  * outside fences) for the effective numbering line `config`, in template line order, one per
  * heading, `heading` being the template heading text without its recognized tags. A
  * `[presence:template-only]` heading is skipped with its descendants (they never appear in a
- * valid target); a heading with a `[pattern:"..."]` tag, valid or not, is skipped with its
+ * valid target); a `[numbering:skip]` heading (change C17) is skipped the same way and, unlike a
+ * pattern heading, is NO gap, also when it carries a pattern; a heading with a `[pattern:"..."]`
+ * tag, valid or not, is skipped with its
  * descendants and is an UNKNOWN GAP for its next sibling (`gap`: no sequence check, the
  * expected number that depends on it is left out). Headings of level below `config.from` start
  * a new scope as in a target. Optional and conditional headings take part like required ones.
@@ -26,6 +28,12 @@ export function walkTemplateNumbering(sections: readonly Section[], config: Numb
     if (section.level > skipLevel) continue;
     skipLevel = Number.POSITIVE_INFINITY;
     if (headingPresence(section) === "template-only") {
+      skipLevel = section.level;
+      continue;
+    }
+    // `[numbering:skip]` (spec 2.15, change C17): skipped with its descendants, no slot, and no gap
+    // even on a pattern heading (the textual test needs no match).
+    if (section.tags.some((tag) => tag.kind === "numbering-skip")) {
       skipLevel = section.level;
       continue;
     }

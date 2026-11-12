@@ -26,14 +26,23 @@ const isDigit = (char: string | undefined): boolean => char !== undefined && cha
 
 const isBlank = (char: string | undefined): boolean => char === " " || char === "\t";
 
-/** `part ("." part)* "."?` with `part = [1-9][0-9]*` (spec 2.15 step 3), or null. */
-function readNumber(word: string): { readonly parts: string[]; readonly dot: boolean } | null {
+/**
+ * `part ("." part)* "."?` with `part = [1-9][0-9]*` (spec 2.15 step 3), or null. With `zero`
+ * (the numbering line says `start:0`, change C17) `part = 0 | [1-9][0-9]*`: a lone `0` is a part,
+ * `00` and `01` still never.
+ */
+function readNumber(word: string, zero: boolean): { readonly parts: string[]; readonly dot: boolean } | null {
   const parts: string[] = [];
   let index = 0;
   for (;;) {
     const start = index;
-    if (!isDigit(word[index]) || word[index] === "0") return null;
-    while (isDigit(word[index])) index++;
+    if (!isDigit(word[index])) return null;
+    if (word[index] === "0") {
+      if (!zero) return null;
+      index++;
+    } else {
+      while (isDigit(word[index])) index++;
+    }
     parts.push(word.slice(start, index));
     if (index === word.length) return { parts, dot: false };
     if (word[index] !== ".") return null;
@@ -47,15 +56,17 @@ function readNumber(word: string): { readonly parts: string[]; readonly dot: boo
  * word up to the first space or tab must be a number AND at least one character must follow the
  * blanks after it. `1. Setup`, `1.2 Setup` and `10 Setup` are OK; `Setup` and `(1) Setup` are
  * missing; `1)Setup`, `01. Setup`, `3D models` and a lone `1.` are malformed.
+ * `zero` is true when the effective numbering line says `start:0` (change C17): `0. Intro` and
+ * `1.0 Intro` are then OK, otherwise malformed.
  */
-export function parseNumberPrefix(text: string): NumberPrefix {
+export function parseNumberPrefix(text: string, zero = false): NumberPrefix {
   if (!isDigit(text[0])) return { kind: "missing" };
   let end = 0;
   while (end < text.length && !isBlank(text[end])) end++;
   const word = text.slice(0, end);
   let next = end;
   while (isBlank(text[next])) next++;
-  const number = readNumber(word);
+  const number = readNumber(word, zero);
   if (number === null || next >= text.length) return { kind: "malformed", prefix: word };
   return { kind: "ok", parts: number.parts, dot: number.dot, number: word, rest: text.slice(next) };
 }
@@ -63,9 +74,10 @@ export function parseNumberPrefix(text: string): NumberPrefix {
 /**
  * The text without its decimal number prefix (spec 2.11 `compare-numbering`): the bare text when
  * the prefix is OK, else the whole text (missing and malformed prefixes are part of the name).
+ * `zero` as in `parseNumberPrefix`: the effective numbering line says `start:0`.
  */
-export function stripNumberPrefix(text: string): string {
-  const prefix = parseNumberPrefix(text);
+export function stripNumberPrefix(text: string, zero = false): string {
+  const prefix = parseNumberPrefix(text, zero);
   return prefix.kind === "ok" ? prefix.rest : text;
 }
 
@@ -77,6 +89,12 @@ export interface NumberedHeading {
   readonly text: string;
   /** Template walk only: an UNKNOWN GAP among the siblings, never numbered itself, never a finding. */
   readonly gap?: boolean;
+  /**
+   * Target walk only (change C17): a heading covered by `[numbering:skip]` (the rule layer marks the
+   * match and every heading inside its target section). It is not walked: no finding, no slot,
+   * not a parent, no restart of a scope, whatever its level.
+   */
+  readonly skip?: boolean;
 }
 
 /** The six causes of spec 2.15, in the order of the check. */
@@ -95,10 +113,10 @@ interface FindingBase {
  * `parent` and `prev` are CANONICAL numbers (final dot only under `:dot`).
  */
 export type NumberingFinding =
-  /** `MTL618`. `expected` is absent when it depends on an unknown template gap. */
-  | (FindingBase & { readonly cause: "missing"; readonly expected?: string })
-  /** `MTL619`. */
-  | (FindingBase & { readonly cause: "malformed"; readonly found: string })
+  /** `MTL618`. `expected` is absent when it depends on an unknown template gap; `hint` is the fixed sentence of the non-ASCII and markup shapes (change C17). */
+  | (FindingBase & { readonly cause: "missing"; readonly expected?: string; readonly hint?: string })
+  /** `MTL619`. `hint` is the fixed sentence of the parenthesis and zero shapes (change C17). */
+  | (FindingBase & { readonly cause: "malformed"; readonly found: string; readonly hint?: string })
   /** `MTL620`: `parts` parts written, `depth` expected. */
   | (FindingBase & { readonly cause: "depth"; readonly found: string; readonly parts: number; readonly depth: number })
   /** `MTL621`: `parent` is the reference number of the parent, `parentText` its stored text. */
@@ -117,6 +135,46 @@ const canonical = (parts: readonly string[], config: NumberingConfig): string =>
  * written (`number '1.2.' has a final dot`).
  */
 const shown = (prefix: Extract<NumberPrefix, { kind: "ok" }>): string => (prefix.dot ? prefix.number.slice(0, -1) : prefix.number);
+
+/** The fixed hint sentences of spec 2.15 "Numbering messages and hints" (change C17), normative. */
+const HINT_PARENTHESIS = "use a dot, not a parenthesis, after the number";
+const HINT_ZERO = "a number part 0 needs :start:0 in the numbering tag";
+const HINT_NON_ASCII = "write the number with ASCII digits 0-9";
+const HINT_MARKUP = "write the number first, before any inline markup";
+
+/** `W` starts with an ASCII digit and the first character after its run of ASCII digits and dots is `)`. */
+function parenthesisAfterNumber(word: string): boolean {
+  if (!isDigit(word[0])) return false;
+  let index = 0;
+  while (isDigit(word[index]) || word[index] === ".") index++;
+  return word[index] === ")";
+}
+
+/** One or more of `*`, `_`, `` ` ``, `~` and then an ASCII digit. */
+function digitAfterMarkup(text: string): boolean {
+  let index = 0;
+  while (index < text.length && "*_`~".includes(text[index] ?? "")) index++;
+  return index > 0 && isDigit(text[index]);
+}
+
+/**
+ * The hint of a stored text `text` with the prefix `prefix` (spec 2.15 "Numbering messages and
+ * hints"): decided from the text before the cause, at most one, only for the causes missing
+ * (non-ASCII digit, inline markup) and malformed (parenthesis, zero part without `start:0`).
+ */
+function hintOf(text: string, prefix: NumberPrefix, zero: boolean): string | undefined {
+  if (prefix.kind === "malformed") {
+    if (parenthesisAfterNumber(prefix.prefix)) return HINT_PARENTHESIS;
+    if (zero) return undefined;
+    const wide = parseNumberPrefix(text, true);
+    return wide.kind === "ok" && wide.parts.includes("0") ? HINT_ZERO : undefined;
+  }
+  if (prefix.kind === "missing") {
+    if (/^\p{Nd}/u.test(text)) return HINT_NON_ASCII;
+    if (digitAfterMarkup(text)) return HINT_MARKUP;
+  }
+  return undefined;
+}
 
 /** `digits + 1` for a decimal digit string; the empty string (no sibling yet) gives `1`. */
 function increment(digits: string): string {
@@ -147,6 +205,9 @@ interface Frame {
  * the numbering. The findings come in heading order. Suppression is not known here: every
  * finding is returned and the reference moves regardless (spec 2.15 and 4.4).
  *
+ * `config.start` (change C17): the first sibling of every run is expected to carry it, and the
+ * part `0` is read only with `start:0`. A `skip` heading is jumped over (see `NumberedHeading`).
+ *
  * Template gaps (`gap`): the parent's last part becomes unknown, so the next sibling is not
  * checked for sequence and an expected number that depends on the gap is left out.
  */
@@ -154,7 +215,9 @@ export function walkNumbering(headings: readonly NumberedHeading[], config: Numb
   const root: Frame = { level: 0, text: "", ref: [], last: "" };
   const stack: Frame[] = [];
   const findings: NumberingFinding[] = [];
+  const zero = config.start === 0;
   for (const heading of headings) {
+    if (heading.skip === true) continue;
     if (heading.level < config.from) {
       stack.length = 0;
       root.last = "";
@@ -167,16 +230,19 @@ export function walkNumbering(headings: readonly NumberedHeading[], config: Numb
       continue;
     }
     const depth = stack.length + 1;
-    const nextLast = parent.last === null ? null : increment(parent.last);
+    // "None yet" (the empty string) is START; a last part of 0 under `start:0` is a different state.
+    const nextLast = parent.last === null ? null : parent.last === "" ? String(config.start) : increment(parent.last);
     const expected = nextLast !== null && parent.ref !== null ? canonical([...parent.ref, nextLast], config) : undefined;
     const base = { line: heading.line, heading: heading.text };
-    const prefix = parseNumberPrefix(heading.text);
+    const prefix = parseNumberPrefix(heading.text, zero);
     let last = nextLast;
     let finding: NumberingFinding | undefined;
+    const hint = hintOf(heading.text, prefix, zero);
+    const withHint = hint === undefined ? {} : { hint };
     if (prefix.kind === "missing") {
-      finding = { ...base, cause: "missing", expected };
+      finding = { ...base, cause: "missing", expected, ...withHint };
     } else if (prefix.kind === "malformed") {
-      finding = { ...base, cause: "malformed", found: prefix.prefix };
+      finding = { ...base, cause: "malformed", found: prefix.prefix, ...withHint };
     } else if (prefix.parts.length !== depth) {
       finding = { ...base, cause: "depth", found: shown(prefix), parts: prefix.parts.length, depth };
     } else {
@@ -202,15 +268,20 @@ export function walkNumbering(headings: readonly NumberedHeading[], config: Numb
 
 /**
  * The numbering tag as the messages print it, rebuilt from the configuration:
- * `[numbering:decimal]`, `[numbering:decimal:dot:from:3]`. `from` 2 (the default) is left out, so
- * a tag written with an explicit `:from:2` prints without it; a caller that holds the written
- * line may pass that text to `numberingDetail` instead.
+ * `[numbering:decimal]`, `[numbering:decimal:dot:from:3:start:0]`. The canonical form of spec 2.15
+ * (change C17): lower case, the defaults `from` 2 and `start` 1 are left out (a tag written with
+ * `:from:2:start:1` prints as `[numbering:decimal]`), the other parts come in the order form,
+ * `from`, `start`. The written text of the tag is not stored.
  */
 export function numberingTagText(config: NumberingConfig): string {
   const form = config.form === "none" ? "" : `:${config.form}`;
   const from = config.from === 2 ? "" : `:from:${config.from}`;
-  return `[numbering:decimal${form}${from}]`;
+  const start = config.start === 1 ? "" : `:start:${config.start}`;
+  return `[numbering:decimal${form}${from}${start}]`;
 }
+
+/** `; hint: {text}` appended to the detail of a finding that has a hint (spec 2.15 "Numbering messages and hints"). */
+const hinted = (hint: string | undefined): string => (hint === undefined ? "" : `; hint: ${hint}`);
 
 /**
  * The DETAIL of a finding (spec 2.15 findings table): the message after `'{text}': `, shared by
@@ -221,9 +292,9 @@ export function numberingTagText(config: NumberingConfig): string {
 export function numberingDetail(finding: NumberingFinding, tag: string): string {
   switch (finding.cause) {
     case "missing":
-      return finding.expected === undefined ? "no number" : `no number (expected '${finding.expected}')`;
+      return `${finding.expected === undefined ? "no number" : `no number (expected '${finding.expected}')`}${hinted(finding.hint)}`;
     case "malformed":
-      return `'${finding.found}' is not a valid number for ${tag}`;
+      return `'${finding.found}' is not a valid number for ${tag}${hinted(finding.hint)}`;
     case "depth":
       return `number '${finding.found}' has ${finding.parts} part(s), expected ${finding.depth}`;
     case "parent":

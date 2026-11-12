@@ -67,10 +67,10 @@ describe("the findings, one cause per template heading, in template line order",
 
   it("fail-malformed", () => {
     const { findings } = templateWalk(template(NUMBERING, "# Guide", "", "## 1)Setup"));
-    expect(findings).toEqual([{ line: 8, heading: "1)Setup", cause: "malformed", found: "1)Setup" }]);
+    expect(findings).toEqual([{ line: 8, heading: "1)Setup", cause: "malformed", found: "1)Setup", hint: "use a dot, not a parenthesis, after the number" }]);
     const [finding] = findings;
     if (finding === undefined) throw new Error("no finding");
-    expect(message(finding, NUMBERING)).toBe("Heading '1)Setup': template number: '1)Setup' is not a valid number for [numbering:decimal]");
+    expect(message(finding, NUMBERING)).toBe("Heading '1)Setup': template number: '1)Setup' is not a valid number for [numbering:decimal]; hint: use a dot, not a parenthesis, after the number");
   });
 
   it("fail-depth: three parts under a depth-2 heading", () => {

@@ -101,18 +101,18 @@ describe("the six causes: ONE finding per heading, the first in the order of the
     expect(walk(lines("## Setup"), DOT)).toEqual([{ line: 1, heading: "Setup", cause: "missing", expected: "1." }]);
   });
 
-  const MALFORMED: readonly (readonly [row: string, heading: string, prefix: string])[] = [
-    ["## 1)Setup", "1)Setup", "1)Setup"],
+  const MALFORMED: readonly (readonly [row: string, heading: string, prefix: string, hint?: string])[] = [
+    ["## 1)Setup", "1)Setup", "1)Setup", "use a dot, not a parenthesis, after the number"],
     ["## 1.Setup", "1.Setup", "1.Setup"],
     ["## 01. Setup", "01. Setup", "01."],
     ["## 1..2 Setup", "1..2 Setup", "1..2"],
     ["## 1.", "1.", "1."],
     ["## 3D models", "3D models", "3D"],
-    ["## 1.0 Setup", "1.0 Setup", "1.0"],
+    ["## 1.0 Setup", "1.0 Setup", "1.0", "a number part 0 needs :start:0 in the numbering tag"],
   ];
-  for (const [row, heading, prefix] of MALFORMED) {
+  for (const [row, heading, prefix, hint] of MALFORMED) {
     it(`malformed: ${row}`, () => {
-      expect(walk(lines(row))).toEqual([{ line: 1, heading, cause: "malformed", found: prefix }]);
+      expect(walk(lines(row))).toEqual([{ line: 1, heading, cause: "malformed", found: prefix, hint }]);
     });
   }
 
@@ -147,7 +147,7 @@ describe("the six causes: ONE finding per heading, the first in the order of the
     const source = lines("## 1. A", "## Setup", "## 1)B", "### 1.1.1 c", "### 2.9 d", "## 9 e");
     expect(walk(source, DOT)).toEqual([
       { line: 2, heading: "Setup", cause: "missing", expected: "2." },
-      { line: 3, heading: "1)B", cause: "malformed", found: "1)B" },
+      { line: 3, heading: "1)B", cause: "malformed", found: "1)B", hint: "use a dot, not a parenthesis, after the number" },
       { line: 4, heading: "1.1.1 c", cause: "depth", found: "1.1.1", parts: 3, depth: 2 },
       { line: 5, heading: "2.9 d", cause: "parent", found: "2.9", parent: "3.", parentText: "1)B" },
       { line: 6, heading: "9 e", cause: "sequence", found: "9", expected: "4.", prev: "3." },
@@ -171,7 +171,7 @@ describe("RESYNC on the written number and no cascade to the children", () => {
   });
 
   it("malformed resyncs on the EXPECTED part", () => {
-    expect(walk(lines("## 1. A", "## 1)B", "## 3. C"))).toEqual([{ line: 2, heading: "1)B", cause: "malformed", found: "1)B" }]);
+    expect(walk(lines("## 1. A", "## 1)B", "## 3. C"))).toEqual([{ line: 2, heading: "1)B", cause: "malformed", found: "1)B", hint: "use a dot, not a parenthesis, after the number" }]);
   });
 
   it("depth resyncs on the EXPECTED part", () => {
@@ -202,7 +202,7 @@ describe("RESYNC on the written number and no cascade to the children", () => {
   });
 
   it("a malformed heading gives its children the expected reference", () => {
-    expect(walk(lines("## 1)Setup", "### 1.1 a"))).toEqual([{ line: 1, heading: "1)Setup", cause: "malformed", found: "1)Setup" }]);
+    expect(walk(lines("## 1)Setup", "### 1.1 a"))).toEqual([{ line: 1, heading: "1)Setup", cause: "malformed", found: "1)Setup", hint: "use a dot, not a parenthesis, after the number" }]);
   });
 
   it("a depth finding gives its children the resynced reference", () => {
@@ -391,8 +391,8 @@ describe("finding details and the tag text (spec 2.15 findings table)", () => {
   const MESSAGES: readonly (readonly [name: string, source: string, settings: ReturnType<typeof config>, message: string])[] = [
     ["missing", lines("## Setup"), DEFAULT, "'Setup': no number (expected '1')"],
     ["missing under :dot", lines("## Setup"), DOT, "'Setup': no number (expected '1.')"],
-    ["malformed", lines("## 1)Setup"), DEFAULT, "'1)Setup': '1)Setup' is not a valid number for [numbering:decimal]"],
-    ["malformed names the tag as the configuration prints it", lines("## Part", "### 1)Setup"), config("dot", 3), "'1)Setup': '1)Setup' is not a valid number for [numbering:decimal:dot:from:3]"],
+    ["malformed", lines("## 1)Setup"), DEFAULT, "'1)Setup': '1)Setup' is not a valid number for [numbering:decimal]; hint: use a dot, not a parenthesis, after the number"],
+    ["malformed names the tag as the configuration prints it", lines("## Part", "### 1)Setup"), config("dot", 3), "'1)Setup': '1)Setup' is not a valid number for [numbering:decimal:dot:from:3]; hint: use a dot, not a parenthesis, after the number"],
     ["depth", lines("## 1. A", "### 1.1.1 Details"), DEFAULT, "'1.1.1 Details': number '1.1.1' has 3 part(s), expected 2"],
     ["depth, the final dot of the written number is not printed", lines("## 1.2. A"), DEFAULT, "'1.2. A': number '1.2' has 2 part(s), expected 1"],
     ["parent", lines("## 1. Install", "### 2.1 Notes"), DEFAULT, "'2.1 Notes': number '2.1' does not extend the number '1' of its parent '1. Install'"],
@@ -427,7 +427,7 @@ describe("finding details and the tag text (spec 2.15 findings table)", () => {
   it("numberingDetail prints the tag it is given as written (a caller holding the written line passes it)", () => {
     const [finding] = walk(lines("## 1)Setup"));
     if (finding === undefined) throw new Error("no finding");
-    expect(numberingDetail(finding, "[numbering:decimal:from:2]")).toBe("'1)Setup' is not a valid number for [numbering:decimal:from:2]");
+    expect(numberingDetail(finding, "[numbering:decimal:from:2]")).toBe("'1)Setup' is not a valid number for [numbering:decimal:from:2]; hint: use a dot, not a parenthesis, after the number");
   });
 
   it("a missing number whose expected number is unknown prints `no number` (template gap)", () => {

@@ -166,7 +166,7 @@ describe("stripNumberPrefix (spec 2.11 comparison key: OK stripped, NONE and BAD
   }
 
   it("`1. Notes`, `2. Notes` and `Notes` are one name; `1)Notes` is its own", () => {
-    const keys = ["1. Notes", "2. Notes", "Notes", "1)Notes"].map(stripNumberPrefix);
+    const keys = ["1. Notes", "2. Notes", "Notes", "1)Notes"].map((text) => stripNumberPrefix(text));
     expect(keys).toEqual(["Notes", "Notes", "Notes", "1)Notes"]);
   });
 });

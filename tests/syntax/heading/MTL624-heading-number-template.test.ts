@@ -52,7 +52,7 @@ const CASES: readonly VerifyCase[] = [
   // No numbering line: the numbers are plain text, never checked.
   pass({ name: "pass-no-switch-no-check" }),
   // Prefix parser step 4: `2)Usage` is a BAD prefix, printed as the word; `{tag}` is the tag as written.
-  fail({ name: "fail-malformed" }, numberError(10, "2)Usage", "'2)Usage' is not a valid number for [numbering:decimal]")),
+  fail({ name: "fail-malformed" }, numberError(10, "2)Usage", "'2)Usage' is not a valid number for [numbering:decimal]; hint: use a dot, not a parenthesis, after the number")),
   // H3 `1.1.1 Detail` under `1. Setup`: depth 2, 3 parts; column 5 (`### ` then the text).
   fail({ name: "fail-depth" }, numberError(10, "1.1.1 Detail", "number '1.1.1' has 3 part(s), expected 2", 3)),
   // H3 `2.1 Install` under `1. Setup`: the first part is not the parent's reference number 1.

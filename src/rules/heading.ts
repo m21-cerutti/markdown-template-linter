@@ -779,7 +779,11 @@ function uniqueNameScopes(template: DocumentModel, target: DocumentModel): Uniqu
  * `[unique-headings-names]` (spec 2.11, ADR 0013): in each scope the first target heading of a
  * folded text passes and every later one is a duplicate. Scopes are nested or disjoint, so a
  * heading gets at most ONE finding; `{line}` is the earliest same-text heading over all the
- * scopes that contain it (the outermost decides). Additive: it reads only the target headings
+ * scopes that contain it (the earliest wins). Each scope compares with the key of its OWN tag (the
+ * template-wide scope with the first template-wide line, a region with the first
+ * `[unique-headings-names]` tag of its heading, spec 2.11 and 2.15 m6): a heading X is reported when
+ * some scope that contains X holds an earlier heading with the same key in that scope, and `{line}`
+ * is the earliest such heading over all those scopes. Additive: it reads only the target headings
  * and the regions, and no other rule reads it. No template anchor, so the pipeline emits it
  * after every other step 5 finding (registered after MTL604), in target line order. Anchor
  * (spec 4.4 DIR5): the later heading's line; the `heading` member is its text (spec 8.1).
@@ -800,7 +804,7 @@ const headingUniqueNames = defineRule({
       const seen = new Map<string, Section>();
       for (const heading of scope.headings) {
         // The KEY of the scope's own tag: the text without its number prefix under `compare-numbering`.
-        const key = fold(scope.compareNumbering ? stripNumberPrefix(heading.text) : heading.text);
+        const key = fold(scope.compareNumbering ? stripNumberPrefix(heading.text, context.template.numbering?.start === 0) : heading.text);
         const first = seen.get(key);
         if (first === undefined) {
           seen.set(key, heading);
@@ -820,6 +824,24 @@ const headingUniqueNames = defineRule({
 });
 
 /**
+ * The target headings that `[numbering:skip]` excludes from the numbering walk (spec 2.15 "Numbering
+ * skip", change C17): for each effective tagged template heading D (checked, not template-only; as
+ * the per-heading `[unique-headings-names]` switch) the match M of D (each instance of a pattern or
+ * repeat heading) and every target heading inside the target section of M. A D without match skips
+ * nothing; the walker itself matches nothing.
+ */
+function skippedHeadings(template: DocumentModel, target: DocumentModel): Set<Section> {
+  const skipped = new Set<Section>();
+  for (const item of matchHeadings(template, target)) {
+    const match = item.match;
+    if (!usable(item) || match === null || !item.section.tags.some((tag) => tag.kind === "numbering-skip")) continue;
+    skipped.add(match);
+    for (const heading of target.sections) if (inside(heading, match)) skipped.add(heading);
+  }
+  return skipped;
+}
+
+/**
  * The numbering findings of a target (spec 2.15), in target line order, ONE walk per target (cached:
  * every numbering rule reads the same list, so the resync never depends on which rules are
  * registered). Empty when the template has no `[numbering:decimal]` line.
@@ -830,7 +852,14 @@ function numberingFindings(context: TargetContext): readonly NumberingFinding[] 
   const known = NUMBERING_FINDINGS.get(context);
   if (known !== undefined) return known;
   const config = context.template.numbering;
-  const found = config === null ? [] : walkNumbering(context.target.sections, config);
+  const skipped = config === null ? new Set<Section>() : skippedHeadings(context.template, context.target);
+  const found =
+    config === null
+      ? []
+      : walkNumbering(
+          context.target.sections.map((heading) => ({ line: heading.line, level: heading.level, text: heading.text, skip: skipped.has(heading) })),
+          config,
+        );
   NUMBERING_FINDINGS.set(context, found);
   return found;
 }
