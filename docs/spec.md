@@ -16,8 +16,9 @@ Conventions in this file:
   a template.
 - Behaviour is fixed byte for byte (messages, order, defaults) unless a section says
   "changed". Every change has an id: defects D01 to D18 (section 5), assumptions AS1 to AS17
-  (section 10), kept quirks Q01 to Q08 and other changes C01 to C14 (section 11). The
-  catalogue of these ids is [ADR 0014](adr/0014-legacy-behaviour-catalogue.md).
+  (section 10), kept quirks Q01 to Q08 and other changes C01 to C15 (section 11). The
+  catalogue of D01 to D18 and C01 to C13 is [ADR 0014](adr/0014-legacy-behaviour-catalogue.md);
+  the later changes C14 (ADR 0015) and C15 (ADR 0017) are in the change list of section 11.2.
 - `AS<n>` is an assumption, `Q<nn>` a kept quirk, `C<nn>` a change beyond the defect list,
   `DIR<n>` a decision of the disable directives section (4.4).
 - Rule codes are `MTLnnn`. A code is never renumbered and never reused.
@@ -50,6 +51,19 @@ Conventions in this file:
     - [Nesting](#nesting)
     - [Item content](#item-content)
     - [Shape of the result](#shape-of-the-result)
+  - [2.14 TOC (`[toc]`)](#214-toc-toc)
+    - [TOC tag forms and placement](#toc-tag-forms-and-placement)
+    - [TOC settings (`toc:` config block)](#toc-settings-toc-config-block)
+    - [TOC list builder (the list the extension writes)](#toc-list-builder-the-list-the-extension-writes)
+    - [TOC entry text and slugs](#toc-entry-text-and-slugs)
+    - [TOC check and findings](#toc-check-and-findings)
+    - [TOC generator (`--fix-toc`)](#toc-generator---fix-toc)
+    - [TOC output (`--verify`, JSON) and code allocation](#toc-output---verify-json-and-code-allocation)
+    - [TOC grammar at spec level and engine contract](#toc-grammar-at-spec-level-and-engine-contract)
+    - [TOC known differences and gaps](#toc-known-differences-and-gaps)
+    - [TOC worked examples](#toc-worked-examples)
+    - [TOC fixtures and tests for later phases](#toc-fixtures-and-tests-for-later-phases)
+    - [TOC why this design](#toc-why-this-design)
 - [3. Types](#3-types)
   - [3.1 The 17 types](#31-the-17-types)
   - [3.2 Inference order](#32-inference-order)
@@ -239,7 +253,9 @@ The heading patterns of 2.10 (change C12) bring two exceptions to `tag`:
     inert.
   - A malformed form alone on the line (`[unique-headings-names:x]`) keeps its `MTL012`
     behaviour. A malformed or misplaced known-family tag mixed with text
-    (`# note [count:min:abc]`) gives no finding.
+    (`# note [count:min:abc]`) gives no finding. The TOC tags (2.14) are known body-only tags:
+    `# [toc]` and `# [toc:depth:3]` are inert there, and a malformed `# [toc:x]` is not reported
+    either (`MTL012` is for key lines and headings only).
   - There is no escape syntax. To keep a note with brackets out of the warning, write it
     without square brackets.
   - This applies to template FRONTMATTER comment lines only: not to the template body text and
@@ -982,6 +998,16 @@ with `Errors:       1` in the summary, exit 1.
     heading can be ordered (2.10). An order tag on a pattern heading without a repeat tag
     (reason `the heading has no [repeat-rules:...]`) is now the template ERROR `MTL030`
     (below).
+
+  - The TOC tags (2.14, change C15; the tags parse and are reported since phase T2, the TOC
+    findings `MTL630` to `MTL637` are still planned) add three reasons: `[toc]`, `[toc:from:N]` or
+    `[toc:depth:N]` on a `[presence:template-only]` heading (`the heading is
+[presence:template-only]`); a later copy of a form already written on the heading
+    (`already set by {first}`); and the later tag of a `from`/`depth` pair whose `from` is
+    larger than its `depth` (`from {n} is below depth {m}`). A TOC tag (bare `[toc]` included)
+    after a frontmatter key is `MTL013` (`Field '{key}': tag {tag} is not valid in frontmatter`),
+    one per tag; on a standalone frontmatter comment line it is inert and not reported (2.1).
+    The bare `[toc]` is a known body-only tag, never `MTL010` (2.14 "TOC grammar at spec level").
 - An INVALID PATTERN is an unknown placeholder, an unknown format option, a bad escape or
   another invalid pattern in a `[pattern:"..."]` tag. It gives the warning `MTL014` with the
   line and column of the offending part and is never suppressible (DIR6). New code (change
@@ -2661,8 +2687,8 @@ Finding (`MTL613` heading-unique-names):
   `headings` (4.1 step 5). Suppressible (`MTL101`-`899`, DIR6): `disable-line MTL613` on the
   later heading, `disable-next-line MTL613` on the line before it, a `disable` /
   `begin disable` range over it, or `disable-file MTL613`.
-- Emission order: inside step 5, after every other heading finding (after `MTL604`), in
-  target line order. Rationale: the finding is about target text, not about one template
+- Emission order: inside step 5, after every other heading finding (after `MTL604`), except the
+  TOC findings `MTL630` to `MTL637` (2.14), which follow it, in target line order. Rationale: the finding is about target text, not about one template
   heading, and appending keeps the order of every existing code unchanged.
 - JSON and the `heading` member (8.1): the text of the later heading; as for the other
   heading codes, the anchor is internal and is not emitted as `line` (8.1, DIR5); its
@@ -2939,7 +2965,7 @@ Target:
   false positive the per-heading placement avoids.
 - Variant, no-extra: line 7 also carries `[content:subheadings:no-extra]`. Line 17 gets
   `MTL615` (which replaces its `MTL616`, 2.6) AND `MTL613`; two errors, `MTL615` first
-  (`MTL613` comes last in step 5).
+  (`MTL613` comes after every other heading finding; the TOC findings of 2.14 follow it).
 - Variant, a duplicate release: line 13 reads `## [1.2.0] - 2026-03-01`. Both instances are
   still taken, each its own region: no `MTL613` for line 13 (known limit above); with the
   template-wide switch line 13 is reported `(first at line 7)`.
@@ -3477,6 +3503,671 @@ a finding later, not as a pass or a crash. A flat item list with depth and paren
 smallest result from which the TOC check (order, relative nesting, one link per entry) can be
 computed.
 
+### 2.14 TOC (`[toc]`)
+
+One opt-in tag, written on a template heading, makes the target section that heading matches a
+TABLE OF CONTENTS (TOC): a nested list of links to the headings of the file (ADR 0017, change
+C15). The tool CHECKS that list (eight findings, `MTL630` to `MTL637`) and can WRITE it
+(`--fix-toc`, 7.1). Both read one list builder, and the list it builds is the list that the VS
+Code extension Markdown All in One 3.6.3 ("the extension") writes for the same headings, so a
+list written by either tool passes the check of the other, when the `toc:` block (6.3) holds
+the settings of the extension. Every other rule is unchanged by the tag. The list is read with
+the reader of 2.13.
+
+Status: specified by phase T1 (docs only), implemented by T2 (grammar), T3 (engine), T4
+(rules and fixtures) and T5 (CLI). Until T4 lands the codes `MTL630` to `MTL637` are PLANNED:
+they have no row in 4.3 yet (each rule phase adds the rows of its codes) and are not
+registered. Facts about the extension come from `tmp/research_maio-toc.md` (git-ignored; the
+source of 3.6.3 was read, not run). A point the research does not settle is marked KNOWN GAP
+with what is implemented, and the points are collected in "TOC known differences and gaps".
+
+Terms:
+
+- TOC HEADING: a template heading D that carries a `[toc]` tag (any form). Its MATCH M is the
+  target heading that D takes by the positional match of 2.10; each instance of a repeat
+  heading is its own M. The TOC of M is the list checked and written for M.
+- HEADINGS OF THE FILE: the target headings of 2.6 and `grammar.md` "Heading extraction rules",
+  in file order, whatever their level: ATX lines `#` to `######` at column 0 followed by a
+  space or a tab, outside fenced code. The frontmatter is not part of the body. The whole file
+  is meant, not the section of M.
+- RAW CONTENT of a heading (the text the entry text and the slug are made from): the heading
+  line without its leading `#` run and the spaces and tabs after it; trailing spaces and tabs
+  removed; then ONE closing sequence removed (spaces or tabs, one or more `#`, spaces or tabs,
+  up to the end of the line: `## Foo ##` gives `Foo`, `## C#` stays `C#`). Nothing else is
+  removed: a trailing HTML comment, a recognized tag and emphasis stay in the raw content (the
+  extension has no notion of tags, and the stored text of 2.6 is not used here). `{heading}`
+  and `{pylist}` of the messages below print raw contents.
+- ROW: one expected list line, built from one listed heading: indentation, marker, one space,
+  `[text](#slug)`.
+- ENTRY: a LINK item of the selected list block (2.13).
+
+#### TOC tag forms and placement
+
+Three forms, keywords case-insensitive (section 2), `N` is a single digit from 1 to 6:
+
+| Form            | Meaning                                                                     |
+| --------------- | --------------------------------------------------------------------------- |
+| `[toc]`         | The heading is a TOC heading; the level range is the one of the config      |
+| `[toc:from:N]`  | TOC heading; the FIRST listed level is `N` (replaces the start of `levels`) |
+| `[toc:depth:N]` | TOC heading; the LAST listed level is `N` (replaces the end of `levels`)    |
+
+Meaning of the arguments: the effective range of a TOC is `start..end`, where `start` is the
+`from` argument if written, else the first number of the config `levels` (default `2..4`, 6.3),
+and `end` is the `depth` argument if written, else the second number of `levels`. So with the
+defaults `[toc:depth:3]` lists levels 2 to 3 and `[toc:from:3]` lists levels 3 to 4. A range
+whose `start` is larger than its `end` (for example `[toc:from:5]` with the default end 4)
+lists nothing; no diagnostic (the extension does the same). Both arguments in one heading
+(`[toc:from:2] [toc:depth:3]`) are two tags, in any order. The name `depth` is a LEVEL (the
+deepest heading level listed), not a nesting depth.
+
+There is no template-wide switch: a TOC needs a place, and the tagged heading is the place
+(proposal question 2). The TOC is the FIRST list block that starts after M and before the next
+heading of the file, of any level (2.13 "List blocks": "List selection"); `<!-- no toc -->`
+(an extension marker) is not read, and a list that comes after a later heading is not the TOC.
+
+Placement cases (one answer per case):
+
+| Written as                                                                                                      | Where                               | Result                                                                                                                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `## Summary [toc]`                                                                                              | template body, any level            | TOC heading; its match M gets the TOC check                                                                                                                                                                   |
+| `[toc:from:2]`, `[toc:depth:3]`, or both, after a heading text                                                  | template body heading               | TOC heading with that bound (each bound once)                                                                                                                                                                 |
+| `[toc] [toc:depth:3]` (the bare form with a bound)                                                              | template body heading               | one TOC heading; the bare form adds nothing and gives no warning                                                                                                                                              |
+| a second copy of one form (`[toc:depth:2] [toc:depth:3]`, `[toc] [toc]`)                                        | template body heading               | the first copy stays; the later copy gives `MTL015` (reason below); one warning per later copy                                                                                                                |
+| `[toc:from:4]` and `[toc:depth:2]` on one heading (`from` below `depth`)                                        | template body heading               | the LATER of the two tags gives `MTL015` (reason below) and is ignored; the earlier one stays                                                                                                                 |
+| `[toc]` on a `[presence:template-only]` heading                                                                 | template body                       | no effect; `MTL015` with the reason `the heading is [presence:template-only]` (2.7)                                                                                                                           |
+| `[toc]` on two headings                                                                                         | template body                       | each heading is its own TOC, checked on its own match                                                                                                                                                         |
+| `# [toc]` alone on a line, `# [toc:depth:3]` alone on a line                                                    | template frontmatter                | inert, not reported (a known tag that is not a switch on a standalone comment line, 2.1)                                                                                                                      |
+| `title: "x" # [toc]`, `title: "x" # [toc:depth:3]`                                                              | template frontmatter key line       | misplaced body-only tag (as `[pattern:...]`, 2.10): `MTL013` `Field 'title': tag [toc] is not valid in frontmatter`, one per tag; no effect                                                                   |
+| `# note [toc]` (other text or tags on the line)                                                                 | template frontmatter comment line   | inert, not reported (as the other standalone-line tags, 2.5, 2.11)                                                                                                                                            |
+| `[toc:x]`, `[toc:depth]`, `[toc:depth:0]`, `[toc:depth:7]`, `[toc:depth:12]`, `[toc:from:03]`, `[toc:levels:2]` | heading, or after a frontmatter key | malformed (`MTL012`); on a heading the bracket stays in the text (peeling stops, 2.6) and the position is the level token; after a key it is the first token the frontmatter grammar refuses (the word `toc`) |
+| the same malformed forms                                                                                        | standalone frontmatter comment line | not reported (only unknown tags are reported there, `MTL012` only on key lines and headings, 2.1); inert                                                                                                      |
+| `[tocs]`, `[table-of-contents]` (typo or other spelling)                                                        | key line, comment line or heading   | unknown tag (`MTL010` / `MTL011`)                                                                                                                                                                             |
+| any form                                                                                                        | a target file                       | inert; on a target heading the recognized tag is peeled from the stored text (2.6), but the raw content (above) keeps it: do not write tags in target headings                                                |
+
+The `MTL015` message is `Heading '{text}': tag {tag} has no effect ({reason})` (2.7), `{tag}` as
+written, template line and column of the tag. The reasons added by this tag: `the heading is
+[presence:template-only]`; `already set by {first}` (`{first}` the earlier tag of the same form
+as written); `from {n} is below depth {m}` (`{n}` and `{m}` the two arguments, for the later
+tag of the pair `from`/`depth` when `n` is larger than `m`). Precedence: the pair is the FIRST
+`from` and the FIRST `depth` of the heading, so a later copy of a form gets `already set by
+{first}` only and never `from {n} is below depth {m}`.
+
+A TOC heading is EFFECTIVE like `[unique-headings-names]` (2.11): D is checked, has a match M,
+and is not `[presence:template-only]`. An absent optional or conditional D, a D that is not
+checked (a missing or unchecked parent, an invalid pattern `MTL014`) and a sibling taken as a
+mismatch (`MTL606`) have no M and give no TOC finding. A missing TOC section is `MTL601` or
+`MTL610` as for any heading, never a TOC finding.
+
+#### TOC settings (`toc:` config block)
+
+The list depends on settings of the project, not of the template: the global `toc:` block of
+`md-template-lint.yml` (6.3, same names and defaults as the extension where one exists).
+`.vscode/settings.json` is NOT read, by any command. Every key is optional; with no `toc:` block
+all defaults apply.
+
+| Key           | Type                                                                    | Default                                        | Extension setting                                               |
+| ------------- | ----------------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------- |
+| `levels`      | string `A..B`, `A` and `B` in 1 to 6, `A` at most `B`                   | `2..4`                                         | `toc.levels` (default there `1..6`, a documented difference)    |
+| `slugifyMode` | `github`, `azureDevops`, `bitbucket-cloud`, `gitea`, `gitlab`, `vscode` | `github`                                       | `toc.slugifyMode` (`zola` is not supported)                     |
+| `marker`      | `-`, `*` or `+` (quote `"*"` in YAML)                                   | `-`                                            | `toc.unorderedList.marker`                                      |
+| `indentSize`  | integer 1 to 8, spaces per level                                        | `2` for a bullet list, `3` for an ordered list | `list.indentationSize` (`adaptive`; `inherit` is not supported) |
+| `orderedList` | boolean                                                                 | `false`                                        | `toc.orderedList`                                               |
+
+Validation (6.6): an unknown key under `toc` is `MTL903` (`toc.leveles: unknown key
+'leveles'`); a wrong type or value is `MTL904` (`toc.levels: expected a range 'A..B' with 1 <=
+A <= B <= 6, got '5..2'`, `toc.marker: expected one of -, *, +, got '#'`, `toc.slugifyMode:
+expected one of github, azureDevops, bitbucket-cloud, gitea, gitlab, vscode, got 'zola'`,
+`toc.indentSize: expected an integer from 1 to 8`, `toc.orderedList: expected a boolean`);
+`toc:` itself must be a mapping. The extension silently keeps its last good `levels` value on a
+bad one and falls back to `github` on an unknown mode; this tool reports a config error
+instead (the run stops, exit 2, 6.6). The settings are resolved once per run, defaults filled,
+and one object is given to the check and to `--fix-toc`.
+
+#### TOC list builder (the list the extension writes)
+
+One module builds the ROWS of a TOC from the headings of the file and the settings of the TOC
+(effective range, `marker`, `indentSize`, `orderedList`, `slugifyMode`), and one formats rows to
+text. The check compares the block with the rows; `--fix-toc` writes the formatted rows. Slugs
+and entry text are computed nowhere else (drift between check and generator is the main
+risk, ADR 0017). Steps:
+
+1. HEADINGS. Take the headings of the file in file order. For each one compute its raw content,
+   its level, its line and its OMIT flag (below).
+2. SLUGS. Compute the slug of EVERY heading, listed or not (TOC heading, omitted headings and
+   headings outside the range included), with the duplicate rule (below).
+3. LISTED SET. Keep the headings whose level is in the effective range and whose omit flag is
+   false. The TOC heading M itself is listed like any other heading: the usual way to leave it
+   out is `<!-- omit in toc -->` on it (this specification does that). Proposal question 3
+   ("only after the TOC") is replaced: the listed set is the whole file.
+4. RELATIVE LEVELS. `startDepth` is the smallest level in the listed set (the extension writes
+   `max(levels start, that level)`, and no listed heading is above the start); the relative
+   level of a heading is `level - startDepth`. A skipped level is not normalised: `## A`
+   then `#### C` puts C two units deep.
+5. LEADING ROWS (quirk Q-T1, copied on purpose): while the first row has a relative level above
+   0, drop it. After `#### X`, `## A`, the list starts at A and X is not listed; X is not
+   "unlisted" either (it is not in the rows).
+6. FORMAT. Row text is `{indent}{marker} [{text}](#{slug})`. A bullet list uses the `marker`
+   key. An ordered list (`orderedList: true`) uses `N.`: a counter per relative level, `1.` for
+   the first row of a level; a row resets the counters of every deeper level (so `1.`, `   1.`,
+   `   2.`, `2.` for `# A`, `## B`, `## C`, `# D`). The indentation is the unit repeated
+   `relative level` times, the unit being `indentSize` spaces (default 2 for a bullet list,
+   3 for an ordered list; never a tab). In an ordered list, each ancestor whose counter has
+   `d` digits, `d` at least 2, adds `d - 1` extra spaces to the indentation of its descendants
+   (KNOWN GAP: the research states the effect, not the amount; this is the implemented
+   reading). The text always ends with one line end and is empty when there are no rows.
+
+Slug rule, for the duplicates (all modes), a map from slug to count, empty at the start of each
+build: for each heading in file order, in this order, compute the base slug; if the map has no
+entry, the heading gets the base slug and the entry is set to 0; else the entry is increased by 1
+and the heading gets `{base}-{entry}`. The suffixed slug is NOT registered (quirk Q-T2, copied on
+purpose): `## A`, `## A`, `## A-1` give `a`, `a-1`, `a-1` (the third heading's base slug `a-1`
+finds no entry). The map is filled by every heading of the file, omitted and unlisted ones too.
+
+OMIT (applies to every level; it hides that heading only, never its subheadings; the heading
+still takes part in the slug map): a heading is omitted when
+
+- its heading line, with trailing spaces and tabs removed, ENDS with the exact comment
+  `<!-- omit in toc -->` or `<!-- omit from toc -->` (single spaces, lower case; KNOWN GAP: the
+  research gives the words, not other spacings or cases, so only these two strings are read); or
+- the line directly before it, whole, with trailing spaces and tabs removed, IS exactly one of
+  those two comments (starting at column 0). A blank line between them breaks it.
+
+A trailing comment of another kind (a disable directive, 4.4) stays in the raw content. To
+combine them, write the directive BEFORE the omit comment (`## Summary <!-- md-template-lint
+disable-line MTL632 --> <!-- omit in toc -->`), so that the omit comment still ends the line.
+`markdown.extension.toc.omittedFromToc` and the `plaintext` mode of the extension are not
+supported.
+
+#### TOC entry text and slugs
+
+The ENTRY TEXT of a heading is its raw content read as inline Markdown, then written back by
+the rule below. The SLUG is made from the same inline reading. The reference is markdown-it in
+the `commonmark` preset, no plugins, parsing the raw content with NO link reference
+definitions (so `[foo]` and `[foo][bar]` are plain text). The scanner implements this
+CommonMark subset and nothing else (the dependency choice is T3's, ADR 0017 Notes):
+
+1. a backslash before an ASCII punctuation character: the character is TEXT, the backslash is
+   dropped; any other backslash is TEXT;
+2. code spans: a backtick run of length `n` closed by the next run of exactly `n`; the content
+   is as CommonMark gives it; an unmatched run is TEXT;
+3. autolinks `<scheme:...>` and `<email>`: a link whose text is the address;
+4. inline HTML (open tag, closing tag, comment, processing instruction, declaration, CDATA, as
+   CommonMark defines them): dropped;
+5. inline images `![alt](dest "title")`: dropped, the alt text too;
+6. inline links `[text](dest "title")`: the text is kept (and read recursively), the link markup
+   is dropped; `[text]` and `[text][ref]` without an inline destination are TEXT;
+7. emphasis: `*` and `_` delimiter runs resolved by the CommonMark delimiter algorithm
+   (left- and right-flanking runs, the intraword rule of `_`, the multiple-of-3 rule) into
+   emphasis and strong tokens whose markup is kept as written; an unresolved delimiter
+   character is TEXT;
+8. entities: numeric (`&#35;`, `&#x23;`) and the named `&amp;`, `&lt;`, `&gt;`, `&quot;`,
+   `&apos;` are decoded to TEXT; every other named entity stays literal text (KNOWN GAP);
+9. everything else is TEXT. `~~x~~` is not strikethrough and `:smile:` is not an emoji (the
+   engine has no such plugin); a Unicode emoji is a TEXT character.
+
+ENTRY TEXT: concatenate, in order, for each token: TEXT: the characters `& * < > [ \ ] _` and
+the backtick, each preceded by a backslash, every other character as is; code span: the
+backtick run, the content, the backtick run, unescaped; emphasis and strong: their markup;
+link markup (open and close): nothing; image and inline HTML: nothing; a line break would be a
+space (a heading has none). `## A & B` gives `A \& B`; `## Foo_bar` gives `Foo\_bar`;
+``## Use `foo_bar` and *em* `` gives ``Use `foo_bar` and *em* ``. Decoded entities and
+backslash-escaped characters are TEXT and are escaped with the rule (KNOWN GAP, one flag for
+both: the research does not settle whether markdown-it 3.6.3 gives them as `text`, which the
+extension escapes, or as a `text_special` token, which it does not; `\*` gives `\*` here).
+
+PLAIN TEXT (the slug input for the `github` and `gitlab` modes): TEXT characters unescaped,
+code span content without the backticks, the text inside links and emphasis; images and inline
+HTML contribute nothing. Slug modes (`slugifyMode`; an unknown mode is a config error, so the
+extension's fall-back to `github` does not exist here):
+
+- `github` (default): PLAIN TEXT; remove every character that is not a letter (`\p{L}`), a mark
+  (`\p{M}`), a decimal digit (`\p{Nd}`), a letter number (`\p{Nl}`), a connector punctuation
+  (`\p{Pc}`, which holds `_`), `-` or a space; lower-case; every space becomes `-`. No trimming
+  and no collapsing: `## A & B` gives `a--b`, ``## Use `foo_bar` `` gives `use-foo_bar`,
+  `## 🚀 Launch` gives `-launch`, `## 1. Scope` gives `1-scope`, `## C#` gives `c`.
+- `gitlab`: PLAIN TEXT; trim ASCII whitespace; lower-case; drop a trailing product suffix
+  `(core)`, `(starter)`, `(premium)` or `(ultimate)`, with an optional `only` (KNOWN GAP: the
+  exact pattern is not in the research; implemented: optional spaces, the parenthesised word
+  with an optional space and `only`, at the end); remove characters as `github`; spaces to `-`;
+  collapse each run of `-` to one; a slug of digits only becomes `anchor-<digits>`.
+- `gitea`: the RAW CONTENT without inline reading; remove leading and trailing runs of
+  characters that are neither a letter (`\p{L}`) nor a number (`\p{N}`); turn every other such
+  run into `-`; lower-case.
+- `vscode`: the concatenation of the `.content` of every token (TEXT, code span content, an
+  image's alt text and an inline HTML tag as written included); trim; lower-case; each run of
+  whitespace to `-`; remove the ASCII and CJK punctuation list of `slugify.ts` of 3.6.3; strip
+  leading and trailing `-`; `encodeURI`. KNOWN GAP: the research did not copy the punctuation
+  list; T3 copies it from that source and says so in a code comment.
+- `azureDevops`: the RAW CONTENT; trim; lower-case; each `\p{Zs}` to `-`; if the slug starts
+  with a digit, every UTF-8 byte is percent-encoded in upper-case hex, else `encodeURIComponent`.
+- `bitbucket-cloud`: `markdown-header-` followed by the `github` slug with each run of `-`
+  collapsed to one.
+- `zola` is not supported (it needs the extension's WASM module): a config error.
+
+Anchors are compared as written (no percent-decoding, no case folding).
+
+#### TOC check and findings
+
+For each effective TOC heading D and each match M, the check runs these steps. The settings of
+`toc:` and the arguments of D give the effective range. Nothing runs for a target whose template
+has no effective `[toc]` (the reader is called lazily, 2.13 "Cost").
+
+1. ROWS. Build the rows E of M (above).
+2. BLOCK. Select the first list block that starts after M and before the next heading of the
+   file (2.13). None: `MTL630` when E is not empty (a file with nothing to list needs no list),
+   then stop for this TOC.
+3. NOT-LINK ITEMS. Each NOT-LINK item of the block (any reason) gets `MTL631`, and takes no
+   part in the next steps (it lists nothing). The reason is not in the message.
+4. PAIRING. Group the LINK items (the entries) by anchor and the rows by slug. For one anchor,
+   the j-th entry in line order pairs with the j-th row in order (so the entries `a`, `a-1`,
+   `a-1` pair with the rows of the quirk Q-T2); an entry past the last row of its anchor is a
+   REPEAT; an entry whose anchor no row has is DEAD. A dead entry pairs with nothing: its
+   heading may also be unlisted.
+5. Findings, with `{label}` as in the 4.3 content table (`Section '{text}'` for a file-scope M,
+   `Section '{parent} > {text}'` for a section-scope M, with the pattern suffix of a pattern
+   heading), `{text}` the entry text and `{anchor}` the anchor as written (2.13), `{heading}` a
+   raw content, `{pylist}` the bracket form of 3.4:
+   - UNLISTED: the rows without a paired entry, in row order: `MTL632`, one per TOC.
+   - DEAD: each dead entry: `MTL633`.
+   - TEXT: each paired entry whose text differs from the row text (string equality): `MTL634`.
+   - ORDER: take the paired entries in line order and their row indices; each adjacent pair
+     whose second index is smaller is out of order; one finding per TOC for the first such pair
+     (`{text}` the later entry, `{prev}` the earlier), `{count}` the number of such pairs:
+     `MTL635`.
+   - DEPTH: compute the expected depth of every row with the nesting algorithm of 2.13 applied
+     to the relative levels of the rows (a stack of open relative levels: pop while the top is
+     larger than or equal to the new level; the depth is the stack size; push the new level), and
+     compare it with the reader `depth` of each paired entry:
+     `MTL636`, `{k}` the entry depth and `{d}` the expected depth, both counted from 0. The
+     reader `depth` is never compared with a heading level, and the indentation unit does not
+     matter.
+   - REPEAT: each repeated entry: `MTL637`, `{heading}` the heading of the last row of that
+     anchor.
+
+The check is LENIENT where the extension is configurable: it never reports the marker kind
+(`-`, `*`, `+`, `N.`), the ordinals, the indentation unit (2, 3 or 4 spaces, or a tab) or the
+entry text of a heading whose settings differ in a way the text does not show. A list that the
+extension wrote under other settings passes; `--fix-toc` writes the canonical format of the
+`toc:` block. A list with a top-level marker change is two blocks (2.13): only the first block
+is the TOC, so the headings of the rest are unlisted.
+
+Findings (severity error, category `heading`, `src/rules/heading.ts`, phase `target`, step
+`headings`, message prefix `Heading: ` as for every code of that category; all suppressible,
+DIR6). Messages below are without the prefix, as in 4.3:
+
+| Code     | Name                 | Message                                                                                  | Anchor (DIR5)                       |
+| -------- | -------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------- |
+| `MTL630` | toc-empty            | `{label}: [toc] no table of contents entries found`                                      | the line of M                       |
+| `MTL631` | toc-entry-not-link   | `{label}: [toc] list item is not a link to a heading`                                    | the first line of the item          |
+| `MTL632` | toc-heading-unlisted | `{label}: [toc] {count} heading(s) not listed: {pylist}`                                 | the line of M                       |
+| `MTL633` | toc-entry-dead       | `{label}: [toc] entry '{text}' links to '#{anchor}', no listed heading has this anchor`  | the first line of the item          |
+| `MTL634` | toc-entry-text       | `{label}: [toc] entry '{text}' differs from heading '{heading}'`                         | the first line of the item          |
+| `MTL635` | toc-entry-order      | `{label}: [toc] entry '{text}' is not in document order after '{prev}', {count} pair(s)` | the first line of the later entry   |
+| `MTL636` | toc-entry-depth      | `{label}: [toc] entry '{text}' is nested at depth {k}, heading is at depth {d}`          | the first line of the item          |
+| `MTL637` | toc-entry-duplicate  | `{label}: [toc] heading '{heading}' is listed twice`                                     | the first line of the repeated item |
+
+- One finding per cause where a cause has many members (`MTL632`, `MTL635`); one per line where
+  the line is the fault (`MTL631`, `MTL633`, `MTL634`, `MTL636`, `MTL637`). All are errors: the
+  author opted in with the tag.
+- The `heading` member of a diagnostic (8.1, 8.5) is the stored text of M for all eight codes.
+  Every anchor is a target line, so `disable-line`, `disable-next-line`, a range and
+  `disable-file` all work. A directive comment cannot sit INSIDE the list (a comment line closes
+  the block, and a trailing comment makes the item `surrounding-text`, 2.13): put `MTL630` and
+  `MTL632` on the TOC heading line and wrap the whole list in a `begin disable` / `end disable`
+  range that starts before the first item and ends after the last.
+- Interplay: the findings are independent of each other and of every other heading and content
+  code (one cause can give two findings: a dead entry also leaves its heading unlisted; a
+  missing parent row makes the children `MTL636`). `[content:list]` (`MTL703`) and the other
+  content tags on the TOC section still run, with their own definition of a list (2.13 last
+  paragraph). `MTL616` extras, `MTL613` duplicates and the heading codes are not affected. A
+  disable directive filters output only (4.1 step 8): the rows and the pairing do not depend on
+  it.
+- Emission order: inside step 5 of 4.1, after every other heading finding and after `MTL613`;
+  TOCs by the template line of D, then instance order; inside one TOC by anchor line, then by
+  code (the findings anchored on M come first). The eight rules are registered separately, and
+  the pipeline appends unanchored findings in registry order (code order), so T4 orders them
+  with the side-table sort of `docs/architecture.md` (the order mechanism listed there), not by
+  registry order.
+- `{pylist}` of `MTL632` lists the raw contents; `{count}` is their number.
+
+#### TOC generator (`--fix-toc`)
+
+`md-template-lint --fix-toc` (7.1) rewrites TOC lists, then lints, in one run. For each target
+file of the run (a full run or a file list, as the lint), whose template has an effective
+`[toc]`:
+
+1. Parse the target and match the headings as the lint does. A target that does not parse
+   (`MTL001` to `MTL004`), a broken template, and a D without a match are left alone.
+2. For each M of each effective TOC heading, build the rows and select the block as the check
+   does (same builder, same selection).
+3. REFUSE, writing nothing for that TOC, when: no block is selected (no list after M before the
+   next heading: the generator never inserts a TOC), the block holds a NOT-LINK item (its text is
+   not a TOC: a list of prose items is not overwritten), or the rows are empty. The lint step of
+   the same run reports the cause (`MTL630`, `MTL631`).
+4. Otherwise the new text of the block is the formatted rows, lines joined by the line ending
+   of the file (the first line ending found in the file, else LF). If it equals the block text
+   (compared after the normalization of 1.1), nothing is written for that TOC: a second run is
+   a NO-OP, byte for byte.
+5. Replace only the lines `startLine` to `endLine` of the block, without the line ending of
+   `endLine`; every other byte stays: BOM, the line endings of the other lines, the final newline
+   or its absence. With several TOCs, apply the replacements from the last to the first, on
+   the text that was read.
+6. Write the file only if some TOC changed, then lint the new text as the file now is.
+
+Behaviour: the exit code is that of the lint step; a file that is fixed and now passes gives 0.
+The flag changes files in place, so it is meant for a developer and for lint-staged:
+`"*.md": "md-template-lint --fix-toc --quiet"` rewrites the staged files, and lint-staged adds
+the changes to the commit (a behaviour of lint-staged, not of this tool). `--fix-toc` with
+`--verify` is `MTL923` (`--fix-toc cannot be used with --verify`); no target is read then. A
+write failure is a run error (code allocated by T5, suggested `MTL914`, exit 2, ADR 0017); the
+other files are still processed (D14). Output: the text format prints, under the file line and
+before its diagnostics, one row `fixed [toc] lines {start}-{end}` per rewritten TOC (the line
+range of the new list in the written file, 1-based); `--quiet` does not print it; the JSON
+format adds the optional member `tocFixed` to the file object, right after `warnings`: an array
+of `{ "startLine": n, "endLine": n }`, present only when at least one TOC was rewritten.
+`schemaVersion` stays 1.
+
+Round trip (a gate of T5): after `--fix-toc`, the check of the same file has no `MTL630` to
+`MTL637` finding for a TOC that was rewritten. For a TOC that `--fix-toc` refused (no block, a
+NOT-LINK item, or empty expected rows) the file is left as it is and the lint step may still
+report any TOC finding that applies, `MTL630` to `MTL637`: for example `MTL630` for no block,
+`MTL631` for a NOT-LINK item together with `MTL632` for the heading that item leaves unlisted
+(example 1, seventh variant), `MTL633` per dead entry. A second `--fix-toc` writes nothing. Conversely a list that the extension wrote with the settings of the block is a
+fixed point of `--fix-toc`.
+
+#### TOC output (`--verify`, JSON) and code allocation
+
+- `--verify` heading rule tokens (8.3): the tag body in its canonical lower-case form, the first
+  tag of each form, printed last in the rules list, after `unique-headings-names`, in this
+  order: `toc`, `toc:from:N`, `toc:depth:N` (an ignored copy and a malformed tag still print as
+  written, as the patterns of 2.10). The sections `Malformed tags:`, `Misplaced tags:` and
+  `Conflicting tags:` hold the `MTL012`, `MTL013` and `MTL015` items; no new section.
+- JSON verify (8.5): no new template member. The tag has no template-wide form, so the heading
+  `rules` array, which carries the tokens above, is the whole output. A lint JSON file object
+  may carry the member `tocFixed` (above). Decision: member names are `tocFixed` and nothing
+  else.
+- Codes: `MTL630` to `MTL637` as above, in the `heading` range (4.2). `MTL638` to `MTL649` stay
+  free, kept for the TOC. `MTL618` to `MTL629` are kept for heading numbering and are not used
+  here. `MTL012`, `MTL013` and `MTL015` exist as template diagnostics and are reused; the
+  codes `MTL630` to `MTL637` were confirmed free in the code table, the rule files and the
+  tests before they were allocated.
+
+#### TOC grammar at spec level and engine contract
+
+Names are normative; `grammar/*.g4` stays normative for the shape.
+
+- Lexer `grammar/MdTemplateLexer.g4`, mode `TAG_STRICT` only: the keyword tokens `TOC : 'toc' ;`,
+  `DEPTH : 'depth' ;`, `FROM : 'from' ;` (case-insensitive by the grammar option). The
+  argument is the existing `NUMBER` token. The digit check is a grammar semantic predicate in the
+  parser, like `repeatCount : {this.startsWithNonZero()}? NUMBER` (2.10), not a visitor check:
+  a visitor cannot produce a malformed finding, and after a frontmatter key the grammar alone
+  decides between `MTL012` (malformed) and `MTL013` (well-formed but misplaced). The predicate
+  accepts exactly one digit from 1 to 6; `0`, `7`, `12` and `03` fail it and are a malformed tag.
+  The position of the finding: on a heading, the level token; after a frontmatter key, the first
+  token the frontmatter grammar refuses, as for every other frontmatter tag (`rejected()` in
+  `src/tags/parser.ts`), which for `[toc:depth:0]` is the word `toc` right after the `[`.
+- Parser `grammar/MdTemplateParser.g4`: `tagFamily` gains `TOC`; `bodyTagBody` gains the heading
+  tag rule `bodyTocTag : TOC (COLON (DEPTH | FROM) COLON tocLevel)? ;` with
+  `tocLevel : {this.isTocLevel()}? NUMBER ;` (predicate name is T2's choice), which covers `[toc]`,
+  `[toc:depth:N]` and `[toc:from:N]` on heading lines only. `fmTagBody` stays unchanged: it is
+  the grammar of the inert key-line tags and gets no toc rule.
+- Bare `[toc]` in frontmatter (decision of the second fix round of T1, implemented by T2). Before
+  T2 the bare `[toc]` was NOT known to the frontmatter classification: after a key it became an unknown tag
+  (`MTL010`), and alone on a standalone comment line it went through `reportUnknown`
+  (`MTL010`). `[toc:depth:N]` and `[toc:from:N]` take the `family()` path once `tagFamily` gains
+  `TOC` (the line above), and need nothing else. T2 changed exactly two bare-tag paths in `src/tags/parser.ts` so that bare `[toc]` is
+  a KNOWN body-only tag:
+  - the bare branch of `ParseSession.classifyFrontmatter` (`shape.kind === "bare"`): it calls
+    `frontmatterTag`, which rejects `[toc]` with a finding of reason `wrong-region` (the body
+    grammar accepts it, `rejected()`); the branch must return that finding and keep mapping
+    every other non-tag result (reason `malformed`, that is an unknown word) to the unknown
+    finding. On a key line `buildComment` then reports the `wrong-region` finding as `MTL013`
+    with the `Field '{key}'` message form (as `[pattern:...]`, 2.10), one per tag;
+  - the standalone-line path: the `FmUniqueNamesLineContext` branch of `buildFrontmatter`
+    (`# [word]` alone) and its local `reportUnknown`. The branch calls `classifyFrontmatter` and
+    `reportUnknown` keeps only findings of reason `unknown`, so with the change above the
+    `wrong-region` finding of `# [toc]` is dropped there: the line is a plain comment line,
+    inert and unreported, as the other known non-switch body-only tags (2.1). T2 adds no
+    special case to it and pins it with the pass fixtures below; the mixed-text path
+    (`# note [toc]`, `FmCommentLineContext`) reaches `reportUnknown` the same way.
+  - A malformed `[toc:...]` on a standalone comment line is not reported either: only unknown
+    tags are reported there, `MTL012` only on key lines and headings (`# [toc:x]` goes through
+    `family()` to `frontmatterTag`, and the `malformed` finding is dropped by `reportUnknown`).
+- AST kind `toc` (body kind only), carrying the form (`bare`, `from`, `depth`) and the level;
+  visitor in its own family file of `src/tags/visitors/`, registered in `visitors/index.ts`. No tag
+  regex outside the grammar.
+- The heading carries the parsed TOC tags; the engine derives per template heading the
+  effective range arguments (first copy of each form) and the `MTL015` reasons.
+- Engine modules (names are T3's choice): the settings reader of `toc:` (defaults, `MTL903`,
+  `MTL904`), the inline scanner, the slugger, the rows builder, the formatter, the block
+  selector. The check (T4) and the generator (T5) import the rows builder and the formatter;
+  neither computes a slug or an entry text. No file is read from `.vscode/`.
+- The reader is called lazily and walks `parent` iteratively (2.13 "Cost").
+
+#### TOC known differences and gaps
+
+Differences from the extension (all documented, none is a bug of this tool):
+
+- Defaults: `levels` is `2..4` here, `1..6` there. Quirks: the two copied on purpose, Q-T1
+  (leading deeper rows dropped) and Q-T2 (`a`, `a-1`, `a-1`).
+- Headings: setext headings (text underlined by `===` or `---`) are not headings here (2.13,
+  `grammar.md`), but the extension lists them; a `#` line inside a multi-line HTML comment is a
+  heading here (2.6, "Known limitation, kept on purpose") and is blanked there; this tool reads
+  an ATX heading at column 0 only and needs text after the `#` run (the extension reads up to
+  three leading spaces and an empty heading). A list written by the extension for such a file
+  differs from the rows built here: dead entries (`MTL633`) and unlisted headings (`MTL632`).
+- Not supported: `toc.plaintext`, `toc.omittedFromToc`, `<!-- no toc -->`, `toc.updateOnSave`
+  and the CodeLens (an editor feature), `orderedList.marker` set to `one`, `list.indentationSize`
+  `inherit`, tab indentation on write (the check accepts tabs), the `zola` slug mode. Several
+  lists: the extension rewrites every list that looks like the TOC, this tool one list per `[toc]`
+  heading.
+- Settings that fail: a bad `levels` or an unknown mode is a config error here, silently ignored
+  there.
+
+KNOWN GAPS (the research does not settle them; the implemented reading is given where the point
+appears): backslash escapes and entities in heading text (`text` or `text_special`); named
+entities other than the five; the exact `gitlab` product suffix pattern; the `vscode`
+punctuation list; the extra spaces of an ordered list with two-digit counters; other spacings
+and cases of the omit comment; whether the extension removes an omit comment from the heading
+text before slugging (implemented: not removed, so `## Foo <!-- omit in toc -->` has the base
+slug `foo-` and takes part in the duplicate map under that slug); emoji variation selectors
+(U+FE0F, category `Mn`): by the `github` rule they are kept (`\p{M}`) and are not tested;
+the exact markdown-it version. T3 and the review point of ADR 0017 close them by running the
+extension in a sandbox.
+
+#### TOC worked examples
+
+Worked example 1, the check and `--fix-toc` (default settings). Template
+`templates/guide.template.md`:
+
+```text
+1  ---
+2  title: "string"
+3  ---
+4
+5  # Guide
+6
+7  ## Summary [toc]
+8
+9  ## Setup
+10
+11 ### Install
+12
+13 ## Usage `run`
+```
+
+Target `docs/guide.md`:
+
+```text
+1  ---
+2  title: Guide
+3  ---
+4
+5  # Guide
+6
+7  ## Summary <!-- omit in toc -->
+8
+9  - [Setup](#setup)
+10   - [Install](#install)
+11 - [Usage `run`](#usage-run)
+12
+13 ## Setup
+14
+15 ### Install
+16
+17 ## Usage `run`
+```
+
+- Headings of the file: lines 5, 7, 13, 15 and 17. Range `2..4`; the line 7 heading is omitted
+  (its stored text is `Summary`, so it matches the template); the H1 is outside the range. Listed
+  set: Setup (H2), Install (H3), Usage `run` (H2). `startDepth` 2, relative levels 0, 1, 0.
+  Slugs `setup`, `install`, `usage-run`; entry texts `Setup`, `Install`, ``Usage `run` ``.
+  Rows: the three lines 9 to 11. No finding: `PASS docs/guide.md`.
+- Variants of the list, each alone (`plain` format, errors anchored as in the table above):
+  - line 10 deleted: `MTL632` `Heading: Section 'Summary': [toc] 1 heading(s) not listed:
+['Install']`, anchor line 7;
+  - line 9 `- [Setup](#setpu)`: `MTL632` for `['Setup']` (anchor line 7) and `MTL633` `entry 'Setup'
+links to '#setpu', no listed heading has this anchor` (anchor line 9), in that order;
+  - line 10 without its two spaces: `MTL636` `entry 'Install' is nested at depth 0, heading is at
+depth 1` (line 10);
+  - lines 9 to 11 in the order Usage, Setup, Install (Install indented): `MTL635` `entry 'Setup'
+is not in document order after 'Usage `run`', 1 pair(s)` (line 10);
+  - line 9 `- [Set up](#setup)`: `MTL634` `entry 'Set up' differs from heading 'Setup'` (line 9);
+  - the line `- [Setup](#setup)` added after line 11: `MTL637` `heading 'Setup' is listed twice`
+    (line 12);
+  - line 11 `- Usage run`: `MTL631` (line 11) and `MTL632` for ``['Usage `run`']`` (line 7);
+  - the whole list deleted: `MTL630` `Section 'Summary': [toc] no table of contents entries found`
+    (line 7).
+- `--fix-toc` on the first, second, third, fourth, fifth and sixth variants rewrites its block
+  to the three rows above (lines 9 to 11 of the written file), and lints the result: `PASS`. The
+  block read is `startLine` 9 to `endLine` 10 in the first variant (line 10 deleted, two lines),
+  9 to 11 in the second to fifth, and 9 to 12 in the sixth (one line added). On the seventh and eighth it writes nothing (a NOT-LINK item, no
+  list) and the lint step reports the findings above. A second `--fix-toc` on the first six
+  writes nothing.
+- A list with a `*` marker and a four-space indent for Install, or a tab, passes the check
+  (lenient), and `--fix-toc` rewrites it to the canonical `-` and two spaces.
+
+Worked example 2, the two quirks (levels `2..4`, headings only):
+
+```text
+## A
+## A
+## A-1
+```
+
+Slugs `a`, `a-1`, `a-1` (the suffixed slug of the second heading is not registered), rows
+`- [A](#a)`, `- [A](#a-1)`, `- [A-1](#a-1)`. The entries pair by anchor and by position, so the
+list passes with no `MTL637`. With `#### X` before `## A` (and `## A` listed), X has relative
+level 2 and is the first row: it is dropped, the list is `- [A](#a)` and no finding names X.
+
+Worked example 3, entry text and slugs (`github`, from the research, traced by reading the
+extension, not run):
+
+| Heading line                                                                | Entry text                            | Slug                            |
+| --------------------------------------------------------------------------- | ------------------------------------- | ------------------------------- |
+| `## A & B`                                                                  | `A \& B`                              | `a--b`                          |
+| `## Foo_bar`                                                                | `Foo\_bar`                            | `foo_bar`                       |
+| ``## Use `foo_bar` and *em* [link](http://x) ![img](a.png) <b>bold</b> ##`` | ``Use `foo_bar` and *em* link  bold`` | `use-foo_bar-and-em-link--bold` |
+| `## 🚀 Launch`                                                              | `🚀 Launch`                           | `-launch`                       |
+| `## 1. Scope`                                                               | `1. Scope`                            | `1-scope`                       |
+| `## C#`                                                                     | `C#`                                  | `c`                             |
+| `## 🚀`                                                                     | `🚀`                                  | empty (the row is `[🚀](#)`)    |
+
+Ordered example (`orderedList: true`, `levels: 1..6`, from the research): `# A`, `## B`, `## C`,
+`# D` give `1. [A](#a)`, `   1. [B](#b)`, `   2. [C](#c)`, `2. [D](#d)`: the child indent is 3
+spaces.
+
+#### TOC fixtures and tests for later phases
+
+The contract for T2b, T3b and T4f (the agent that writes a test is not the one that wrote the
+code). Pair fixtures use the default settings; a case that needs other settings is a unit test
+or a CLI fixture with its own config. Names are `pass-<what is true>` and `fail-<what goes
+wrong>`; every code has at least one of each.
+
+- Pair fixtures `tests/fixtures/pairs/<CODE>/<case>/template.md` and `target.md`, tests
+  `tests/target/heading/<CODE>-<name>.test.ts`:
+  - `MTL630`: `pass-list-after-heading`, `pass-list-written-by-extension`,
+    `pass-nothing-to-list` (every heading omitted or out of range, no list), `fail-no-list`,
+    `fail-list-after-next-heading`, `fail-list-only-in-fence`, `fail-list-before-heading`;
+  - `MTL631`: `pass-all-items-links`, `pass-nested-links`, `fail-text-item`,
+    `fail-reference-link-item`, `fail-external-link-item`, `fail-task-box-item`,
+    `fail-multi-line-item`;
+  - `MTL632`: `pass-all-listed`, `pass-deeper-than-range-not-listed`, `pass-omitted-heading`
+    (comment at the end of the line and comment alone on the line above), `pass-heading-in-fence`,
+    `pass-depth-argument`, `pass-from-argument`, `pass-leading-deeper-row-dropped` (Q-T1),
+    `fail-heading-missing`, `fail-several-missing-one-finding`, `fail-toc-heading-not-omitted`,
+    `fail-dead-entry-leaves-heading-unlisted`;
+  - `MTL633`: `pass-code-span-and-emoji-slug`, `pass-duplicate-suffix-anchors` (Q-T2),
+    `pass-numbered-heading-slug`, `fail-anchor-typo`, `fail-entry-for-omitted-heading`,
+    `fail-entry-for-heading-out-of-range`;
+  - `MTL634`: `pass-escaped-text` (`A \& B`, `Foo\_bar`), `pass-code-span-and-emphasis`,
+    `pass-link-image-and-html-dropped`, `fail-renamed-heading`, `fail-unescaped-ampersand`,
+    `fail-image-text-kept`;
+  - `MTL635`: `pass-document-order`, `fail-two-entries-swapped`, `fail-reversed-list`
+    (the count of pairs);
+  - `MTL636`: `pass-two-space-nesting`, `pass-tab-nesting`, `pass-four-space-nesting`,
+    `pass-skipped-level`, `fail-flat-list`, `fail-child-too-deep`;
+  - `MTL637`: `pass-same-name-twice-each-once`, `fail-heading-listed-twice`,
+    `fail-third-entry-for-two-same-slugs`.
+  - Common: a target where `D` has no match gives no TOC finding (only `MTL601`); two `[toc]`
+    headings; `[toc:depth:N]` and `[toc:from:N]`; `disable-line` on the TOC heading
+    (`MTL630`, `MTL632`) and a `begin disable` range around the list (`MTL633`); CRLF input.
+- Template fixtures `tests/fixtures/templates/<CODE>/<case>.md`, tests under `tests/syntax/`:
+  - `MTL012`: `fail-toc-depth-zero`, `fail-toc-depth-seven`, `fail-toc-depth-two-digits`,
+    `fail-toc-from-leading-zero`, `fail-toc-unknown-argument`, `fail-toc-depth-without-number`
+    (on a heading), `fail-toc-malformed-on-key-line` (after a frontmatter key, with a numeric
+    argument such as `[toc:depth:0]`, which pins the predicate: it is `MTL012`, not `MTL013`);
+  - `MTL013`: `fail-toc-after-frontmatter-key` (bare `[toc]` after a key, one finding per tag,
+    also with `[toc:depth:3]`), `pass-toc-standalone-frontmatter-line` (`# [toc]`, inert),
+    `pass-toc-standalone-with-argument` (`# [toc:depth:3]`, inert),
+    `pass-toc-in-mixed-comment-line` (`# note [toc]`, inert);
+  - `MTL012` pass: `pass-toc-standalone-malformed-argument` (`# [toc:x]` on a standalone
+    comment line is not reported);
+  - `MTL010` pass: `pass-toc-bare-is-known` (no `MTL010` for a bare `[toc]` anywhere in the
+    frontmatter);
+  - `MTL015`: `fail-toc-on-template-only-heading`, `fail-toc-second-copy-of-form`,
+    `fail-toc-from-below-depth`;
+  - `MTL011`: `fail-toc-typo`; plus a pass case for the three forms, the case-insensitive
+    spelling and `# note [toc]` (inert).
+- Unit tests (`tests/unit/`): the settings reader (defaults, each `MTL903` and `MTL904` case of
+  "TOC settings"); the inline scanner (a table of the 9 rules and the examples above); entry text
+  (the escape set, code spans, emphasis, links, images, HTML); the slugger (a table per mode,
+  including `a--b`, `-launch`, `1-scope`, `use-foo_bar`); the duplicate map (`a`, `a-1`, `a-1`);
+  omit (both comments, both placements, a blank line between, indented comment, another trailing
+  comment); levels and arguments (`2..4`, `from`, `depth`, empty range); the rows builder
+  (relative levels, Q-T1, skipped levels); the formatter (each marker, `indentSize`, ordered
+  counters and resets, two-digit counters, the empty list); the pairing (anchor groups,
+  repeat, dead); the expected-depth stack against the reader on the formatter output; the block
+  selection (first block, next heading ends it, a list in a fence, a marker change).
+- Round trip (`tests/unit/`): for each heading set of the fixtures, `check(format(build(h)))`
+  has no finding and the reader reads the formatted text back as the rows; `--fix-toc` is a
+  fixed point.
+- CLI fixtures `tests/fixtures/cli/fix-toc-<case>` (output compared in `plain` and `json`):
+  rewrite, second run no-op (file bytes and mtime unchanged), refused for a NOT-LINK item,
+  refused for no list, a file with CRLF, a file with a BOM, no final newline, two `[toc]`
+  headings in one file, file-list mode (lint-staged), `--fix-toc --verify` (`MTL923`),
+  `tocFixed` in JSON and the `fixed [toc] lines` row in text, `--quiet`, a `.vscode/settings.json`
+  with other settings that changes nothing, a `toc:` block with each key, a config error per
+  key; `--verify` of a template with `[toc]`, `[toc:from:2]`, `[toc:depth:3]` (text token order
+  and JSON `rules`), with a pin that the verify JSON template keys are unchanged.
+
+#### TOC why this design
+
+- The extension is the reference because authors already use it; a second format would make
+  the editor and the linter fight on every save. The check is lenient on what the extension
+  makes configurable (marker, ordinals, indent unit) and strict on what a reader sees (text,
+  anchor, order, nesting, missing and repeated entries).
+- One list builder for the check and the generator, because the two disagreeing is the main
+  risk: a check that rejects what the generator writes is a loop.
+- Compare reader `depth` against a depth computed by the same algorithm over the expected rows,
+  because the reader does not know heading levels (2.13) and a skipped level makes the unit
+  count differ from the nesting.
+- The generator never inserts a list and refuses a block with a NOT-LINK item, so a prose list
+  after the heading is never overwritten; the author writes the first list (or the extension
+  creates it) and the tool keeps it right.
+- Findings are errors and per cause, as the other heading codes, so `disable-line` works.
+- The two quirks are copied so that the extension and `--fix-toc` produce the same file.
+
 ## 3. Types
 
 ### 3.1 The 17 types
@@ -3640,8 +4331,9 @@ List text in messages (Q02): messages print a list in bracket form with quoted i
    `MTL612`, `MTL615`; `MTL602` is retired), heading patterns, repeat rules and order
    (`MTL605` to `MTL609`, `MTL614`, `MTL617`, 2.10, change C12), the extra warning
    (`MTL616`), all on the positional match of 2.10 (ADR 0012), then the unique heading
-   names (`MTL613`, 2.11; last in the step, in target line order), message prefix
-   `Heading: `.
+   names (`MTL613`, 2.11; last of the heading findings but the TOC findings below, in target line order), message prefix
+   `Heading: `, then the TOC findings of a target whose template has an effective `[toc]`
+   (`MTL630` to `MTL637`, 2.14, planned; after `MTL613`).
 6. Section content (`MTL701` to `MTL705`).
 7. Directive diagnostics of the target (`MTL020` to `MTL025`, warnings, 4.4), in directive
    source order, `MTL024` last (DIR8).
@@ -3693,7 +4385,12 @@ code was reserved for (the next free code of the heading range after `MTL612`; 2
 ADR 0013), with its row in the `heading` table of 4.3 and an implemented rule (not pending
 in `tests/consistency/pending-rules.json`); `MTL614` heading-repeat-miss and `MTL615`
 heading-subheadings-only-declared (ADR 0012); `MTL616` heading-extra (the only heading
-warning); `MTL617` heading-order-key-missing; `MTL618`-`699` free.
+warning); `MTL617` heading-order-key-missing; `MTL618`-`629` free, kept for heading
+numbering; `MTL630`-`637` PLANNED, the TOC findings toc-empty, toc-entry-not-link,
+toc-heading-unlisted, toc-entry-dead, toc-entry-text, toc-entry-order, toc-entry-depth and
+toc-entry-duplicate (2.14, ADR 0017, C15; their rows join the `heading` table of 4.3 when
+phases T4a to T4c register the rules, so `check:rules` stays green until then); `MTL638`-`649`
+free, kept for the TOC; `MTL650`-`699` free.
 
 ### 4.3 Code table
 
@@ -3847,24 +4544,24 @@ For scalar types a list or mapping gives `expected a scalar, got {shape}` under 
 
 All messages carry the prefix `Heading: `.
 
-| Code     | Name                              | Severity | Message                                                                                                                                                                                                                                                                                                                                                                                                                                        | Origin                     |
-| -------- | --------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `MTL601` | heading-missing                   | error    | `Missing required heading: '{text}'`, or `Missing required heading: '{text}' (found later at line {line}, out of order)` when a sibling with that text comes later in the run (changed: the hint of 2.10 step 3b, AS17)                                                                                                                                                                                                                        | baseline                   |
-| `MTL603` | heading-template-only             | error    | `Heading '{text}' is marked [presence:template-only] and must not appear in the linted file`                                                                                                                                                                                                                                                                                                                                                   | baseline                   |
-| `MTL604` | heading-order                     | error    | `Heading order mismatch: template order {pylist} vs target order {pylist}`                                                                                                                                                                                                                                                                                                                                                                     | baseline                   |
-| `MTL605` | heading-pattern-missing           | error    | `{in}missing required heading matching [pattern:"{pattern}"] (H{n})`                                                                                                                                                                                                                                                                                                                                                                           | new (change C12)           |
-| `MTL606` | heading-pattern-mismatch          | error    | `{in}heading '{text}' does not match [pattern:"{pattern}"] at {piece}` (changed by ADR 0012)                                                                                                                                                                                                                                                                                                                                                   | new (change C12)           |
-| `MTL607` | heading-repeat-min                | error    | `{in}{count} heading(s) match [pattern:"{pattern}"], minimum is {min}` (`{count}` may be 0, ADR 0012)                                                                                                                                                                                                                                                                                                                                          | new (change C12)           |
-| `MTL608` | heading-repeat-max                | error    | `{in}{count} heading(s) match [pattern:"{pattern}"], maximum is {max}`                                                                                                                                                                                                                                                                                                                                                                         | new (change C12)           |
-| `MTL609` | heading-pattern-order             | error    | `{in}heading '{text}' is not in {direction} order after '{prev}', {count} pair(s) out of order {tag}` (changed by ADR 0012: one per repeat set; changed by the first revision of AS17: `{tag}` is the order tag, 2.10 "Order")                                                                                                                                                                                                                 | new (change C12)           |
-| `MTL610` | heading-missing-in-section        | error    | `Section '{parent}': missing required heading '{text}' (H{n})` (the second form, for the dropped `exist` tag, is gone)                                                                                                                                                                                                                                                                                                                         | new (change C10)           |
-| `MTL611` | heading-order-in-section          | error    | `Section '{parent}': heading order mismatch: template order {pylist} vs target order {pylist}`                                                                                                                                                                                                                                                                                                                                                 | new (change C10)           |
-| `MTL612` | heading-unlisted                  | error    | `Section '{parent}': heading '{text}' at level H{n} is not in the template [content:subheadings:disallow]`                                                                                                                                                                                                                                                                                                                                     | new (change C10)           |
-| `MTL613` | heading-unique-names              | error    | `duplicate heading name '{text}' (first at line {line})` (category `heading`, prefix `Heading: `; phase `target`, step `headings`; `{text}` the stored text of the later duplicate target heading as written, `{line}` the target line of the first heading with the same folded text in the scope; one finding per later duplicate, anchored on its line, suppressible; emitted after every other step 5 finding, in target line order; 2.11) | new (ADR 0013)             |
-| `MTL614` | heading-repeat-miss               | error    | `{in}{count} heading(s) match [pattern:"{pattern}"] after the end of its run [repeat-rules:same-level]: {pylist}`                                                                                                                                                                                                                                                                                                                              | new (ADR 0012)             |
-| `MTL615` | heading-subheadings-only-declared | error    | `Section '{parent}': heading '{text}' at level H{n} is not declared at this position [content:subheadings:no-extra]`                                                                                                                                                                                                                                                                                                                           | new (ADR 0012)             |
-| `MTL616` | heading-extra                     | warning  | `{in}{count} extra heading(s) at level H{n} after the template headings: {pylist}`                                                                                                                                                                                                                                                                                                                                                             | new (AS17)                 |
-| `MTL617` | heading-order-key-missing         | error    | `{in}{count} heading(s) have no {kind} to order by {tag}, use a [pattern:...] with {placeholder}: {pylist}` (2.10 "Order")                                                                                                                                                                                                                                                                                                                     | new (AS17, first revision) |
+| Code     | Name                              | Severity | Message                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Origin                     |
+| -------- | --------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `MTL601` | heading-missing                   | error    | `Missing required heading: '{text}'`, or `Missing required heading: '{text}' (found later at line {line}, out of order)` when a sibling with that text comes later in the run (changed: the hint of 2.10 step 3b, AS17)                                                                                                                                                                                                                                                                                   | baseline                   |
+| `MTL603` | heading-template-only             | error    | `Heading '{text}' is marked [presence:template-only] and must not appear in the linted file`                                                                                                                                                                                                                                                                                                                                                                                                              | baseline                   |
+| `MTL604` | heading-order                     | error    | `Heading order mismatch: template order {pylist} vs target order {pylist}`                                                                                                                                                                                                                                                                                                                                                                                                                                | baseline                   |
+| `MTL605` | heading-pattern-missing           | error    | `{in}missing required heading matching [pattern:"{pattern}"] (H{n})`                                                                                                                                                                                                                                                                                                                                                                                                                                      | new (change C12)           |
+| `MTL606` | heading-pattern-mismatch          | error    | `{in}heading '{text}' does not match [pattern:"{pattern}"] at {piece}` (changed by ADR 0012)                                                                                                                                                                                                                                                                                                                                                                                                              | new (change C12)           |
+| `MTL607` | heading-repeat-min                | error    | `{in}{count} heading(s) match [pattern:"{pattern}"], minimum is {min}` (`{count}` may be 0, ADR 0012)                                                                                                                                                                                                                                                                                                                                                                                                     | new (change C12)           |
+| `MTL608` | heading-repeat-max                | error    | `{in}{count} heading(s) match [pattern:"{pattern}"], maximum is {max}`                                                                                                                                                                                                                                                                                                                                                                                                                                    | new (change C12)           |
+| `MTL609` | heading-pattern-order             | error    | `{in}heading '{text}' is not in {direction} order after '{prev}', {count} pair(s) out of order {tag}` (changed by ADR 0012: one per repeat set; changed by the first revision of AS17: `{tag}` is the order tag, 2.10 "Order")                                                                                                                                                                                                                                                                            | new (change C12)           |
+| `MTL610` | heading-missing-in-section        | error    | `Section '{parent}': missing required heading '{text}' (H{n})` (the second form, for the dropped `exist` tag, is gone)                                                                                                                                                                                                                                                                                                                                                                                    | new (change C10)           |
+| `MTL611` | heading-order-in-section          | error    | `Section '{parent}': heading order mismatch: template order {pylist} vs target order {pylist}`                                                                                                                                                                                                                                                                                                                                                                                                            | new (change C10)           |
+| `MTL612` | heading-unlisted                  | error    | `Section '{parent}': heading '{text}' at level H{n} is not in the template [content:subheadings:disallow]`                                                                                                                                                                                                                                                                                                                                                                                                | new (change C10)           |
+| `MTL613` | heading-unique-names              | error    | `duplicate heading name '{text}' (first at line {line})` (category `heading`, prefix `Heading: `; phase `target`, step `headings`; `{text}` the stored text of the later duplicate target heading as written, `{line}` the target line of the first heading with the same folded text in the scope; one finding per later duplicate, anchored on its line, suppressible; emitted after every other heading finding of step 5 except the TOC findings (2.14), which follow it, in target line order; 2.11) | new (ADR 0013)             |
+| `MTL614` | heading-repeat-miss               | error    | `{in}{count} heading(s) match [pattern:"{pattern}"] after the end of its run [repeat-rules:same-level]: {pylist}`                                                                                                                                                                                                                                                                                                                                                                                         | new (ADR 0012)             |
+| `MTL615` | heading-subheadings-only-declared | error    | `Section '{parent}': heading '{text}' at level H{n} is not declared at this position [content:subheadings:no-extra]`                                                                                                                                                                                                                                                                                                                                                                                      | new (ADR 0012)             |
+| `MTL616` | heading-extra                     | warning  | `{in}{count} extra heading(s) at level H{n} after the template headings: {pylist}`                                                                                                                                                                                                                                                                                                                                                                                                                        | new (AS17)                 |
+| `MTL617` | heading-order-key-missing         | error    | `{in}{count} heading(s) have no {kind} to order by {tag}, use a [pattern:...] with {placeholder}: {pylist}` (2.10 "Order")                                                                                                                                                                                                                                                                                                                                                                                | new (AS17, first revision) |
 
 Since change C10 (2.6) and the positional match (2.10, ADR 0012): the baseline messages of
 `MTL601`, `MTL603` and `MTL604` are unchanged (except the "found later" hint that `MTL601`
@@ -3935,13 +4632,20 @@ section-scope findings:
   written, `{line}` the target line of the earliest heading with the same folded text over
   the scopes that contain it. Anchor: the duplicate's line. Suppressible (DIR6). It has no
   template heading to sort by.
+- `MTL630` to `MTL637` (PLANNED, change C15; no table row until phases T4a to T4c register the
+  rules, 4.2): the TOC findings toc-empty, toc-entry-not-link, toc-heading-unlisted,
+  toc-entry-dead, toc-entry-text, toc-entry-order, toc-entry-depth and toc-entry-duplicate of a
+  target whose template has an effective `[toc]`. All errors, all suppressible (DIR6), each
+  anchored on a target line (DIR5), emitted after `MTL613`. The messages, anchors, `{label}`,
+  the pairing and the emission order are in 2.14 "TOC check and findings".
 - Emission order inside step 5: findings sort by the template line of the template heading
   they are about (`MTL601`, `MTL603`, `MTL610`: that heading; `MTL611`: the parent;
   `MTL612` and `MTL615`: the tagged heading; `MTL605` to `MTL609`, `MTL614`, `MTL617`: the
   pattern heading; `MTL616`: the last position of its sequence), then by code, then by
   target line (for `MTL605` and an anchorless `MTL607`, the line of the target parent
   heading in section scope; two such file-scope findings sort by template line only);
-  `MTL604` comes after them, and `MTL613` last of all, in target line order. A template
+  `MTL604` comes after them, then `MTL613` in target line order, then the TOC findings
+  (`MTL630` to `MTL637`, 2.14). A template
   without H3 to H6 headings and without the new tags gives the baseline order.
 
 #### content (`src/rules/content.ts`)
@@ -4173,6 +4877,8 @@ the text output (change C09).
 | `MTL612`                                                                                          | the line of the unlisted target heading that is reported (2.6; change C10)                                                                                                                                     |
 | `MTL613`                                                                                          | the line of the later duplicate target heading that is reported (2.11)                                                                                                                                         |
 | `MTL615`                                                                                          | the line of the undeclared direct child that is reported (2.6; ADR 0012)                                                                                                                                       |
+| `MTL630`, `MTL632`                                                                                | the line of the target heading matched by the TOC heading (2.14; planned, change C15)                                                                                                                          |
+| `MTL631`, `MTL633`-`MTL637`                                                                       | the first line of the list item reported (`MTL635`: the later entry; 2.14; planned, change C15)                                                                                                                |
 | `MTL701`-`MTL705`                                                                                 | the line of the target heading whose section was checked (the positional match or instance, 2.6, 2.10)                                                                                                         |
 
 A key line is the line of the key itself (for a duplicate key, the last occurrence, Q06),
@@ -4209,7 +4915,12 @@ which removes the whole finding), `MTL607` per
 heading line when it has an anchor, `MTL605` and an anchorless `MTL607` (no instance) only
 by `disable-file`. `MTL613` (2.11) is suppressible per later duplicate heading line
 (`disable-line`, `disable-next-line`, a range over it, or `disable-file MTL613`); `MTL014`,
-`MTL017`, `MTL018`, `MTL019`, `MTL030` and `MTL031` (C14) are not suppressible. `MTL601` with its
+`MTL017`, `MTL018`, `MTL019`, `MTL030` and `MTL031` (C14) are not suppressible. The TOC codes
+`MTL630` to `MTL637` (2.14, change C15, planned) are in `MTL101` to `MTL899`, so they are
+suppressible, and all eight have an anchor: `MTL630` and `MTL632` on the line of the TOC
+heading, the other six per list item (a directive comment inside the list closes it, so an
+item is suppressed by a range around the list or by `disable-file`, 2.14); `MTL012`, `MTL013`
+and `MTL015` about `[toc]` stay not suppressible. `MTL601` with its
 "found later" hint stays anchorless (DIR7). The retired `MTL602` (its rule is removed) is
 no registered code and has no 4.3 row, so a directive naming it
 gives `MTL021` (DIR2).
@@ -4559,6 +5270,13 @@ approvedPaths: # optional, directories where absolute values may be probed
 
 allowPrivateNetworks: false # optional, default false; lets [io:exists] URL probes reach private ranges
 
+toc: # optional, settings of the [toc] check and of --fix-toc (2.14); .vscode/settings.json is not read
+  levels: 2..4 # optional, default 2..4 (A..B, 1 to 6)
+  slugifyMode: github # optional, default github
+  marker: "-" # optional, "-", "*" or "+", default "-"
+  indentSize: 2 # optional, 1 to 8 spaces per level, default 2 (bullet) or 3 (ordered)
+  orderedList: false # optional, default false
+
 pairs: # required, at least one
   - name: adr # optional label, unique
     template: docs/templates/adr.template.md # required
@@ -4578,6 +5296,12 @@ pairs: # required, at least one
 | `aliases`              | map name to path          | no       | empty             | Names as above. The name is written WITHOUT `@` (changed: a leading `@` used to be stripped, now it is rejected with `MTL905`). Value is a non-empty string, else `MTL904`.                                |
 | `approvedPaths`        | list of path              | no       | empty             | Non-empty strings. An absolute value in a document is probed only inside one of these folders.                                                                                                             |
 | `allowPrivateNetworks` | boolean                   | no       | `false`           | When `true`, URL probes of `[io:exists]` may reach RFC 1918, 100.64.0.0/10 and fc00::/7 addresses. Loopback, link-local, cloud metadata and IPv4-mapped IPv6 stay blocked (AS8). Other types are `MTL904`. |
+| `toc`                  | map                       | no       | defaults below    | Settings of the `[toc]` tag and of `--fix-toc` (2.14, planned, ADR 0017); global, not per pair. Not a map: `MTL904`; unknown key under it: `MTL903`. `.vscode/settings.json` is never read.                |
+| `toc.levels`           | string `A..B`             | no       | `2..4`            | `A` and `B` from 1 to 6, `A` at most `B`, else `MTL904`. `[toc:from:N]` and `[toc:depth:N]` replace the start and the end of it for one TOC.                                                               |
+| `toc.slugifyMode`      | enum                      | no       | `github`          | `github`, `azureDevops`, `bitbucket-cloud`, `gitea`, `gitlab` or `vscode`, else `MTL904` (`zola` is not supported).                                                                                        |
+| `toc.marker`           | `-`, `*` or `+`           | no       | `-`               | Bullet of an unordered list. Quote `"*"` in YAML. Else `MTL904`.                                                                                                                                           |
+| `toc.indentSize`       | integer                   | no       | `2` or `3`        | Spaces per nesting level, 1 to 8, else `MTL904`. Absent: 2 for a bullet list, 3 for an ordered list.                                                                                                       |
+| `toc.orderedList`      | boolean                   | no       | `false`           | `true` writes `N.` markers. Other types are `MTL904`.                                                                                                                                                      |
 | `pairs`                | list of pair              | yes      | none              | Non-empty list, else `MTL904`.                                                                                                                                                                             |
 | `pairs[].name`         | string                    | no       | generated (below) | Explicit names match `^[A-Za-z0-9_.-]+$` and are unique, else `MTL905`.                                                                                                                                    |
 | `pairs[].template`     | path                      | yes      | none              | Resolved by 6.2, but a relative path is relative to `templateRoot`.                                                                                                                                        |
@@ -4696,6 +5420,7 @@ md-template-lint --verify [options] [templates...]
 | `--format <name>` | `text` (default, same as `pretty`), `plain` or `json` (8.2). Other value: `MTL922`.                                                                                              |
 | `--quiet`         | Text only: print only failing files, broken templates, templates with template errors and run errors. No headers, no OK lines, no warnings, no summary. JSON is always complete. |
 | `--verify`        | Template-syntax check only. No target is read (7.3).                                                                                                                             |
+| `--fix-toc`       | Before linting, rewrite the list of each `[toc]` section of every target, then lint (2.14, planned, ADR 0017). Not with `--verify`: `MTL923`. No value.                          |
 | `--version`       | Print the package version and exit 0.                                                                                                                                            |
 | `--help`, `-h`    | Print usage and exit 0.                                                                                                                                                          |
 
@@ -4808,7 +5533,8 @@ For `MTL605`, `MTL607` and `MTL608` it is the label of the pattern heading, for 
 the first listed tail heading and for `MTL615` the text of the undeclared child (ADR 0012),
 for `MTL616` the text of the first listed tail heading, for `MTL617` the text of the first
 listed instance without order key, for `MTL613` the text of the later duplicate heading
-(2.11); for `MTL601` it stays the text of the missing template heading, with or without the
+(2.11), for `MTL630` to `MTL637` the stored text of the target heading matched by the TOC
+heading (2.14, planned); for `MTL601` it stays the text of the missing template heading, with or without the
 hint. The template diagnostics `MTL010` to `MTL019`, `MTL030` and `MTL031` carry no `heading` member.
 A `field` member is NOT emitted (change C07). `message` is the message text of 4.3 without
 the code. Comparisons with the output of the earlier linter (ADR 0014) use
@@ -4920,6 +5646,9 @@ Rules:
 - Per file: `✓ <path>` or `✗ <path>`, then one indented line per diagnostic, each followed by its excerpt rows when it has any (EX1): `error` lines
   first, then `warn` lines, each list in emission order (4.1). A passing file shows its
   warnings.
+- With `--fix-toc` (2.14, change C15, planned): under the file line and before its diagnostics,
+  one row `fixed [toc] lines {start}-{end}` per rewritten TOC (the 1-based line range of the new
+  list in the written file). A file with no rewritten TOC prints none; `--quiet` never prints it.
 - Broken template: one `TEMPLATE ERROR: <template> - <message>` line under its
   `Template:` and `Target:` lines. The files of that pair are not linted and not counted.
   The extra line `(skipping remaining N target file(s) for this template)` of the earlier
@@ -5113,8 +5842,11 @@ Unknown tags found (typo or unimplemented feature):
   `Order tags without repeat:` sections only (an error is never hidden by `--quiet`).
 - Every heading level is listed (H1 to H6, change C10), in template order, with the same
   `<#s>` prefix; `content:subheadings:disallow` prints in the rules list after the other
-  content rules, then `content:subheadings:no-extra`, then `unique-headings-names` last
-  (2.11; once, however often the tag is written).
+  content rules, then `content:subheadings:no-extra`, then `unique-headings-names`
+  (2.11; once, however often the tag is written), then the TOC tokens last: `toc`,
+  `toc:from:N`, `toc:depth:N`, the first tag of each form, canonical lower case (2.14, planned,
+  change C15; an ignored copy and a malformed tag print as written). The `MTL012`, `MTL013`
+  and `MTL015` items of `[toc]` use the sections above.
 - A broken template prints `TEMPLATE ERROR: <template> - <message>` instead of its table.
 - Source excerpt (change C09, AS14). Every item of the tag sections above is followed by
   the excerpt of its TEMPLATE line (the tag diagnostics `MTL010` to `MTL019`, `MTL030` and `MTL031` all carry line
@@ -5249,6 +5981,12 @@ sample.
   `tests/unit/reporters/json.test.ts` and the `summary` object of every
   `tests/fixtures/runner/*/expected.json`.
 - `--quiet` does not shrink JSON.
+- TOC (2.14, planned, change C15): the verify heading `rules` array carries the tokens `toc`,
+  `toc:from:N` and `toc:depth:N` (8.3); the tag has no template-wide form, so no template member
+  is added. A lint file object gains the optional member `tocFixed`, right after `warnings`,
+  an array of `{ "startLine": n, "endLine": n }` (the line range of each list that `--fix-toc`
+  rewrote in that file, 1-based, in the written file), present only when at least one was
+  rewritten. Both are additive, so `schemaVersion` stays 1.
 - `sourceLine` (change C09, AS14) is an optional string member of a diagnostic, placed right
   after `column`. It is the text of line `line` of the diagnostic's source file (the target
   file for the diagnostics of `files[]`, the template file for the `diagnostics` of a verify
@@ -5759,6 +6497,36 @@ Optional frontmatter (2.12, ADR 0015, change C14, decisions of 2026-11-11). It a
   `tests/syntax/syntax/MTL031-frontmatter-tag-conflict.test.ts`, the pair fixtures of
   `tests/fixtures/optional-frontmatter/` with `tests/unit/engine/optional-frontmatter.test.ts`, the CLI
   fixtures `schema-pass-frontmatter-optional` and `schema-fail-frontmatter-tag-conflict`.
+
+TOC (2.14, ADR 0017, change C15, planned, decisions of 2026-11-11). It adds the codes `MTL630`
+to `MTL637` (the 4.3 table then holds 93 codes, pinned by `tests/consistency/rules.test.ts`, 85
+today) and reuses `MTL012`, `MTL013` and `MTL015`. Phases: T2 grammar, T2b its tests, T3
+engine, T3b its tests, T4a to T4c the rules, T4f the fixtures, T5 the CLI and the docs.
+
+- Grammar and tags (T2). Lexer keywords `TOC`, `DEPTH`, `FROM` in `TAG_STRICT`; parser
+  `bodyTocTag` (no frontmatter rule, `fmTagBody` unchanged), `tagFamily` gains `TOC` (2.14 "TOC
+  grammar at spec level"). Parser code in `src/tags/parser.ts`: the bare branch of
+  `ParseSession.classifyFrontmatter` returns the `wrong-region` finding of a bare `[toc]` (so a
+  key line gives `MTL013`, `Field '{key}'` form, instead of `MTL010`), and the standalone-line
+  path (`FmUniqueNamesLineContext` in `buildFrontmatter`, through `reportUnknown`) keeps a
+  standalone `# [toc]` inert and unreported; a malformed `[toc:...]` on a standalone comment
+  line is not reported either;
+  AST kind `toc`; visitor in its own family file; the generated parser is rebuilt with
+  `pnpm run gen:parser`. The `MTL015` reasons are in `src/rules/syntax.ts`.
+- Engine (T3). The `toc:` settings reader and its `MTL903`/`MTL904` checks in the config loader
+  (`src/config/`), the inline scanner, the slugger (six modes), the rows builder and the
+  formatter (one builder for the check and the generator), the block selector over
+  `readListBlocks`. No file read from `.vscode/`.
+- Rules (T4a to T4c). `MTL630` to `MTL637` in `src/rules/heading.ts` (phase `target`, step
+  `headings`, severity `error`), one finding per cause as 2.14 says, anchored on a target line,
+  emitted after `MTL613`. Their 4.3 rows, the `FIX_NOTES` entries of
+  `scripts/syntax-doc/notes.ts`, the pin in `tests/consistency/rules.test.ts` and
+  `docs/syntax-reference.md` (`pnpm run gen:syntax-doc`) land with each rule.
+- CLI (T5). `--fix-toc` in `src/cli/`, the `fixed [toc] lines` row, the JSON member `tocFixed`,
+  the `--verify` tokens in `src/runner/schema.ts` and `src/cli/verify-report.ts`, README,
+  `docs/configuration.md`, `docs/cli.md`, `docs/migration.md` (a template that already writes
+  `[toc]` activates the rule), `docs/architecture.md`.
+- Tests: the fixture and test list of 2.14 "TOC fixtures and tests for later phases".
 
 Coverage check (read by `pnpm run check:rules`): every code of 4.3 appears in exactly one
 category row, except the `MTL9xx` run diagnostics, which belong to the engine and have no
@@ -6352,3 +7120,12 @@ Behaviour that differs from before and is not one of the numbered defects.
   `MTL001`. The warning `MTL031` frontmatter-tag-conflict reports a copy of the tag that has
   no effect. Compatibility: a template without the tag gives the same findings on every
   target. Not breaking, minor release.
+- C15: TOC tag (2.14, 2.7, 4.1, 4.2, 6.3, 7.1, 8.2, 8.3, 8.5, ADR 0017). PLANNED (specified by
+  phase T1; the code lands in phases T2 to T5). Before, nothing checked a table of contents.
+  md-template-lint adds the opt-in heading tag `[toc]` (with `[toc:depth:N]` and
+  `[toc:from:N]`): the first list after the matched heading is checked against the headings of
+  the file, in the format of Markdown All in One 3.6.3, with the errors `MTL630` to `MTL637`;
+  the new flag `--fix-toc` rewrites that list; the new `toc:` block of `md-template-lint.yml`
+  holds its settings. Compatibility: a template without the tag gives the same findings on
+  every target; a template that already writes `[toc]` (an unknown or malformed tag today)
+  activates the rule. Not breaking, minor release.

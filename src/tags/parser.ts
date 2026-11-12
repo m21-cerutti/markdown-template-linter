@@ -238,9 +238,10 @@ class ParseSession {
     if (shape === null || shape.kind === "inert") return null;
     if (shape.kind === "unknown") return { finding: this.unknown("frontmatter", shape.ctx) };
     if (shape.kind === "bare") {
-      // Colon-less tag (spec 2.11) when stage 2 knows the name, else an unknown bracket.
+      // Colon-less tag (spec 2.11) when stage 2 knows the name; a colon-less body tag
+      // (`[toc]`, spec 2.14) is known but misplaced; anything else is an unknown bracket.
       const result = this.frontmatterTag(shape.ctx);
-      return "tag" in result ? result : { finding: this.unknown("frontmatter", shape.ctx) };
+      return "tag" in result || result.finding.reason === "wrong-region" ? result : { finding: this.unknown("frontmatter", shape.ctx) };
     }
     if (this.family(shape.ctx) === null) {
       return shape.shaped ? { finding: this.unknown("frontmatter", shape.ctx) } : null;

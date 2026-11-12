@@ -36,6 +36,16 @@ const CASES: readonly VerifyCase[] = [
     status: "ok",
     diagnostics: [warning("Heading 'Notes [unique-heading-names]': unknown tag [unique-heading-names]", 4, 10, "## Notes [unique-heading-names]")],
   },
+  // Spec 2.14: `[tocs]` and `[table-of-contents]` are not the tag `[toc]`: unknown on a heading.
+  {
+    name: "fail-toc-typo",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [warning("Heading 'Notes [tocs]': unknown tag [tocs]", 7, 10, "## Notes [tocs]"), warning("Heading 'More [table-of-contents]': unknown tag [table-of-contents]", 9, 9, "## More [table-of-contents]")],
+  },
+  // Spec 2.14: the three forms, the case-insensitive spelling (`[TOC:DEPTH:3]`, `[Toc:From:3]`)
+  // on headings, and `# [toc]` / `# note [toc]` on frontmatter comment lines (inert).
+  { name: "pass-toc-forms", exitCode: 0, status: "ok", diagnostics: [] },
 ];
 
 describe("MTL011 unknown-heading-tag (--verify)", { tags: ["MTL011", "syntax"] }, () => {

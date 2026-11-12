@@ -16,6 +16,7 @@ import { PatternVisitor } from "./pattern.js";
 import { BodyPresenceVisitor, FrontmatterPresenceVisitor } from "./presence.js";
 import { RangeVisitor } from "./range.js";
 import { RepeatVisitor } from "./repeat.js";
+import { TocVisitor } from "./toc.js";
 import { BodyUniqueNamesVisitor, FrontmatterUniqueNamesVisitor } from "./unique-names.js";
 import { ValueVisitor } from "./value.js";
 
@@ -32,4 +33,4 @@ export const FRONTMATTER_TAG_VISITORS: readonly FamilyVisitor<FrontmatterTagData
   new FrontmatterOptionalVisitor(),
 ];
 
-export const BODY_TAG_VISITORS: readonly FamilyVisitor<BodyTagData>[] = [new BodyPresenceVisitor(), new ContentVisitor(), new PatternVisitor(), new RepeatVisitor(), new BodyOrderVisitor(), new BodyUniqueNamesVisitor()];
+export const BODY_TAG_VISITORS: readonly FamilyVisitor<BodyTagData>[] = [new BodyPresenceVisitor(), new ContentVisitor(), new PatternVisitor(), new RepeatVisitor(), new BodyOrderVisitor(), new BodyUniqueNamesVisitor(), new TocVisitor()];

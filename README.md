@@ -219,6 +219,7 @@ One `md-template-lint.yml` per project, found in the working directory or in a p
 | `aliases`              | empty   | Names for `@name/...` path values checked by `[io:exists]`.                              |
 | `approvedPaths`        | empty   | Folders where absolute path values may be probed by `[io:exists]`.                       |
 | `allowPrivateNetworks` | `false` | Lets `[io:exists]` URL probes reach private network ranges.                              |
+| `toc`                  | none    | Planned: settings of the `[toc]` tag and `--fix-toc` (spec 2.14). Not implemented yet.   |
 
 Every key, the pair options, the path rules and the globs are in [docs/configuration.md](docs/configuration.md).
 

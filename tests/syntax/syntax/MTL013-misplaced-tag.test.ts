@@ -75,6 +75,25 @@ const CASES: readonly VerifyCase[] = [
     status: "ok",
     diagnostics: [warning("Heading 'Notes [frontmatter:optional]': tag [frontmatter:optional] is not valid in a heading", 4, 10, "## Notes [frontmatter:optional]")],
   },
+  // Spec 2.14 placement table: the body-only `[toc]` (bare, a known tag) and `[toc:...]` after a
+  // key are misplaced, one finding per tag, at the `[` of the tag (column 14 after `title: "x" # `).
+  {
+    name: "fail-toc-after-frontmatter-key",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      warning("Field 'title': tag [toc] is not valid in frontmatter", 2, 14, 'title: "x" # [toc]'),
+      warning("Field 'author': tag [toc:depth:3] is not valid in frontmatter", 3, 15, 'author: "y" # [toc:depth:3]'),
+      warning("Field 'both': tag [toc] is not valid in frontmatter", 4, 13, 'both: "z" # [toc] [toc:from:2]'),
+      warning("Field 'both': tag [toc:from:2] is not valid in frontmatter", 4, 19, 'both: "z" # [toc] [toc:from:2]'),
+    ],
+  },
+  // Spec 2.14: `# [toc]` alone on a frontmatter line is inert and not reported, any case.
+  { name: "pass-toc-standalone-frontmatter-line", exitCode: 0, status: "ok", diagnostics: [] },
+  // The same with an argument (`from`, `depth`).
+  { name: "pass-toc-standalone-with-argument", exitCode: 0, status: "ok", diagnostics: [] },
+  // Other text or other tags on the comment line: inert, not reported.
+  { name: "pass-toc-in-mixed-comment-line", exitCode: 0, status: "ok", diagnostics: [] },
 ];
 
 describe("MTL013 misplaced-tag (--verify)", { tags: ["MTL013", "syntax"] }, () => {

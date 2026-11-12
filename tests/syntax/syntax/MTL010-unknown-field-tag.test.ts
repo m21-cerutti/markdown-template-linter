@@ -59,6 +59,21 @@ const CASES: readonly VerifyCase[] = [
     status: "ok",
     diagnostics: [warning("Comment line 2: unknown tag [frontmater:optional]", 2, 3, "# [frontmater:optional]")],
   },
+  // Spec 2.14: the bare `[toc]` is a KNOWN body-only tag, never MTL010: alone, in mixed
+  // comment text and in any case on a frontmatter comment line, and on a heading.
+  { name: "pass-toc-bare-is-known", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.14: `[tocs]` and `[table-of-contents]` are other spellings, so they stay unknown on
+  // a standalone line (column 3), after a key (column 14) and in mixed text (column 8).
+  {
+    name: "fail-toc-typo-on-key-and-comment-lines",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      warning("Comment line 2: unknown tag [tocs]", 2, 3, "# [tocs]"),
+      warning("Field 'title': unknown tag [table-of-contents]", 3, 14, 'title: "x" # [table-of-contents]'),
+      warning("Comment line 4: unknown tag [tocs]", 4, 8, "# note [tocs]"),
+    ],
+  },
 ];
 
 describe("MTL010 unknown-field-tag (--verify)", { tags: ["MTL010", "syntax"] }, () => {

@@ -242,6 +242,7 @@ const BODY_FAMILY = {
   repeat: "repeat-rules",
   order: "order",
   "unique-names": "unique-headings-names",
+  toc: "toc",
 } satisfies Record<BodyTag["kind"], string>;
 
 /**

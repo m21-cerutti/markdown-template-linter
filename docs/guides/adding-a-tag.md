@@ -228,8 +228,8 @@ The unit tests of section 1 pass now, and so does the test of the rule. `pnpm ru
 
 For a new FAMILY (a new alternative of `fmTagBody` or `bodyTagBody`, a new keyword in `tagFamily`)
 `tests/consistency/rules.test.ts` also pins counts in the test "reads non-empty inputs":
-`firstSymbols(atn, MdTemplateParser.RULE_tagFamily).tokens.size` (13),
-`...RULE_fmTagBody).rules.size` (10) and `...RULE_bodyTagBody).rules.size` (6). The same test pins
+`firstSymbols(atn, MdTemplateParser.RULE_tagFamily).tokens.size` (14),
+`...RULE_fmTagBody).rules.size` (10) and `...RULE_bodyTagBody).rules.size` (7). The same test pins
 `...RULE_tagWord).tokens.size` (9), which a new family does not change. Raise the one you
 changed by one. A new argument of an existing family, as in the example, changes none of them.
 

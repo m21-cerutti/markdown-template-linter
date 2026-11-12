@@ -319,6 +319,9 @@ REPEAT_RULES : 'repeat-rules' ;
 UNIQUE_HEADINGS_NAMES : 'unique-headings-names' ;
 // `[frontmatter:optional]` (ADR 0015): effective on a standalone template frontmatter comment line.
 FRONTMATTER : 'frontmatter' ;
+// `[toc]`, `[toc:depth:N]`, `[toc:from:N]` (spec 2.14, ADR 0017): heading tags only. The level N is
+// the NUMBER token, checked by a parser predicate.
+TOC : 'toc' ;
 
 // Arguments.
 REQUIRED      : 'required' ;
@@ -347,6 +350,9 @@ DESCENDING    : 'descending' ;
 FIRST         : 'first' ;
 // The word `number` of `[order:first:number:...]` (NUMBER is the digits token).
 NUMBER_WORD   : 'number' ;
+// The arguments of `[toc:depth:N]` and `[toc:from:N]` (spec 2.14).
+DEPTH         : 'depth' ;
+FROM          : 'from' ;
 
 // Keywords followed by a free argument switch mode on their colon.
 CONDITIONAL_ARG : 'conditional:' -> pushMode(TAG_FREE) ;

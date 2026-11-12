@@ -74,6 +74,8 @@ import { BodyRepeatTagContext } from "./MdTemplateParser.js";
 import { RepeatCountContext } from "./MdTemplateParser.js";
 import { BodyOrderTagContext } from "./MdTemplateParser.js";
 import { BodyUniqueNamesTagContext } from "./MdTemplateParser.js";
+import { BodyTocTagContext } from "./MdTemplateParser.js";
+import { TocLevelContext } from "./MdTemplateParser.js";
 import { DirectiveScanEntryContext } from "./MdTemplateParser.js";
 import { DirectiveScanLineContext } from "./MdTemplateParser.js";
 import { DirectiveScanItemContext } from "./MdTemplateParser.js";
@@ -829,6 +831,26 @@ export class MdTemplateParserListener implements ParseTreeListener {
      * @param ctx the parse tree
      */
     exitBodyUniqueNamesTag?: (ctx: BodyUniqueNamesTagContext) => void;
+    /**
+     * Enter a parse tree produced by `MdTemplateParser.bodyTocTag`.
+     * @param ctx the parse tree
+     */
+    enterBodyTocTag?: (ctx: BodyTocTagContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.bodyTocTag`.
+     * @param ctx the parse tree
+     */
+    exitBodyTocTag?: (ctx: BodyTocTagContext) => void;
+    /**
+     * Enter a parse tree produced by `MdTemplateParser.tocLevel`.
+     * @param ctx the parse tree
+     */
+    enterTocLevel?: (ctx: TocLevelContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.tocLevel`.
+     * @param ctx the parse tree
+     */
+    exitTocLevel?: (ctx: TocLevelContext) => void;
     /**
      * Enter a parse tree produced by `MdTemplateParser.directiveScanEntry`.
      * @param ctx the parse tree

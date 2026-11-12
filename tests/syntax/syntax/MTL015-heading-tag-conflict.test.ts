@@ -65,6 +65,7 @@ const ORDERS = "## R [repeat-rules:same-level] [order:first:date:descending] [or
 const DRAFT_ALL = '## Draft [presence:template-only] [pattern:"D {text}"] [repeat-rules:same-level] [order:descending]';
 
 const DRAFT_ORDER = '## Draft [content:subheadings:disallow] [pattern:"x {text}"] [presence:template-only] [pattern:"y"]';
+const TOC_BOTH = "## Both [presence:template-only] [toc] [toc:from:2] [toc:depth:3]";
 const DRAFT_INVALID = '## Draft [presence:template-only] [pattern:"{x}"] [content:subheadings:disallow]';
 
 /** Case -> fixture `<name>.md` -> expected `--verify` result. */
@@ -341,6 +342,61 @@ const CASES: readonly VerifyCase[] = [
       },
     ],
   },
+  // Spec 2.14 (placement table): a `[toc...]` tag, any form, on a template-only heading has no
+  // effect; one finding per tag, in tag order, whatever the tag position relative to the
+  // presence tag. Line 7 column 35, line 9 column 11, line 11 columns 34, 40 and 53.
+  {
+    name: "fail-toc-on-template-only-heading",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      reasoned("Draft", "[toc]", 35, "## Draft [presence:template-only] [toc]", REASON),
+      reasoned("Notes", "[toc:depth:3]", 11, "### Notes [toc:depth:3] [presence:template-only]", REASON, 9),
+      reasoned("Both", "[toc]", 34, TOC_BOTH, REASON, 11),
+      reasoned("Both", "[toc:from:2]", 40, TOC_BOTH, REASON, 11),
+      reasoned("Both", "[toc:depth:3]", 53, TOC_BOTH, REASON, 11),
+    ],
+  },
+  // Spec 2.14: the first copy of a form stays; each LATER copy gives `already set by {first}`
+  // with the first copy as written (`[TOC:Depth:2]`); one warning per later copy, any form.
+  {
+    name: "fail-toc-second-copy-of-form",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      reasoned("A", "[toc:depth:3]", 20, "## A [toc:depth:2] [toc:depth:3]", "(already set by [toc:depth:2])"),
+      reasoned("B", "[toc]", 12, "## B [toc] [toc]", "(already set by [toc])", 9),
+      reasoned("C", "[toc:from:3]", 19, "## C [toc:from:2] [toc:from:3] [toc:from:4]", "(already set by [toc:from:2])", 11),
+      reasoned("C", "[toc:from:4]", 32, "## C [toc:from:2] [toc:from:3] [toc:from:4]", "(already set by [toc:from:2])", 11),
+      reasoned("D", "[toc:depth:3]", 20, "## D [TOC:Depth:2] [toc:depth:3]", "(already set by [TOC:Depth:2])", 13),
+      reasoned("E", "[toc]", 26, "## E [toc] [toc:depth:3] [toc]", "(already set by [toc])", 15),
+    ],
+  },
+  // Spec 2.14: `from` larger than `depth`: the LATER of the two tags is reported and ignored, in
+  // either order. Reason precedence: a later copy of a form gets `already set by` only (line 11:
+  // the third tag is a copy of `[toc:depth:2]`, not a second `from 4 is below depth 3` finding;
+  // line 13: the copy `[toc:from:2]` would be below depth 2 too, but is a copy of `[toc:from:3]`).
+  {
+    name: "fail-toc-from-below-depth",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      reasoned("A", "[toc:depth:2]", 19, "## A [toc:from:4] [toc:depth:2]", "(from 4 is below depth 2)"),
+      reasoned("B", "[toc:from:4]", 20, "## B [toc:depth:2] [toc:from:4]", "(from 4 is below depth 2)", 9),
+      reasoned("C", "[toc:from:4]", 20, "## C [toc:depth:2] [toc:from:4] [toc:depth:3]", "(from 4 is below depth 2)", 11),
+      reasoned("C", "[toc:depth:3]", 33, "## C [toc:depth:2] [toc:from:4] [toc:depth:3]", "(already set by [toc:depth:2])", 11),
+      reasoned("D", "[toc:depth:2]", 19, "## D [toc:from:3] [toc:depth:2] [toc:from:2]", "(from 3 is below depth 2)", 13),
+      reasoned("D", "[toc:from:2]", 33, "## D [toc:from:3] [toc:depth:2] [toc:from:2]", "(already set by [toc:from:3])", 13),
+    ],
+  },
+  // Spec 2.14: no finding for the bare form with a bound, both bounds in either order, `from`
+  // equal to `depth`, a range that lists nothing (`[toc:from:5]` against the default end 4,
+  // `[toc:depth:1]` against the default start 2) and `[toc]` on several headings.
+  { name: "pass-toc-valid-combinations", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.14: next to other heading tags (not template-only), in any position, any case.
+  { name: "pass-toc-with-other-heading-tags", exitCode: 0, status: "ok", diagnostics: [] },
+  // Spec 2.14: the tag is read on every heading level, H1 to H6.
+  { name: "pass-toc-every-heading-level", exitCode: 0, status: "ok", diagnostics: [] },
 ];
 
 const registry = createRegistry();

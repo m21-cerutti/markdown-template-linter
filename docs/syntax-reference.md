@@ -138,6 +138,9 @@ written `[a:b:c]`, every colon part is a literal keyword.
 | heading | `repeat-rules` | `[repeat-rules:same-level:min:N]` | Pattern heading may repeat as one consecutive run; optional explicit minimum or maximum (N is 1 or more). | `## Release [pattern:"{semver}"] [repeat-rules:same-level:max:5]` | [MTL607 pass](../tests/fixtures/pairs/MTL607/pass-count-above-minimum/template.md) |
 | heading | `repeat-rules` | `[repeat-rules:same-level:max:N]` | " | " | [MTL607 pass](../tests/fixtures/pairs/MTL607/pass-count-above-minimum/template.md) |
 | heading | `repeat-rules` | `[repeat-rules:same-level]` | " | " | [MTL607 pass](../tests/fixtures/pairs/MTL607/pass-count-above-minimum/template.md) |
+| heading | `toc` | `[toc:depth:N]` | Marks the heading whose section holds a table of contents; `from:N` and `depth:N` (one digit, 1 to 6) set the first and last listed level. | `## Summary [toc:from:2] [toc:depth:3]` | [MTL011 pass](../tests/fixtures/templates/MTL011/pass-toc-forms.md) |
+| heading | `toc` | `[toc:from:N]` | " | " | [MTL011 pass](../tests/fixtures/templates/MTL011/pass-toc-forms.md) |
+| heading | `toc` | `[toc]` | " | " | [MTL011 pass](../tests/fixtures/templates/MTL011/pass-toc-forms.md) |
 | heading | `unique-headings-names` | `[unique-headings-names]` | No two target headings inside the matched section (heading included) may share a name. | `## Changes [unique-headings-names]` | [MTL613 pass](../tests/fixtures/pairs/MTL613/pass-repeat-instances-each-their-own-region/template.md) |
 <!-- END GENERATED: tags -->
 <!-- prettier-ignore-end -->

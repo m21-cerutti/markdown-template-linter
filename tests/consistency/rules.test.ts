@@ -41,10 +41,10 @@ describe("check:rules", () => {
     expect(specTypeNames()).toHaveLength(17);
     expect(specRanges().size).toBe(9);
     const atn = MdTemplateParser._ATN;
-    expect(firstSymbols(atn, MdTemplateParser.RULE_tagFamily).tokens.size).toBe(13);
+    expect(firstSymbols(atn, MdTemplateParser.RULE_tagFamily).tokens.size).toBe(14);
     expect(firstSymbols(atn, MdTemplateParser.RULE_tagWord).tokens.size).toBe(9);
     expect(firstSymbols(atn, MdTemplateParser.RULE_fmTagBody).rules.size).toBe(10);
-    expect(firstSymbols(atn, MdTemplateParser.RULE_bodyTagBody).rules.size).toBe(6);
+    expect(firstSymbols(atn, MdTemplateParser.RULE_bodyTagBody).rules.size).toBe(7);
     expect(sentences(atn, MdTemplateParser.RULE_fmCountTag)).toHaveLength(2);
     expect(modeKeywords(MdTemplateLexer.TAG_TEXT)).toEqual(["ISO", "LIEN", "PATH", "RULE", "URL"]);
     expect(modeRules(MdTemplateLexer.BODY).length).toBeGreaterThanOrEqual(8);

@@ -73,6 +73,10 @@ export const TAG_NOTES: Readonly<Record<string, TagNote>> = {
     description: "Pattern heading may repeat as one consecutive run; optional explicit minimum or maximum (N is 1 or more).",
     example: '`## Release [pattern:"{semver}"] [repeat-rules:same-level:max:5]`',
   },
+  "heading:toc": {
+    description: "Marks the heading whose section holds a table of contents; `from:N` and `depth:N` (one digit, 1 to 6) set the first and last listed level.",
+    example: "`## Summary [toc:from:2] [toc:depth:3]`",
+  },
   "heading:unique-headings-names": {
     description: "No two target headings inside the matched section (heading included) may share a name.",
     example: "`## Changes [unique-headings-names]`",
@@ -99,6 +103,7 @@ export const TAG_FIXTURES: Readonly<Record<string, string>> = {
   "heading:pattern": "tests/fixtures/pairs/MTL605/pass-pattern-headings-match-in-both-scopes/template.md",
   "heading:presence": "tests/fixtures/pairs/MTL601/pass-required-heading-present/template.md",
   "heading:repeat-rules": "tests/fixtures/pairs/MTL607/pass-count-above-minimum/template.md",
+  "heading:toc": "tests/fixtures/templates/MTL011/pass-toc-forms.md",
   "heading:unique-headings-names": "tests/fixtures/pairs/MTL613/pass-repeat-instances-each-their-own-region/template.md",
 };
 

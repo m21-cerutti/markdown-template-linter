@@ -186,7 +186,14 @@ export type BodyPatternTag =
 /** spec 2.11: `[unique-headings-names]`, the per-heading switch. */
 export type BodyUniqueNamesTag = Body<{ readonly kind: "unique-names" }>;
 
-export type BodyTag = BodyPresenceTag | BodyContentTag | BodyPatternTag | BodyUniqueNamesTag;
+/**
+ * spec 2.14: `[toc]` (`bare`), `[toc:from:N]` and `[toc:depth:N]`. `level` is the single digit 1 to
+ * 6 of a bound (the grammar refuses any other). Heading tags only: after a frontmatter key the
+ * tag is a finding, never a tag of the frontmatter AST.
+ */
+export type BodyTocTag = Body<{ readonly kind: "toc"; readonly form: "bare" }> | Body<{ readonly kind: "toc"; readonly form: "from" | "depth"; readonly level: number }>;
+
+export type BodyTag = BodyPresenceTag | BodyContentTag | BodyPatternTag | BodyUniqueNamesTag | BodyTocTag;
 
 // ---------------------------------------------------------------------------
 // Tag kinds at run time. `satisfies Record<kind, true>` makes the compiler
@@ -221,6 +228,7 @@ const BODY_KIND_SET = {
   repeat: true,
   order: true,
   "unique-names": true,
+  toc: true,
 } satisfies Record<BodyTag["kind"], true>;
 
 export const FRONTMATTER_TAG_KINDS = Object.keys(FRONTMATTER_KIND_SET) as FrontmatterTag["kind"][];

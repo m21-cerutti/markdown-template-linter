@@ -74,6 +74,8 @@ import { BodyRepeatTagContext } from "./MdTemplateParser.js";
 import { RepeatCountContext } from "./MdTemplateParser.js";
 import { BodyOrderTagContext } from "./MdTemplateParser.js";
 import { BodyUniqueNamesTagContext } from "./MdTemplateParser.js";
+import { BodyTocTagContext } from "./MdTemplateParser.js";
+import { TocLevelContext } from "./MdTemplateParser.js";
 import { DirectiveScanEntryContext } from "./MdTemplateParser.js";
 import { DirectiveScanLineContext } from "./MdTemplateParser.js";
 import { DirectiveScanItemContext } from "./MdTemplateParser.js";
@@ -540,6 +542,18 @@ export class MdTemplateParserVisitor<Result> extends AbstractParseTreeVisitor<Re
      * @return the visitor result
      */
     visitBodyUniqueNamesTag?: (ctx: BodyUniqueNamesTagContext) => Result;
+    /**
+     * Visit a parse tree produced by `MdTemplateParser.bodyTocTag`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitBodyTocTag?: (ctx: BodyTocTagContext) => Result;
+    /**
+     * Visit a parse tree produced by `MdTemplateParser.tocLevel`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitTocLevel?: (ctx: TocLevelContext) => Result;
     /**
      * Visit a parse tree produced by `MdTemplateParser.directiveScanEntry`.
      * @param ctx the parse tree

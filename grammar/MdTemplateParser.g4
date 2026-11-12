@@ -36,12 +36,18 @@ options {
     tokenVocab = MdTemplateLexer;
 }
 
-// The only embedded code of this grammar: one predicate, for the count of
-// `[repeat-rules:same-level:min:N]` (N is 1 or more, spec 2.10).
+// The only embedded code of this grammar: two predicates, for the count of
+// `[repeat-rules:same-level:min:N]` (N is 1 or more, spec 2.10) and for the level of
+// `[toc:depth:N]` / `[toc:from:N]` (one digit from 1 to 6, spec 2.14).
 @members {
     /** True when the next token does not start with `0`. */
     private startsWithNonZero(): boolean {
         return (this.tokenStream.LT(1)?.text ?? "0").charAt(0) !== "0";
+    }
+
+    /** True when the next token is exactly one digit from 1 to 6. */
+    private isTocLevel(): boolean {
+        return /^[1-6]$/.test(this.tokenStream.LT(1)?.text ?? "");
     }
 }
 
@@ -310,6 +316,7 @@ tagFamily
     | REPEAT_RULES
     | UNIQUE_HEADINGS_NAMES
     | FRONTMATTER
+    | TOC
     ;
 
 tagFreeText
@@ -429,6 +436,7 @@ bodyTagBody
     | bodyRepeatTag
     | bodyOrderTag
     | bodyUniqueNamesTag
+    | bodyTocTag
     ;
 
 bodyPresenceTag
@@ -483,6 +491,18 @@ bodyOrderTag
 // spec 2.11: `[unique-headings-names]`, no colon and no argument.
 bodyUniqueNamesTag
     : UNIQUE_HEADINGS_NAMES
+    ;
+
+// spec 2.14: `[toc]`, `[toc:depth:N]`, `[toc:from:N]` on heading lines only (`fmTagBody` has no
+// toc rule: after a key the grammar rejects it and the orchestrator reports it as misplaced).
+bodyTocTag
+    : TOC (COLON (DEPTH | FROM) COLON tocLevel)?
+    ;
+
+// One digit from 1 to 6: `0`, `7`, `12` and `03` fail the predicate and are a malformed tag at
+// that token.
+tocLevel
+    : {this.isTocLevel()}? NUMBER
     ;
 
 // ===========================================================================

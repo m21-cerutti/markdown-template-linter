@@ -193,6 +193,72 @@ const CASES: readonly VerifyCase[] = [
     status: "ok",
     diagnostics: [warning("Filename comment: malformed tag [frontmatter:optional:x]", 2, 24, "# [frontmatter:optional:x]"), warning("Filename comment: malformed tag [frontmatter:required]", 3, 16, "# [frontmatter:required]")],
   },
+  // Spec 2.14 predicate: the level is one digit from 1 to 6. `0` fails it, at the token `0`
+  // (column 17: `## A ` is 5 characters, then `[toc:depth:` is 11). `from` and `depth` alike;
+  // the bracket stays in the heading text.
+  {
+    name: "fail-toc-depth-zero",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [heading("A [toc:depth:0]", 7, 17, "## A [toc:depth:0]"), heading("B [toc:from:0]", 9, 16, "## B [toc:from:0]")],
+  },
+  // `7` is above the last level.
+  {
+    name: "fail-toc-depth-seven",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [heading("A [toc:depth:7]", 7, 17, "## A [toc:depth:7]"), heading("B [toc:from:7]", 9, 16, "## B [toc:from:7]")],
+  },
+  // Two digits are never a level, even when the number is in range (`10`, `12`).
+  {
+    name: "fail-toc-depth-two-digits",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [heading("A [toc:depth:12]", 7, 17, "## A [toc:depth:12]"), heading("B [toc:from:10]", 9, 16, "## B [toc:from:10]")],
+  },
+  // A leading zero is not a level (`03`, `06`), as for the repeat count (spec 2.10).
+  {
+    name: "fail-toc-from-leading-zero",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [heading("A [toc:from:03]", 7, 16, "## A [toc:from:03]"), heading("B [toc:depth:06]", 9, 17, "## B [toc:depth:06]")],
+  },
+  // An argument word that is not `from` or `depth`: the first token that does not fit.
+  {
+    name: "fail-toc-unknown-argument",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [heading("A [toc:x]", 7, 11, "## A [toc:x]"), heading("B [toc:levels:2]", 9, 11, "## B [toc:levels:2]")],
+  },
+  // `depth` or `from` without a level, with and without the colon: the token after the keyword.
+  {
+    name: "fail-toc-depth-without-number",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [heading("A [toc:depth]", 7, 16, "## A [toc:depth]"), heading("B [toc:from]", 9, 15, "## B [toc:from]"), heading("C [toc:depth:]", 11, 17, "## C [toc:depth:]")],
+  },
+  // Spec 2.14 "TOC grammar": after a key the grammar alone decides between MTL012 (the
+  // numeric argument fails the predicate) and MTL013 (a well-formed body tag): these are MTL012.
+  // The position is the first token the frontmatter grammar refuses, the word `toc` right after
+  // the `[` (columns 15, 16, 9, 9), as for every frontmatter tag; on a heading it is the level.
+  {
+    name: "fail-toc-malformed-on-key-line",
+    exitCode: 0,
+    status: "ok",
+    diagnostics: [
+      warning("Field 'title': malformed tag [toc:depth:0]", 2, 15, 'title: "x" # [toc:depth:0]'),
+      warning("Field 'author': malformed tag [toc:from:7]", 3, 16, 'author: "y" # [toc:from:7]'),
+      warning("Field 'n': malformed tag [toc:depth:12]", 4, 9, "n: x # [toc:depth:12]"),
+      warning("Field 'm': malformed tag [toc:x]", 5, 9, "m: x # [toc:x]"),
+      warning("Field 'p': malformed tag [toc:depth]", 6, 9, "p: x # [toc:depth]"),
+      warning("Field 'q': malformed tag [toc:depth:7]", 7, 9, "q: x # [toc:depth:7]"),
+      warning("Field 'r': malformed tag [toc:from:03]", 8, 9, "r: x # [toc:from:03]"),
+      warning("Field 's': malformed tag [toc:levels:2]", 9, 9, "s: x # [toc:levels:2]"),
+    ],
+  },
+  // Spec 2.14 placement table: the same malformed forms alone on a frontmatter comment line are
+  // not reported (only unknown tags are reported there; MTL012 only on key lines and headings).
+  { name: "pass-toc-standalone-malformed-argument", exitCode: 0, status: "ok", diagnostics: [] },
 ];
 
 describe("MTL012 malformed-tag (--verify)", { tags: ["MTL012", "syntax"] }, () => {
@@ -214,4 +280,18 @@ describe("MTL012 malformed-tag (--verify)", { tags: ["MTL012", "syntax"] }, () =
       expect(await verifyFixture(CODE, name)).toEqual(expected);
     });
   }
+
+  it("fail-toc-malformed-on-key-line: MTL012 (not MTL013) per tag, message and line, column aside", async () => {
+    const { diagnostics } = await verifyFixture(CODE, "fail-toc-malformed-on-key-line");
+    expect(diagnostics.map(({ code, severity, message, line, sourceLine }) => ({ code, severity, message, line, sourceLine }))).toEqual([
+      { code: CODE, severity: "warning", message: "Field 'title': malformed tag [toc:depth:0]", line: 2, sourceLine: 'title: "x" # [toc:depth:0]' },
+      { code: CODE, severity: "warning", message: "Field 'author': malformed tag [toc:from:7]", line: 3, sourceLine: 'author: "y" # [toc:from:7]' },
+      { code: CODE, severity: "warning", message: "Field 'n': malformed tag [toc:depth:12]", line: 4, sourceLine: "n: x # [toc:depth:12]" },
+      { code: CODE, severity: "warning", message: "Field 'm': malformed tag [toc:x]", line: 5, sourceLine: "m: x # [toc:x]" },
+      { code: CODE, severity: "warning", message: "Field 'p': malformed tag [toc:depth]", line: 6, sourceLine: "p: x # [toc:depth]" },
+      { code: CODE, severity: "warning", message: "Field 'q': malformed tag [toc:depth:7]", line: 7, sourceLine: "q: x # [toc:depth:7]" },
+      { code: CODE, severity: "warning", message: "Field 'r': malformed tag [toc:from:03]", line: 8, sourceLine: "r: x # [toc:from:03]" },
+      { code: CODE, severity: "warning", message: "Field 's': malformed tag [toc:levels:2]", line: 9, sourceLine: "s: x # [toc:levels:2]" },
+    ]);
+  });
 });

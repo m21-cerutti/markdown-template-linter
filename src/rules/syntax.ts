@@ -139,13 +139,34 @@ const headingPatternInvalid = defineRule({
 /** The MTL015 reason of a tag on a `[presence:template-only]` heading (spec 2.7). */
 const TEMPLATE_ONLY_REASON = "the heading is [presence:template-only]";
 
+type TocBoundTag = Extract<BodyTag, { kind: "toc"; form: "from" | "depth" }>;
+
+/**
+ * The MTL015 reason of a `[toc...]` tag on a heading that is not template-only (spec 2.14), or
+ * null when the tag applies: a later copy of a form (`already set by {first}`, the first copy of
+ * the form as written), or the later of the first `from` and the first `depth` when `from` is
+ * larger than `depth` (`from {n} is below depth {m}`).
+ */
+function tocReason(tag: Extract<BodyTag, { kind: "toc" }>, tags: readonly BodyTag[]): string | null {
+  const first = tags.find((other) => other.kind === "toc" && other.form === tag.form);
+  if (first !== undefined && first !== tag) return `already set by ${first.raw}`;
+  if (tag.form === "bare") return null;
+  const bound = (form: "from" | "depth") => tags.find((other): other is TocBoundTag => other.kind === "toc" && other.form === form);
+  const from = bound("from");
+  const depth = bound("depth");
+  if (from === undefined || depth === undefined || from.level <= depth.level) return null;
+  const later = tags.indexOf(from) > tags.indexOf(depth) ? from : depth;
+  return later === tag ? `from ${from.level} is below depth ${depth.level}` : null;
+}
+
 /**
  * A known, well-formed heading tag that can have no effect on its heading
  * (spec 2.7, change C10). One finding per such tag, at the tag, in tag order.
  * Reasons today: the heading is `[presence:template-only]` (its effective
  * presence, spec 2.6 precedence), which never has a match in a valid target,
  * for every `[content:subheadings:disallow]` and `[content:subheadings:no-extra]`
- * tag (phase P7b) and every `[unique-headings-names]` tag (phase A80c, spec 2.11), for the
+ * tag (phase P7b), every `[unique-headings-names]` tag (phase A80c, spec 2.11) and every
+ * `[toc...]` tag (2.14, which adds the two reasons of `tocReason`), for the
  * effective (first)
  * `[pattern:"..."]` tag and for the first `[repeat-rules:...]` tag of each of
  * the three repeat kinds and the first `[order:...]` tag (any form) (spec 2.10:
@@ -170,6 +191,7 @@ const headingTagConflict = defineRule({
         if ((tag.kind === "content" && (tag.check === "subheadings-disallow" || tag.check === "subheadings-no-extra")) || tag.kind === "unique-names") {
           return templateOnly ? TEMPLATE_ONLY_REASON : null;
         }
+        if (tag.kind === "toc") return templateOnly ? TEMPLATE_ONLY_REASON : tocReason(tag, tags);
         // Pattern and repeat tags: the first tag of its kind (the three repeat kinds apart,
         // spec 2.10), never after an invalid pattern (MTL014: one cause, one warning).
         if (tag.kind !== "pattern" && tag.kind !== "repeat" && tag.kind !== "order") return null;

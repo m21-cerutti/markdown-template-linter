@@ -50,6 +50,13 @@ approvedPaths: # optional, directories where absolute values may be probed
 
 allowPrivateNetworks: false # optional, default false
 
+toc: # optional, planned (spec 2.14, not implemented yet): settings of the [toc] tag and of --fix-toc
+  levels: 2..4 # optional, default 2..4
+  slugifyMode: github # optional, default github
+  marker: "-" # optional, "-", "*" or "+", default "-"
+  indentSize: 2 # optional, 1 to 8, default 2 (bullet) or 3 (ordered)
+  orderedList: false # optional, default false
+
 pairs: # required, at least one
   - name: adr # optional label, unique
     template: docs/templates/adr.template.md # required
@@ -72,15 +79,16 @@ pairs:
 
 ## Top-level keys
 
-| Key                    | Type                      | Required | Default | Notes                                                                                                                                             |
-| ---------------------- | ------------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `version`              | integer                   | no       | `1`     | Must be `1`, else `MTL908`.                                                                                                                       |
-| `onEmpty`              | `warn`, `error`, `ignore` | no       | `warn`  | Policy when a pair matches no file (full run only), see [`onEmpty`](#onempty).                                                                    |
-| `roots`                | map name to path          | no       | empty   | Names match `^[A-Za-z0-9_-]+$`; `project` is reserved (`MTL905`). The declaration order fixes the output order.                                   |
-| `aliases`              | map name to path          | no       | empty   | The name is written without `@`, same name rule. Used by `@name/...` values with `[io:exists]`.                                                   |
-| `approvedPaths`        | list of path              | no       | empty   | An absolute path value is probed by `[io:exists]` only inside one of these folders.                                                               |
-| `allowPrivateNetworks` | boolean                   | no       | `false` | Lets `[io:exists]` URL probes reach RFC 1918, 100.64.0.0/10 and fc00::/7. Loopback, link-local, cloud metadata and IPv4-mapped IPv6 stay blocked. |
-| `pairs`                | list of pair              | yes      | none    | Non-empty list of template and target pairs.                                                                                                      |
+| Key                    | Type                      | Required | Default | Notes                                                                                                                                                                        |
+| ---------------------- | ------------------------- | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version`              | integer                   | no       | `1`     | Must be `1`, else `MTL908`.                                                                                                                                                  |
+| `onEmpty`              | `warn`, `error`, `ignore` | no       | `warn`  | Policy when a pair matches no file (full run only), see [`onEmpty`](#onempty).                                                                                               |
+| `roots`                | map name to path          | no       | empty   | Names match `^[A-Za-z0-9_-]+$`; `project` is reserved (`MTL905`). The declaration order fixes the output order.                                                              |
+| `aliases`              | map name to path          | no       | empty   | The name is written without `@`, same name rule. Used by `@name/...` values with `[io:exists]`.                                                                              |
+| `approvedPaths`        | list of path              | no       | empty   | An absolute path value is probed by `[io:exists]` only inside one of these folders.                                                                                          |
+| `allowPrivateNetworks` | boolean                   | no       | `false` | Lets `[io:exists]` URL probes reach RFC 1918, 100.64.0.0/10 and fc00::/7. Loopback, link-local, cloud metadata and IPv4-mapped IPv6 stay blocked.                            |
+| `toc`                  | map                       | no       | none    | Planned, not implemented yet (spec 2.14, ADR 0017): `levels` (`2..4`), `slugifyMode` (`github`), `marker`, `indentSize`, `orderedList`. `.vscode/settings.json` is not read. |
+| `pairs`                | list of pair              | yes      | none    | Non-empty list of template and target pairs.                                                                                                                                 |
 
 ## Pair keys
 
