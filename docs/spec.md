@@ -16,10 +16,10 @@ Conventions in this file:
   a template.
 - Behaviour is fixed byte for byte (messages, order, defaults) unless a section says
   "changed". Every change has an id: defects D01 to D18 (section 5), assumptions AS1 to AS17
-  (section 10), kept quirks Q01 to Q08 and other changes C01 to C16 (section 11). The
+  (section 10), kept quirks Q01 to Q08 and other changes C01 to C17 (section 11). The
   catalogue of D01 to D18 and C01 to C13 is [ADR 0014](adr/0014-legacy-behaviour-catalogue.md);
-  the later changes C14 (ADR 0015), C15 (ADR 0017) and C16 (ADR 0018) are in the change list
-  of section 11.2.
+  the later changes C14 (ADR 0015), C15 (ADR 0017), C16 and C17 (ADR 0018) are in the change
+  list of section 11.2.
 - `AS<n>` is an assumption, `Q<nn>` a kept quirk, `C<nn>` a change beyond the defect list,
   `DIR<n>` a decision of the disable directives section (4.4).
 - Rule codes are `MTLnnn`. A code is never renumbered and never reused.
@@ -69,6 +69,9 @@ Conventions in this file:
     - [Numbering tag forms and placement](#numbering-tag-forms-and-placement)
     - [Numbering prefix parser](#numbering-prefix-parser)
     - [Numbering check and findings](#numbering-check-and-findings)
+    - [Numbering messages and hints (change C17)](#numbering-messages-and-hints-change-c17)
+    - [Numbering small decisions (change C17)](#numbering-small-decisions-change-c17)
+    - [Numbering skip (`[numbering:skip]`, change C17)](#numbering-skip-numberingskip-change-c17)
     - [Numbering template numbers (`MTL624`)](#numbering-template-numbers-mtl624)
     - [Numbering and the other rules](#numbering-and-the-other-rules)
     - [Numbering output (`--verify`, JSON) and code allocation](#numbering-output---verify-json-and-code-allocation)
@@ -1023,6 +1026,14 @@ with `Errors:       1` in the summary, exit 1.
     (`Field '{key}': tag {tag} is not valid in frontmatter`), one per tag; on a standalone
     frontmatter comment line it is inert and not reported (2.1). The bare `[toc]` is a known
     body-only tag, never `MTL010` (2.14 "TOC grammar at spec level").
+  - The heading tag `[numbering:skip]` (2.15, change C17, specified by phase F1) adds two
+    reasons: `[numbering:skip]` on a `[presence:template-only]` heading (`the heading is
+[presence:template-only]`), and a later copy on one heading (`already set by
+[numbering:skip]`). After a frontmatter key it is `MTL013`
+    (`Field '{key}': tag [numbering:skip] is not valid in frontmatter`), and alone on a
+    standalone frontmatter comment line it is `MTL013` too (`Filename comment: tag
+[numbering:skip] is not valid in frontmatter`; unlike `[toc]`, which is inert there, because
+    the numbering family owns that line shape); in mixed comment text it is inert.
 - An INVALID PATTERN is an unknown placeholder, an unknown format option, a bad escape or
   another invalid pattern in a `[pattern:"..."]` tag. It gives the warning `MTL014` with the
   line and column of the offending part and is never suppressible (DIR6). New code (change
@@ -2658,7 +2669,9 @@ compares the heading texts WITHOUT their decimal number prefix (below); without 
 exactly as before: `1. Notes` and `2. Notes` are different stored texts, so existing templates
 behave as today. The option works with or without a `[numbering:...]` line (2.15): it reads the
 prefix with the prefix parser of 2.15, at every level and whatever `from` says, because a name
-is a property of the text and not of the numbering configuration. The option belongs to the
+is a property of the text and not of the numbering configuration (one exception, change C17:
+the part `0` is read as a number only when the effective numbering line says `start:0`, so
+without that line `0. Notes` is a BAD prefix and the key is the whole text, as before). The option belongs to the
 tag that carries it, so a scope compares with the key of its own tag. Written twice on one
 heading, or twice as a template-wide line, the FIRST copy decides (the first tag of a kind, 2.1;
 `[unique-headings-names]` followed by `[unique-headings-names:compare-numbering]` is the plain
@@ -2683,8 +2696,11 @@ later than before change C16, because the `:` now fits (it can start `:compare-n
   (a missing or unchecked parent, an invalid pattern, `MTL014`) and a sibling taken as a
   mismatch (`MTL606`, no match) give no region. A template-only D: no effect and the
   template warning `MTL015` with the reason `the heading is [presence:template-only]` (2.7).
-- Both switches together: the template-wide scope contains every region, so the per-heading
-  tags add nothing (no warning; the findings are those of the template-wide switch alone).
+- Both switches together: the template-wide scope contains every region, so a per-heading tag
+  with the same option as the template-wide line adds nothing (no warning; the findings are
+  those of the template-wide switch alone). A per-heading tag with a different option (a region
+  with `compare-numbering` under a plain template-wide switch, or the reverse) still tests its
+  own keys and can add pairs, see "Overlapping scopes" below.
 
 Placement cases (one answer per case):
 
@@ -2734,10 +2750,12 @@ Finding (`MTL613` heading-unique-names):
   heading. Three headings `Notes` give two findings, both naming the first line.
 - Overlapping scopes. Target sections are nested or disjoint, so the regions are too, and
   the template-wide scope contains them all. A heading X gets at most ONE `MTL613`: it is
-  reported when some scope that contains X holds an earlier heading with X's folded text;
-  `{line}` is the earliest such heading over all those scopes (the outermost one decides).
-  Each scope compares with the key of its own tag (the option of that tag), so a template-wide
-  scope without the option and a region with it can give different pairs.
+  reported when some scope that contains X holds an earlier heading with the same KEY as X, the
+  key being computed with the option of THAT scope's own tag (the first template-wide line for
+  the file, the first `[unique-headings-names]` tag of the heading D for a region; change C17,
+  decision m6 of 2.15); `{line}` is the line of the EARLIEST such heading over all those
+  scopes. So a template-wide scope without the option and a region with it (or the reverse)
+  can give different pairs, and neither hides the other's.
   Two disjoint regions (two sibling sections, two instances of a repeat heading) never see
   each other.
 - Severity error, category `heading`, rule file `src/rules/heading.ts`, phase `target`, step
@@ -4590,12 +4608,18 @@ matcher is UNCHANGED (option C of the proposal): the template carries the number
 matches a heading on its exact text, so numbering adds findings and changes no match, run, tail,
 extra list or order list. Every other rule is unchanged by the tag.
 
-Status: IMPLEMENTED. History: specified by phase N1 (docs only), implemented by N2 (grammar), N3
-(engine), N4 (rules and fixtures; N4a registered `MTL618` and `MTL619`, N4b `MTL620` to `MTL622`,
-N4c `MTL623` and `MTL624`) and N5 (CLI and docs). The 4.3 table holds the rows of the seven codes
-(the table is read by `pnpm run check:rules`, which needs a registered rule per row). The allocation
-is in "Numbering output (`--verify`, JSON) and code allocation"; the known limitations are in
-"Numbering known gaps and why this design".
+Status: the base tag (`decimal`, `dot`, `nodot`, `from:N`) is IMPLEMENTED. History: specified by
+phase N1 (docs only), implemented by N2 (grammar), N3 (engine), N4 (rules and fixtures; N4a
+registered `MTL618` and `MTL619`, N4b `MTL620` to `MTL622`, N4c `MTL623` and `MTL624`) and N5 (CLI
+and docs). Change C17 (owner decisions of 2026-11-12, plan Epic F) adds, in this section only,
+and is SPECIFIED by phase F1 (docs only) and to be implemented by F2 (grammar), F3 (engine), F4
+(rules, `--verify`, docs) and their test phases: the part `:start:N`, the heading tag
+`[numbering:skip]`, the hints of the messages `MTL618` and `MTL619`, the decisions of "Numbering
+small decisions" and the nested `compare-numbering` rule of 2.11. Until F2 to F4 land, the code
+does not know `start` and `skip` and the hints; everything else in this section is as built. The
+4.3 table holds the rows of the seven codes (the table is read by `pnpm run check:rules`, which
+needs a registered rule per row). The allocation is in "Numbering output (`--verify`, JSON) and
+code allocation"; the known limitations are in "Numbering known gaps and why this design".
 
 Terms:
 
@@ -4612,6 +4636,15 @@ Terms:
   without its number.
 - PREFIX, NUMBER, PARTS: see "Numbering prefix parser". The PARTS of `1.2.3` are 1, 2 and 3; a
   final dot is not a part.
+- SIBLING RUN: the numbered headings that share one parent (or, at the top, one scope: the
+  headings between two headings of level below `from`), in file order. Their last parts count
+  up from START.
+- START (change C17): the argument `N` of `:start:N`, 0 to 99, default 1: the last part that
+  the FIRST heading of every sibling run must carry. Every later sibling carries the previous
+  last part plus one.
+- SKIPPED HEADING (change C17): a target heading that the tag `[numbering:skip]` of its
+  template heading excludes, with its whole subtree, from the walk (below). It is not checked,
+  takes no slot in a sibling run and is not a parent.
 - DEPTH of a heading: its number of numbered ancestors plus one (nesting, not level).
 - REFERENCE number of a heading: the number the walker gives it for its children and for the
   next sibling (below). It is the expected number, corrected where the written one was wrong.
@@ -4620,50 +4653,169 @@ Terms:
 
 #### Numbering tag forms and placement
 
-The tag has one placement, a standalone comment line of the template frontmatter, in the family
-of the filename comment (2.5) and of `# [unique-headings-names]` (2.11). It binds to no key.
-Keywords are case-insensitive (section 2). The forms (the parts come in this order only, each
-optional part at most once):
+The tag has two placements: the template-wide switch, a standalone comment line of the template
+frontmatter, in the family of the filename comment (2.5) and of `# [unique-headings-names]`
+(2.11), which binds to no key; and (change C17) the heading tag `[numbering:skip]`, a suffix of
+a template heading. Keywords are case-insensitive (section 2). The forms of the switch (the
+parts come in this order only, each optional part at most once):
 
-| Form                             | Meaning                                                                                  |
-| -------------------------------- | ---------------------------------------------------------------------------------------- |
-| `[numbering:decimal]`            | Decimal numbering from level 2; the final dot is not checked                             |
-| `[numbering:decimal:dot]`        | Every number must end with a dot (`1.`, `1.1.`)                                          |
-| `[numbering:decimal:nodot]`      | No number may end with a dot (`1`, `1.1`)                                                |
-| `[numbering:decimal:from:N]`     | Numbering starts at level `N` (a single digit 1 to 6); the levels above are not numbered |
-| `[numbering:decimal:dot:from:N]` | Both; `:nodot` likewise                                                                  |
+| Form                                           | Meaning                                                                                                                                   |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `[numbering:decimal]`                          | Decimal numbering from level 2, every sibling run starting at 1; the final dot is not checked                                             |
+| `[numbering:decimal:dot]`                      | Every number must end with a dot (`1.`, `1.1.`)                                                                                           |
+| `[numbering:decimal:nodot]`                    | No number may end with a dot (`1`, `1.1`)                                                                                                 |
+| `[numbering:decimal:from:N]`                   | Numbering starts at level `N` (a single digit 1 to 6); the levels above are not numbered                                                  |
+| `[numbering:decimal:start:N]` (C17)            | Every sibling run starts at `N` (an integer 0 to 99, default 1); a number part `0` is valid only with `start:0`                           |
+| `[numbering:decimal:dot:from:N:start:N]` (C17) | All three parts; `:nodot` likewise; `dot`/`nodot` and `from` may each be left out, the order is `decimal`, `dot`/`nodot`, `from`, `start` |
+| `[numbering:skip]` (C17)                       | On a template heading: that heading and its subtree are left out of the numbering walks and take no slot (below)                          |
 
-There is no per-heading form and no other style (`alpha`, `roman`) in this release; the
-proposal's per-heading scope (a tag on a template heading numbering its region) is not built,
-and the heading form is a misplaced tag (below). The arguments are `decimal` (the style), then
-`dot` or `nodot` (the FORM, omitted means the form is not checked), then `from:N`.
+There is no other style (`alpha`, `roman`) in this release and no per-heading numbering scope
+(a tag on a template heading numbering its region is not built). The arguments of the switch
+are `decimal` (the style), then `dot` or `nodot` (the FORM, omitted means the form is not
+checked), then `from:N`, then `start:N`. The heading form of any switch argument
+(`[numbering:decimal...]` on a heading) is a misplaced tag (below); `skip` is the only heading
+form.
+
+`start:N` (change C17, owner decision A). `N` is an integer from 0 to 99 written in decimal
+digits: no sign (`+1` and `-1` are malformed), no fraction, no exponent, and NO leading zero,
+exactly as `from:N` refuses `from:03` (`start:0` is the only form that begins with `0`;
+`start:00`, `start:01`, `start:05`, `start:100` and `start:-1` are malformed). `start:1` is
+the default and means the same as no `start` part. The check is a grammar semantic predicate
+like `numberingLevel` (a new `numberingStart`), so it holds after a key and on a standalone line
+as well as anywhere else the grammar reads the tag. A bad `N` (out of range, a non-digit, an
+empty argument, a leading zero) is `MTL012`, the malformed row of the placement table below.
+
+`start` changes only the numbers the walker EXPECTS; it adds no finding of its own and never
+changes the other parts of the tag:
+
+- Every sibling run starts at `N`: the first numbered heading under any parent carries the last
+  part `N` (the number of its parent, a dot, `N`), and every later sibling carries the previous
+  last part plus one. This holds for every level and every parent, the top run included, and a
+  heading above `from` restarts the run at `N`.
+- A number part `0` is valid ONLY with `start:0`. Without a `start` part or with any other value
+  (`start:1` included), a `0` part is BAD (`MTL619`, the hint of "Numbering messages and hints")
+  exactly as before change C17, so a template without `start:0` behaves byte for byte as it did.
+  With `start:0` the parts are `part = 0 | [1-9][0-9]*` (still no leading zero: `00` and `01` are
+  BAD).
+- It combines with the FORM without change: the canonical expected number is the parts joined by
+  `.`, plus a final `.` under `:dot`. It combines with `from` without change: `from` picks the
+  first numbered level, `start` the first last part of every run.
+- Sequences. With `start:0`, `from:2`, no form: H2 headings carry `0`, `1`, `2` ...; the children
+  of the H2 `0` carry `0.0`, `0.1`, `0.2`, the children of `1` carry `1.0`, `1.1`, and so on.
+  With `start:0:dot`: `0.`, `1.`, `2.` at the top; `0.0.`, `0.1.`; `1.0.`. With `start:5`: `5`,
+  `6`, `7`; `5.5`, `5.6`; `6.5`. With `from:3:start:0`: each H2 restarts, its H3 children
+  carry `0`, `1`, `2` (a heading above `from` restarts the run), and the H4 children of the H3
+  `1` carry `1.0`, `1.1`.
+- A run that has no previous sibling is described by "is the first of its siblings, expected
+  `N`" (`MTL622`); the walker keeps "no sibling yet" apart from "the last part is 0".
+
+The CANONICAL printed form of the tag (change C17, owner decision A, the rule of
+`numberingTagText`): `[numbering:decimal` + `:dot` or `:nodot` if written + `:from:N` unless `N`
+is 2 + `:start:N` unless `N` is 1 + `]`, lower case. So `[numbering:decimal:from:2:start:1]` prints
+as `[numbering:decimal]`, `[numbering:decimal:dot:from:3:start:0]` as itself; the written text of the tag is not stored. It
+applies to `{tag}` in every message (`MTL619`, `MTL623`, the `MTL624` details), to the `--verify`
+line `Numbering: [numbering:decimal:start:0]` and to the JSON member `numbering`
+(`"decimal:start:0"`, `"decimal:dot:from:3:start:0"`).
 
 Placement cases (one answer per case):
 
-| Written as                                                                                                                                                                                                                                                                                                  | Where                                 | Result                                                                                                                                                                                                                                         |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `# [numbering:decimal]` alone on a line (any form above)                                                                                                                                                                                                                                                    | template frontmatter                  | the switch (the first such line); scope: every target heading of the file of level `from` or deeper                                                                                                                                            |
-| a second or later numbering line                                                                                                                                                                                                                                                                            | template frontmatter                  | the first line stays effective, the later line is ignored, no diagnostic (known gap, as the filename line, 2.1)                                                                                                                                |
-| `title: "x" # [numbering:decimal]`                                                                                                                                                                                                                                                                          | template frontmatter key line         | inert, not reported (as the filename tag on a key line, 2.5, and `[unique-headings-names]`, 2.11)                                                                                                                                              |
-| `# note [numbering:decimal]` (other text or tags on the line)                                                                                                                                                                                                                                               | template frontmatter comment line     | inert, not reported (only a line holding the tag alone is the switch)                                                                                                                                                                          |
-| `## Setup [numbering:decimal]`                                                                                                                                                                                                                                                                              | template BODY, a heading of any level | inert; `MTL013` `Heading 'Setup [numbering:decimal]': tag [numbering:decimal] is not valid in a heading` (the tag is frontmatter-only, 2.7; the label keeps the bracket, as `[frontmatter:optional]` in 2.12); no per-heading numbering exists |
-| `# [numbering:decimal]`                                                                                                                                                                                                                                                                                     | template BODY                         | the same case on an H1 whose text is the bracket: `MTL013`, and a required exact-text heading that no target has, so every lint run also reports `Missing required heading: '[numbering:decimal]'` (`MTL601`) and the author sees the mistake  |
-| `[numbering]`, `[numbering:]`, `[numbering:roman]`, `[numbering:alpha]`, `[numbering:decimal:x]`, `[numbering:decimal:from:0]`, `[numbering:decimal:from:7]`, `[numbering:decimal:from:03]`, `[numbering:decimal:from:12]`, `[numbering:decimal:dot:nodot]`, `[numbering:decimal:from:3:dot]` (wrong order) | a key line or a heading               | malformed (`MTL012`, a known family with a bad argument): `Field '{key}': malformed tag {tag}` or `Heading '{text}': malformed tag {tag}`; the bracket stays in a heading text                                                                 |
-| the same malformed forms alone on a line                                                                                                                                                                                                                                                                    | template frontmatter                  | malformed; `MTL012` `Filename comment: malformed tag {tag}` (the message of the standalone line, as `# [filename:case:bogus]`); no switch                                                                                                      |
-| `# [numberng:decimal]` (typo)                                                                                                                                                                                                                                                                               | template frontmatter                  | unknown tag; `MTL010` `Comment line {line}: unknown tag {tag}` (2.1); no switch; on a key line `MTL010`, on a heading `MTL011`                                                                                                                 |
-| any form                                                                                                                                                                                                                                                                                                    | a target file                         | inert (tags in a target are inert, 2.7); a target never carries the switch                                                                                                                                                                     |
+| Written as                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Where                                 | Result                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `# [numbering:decimal]` alone on a line (any form above)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | template frontmatter                  | the switch (the first such line); scope: every target heading of the file of level `from` or deeper                                                                                                                                                |
+| a second or later numbering line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | template frontmatter                  | the FIRST WELL-FORMED line is the switch and a later numbering line is ignored without a diagnostic; see "Numbering small decisions", m3 (decided, no longer a gap)                                                                                |
+| `title: "x" # [numbering:decimal]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | template frontmatter key line         | inert, not reported (as the filename tag on a key line, 2.5, and `[unique-headings-names]`, 2.11)                                                                                                                                                  |
+| `# note [numbering:decimal]` (other text or tags on the line)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | template frontmatter comment line     | inert, not reported (only a line holding the tag alone is the switch)                                                                                                                                                                              |
+| `## Setup [numbering:decimal]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | template BODY, a heading of any level | inert; `MTL013` `Heading 'Setup [numbering:decimal]': tag [numbering:decimal] is not valid in a heading` (the tag is frontmatter-only, 2.7; the label keeps the bracket, as `[frontmatter:optional]` in 2.12); no per-heading numbering exists     |
+| `# [numbering:decimal]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | template BODY                         | the same case on an H1 whose text is the bracket: `MTL013`, and a required exact-text heading that no target has, so every lint run also reports `Missing required heading: '[numbering:decimal]'` (`MTL601`) and the author sees the mistake      |
+| `[numbering]`, `[numbering:]`, `[numbering:roman]`, `[numbering:alpha]`, `[numbering:decimal:x]`, `[numbering:decimal:from:0]`, `[numbering:decimal:from:7]`, `[numbering:decimal:from:03]`, `[numbering:decimal:from:12]`, `[numbering:decimal:dot:nodot]`, `[numbering:decimal:from:3:dot]` (wrong order), `[numbering:decimal:start:100]`, `[numbering:decimal:start:-1]`, `[numbering:decimal:start:+1]`, `[numbering:decimal:start:00]`, `[numbering:decimal:start:01]`, `[numbering:decimal:start:x]`, `[numbering:decimal:start:1.5]`, `[numbering:decimal:start:]`, `[numbering:decimal:start]`, `[numbering:decimal:start:0:from:3]` (wrong order), `[numbering:decimal:start:0:dot]` (wrong order), `[numbering:decimal:start:1:start:2]` (twice), `[numbering:skip:x]`, `[numbering:skip:]` | a key line or a heading               | malformed (`MTL012`, a known family with a bad argument): `Field '{key}': malformed tag {tag}` or `Heading '{text}': malformed tag {tag}`; the bracket stays in a heading text                                                                     |
+| the same malformed forms alone on a line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | template frontmatter                  | malformed; `MTL012` `Filename comment: malformed tag {tag}` (the message of the standalone line, as `# [filename:case:bogus]`); no switch                                                                                                          |
+| `## Appendix [numbering:skip]` (change C17)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | template BODY, a heading of any level | the SKIP heading: the target heading M that it matches (every instance of a pattern or repeat heading) and the target headings inside the target section of M are skipped; see "Numbering skip" below                                              |
+| `[numbering:skip]` twice on one heading                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | template BODY, a heading              | the first copy stays; the later copy gives `MTL015` with the reason `already set by [numbering:skip]`; one warning per later copy (as `[toc:omit]`, 2.14)                                                                                          |
+| `[numbering:skip]` on a `[presence:template-only]` heading                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | template BODY                         | no effect; `MTL015` with the reason `the heading is [presence:template-only]` (2.7). The template walk skips a template-only heading and its descendants anyway, so only the TARGET side is unchanged: a set-aside target text is numbered         |
+| `[numbering:skip]` on a heading that has no match in the target (an absent optional heading, an unchecked heading, a sibling taken as a mismatch)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | template BODY                         | nothing is skipped in the target, no finding; the template walk still skips it                                                                                                                                                                     |
+| `[numbering:skip]` in a template without a switch line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | template BODY                         | no effect and no diagnostic: no walk runs, so there is nothing to leave out (the `--verify` token is still printed)                                                                                                                                |
+| `title: "x" # [numbering:skip]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | template frontmatter key line         | misplaced heading tag (as `[toc]`, 2.14): `MTL013` `Field 'title': tag [numbering:skip] is not valid in frontmatter`; no effect. (A switch argument after a key, `# [numbering:decimal]`, stays inert: it is a frontmatter tag in a key position.) |
+| `# [numbering:skip]` alone on a line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | template frontmatter                  | misplaced: `MTL013` `Filename comment: tag [numbering:skip] is not valid in frontmatter` (the label of the standalone numbering line); it is no switch and does not count as the first numbering line                                              |
+| `# note [numbering:skip]` (other text or tags on the line)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | template frontmatter comment line     | inert, not reported                                                                                                                                                                                                                                |
+| `# [numbering:skip]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | template BODY                         | an H1 whose text is empty and which carries the tag: a required exact-text heading that no target has, `Missing required heading: ''` (`MTL601`) on every lint run (as `# [unique-headings-names]`, 2.11)                                          |
+| `[numbering:skip]` on a template line that is not a heading (a paragraph, a list item, a table cell, inside a fence)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | template BODY                         | not a tag: only the end of a heading line and the frontmatter are read for tags (2.6, 2.7), so it is text, inert and not reported                                                                                                                  |
+| `[numbering:skip]` on a target heading or line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | a target file                         | inert and not reported (tags in a target are inert, 2.7); on a heading the recognized tag is peeled from the stored text (2.6). A target never declares a skip: only its template does                                                             |
+| `# [numberng:decimal]` (typo)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | template frontmatter                  | unknown tag; `MTL010` `Comment line {line}: unknown tag {tag}` (2.1); no switch; on a key line `MTL010`, on a heading `MTL011`                                                                                                                     |
+| any form                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | a target file                         | inert (tags in a target are inert, 2.7); a target never carries the switch                                                                                                                                                                         |
 
 Column of the `MTL012` finding of a malformed numbering tag. On a HEADING the body grammar has
 no numbering alternative and refuses the tag at its first token, so the finding is at the word
 `numbering` (whatever the argument is; a well-formed `[numbering:decimal]` is `MTL013`, not
 malformed). After a key, or on a standalone line, the frontmatter grammar reads the tag and the
 finding is at the first argument token it refuses (for `[numbering]` and `[numbering:]` the
-closing `]`; for `[numbering:roman]` the word `roman`; for `from:0` the digit `0`). Likewise the
-`[unique-headings-names:...]` columns of 2.11.
+closing `]`; for `[numbering:roman]` the word `roman`; for `from:0` the digit `0`; the
+columns of every malformed `start` form and of `skip` are the table below). Likewise the
+`[unique-headings-names:...]` columns of 2.11. Change C17 moves ONE existing column, on purpose
+(listed below with its tests); on a heading nothing moves: the finding stays at the word
+`numbering` also for `[numbering:skip:x]` and `[numbering:decimal:start:100]` (the heading
+grammar gains the alternative `skip`, but a malformed numbering tag on a heading is still
+reported at its first token).
+
+The moved column. After `from:N` the grammar gains the optional group `(COLON START COLON
+numberingStart)?`, so the `:` that follows `from:N` is no longer refused: it enters that group
+and the refused token becomes the next one. `[numbering:decimal:from:3:dot]` (wrong order,
+`dot` after `from`) used to be refused at the `:` after the `3` (standalone 28, key 33); it is
+now refused at `dot`, one position later: standalone 29, key 34. F2 (grammar) must make the
+code give 29/34 and F2b must update, as a deliberate change, every existing assertion of the old
+column. I searched every numbering test and fixture; the complete list of what moves:
+
+| File                                               | Where                                                                                                                                                                | Old (standalone / key) | New (standalone / key) |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------- |
+| `tests/syntax/syntax/MTL012-malformed-tag.test.ts` | the `NUMBERING_FORMS` row `["[numbering:decimal:from:3:dot]", 28, 33]` (line ~48), which also feeds `fail-numbering-malformed-on-key-line` and `-on-standalone-line` | 28 / 33                | 29 / 34                |
+| `tests/syntax/syntax/MTL012-malformed-tag.test.ts` | case `fail-numbering-wrong-order` (`threePlaces(..., 28, 33)`, line ~250) and its comment "the `:` after the level is refused"                                       | 28 / 33                | 29 / 34                |
+| `tests/unit/numbering-tag.test.ts`                 | the `MALFORMED` row `["[numbering:decimal:from:3:dot]", 28, 33]` (line ~45)                                                                                          | 28 / 33                | 29 / 34                |
+
+The heading column of the same fixture (`## A [numbering:decimal:from:3:dot]`) does not move.
+Tests with the same shape but no asserted column are unaffected in their assertions
+(`tests/unit/numbering-tag.test.ts` line ~267: `[numbering:decimal:from:3:nodot]` and
+`[numbering:decimal:from:3:from:4]` are still malformed, their columns would be 29 and 29 as well).
+Every other existing form keeps its column: `dot:nodot` (the `nodot` token, 26 / 31), `x` after
+`decimal:` (22 / 27), `from:0`, `from:7`, `from:03`, `from:12` (the number token, 27 / 32),
+`[numbering:roman]`, `[numbering:alpha]`, `[numbering]` and `[numbering:]`.
 
 The digit of `from` is checked by a grammar predicate like `[toc:depth:N]` (2.14): exactly one
 digit from 1 to 6, so `from:0`, `from:7`, `from:03` and `from:12` are malformed even after a
-frontmatter key. `from:1` is allowed (the H1 title is then numbered too).
+frontmatter key. `from:1` is allowed (the H1 title is then numbered too). The number of `start`
+is checked the same way (a predicate on the existing `NUMBER` token): 0 to 99 without a leading
+zero, so `start:0` and `start:99` are well formed and `start:00`, `start:01` and `start:100`
+are malformed.
+
+Exact columns of the `MTL012` finding for the malformed `start` and `skip` forms (change C17).
+The rule is the one above: the column of the FIRST TOKEN the grammar refuses, with the token
+named per row; the values are computed for the grammar shape of "Numbering grammar at spec level"
+(`NUMBERING COLON DECIMAL (COLON (DOT_WORD | NODOT))? (COLON FROM COLON numberingLevel)? (COLON
+START COLON numberingStart)?`) and for the tags written without `dot`/`nodot` and `from` (each
+of those parts shifts the columns by its length, as for `from`). Line 2 of the template, the
+column counts from 1; "standalone" is `# [numbering:...]` alone (the `[` is at column 3, so the
+column is 3 plus the 0-based index `i` of the refused token in the tag text), "key" is
+`n: x # [numbering:...]` (the `[` is at column 8, so 8 plus `i`; compare `from:0` at 27 and 32,
+`decimal:x` at 22 and 27 in `tests/syntax/syntax/MTL012-malformed-tag.test.ts`); on a heading
+every form below is at the word `numbering` (column 7 in `## A [numbering...`, as the existing
+forms), whatever the argument:
+
+| Tag as written                            | Refused token                                                                             | `i` | Standalone | Key |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------- | --- | ---------- | --- |
+| `[numbering:decimal:start:100]`           | `100` (predicate)                                                                         | 25  | 28         | 33  |
+| `[numbering:decimal:start:00]`            | `00` (predicate)                                                                          | 25  | 28         | 33  |
+| `[numbering:decimal:start:01]`            | `01` (predicate)                                                                          | 25  | 28         | 33  |
+| `[numbering:decimal:start:-1]`            | `-`                                                                                       | 25  | 28         | 33  |
+| `[numbering:decimal:start:+1]`            | `+`                                                                                       | 25  | 28         | 33  |
+| `[numbering:decimal:start:x]`             | `x`                                                                                       | 25  | 28         | 33  |
+| `[numbering:decimal:start:]`              | the closing `]`                                                                           | 25  | 28         | 33  |
+| `[numbering:decimal:start]`               | the closing `]`                                                                           | 24  | 27         | 32  |
+| `[numbering:decimal:start:1.5]`           | the `.`                                                                                   | 26  | 29         | 34  |
+| `[numbering:decimal:start:0:dot]`         | the `:` after the `0`                                                                     | 26  | 29         | 34  |
+| `[numbering:decimal:start:0:from:3]`      | the `:` after the `0`                                                                     | 26  | 29         | 34  |
+| `[numbering:decimal:start:1:start:2]`     | the `:` after the `1`                                                                     | 26  | 29         | 34  |
+| `[numbering:skip:x]`, `[numbering:skip:]` | the word `skip` (the frontmatter grammar has no `skip` alternative: it is a heading form) | 11  | 14         | 19  |
+
+`[numbering:skip]` alone, with no argument, is not malformed after a key or on a standalone line:
+it is the misplaced heading tag, `MTL013` (placement table), at the column of its `[`.
 
 #### Numbering prefix parser
 
@@ -4677,7 +4829,9 @@ no number regex lives anywhere else (the prefix parser is `src/engine/numbering.
 2. Let `W` be the WORD of `T`: the characters up to the first space or tab (all of `T` when
    there is none).
 3. `W` is a NUMBER when it is `part ("." part)* "."?`, with `part = [1-9][0-9]*` (no leading
-   zero, any number of digits), AND `T` has BARE TEXT: at least one more character after the
+   zero, any number of digits; change C17: `part = 0 | [1-9][0-9]*` when the effective
+   numbering line says `start:0`, so the part `0` is read only then, `00` and `01` still never),
+   AND `T` has BARE TEXT: at least one more character after the
    spaces and tabs that follow `W`. The result is OK: PARTS are the parts in order (kept as
    digit strings, compared as integers), DOT is true when `W` ends with `.`, BARE is the text
    after those blanks.
@@ -4685,9 +4839,17 @@ no number regex lives anywhere else (the prefix parser is `src/engine/numbering.
 
 Examples: `1. Setup`, `1.2 Setup`, `1.2. Setup` and `10 Setup` are OK; `Setup` and `(1) Setup`
 are NONE; `1)Setup`, `1.Setup`, `01. Setup`, `1..2 Setup`, `3D models` and a lone `1.` are BAD;
+`0. Intro` and `1.0 Intro` are BAD without `start:0` and OK with it (parts 0, and 1 then 0);
 `2026 plans` is OK with the number 2026 (known limitation: a heading that starts with a number by
 nature reads as numbered and has no escape syntax; `disable-line` removes only that heading's
-own finding, see "Numbering known gaps and why this design"; or use a pattern heading).
+own finding, see "Numbering known gaps and why this design"; the template remedy is
+`[numbering:skip]` on the template heading that names it, or a pattern heading).
+
+The prefix parser is the one reader of a number, so it takes the part grammar of the effective
+numbering line as its only configuration (the zero part of `start:0`). The `compare-numbering`
+key of 2.11 calls it with that same line: with `start:0` it reads `0. Notes` as the number 0 and
+the bare text `Notes`; without a numbering line, or with any other `start`, a `0` part is BAD
+there too, exactly as before change C17.
 
 #### Numbering check and findings
 
@@ -4699,8 +4861,8 @@ this order (ONE CAUSE PER HEADING; a later cause shows when the earlier one is f
 2. malformed (`MTL619`): the prefix is BAD.
 3. depth (`MTL620`): the number has `k` parts and the depth is `d`, `k` is not `d`.
 4. parent (`MTL621`): the parts before the last are not the reference number of the parent.
-5. sequence (`MTL622`): the last part is not the previous sibling's last part plus one (1 for
-   the first sibling).
+5. sequence (`MTL622`): the last part is not the previous sibling's last part plus one (START
+   for the first sibling: 1 by default, `N` under `start:N`).
 6. form (`MTL623`): the tag says `:dot` and DOT is false, or `:nodot` and DOT is true. Without
    `:dot` or `:nodot` this step never runs.
 
@@ -4710,13 +4872,22 @@ bottom with the reference number empty.
 
 - A heading of level below `from` is not numbered. It starts a new scope: the stack is emptied
   down to the root and the root's last part is reset, so the numbering of the next numbered
-  heading restarts at 1 (`from:2` and two H1 titles: each H1 restarts; `from:3`: each H2
-  restarts).
+  heading restarts at START, 1 by default (`from:2` and two H1 titles: each H1 restarts;
+  `from:3`: each H2 restarts). A SKIPPED heading of a level below `from` does not restart:
+  it is not walked at all (the skip bullet below).
+- A SKIPPED heading (change C17, `[numbering:skip]`, "Numbering skip") is not walked: the walk
+  jumps over it and over every target heading inside its target section (up to the next
+  heading of its level or lower). It gets no finding, takes no slot in the sibling run of its
+  parent (the last part of the parent is left as it was), is not pushed as a frame (so it is
+  nobody's parent) and does not restart a scope, whatever its level. The headings before and
+  after it are judged as if it were not in the file. A skipped heading that is itself inside
+  the subtree of another skipped heading changes nothing more.
 - For a numbered heading H: pop every frame whose level is H's level or deeper; the top frame is
   the PARENT. The DEPTH is the number of heading frames on the stack plus one. This is the
   nesting algorithm of 2.14 applied to the numbered headings, so a skipped level (an H4 straight
   under an H2) adds ONE part: depth counts nesting, not levels. The expected last part is the
-  parent's last part plus one (1 when none); the expected number is the parent's reference
+  parent's last part plus one (START when none yet, so 0 under `start:0`: "none yet" and "the
+  last part is 0" are different states); the expected number is the parent's reference
   number plus that part.
 - RESYNC, on the WRITTEN number. After the check the parent's last part is set to: the expected
   last part for missing, malformed and depth (there is no usable written part); the WRITTEN last
@@ -4776,6 +4947,146 @@ and `'{text}': `, and it is shared with the template error `MTL624` (below):
   the template names few of them. Inserting or removing a matched numbered section changes the
   number that the template pins for every later section: edit the template too (or write
   such headings as `[pattern:"{digits}. {text}"]`, below).
+- Under `start:N` (change C17) nothing in the table changes but the numbers it prints: the first
+  sibling of every run is expected to carry `N`, so `{expected}` reads `N` (or `{parent}.N`,
+  with the final dot under `:dot`) and `MTL622` for a first sibling written `N+1` is `number
+'N+1' is the first of its siblings, expected 'N'`; `{prev}` of the second sibling is the
+  number whose last part is `N`. `{tag}` is the canonical tag with `:start:N` (above).
+
+#### Numbering messages and hints (change C17)
+
+Four shapes of a bad number get a HINT: one fixed short sentence appended to the detail of
+`MTL618` or `MTL619`, after a semicolon: `{detail}; hint: {text}`. Rules:
+
+- The hint is part of the shared detail (`numberingDetail`), so the template error `MTL624`
+  carries it too (`Heading '{text}': template number: {detail}; hint: {text}`), and the JSON
+  `message` has it. It is decided from the stored text `T` of the heading, before the cause, so
+  it can only appear on a finding of the cause `missing` (`MTL618`) or `malformed` (`MTL619`),
+  never on `MTL620` to `MTL623`. A hint changes no code, no resync and no count.
+- At most one hint per finding. The four shapes are disjoint, so there is no precedence to
+  state.
+- The texts below are normative (tests pin them verbatim); `{text}` is the sentence after
+  `hint: `, without a final period.
+
+| Shape       | Code     | Condition on `T` (the stored text) and `W` (its word, 2.15 prefix parser)                                                                                                                                                                   | Appended text                                                 |
+| ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| parenthesis | `MTL619` | `W` starts with an ASCII digit and the first character after its leading run of ASCII digits and dots is `)`: `1)`, `1)Setup`, `1) Setup`, `1.2) Setup`                                                                                     | `; hint: use a dot, not a parenthesis, after the number`      |
+| zero        | `MTL619` | the effective numbering line does not say `start:0`, `W` reads as a number when a part may be `0` (`part = 0 \| [1-9][0-9]*`), at least one part is exactly `0`, and bare text follows `W`: `0. Intro`, `0 Intro`, `1.0 Intro`, `0.1 Intro` | `; hint: a number part 0 needs :start:0 in the numbering tag` |
+| non-ASCII   | `MTL618` | the first character of `T` is a decimal digit (Unicode category `Nd`) that is not `0` to `9`: `１. Setup` (fullwidth), `٣. Setup` (Arabic-Indic), the prefix parser says NONE                                                               | `; hint: write the number with ASCII digits 0-9`              |
+| markup      | `MTL618` | after a leading run of one or more of the characters `*`, `_`, `` ` `` and `~` the next character is an ASCII digit: `**1.** Setup`, `_2_ Usage`, `` `3.` Notes `` (the prefix parser says NONE: the first character is not a digit)        | `; hint: write the number first, before any inline markup`    |
+
+Complete messages (target form; the template form adds `Heading '{text}': template number: `
+and drops the prefix `Heading: `):
+
+```text
+error MTL619 Heading: '1)Setup': '1)Setup' is not a valid number for [numbering:decimal]; hint: use a dot, not a parenthesis, after the number
+error MTL619 Heading: '0. Intro': '0.' is not a valid number for [numbering:decimal]; hint: a number part 0 needs :start:0 in the numbering tag
+error MTL618 Heading: '**1.** Setup': no number (expected '1'); hint: write the number first, before any inline markup
+error MTL618 Heading: '１. Setup': no number (expected '1'); hint: write the number with ASCII digits 0-9
+```
+
+A lone `0.` (no bare text) and `01. Setup` get no hint: the zero is not the whole defect. The
+hints are not applied by the `compare-numbering` key, which reads the same prefix and never
+prints one.
+
+#### Numbering small decisions (change C17)
+
+Decided by the owner on 2026-11-12 and removed from the known gaps. One answer each.
+
+- m3, WHICH numbering line is the switch. A NUMBERING LINE is a standalone comment line of the
+  template frontmatter that holds only a bracket of the family `numbering`, any case: a
+  well-formed form of the table (`# [numbering:decimal:dot]`) or a malformed one
+  (`# [numbering:roman]`, the bare `# [numbering]`). The FIRST WELL-FORMED numbering line in file
+  order is the switch. A malformed line is reported (`MTL012`, once per line) and is never the
+  switch, and it does not stop a later well-formed line from becoming it. Every later
+  well-formed numbering line, equal to the switch or different, is ignored without any
+  diagnostic. A numbering word after a key (`title: x # [numbering:decimal]`), inside other
+  comment text, in the template body or in a target is not a numbering line; `# [numbering:skip]`
+  alone is `MTL013`, not a numbering line.
+- m5, WHICH `#` lines are headings. The numbering walks read the headings of the file defined
+  under "Terms": ATX lines at column 0 outside fenced code. A `#` line inside a fenced block is
+  not a heading: it takes no slot and restarts nothing. A `#` line inside a MULTI-LINE HTML
+  comment IS a heading (2.6, "Known limitation, kept on purpose"): it takes a slot and, when its
+  level is below `from`, restarts the numbering, exactly as a visible heading does. A `#` text
+  inside a one-line HTML comment (`<!-- ## x -->`) is not a heading. Setext headings (a text
+  line underlined with `===` or `---`) are not headings: they are never numbered, never
+  checked, never a parent and never restart a scope.
+- m6, nested `compare-numbering` scopes (2.11). Each scope compares with the key of its OWN tag:
+  the template-wide scope with the option of the first template-wide line, a region with the
+  option of the first `[unique-headings-names]` tag of its heading D. A heading X gets at most
+  one `MTL613`: it is reported when some scope that contains X, using that scope's own key for X
+  and for the earlier headings, holds an earlier heading with the same key; `{line}` is the line
+  of the EARLIEST such heading over all those scopes. A region with the option inside a
+  template-wide scope without it, or the reverse, therefore adds pairs of its own (it is not
+  redundant), and a region and the template-wide scope with the same option add nothing to
+  each other. 2.11 states the same rule; F3 makes the code and its comments say exactly this
+  (the wording "the outermost decides" in the rule comment is replaced by "the earliest").
+- `{number}` under `:dot`. 2.15 has no `{number}` placeholder: the `{number}` of its messages is
+  a message field (the number as written, above). The only `{number}` placeholder is that of
+  the heading patterns (2.10): the decimal value `-?D+(\.D+)?`, leading zeros allowed, identical
+  with `:dot`, `:nodot` and without any form, because a pattern never reads the numbering tag.
+  So `[pattern:"{number} {text}"]` matches `1 Setup` and `1.2 Setup` but never `1. Setup` or
+  `1.2. Setup` (a final dot is not part of a decimal value) and never a number of three parts;
+  under `:dot` write the dots into the pattern (`[pattern:"{digits}. {text}"]`, and
+  `{digits}.{digits}. {text}` for two parts), under `:nodot` write `{digits} {text}`. The
+  instances are then checked by the walker like any heading (an instance `007 Setup` of a
+  `{number}` pattern matches the pattern and is `MTL619` for the walker).
+- A pattern heading after an unnumbered heading. Only the TEMPLATE walk knows pattern headings
+  (a pattern heading of the template is an UNKNOWN GAP; a target has no such heading). The
+  engine rule, stated: an unnumbered heading (`MTL618`/`MTL624` `no number`) is a sibling like
+  any other and takes the next slot (the expected last part, resynced); the pattern heading
+  that follows sets the parent's last part to UNKNOWN and takes no slot of its own, whatever
+  precedes it. The next sibling after the gap is therefore not checked for sequence, its
+  `{expected}` is left out (`no number`) when it has no number, and it resyncs on its written
+  last part. A pattern heading directly after an unnumbered heading thus gives the same
+  result as after a numbered one: the slot of the unnumbered heading is counted, the slot of the
+  gap is not. With `[numbering:skip]` on the pattern heading there is no gap (below).
+
+#### Numbering skip (`[numbering:skip]`, change C17)
+
+`[numbering:skip]` on a template heading leaves that heading and its whole subtree out of both
+numbering walks (owner decision B). It answers the need to exempt a heading under the switch:
+`Appendix`, `References`, a changelog, a heading that starts with a number by nature.
+
+- Placement. A suffix tag of a template heading of any level; the other placements are the
+  rows of the placement table (misplaced: `MTL013`; bad argument: `MTL012`).
+- EFFECTIVE as the per-heading `[unique-headings-names]` switch (2.11): the heading D is
+  checked, has a match M (each instance of a pattern or repeat heading, 2.10) and is not
+  `[presence:template-only]`. A template-only D gets `MTL015` and no effect on the target side;
+  an absent optional or conditional D, an unchecked D (a missing or unchecked parent, an
+  invalid pattern `MTL014`) and a sibling taken as a mismatch (`MTL606`) have no match and skip
+  nothing in the target.
+- TARGET walk (`walkNumbering`). The target headings that M and the target section of M cover
+  are SKIPPED: M itself and every target heading inside its target section (the next heading of
+  M's level or lower ends it, grammar.md "Target section"), at any depth, named by the template
+  or not. The rule layer finds them with the region function that serves the per-heading switch
+  of 2.11 and passes the walker the headings in file order, each with a skip mark; the walker
+  does not match anything itself. A skipped heading is not walked (see "Numbering check and
+  findings"): no finding, no slot, not a parent, no restart. A target heading that no effective
+  skip heading covers is walked as before, so an extra heading in the same run is numbered and
+  can raise `MTL618` (its unlisted siblings are not skipped by a neighbour).
+- TEMPLATE walk (`walkTemplateNumbering`, `MTL624`). A heading with the tag, and its template
+  descendants (the template headings after it up to the next heading of its level or lower), are
+  left out like a template-only heading: no `MTL624` for them (so `## Appendix [numbering:skip]`
+  needs no number), no slot, no restart. The test is textual on the template and does not need
+  a match, so it holds for an optional heading that is absent from the target. It is NOT an
+  unknown gap: the next template sibling is still checked for sequence against the heading
+  before the skipped one (a `[pattern:...]` heading without the skip stays a gap, 2.15 "Numbering
+  template numbers"). Skip wins over the gap when both are on one heading.
+- Pattern, repeat, order. `[numbering:skip]` combines with `[pattern:...]`,
+  `[repeat-rules:...]` and `[order:...]` on one heading in any order. Every instance and its
+  subtree are skipped in the target walk, and the pattern heading is no gap in the template
+  walk (its instances take no slot). Matching, run, count and order are unchanged: the instances
+  are still matched, counted and ordered on their text; skip is not a presence tag.
+- TOC. A skipped heading is still listed (numbering reads headings and never the list, and skip
+  is not an omission: `[toc:omit]` is the omit tag, 2.14). Entry text and slug are built from
+  the raw content as before.
+- `unique-headings-names`. A skipped heading is compared like any other (`MTL613` reads texts
+  and regions, not walks); with `compare-numbering` a skipped `3. Notes` is the name `Notes`,
+  because the key strips an OK prefix whether or not the heading is walked.
+- `--verify`. The heading prints the token `numbering:skip` (the first tag of the kind; below).
+- Suppression. A skipped heading has no numbering finding, so there is nothing to suppress; a
+  `disable-line` comment on it is harmless.
 
 #### Numbering template numbers (`MTL624`)
 
@@ -4805,7 +5116,12 @@ section `Template heading numbers:` lists the findings in template line order (8
   `missing` with no expected number, and its numbered children skip the parent check and the
   sequence check (their reference number is unknown) but keep the depth check. A
   `[presence:template-only]` heading is not counted as a sibling: the headings around it are
-  consecutive siblings.
+  consecutive siblings. Change C17: a heading with `[numbering:skip]` and its template
+  descendants are skipped the same way (not counted as a sibling, no `MTL624` for them) and,
+  unlike a pattern heading, it is no gap, also when it carries a `[pattern:"..."]` tag; see
+  "Numbering skip". The first sibling of every run is expected to carry START (`start:N`), so
+  under `start:0` a template whose first H2 reads `1. Setup` is `MTL624` `number '1' is the
+first of its siblings, expected '0'`, and a template number `0. Intro` is valid only then.
 - A template without the numbering line is never checked. A template with the line and no
   heading of level `from` or deeper has nothing to report.
 - An unnumbered template heading under the switch is `MTL624` (`no number`): the template then
@@ -4815,8 +5131,10 @@ section `Template heading numbers:` lists the findings in template line order (8
 #### Numbering and the other rules
 
 Principle: numbering is ADDITIVE, like `[unique-headings-names]` (2.11). The walker reads only
-the extracted target headings, their levels and lines, never a match or a template position.
-One decision per case:
+the extracted target headings, their levels and lines, never a match or a template position
+(change C17: and the skip marks that the rule layer derives from the matches of the
+`[numbering:skip]` headings, "Numbering skip"; the walker itself matches nothing). One decision
+per case:
 
 - (a) TOC (2.14). The TOC entry text and the slug are built from the RAW content of 2.14, which
   keeps the number prefix: `## 1. Scope` is listed as `[1. Scope](#1-scope)`. 2.14 does not
@@ -4826,7 +5144,10 @@ One decision per case:
   number would not equal the list the extension writes.
 - (b) A heading omitted from the TOC (the omit comment, `[toc:omit]`) is still numbered, still
   a sibling, still a parent. Why: numbering reads the headings of the file, never the list;
-  omitting is presentation. A TOC that omits section 2 shows 1, 3.
+  omitting is presentation. A TOC that omits section 2 shows 1, 3. The converse holds for
+  change C17: a heading skipped by `[numbering:skip]` is still listed in the TOC, because
+  skipping is a numbering decision and not an omission; to hide it from the list as well, write
+  `[toc:omit]` too.
 - (c) Report-only. There is no `--fix-numbering`, so there is no fixer order, no second write
   per file and no generic fixed-report member. Renumbering by hand changes the slug of every
   later numbered heading (`2-scope` becomes `3-scope`): the TOC then reports the dead anchors
@@ -4847,7 +5168,8 @@ One decision per case:
   first-number key of `[order:first:number:ascending]` reads the number prefix of `1.1 Step 10`
   as its key; write the key in a pattern placeholder that names the intended number.
 - `MTL613` (2.11). Independent; with the option `[unique-headings-names:compare-numbering]`
-  the duplicate test ignores the number prefix of both headings.
+  the duplicate test ignores the number prefix of both headings. A skipped heading is compared
+  like any other (change C17), and the nested-scope rule is m6 of "Numbering small decisions".
 - `MTL603`, `MTL612`, `MTL615`, `MTL616`, `MTL617`. A set-aside template-only text (`MTL603`),
   an unlisted heading, an undeclared child and an extra are target headings: they are numbered
   siblings, and a numbering finding on an extra does not remove it from the `MTL616` list
@@ -4861,20 +5183,28 @@ One decision per case:
 #### Numbering output (`--verify`, JSON) and code allocation
 
 - `--verify` text: the template-wide switch prints the line `Numbering: [numbering:decimal]`
-  (the tag rebuilt from its settings, lower case, the default `:from:2` not echoed, for
-  example `Numbering: [numbering:decimal:dot:from:3]`) right after `Frontmatter:` (or after `Unique heading names:`, `Filename:`, or first when
-  none of them is printed), then the one blank line before the table (8.3). There is no
-  per-heading numbering token. The `MTL012`, `MTL013` and `MTL010` items use the existing
+  (the tag rebuilt from its settings, lower case, the defaults `:from:2` and `:start:1` not
+  echoed, other values printed in the order `decimal`, form, `from`, `start`: for example
+  `Numbering: [numbering:decimal:dot:from:3]` and `Numbering: [numbering:decimal:start:0]`)
+  right after `Frontmatter:` (or after `Unique heading names:`, `Filename:`, or first when
+  none of them is printed), then the one blank line before the table (8.3). The only
+  per-heading numbering token is `numbering:skip` (change C17: printed after
+  `unique-headings-names` and before the TOC tokens, the first tag of the kind, once however
+  often it is written; a copy ignored by `MTL015` and a malformed tag print as written, as
+  every heading token). The `MTL012`, `MTL013` and `MTL010` items use the existing
   sections; `MTL624` has its own section `Template heading numbers:` after `Order tags without
 repeat:` (8.3), with the excerpt of the template line.
 - JSON verify (8.5): each template gains the member `numbering`, always present, a string
-  (the tag body after `numbering:` in lower case: `decimal`, `decimal:dot`,
-  `decimal:from:3`, `decimal:dot:from:3`) or `null` without the switch. Position: right after
+  (the tag body after `numbering:` in lower case, canonical: `decimal`, `decimal:dot`,
+  `decimal:from:3`, `decimal:dot:from:3`, and with change C17 `decimal:start:0`,
+  `decimal:dot:from:3:start:0`; `from:2` and `start:1` are never printed) or `null` without the switch. Position: right after
   `frontmatterOptional`, so it follows `uniqueHeadingNames` and no existing member moves;
   pinned by the template key-order test of `tests/unit/reporters/json.test.ts`. A verify
   template with `MTL624` has `status` `fail` (8.5). `schemaVersion` stays 1. A lint JSON
   `heading` member of `MTL618` to `MTL623` is the stored text.
-- The `compare-numbering` token of 2.11 is the only heading token that this feature adds.
+- The heading tokens that this feature adds are `compare-numbering` of 2.11 (the token
+  `unique-headings-names:compare-numbering`) and, with change C17, `numbering:skip`. The
+  verify JSON heading `rules` array carries `numbering:skip` as a string, in the same place.
 - Codes (allocated on 2026-11-12 after a check that `MTL618` to `MTL629` were free in 4.2, the
   4.3 tables, `src/` and `tests/`). Allocation, all in the `heading` range and rule file
   `src/rules/heading.ts`; the last column is the phase that registered the rule (history):
@@ -4901,32 +5231,49 @@ Names are normative where written; `grammar/*.g4` stays normative for the shape.
   `DECIMAL`, `DOT_WORD` and `NODOT` (case-insensitive by the grammar option; `DOT` is already
   the `.` token, so the word `dot` is `DOT_WORD`, as `NUMBER_WORD` is the word `number`); `FROM`
   exists (2.14) and the argument is the existing `NUMBER` token. The digit check is a grammar
-  semantic predicate like `tocLevel` (2.14): exactly one digit from 1 to 6.
+  semantic predicate like `tocLevel` (2.14): exactly one digit from 1 to 6. Change C17 (to be
+  built by F2) adds the keyword tokens `START` and `SKIP` in the same mode, and a second
+  predicate `numberingStart` on the `NUMBER` token: an integer 0 to 99 without a leading zero.
 - Parser `grammar/MdTemplateParser.g4`: `tagFamily` gains `NUMBERING`; `fmTagBody` gains the
   alternative `fmNumberingTag : NUMBERING COLON DECIMAL (COLON (DOT_WORD | NODOT))? (COLON FROM
-COLON numberingLevel)? ;`, and the digit rule is `numberingLevel` (the predicate). The entry
+COLON numberingLevel)? (COLON START COLON numberingStart)? ;` (the last group is change C17),
+  and the digit rule is `numberingLevel` (the predicate). Change C17 also adds the body
+  alternative `bodyNumberingTag : NUMBERING COLON SKIP ;` to `bodyTagBody` (the heading tag
+  `[numbering:skip]`), whose frontmatter counterpart is a wrong-region tag (`MTL013`, as
+  `bodyTocTag` of 2.14); a numbering bracket on a heading that is not `skip` keeps being refused
+  at its first token (`MTL013` when it is a well-formed switch argument, `MTL012` when it is
+  not). The entry
   rule `tagNumberingWordEntry : LBRACK NUMBERING RBRACK EOF ;` recognises the bare `[numbering]`:
   a family word with no argument is normally an unknown tag, but `[numbering]` is a bracket of a
   known family with a bad argument, so it is malformed (`MTL012`) and not unknown (`MTL010`).
-  There is NO `bodyTagBody` alternative: in a heading the tag is the wrong
-  region (`MTL013`). There is no new `fmLine` alternative either: a standalone
+  There is NO `bodyTagBody` alternative for the SWITCH: in a heading the switch is the wrong
+  region (`MTL013`); the only heading form is `skip` (change C17, above). There is no new
+  `fmLine` alternative either: a standalone
   `# [numbering:decimal]` parses as `fmFilenameLine` (2.12, "Grammar at spec level") and the
   family of the candidate decides what the line is. A standalone malformed line is `MTL012`
   like the filename line, a standalone typo `MTL010`.
 - AST kind `numbering`, frontmatter only (`FRONTMATTER_KIND_SET`), carrying the form (`none`,
-  `dot`, `nodot`) and `from` (default 2); after a key it is an inert tag. Visitor in its own
-  family file of `src/tags/visitors/`, registered in `visitors/index.ts`.
-- The switch is `numbering` (style, form, `from`) or absent on `Frontmatter` and on the loaded
-  document model; the first well-formed standalone line wins.
+  `dot`, `nodot`), `from` (default 2) and, with change C17, `start` (default 1); after a key it
+  is an inert tag. Visitor in its own family file of `src/tags/visitors/`, registered in
+  `visitors/index.ts`. Change C17 adds the body AST kind `numbering-skip` (no field), a heading
+  tag recorded on the template section like `toc-omit`.
+- The switch is `numbering` (style, form, `from`, `start`) or absent on `Frontmatter` and on
+  the loaded document model; the first well-formed standalone line wins (m3, above).
 - Engine: the prefix parser and the walker (one module, `src/engine/numbering.ts`; the template
   walk is `src/engine/numbering-template.ts`), used by the six target rules, by the template
   check (`MTL624`) and by `MTL613` for `compare-numbering`. No rule computes a number or a
   depth anywhere else (drift between the target check and the template check is the risk, as
-  for the TOC builder).
+  for the TOC builder). Change C17 widens the contract of that module only: the prefix parser
+  and the walkers take the effective numbering line (the zero part and START), the walker takes
+  the target headings with a skip mark, the template walker leaves a skip heading out like a
+  template-only heading, and the message detail gains the hints.
 - Pins that moved: `tagFamily` first set +1 (`NUMBERING`), `fmTagBody` alternatives +1
   (`fmNumberingTag`), `bodyTagBody` unchanged (the `compare-numbering` argument is not a new
   alternative); the 4.3 code pin (above); `docs/syntax-reference.md` is regenerated by
-  `pnpm run gen:syntax-doc` when a rule registers.
+  `pnpm run gen:syntax-doc` when a rule registers. Change C17 (F2, F4) moves `bodyTagBody`
+  alternatives +1 (`bodyNumberingTag`), the lexer keywords +2 (`START`, `SKIP`) and the
+  syntax-reference tag table (new rows for `:start:N` and `[numbering:skip]`); the code pin
+  of 4.3 does not move (no new code).
 
 #### Numbering worked examples
 
@@ -5206,6 +5553,238 @@ Worked example 6, `from:3`: each H2 restarts the numbering. Template line 2 read
   that copies them gets `MTL618` on both; their H3 children are then judged under them
   (`Part one` has the reference `1`, so `### 1. Setup` is `MTL620`, depth 2).
 
+Worked examples of change C17 (`start` and `skip`; SPECIFIED by phase F1, built by F2 to F4; the
+target files carry the usual four frontmatter lines, so `# Guide` is line 5 as above, and the
+line numbers shown are those of the file).
+
+Worked example 7, `start:0`, a clean document with the zero part. Template line 2 reads
+`# [numbering:decimal:start:0]`; template headings `# Guide`, `## 0. Intro`, `## 1. Setup`,
+`## 2. Usage` (no H3: the H3 headings of the target are free detail, so there is no run and no
+`MTL616`; the H2 run of the template is exactly the three target H2 headings, so no tail
+either). Target:
+
+```text
+5  # Guide
+7  ## 0. Intro
+9  ### 0.0 Why
+11 ### 0.1 Scope
+13 ## 1. Setup
+15 ### 1.0 Install
+17 ### 1.1 Configure
+19 ## 2. Usage
+```
+
+- Template walk: `0. Intro` is the first sibling and expected `0` (a part `0` is valid under
+  `start:0`), `1. Setup` the second, `2. Usage` the third: no `MTL624`. Target walk: every run
+  starts at 0, so `0.0 Why` and `0.1 Scope` are the children of `0`, `1.0` and `1.1` those of
+  `1`, and `2. Usage` follows `1`: no finding, `✓ notes/guide.md`.
+- Variant, the tag without `start:0` (`# [numbering:decimal]`). The complete list, by walk
+  (each heading has its first cause only; the BAD heading still takes the next slot):
+  - Template walk (`MTL624`, 2 findings): `0. Intro` is BAD, `Heading '0. Intro': template
+number: '0.' is not a valid number for [numbering:decimal]; hint: a number part 0 needs
+:start:0 in the numbering tag` (it takes slot 1); `1. Setup` is then the second slot,
+    `Heading '1. Setup': template number: number '1' follows '1', expected '2'`; `2. Usage`
+    follows the written 1 and passes.
+  - Target walk (6 findings, in line order): `MTL619` on `0. Intro` (`'0.'`), on `0.0 Why`
+    (`'0.0'`), on `0.1 Scope` (`'0.1'`) and on `1.0 Install` (`'1.0'`), each with the same
+    zero hint; `MTL622` on `1. Setup` (`number '1' follows '1', expected '2'`) and on
+    `1.1 Configure` (`number '1.1' follows '1.1', expected '1.2'`, because the BAD
+    `1.0 Install` took slot 1 of the children of `1`); `2. Usage` passes. `MTL616` and `MTL601`
+    do not arise (the template text of the headings is unchanged by the tag).
+    A template without `start` behaves as before change C17 except for the hint.
+
+Worked example 8, `start:0`, the first sibling written 1. Template line 2 reads
+`# [numbering:decimal:start:0]`, template headings `# Guide` only. Target:
+
+```text
+5  # Guide
+7  ## 1. Setup
+9  ## 2. Usage
+```
+
+```text
+  ✗ notes/guide.md
+      error MTL622 Heading: '1. Setup': number '1' is the first of its siblings, expected '0'
+        7 | ## 1. Setup
+```
+
+- `1. Setup` is the first sibling and the run starts at 0; the last part resyncs to the written
+  1, so `2. Usage` passes. One finding.
+- Variant, `[numbering:decimal:dot:start:0]`: the expected number is canonical, so the detail
+  reads `expected '0.'` and, with `## 1. Setup`, the form is checked only after the number is
+  right. With `start:1` written in the tag the tag is the default form: `# [numbering:decimal:start:1]`
+  prints as `[numbering:decimal]` and expects `'1'`.
+
+Worked example 9, `start:5` with `:dot`. Template line 2 reads `# [numbering:decimal:dot:start:5]`,
+template headings `# Guide` only. Target:
+
+```text
+5  # Guide
+7  ## 5. Setup
+9  ### 5.5. Install
+11 ### 5.6. Configure
+13 ## 6. Usage
+15 ### 6.5 Options
+```
+
+```text
+  ✗ notes/guide.md
+      error MTL623 Heading: '6.5 Options': number '6.5' lacks the final dot required by [numbering:decimal:dot:start:5]
+        15 | ### 6.5 Options
+```
+
+- Every run starts at 5: `5. Setup`, then `5.5.` and `5.6.` under it, then `6. Usage`, then `6.5` as the
+  first child of `6.`. The only finding is the missing dot of `6.5`; `{tag}` is the canonical tag
+  with `:start:5` (`from:2` is the default and is not printed).
+
+Worked example 10, `from:3` with `start:0`: each H2 restarts at 0. Template line 2 reads
+`# [numbering:decimal:from:3:start:0]`, template headings `# Guide` only. Target:
+
+```text
+5  # Guide
+7  ## Part one
+9  ### 0. Setup
+11 ### 1. Usage
+13 ## Part two
+15 ### 1. Install
+```
+
+```text
+  ✗ notes/guide.md
+      error MTL622 Heading: '1. Install': number '1' is the first of its siblings, expected '0'
+        15 | ### 1. Install
+```
+
+- `Guide`, `Part one` and `Part two` are above `from` and not numbered; `Part two` restarts the
+  run at START, so the first H3 under it must carry 0. The printed tag keeps `from:3` and
+  `start:0` (neither is a default).
+- Variant, the same document with `### 0. Install`: no finding. Variant,
+  `# [numbering:decimal:from:3:start:0]` written as `# [numbering:decimal:start:0:from:3]`
+  (wrong order): `MTL012` `Filename comment: malformed tag [numbering:decimal:start:0:from:3]`
+  at line 2, column 29 (the `:` after the `0`, see the column table).
+
+Worked example 11, the errors of `start`. Template line 2 reads `# [numbering:decimal:start:100]`:
+`MTL012` at line 2, column 28 (the number token `100`), message
+`Filename comment: malformed tag [numbering:decimal:start:100]`, no switch, so the targets are
+not checked for numbering. The same code and message form for `start:00`, `start:01`,
+`start:-1`, `start:+1`, `start:x`, `start:1.5` and `start:` (columns: the table "Exact columns of
+the `MTL012` finding": 28, 29 for `start:1.5`, 27 for a bare `start`), and `Field 'title': malformed tag
+[numbering:decimal:start:100]` after a key (column 33 on the line `n: x # [numbering:decimal:start:100]`). A later
+well-formed numbering line becomes the switch (m3). `--verify` of a template with
+`# [numbering:decimal:from:2:start:1]` prints `Numbering: [numbering:decimal]` and the JSON
+member `"numbering": "decimal"`.
+
+Worked example 12, an unnumbered heading skipped. Template:
+
+```text
+1  ---
+2  # [numbering:decimal]
+3  title: "string"
+4  ---
+5
+6  # Guide
+7
+8  ## 1. Setup
+9
+10 ## Appendix [numbering:skip]
+11
+12 ## 2. Usage
+```
+
+Target:
+
+```text
+5  # Guide
+7  ## 1. Setup
+9  ## Appendix
+11 ### Notes
+13 ## 2. Usage
+```
+
+- Template walk: `1. Setup` is the first sibling, `Appendix` and its descendants are left out
+  (no `MTL624`, no slot), `2. Usage` is the second sibling: nothing to report. Target walk:
+  `Appendix` is the match of the skip heading and `Notes` is inside its section, both skipped;
+  `2. Usage` follows `1`: no finding.
+- Variant, no `[numbering:skip]`: the template gets `MTL624` `Heading 'Appendix': template
+number: no number (expected '2')` and `Heading '2. Usage': template number: number '2'
+follows '2', expected '3'`; the target gets `MTL618` on `Appendix` (`no number (expected
+'2')`), `MTL618` on `Notes` (`no number (expected '2.1')`) and `MTL622` on `2. Usage`
+  (`number '2' follows '2', expected '3'`).
+- Variant, the TOC: a `[toc]` heading over this file lists `Appendix` and `Notes` like any
+  other heading; to hide them, add `[toc:omit]` as well.
+
+Worked example 13, `skip` and the zero part: a heading that starts with a number by nature.
+Template line 2 reads `# [numbering:decimal:start:0]`; template headings `# Guide`,
+`## 0. Intro`, `## Changelog [numbering:skip]`, `## 1. Usage`. Target:
+
+```text
+5  # Guide
+7  ## 0. Intro
+9  ## Changelog
+11 ### 2026 plans
+13 ## 1. Usage
+```
+
+- No finding: `Changelog` and `2026 plans` are skipped (the second would be read as the number
+  2026), and `1. Usage` is the second sibling after `0. Intro`.
+- Variant, no skip tag. Complete list, by walk: template walk (`MTL624`, 2 findings) `Heading
+'Changelog': template number: no number (expected '1')` and `Heading '1. Usage': template
+number: number '1' follows '1', expected '2'`; target walk (3 findings) `MTL618` on `Changelog`
+  (`no number (expected '1')`), `MTL620` on `2026 plans` (`number '2026' has 1 part(s),
+expected 2`) and `MTL622` on `1. Usage` (`number '1' follows '1', expected '2'`).
+- Variant, `disable-line MTL622` on the `1. Usage` line instead of the skip tag: only that target
+  finding goes (a suppressed finding still moves the reference), the other two target findings
+  stay, and the two template errors stay too (`MTL624` is not suppressible); the skip tag is the
+  remedy for a heading the template names.
+
+Worked example 14, `skip` on a pattern and repeat heading (no gap). Template lines:
+
+```text
+2  # [numbering:decimal]
+6  # Guide
+8  ## 1. Setup
+10 ## Release [pattern:"Release {semver}"] [repeat-rules:same-level] [numbering:skip]
+12 ## 2. Usage
+```
+
+Target `# Guide`, `## 1. Setup`, `## Release 1.2.0`, `### Added`, `## Release 1.1.0`,
+`## 2. Usage` (the template has no H3, so `### Added` is free detail and there is no `MTL616`;
+the H2 run is the setup, the two release instances and the usage, no tail):
+
+- The instances and `### Added` (inside the section of the first instance) are skipped, take no
+  slot, and `2. Usage` follows `1`: no finding. The pattern, the repeat set and the order are
+  matched as without the tag.
+- Template walk: the skip heading is not a gap, so `2. Usage` IS checked for sequence: a template
+  that wrote `## 3. Usage` gets `MTL624` `number '3' follows '1', expected '2'`; without the skip
+  tag the pattern heading is a gap and `3. Usage` is not checked.
+- Variant, no skip tag: the template gives no `MTL624` (the pattern heading is a gap) and the
+  target gives 4 findings: `MTL618` on `Release 1.2.0` (`no number (expected '2')`), on
+  `Added` (`no number (expected '2.1')`) and on `Release 1.1.0` (`no number (expected '3')`),
+  then `MTL622` on `2. Usage` (`number '2' follows '3', expected '4'`). The pattern
+  `[pattern:"{digits}. {text}"]` is the way to number the instances.
+
+Worked example 15, `skip` above `from`. Template line 2 reads `# [numbering:decimal]`; template
+headings `# Guide`, `## 1. Setup`, `# Credits [numbering:skip]`, `## Thanks`. Target: the same
+four headings, in the same order (the H1 run is `Guide`, `Credits` and the H2 run `1. Setup`,
+`Thanks`: no tail, no `MTL616`). No finding: `Credits` is not walked, so it does not restart the
+numbering, and `Thanks`, inside its section, is skipped too. Variant, no skip tag: `# Credits`
+restarts the scope and `Thanks` is `MTL624` `Heading 'Thanks': template number: no number
+(expected '1')` in the template and `MTL618` `'Thanks': no number (expected '1')` in the target
+(2 findings in all).
+
+Worked example 16, `skip` where it has no effect. A template with a numbering line holds, at
+line 10, `## Draft notes [presence:template-only] [numbering:skip]`. `--verify`:
+
+```text
+Conflicting tags:
+  - Heading 'Draft notes': tag [numbering:skip] has no effect (the heading is [presence:template-only]) (line 10, column 41)
+```
+
+A target that holds the set-aside text `## Draft notes` gets `MTL603` as before, and that heading
+is numbered like any other (the skip is ignored on the target side). Template line
+`title: "x" # [numbering:skip]`: `MTL013` `Field 'title': tag [numbering:skip] is not valid in
+frontmatter`.
+
 #### Numbering fixtures and tests
 
 The numbering tests were written in phases N2b, N3b, N4f and N5 (the agent that wrote a test is
@@ -5284,20 +5863,36 @@ not the one that wrote the code). Names are `pass-<what is true>` and
     last).
     The lint-run behaviour of `MTL624` (exit 1, targets linted, `--quiet` keeps it) is not a CLI
     fixture: see the `MTL624` test and the pair fixture above.
+- Change C17 tests (to be written by F2b, F3b and F4f, not by the agents that write the code;
+  names chosen then, one pass and one fail case per row at least): every row of the placement
+  table for `start` and `skip` (template fixtures under `tests/fixtures/templates/MTL012/`,
+  `MTL013/`, `MTL015/`, with the columns above); the worked examples 7 to 16 as pair fixtures;
+  the prefix parser table for the zero part (`0.`, `1.0`, `00`, `01`, with and without
+  `start:0`); the walker for START (first sibling, restart, resync, `none yet` against `0`),
+  for the skip mark (subtree, no slot, no restart above `from`) and for the template walk (skip
+  is no gap); the four hints with their exact texts (the table of "Numbering messages and
+  hints"); the m3, m5, m6 and `{number}` decisions; the canonical printed tag with `start`
+  (messages, `--verify` text, JSON `numbering`); the `numbering:skip` verify token; a parity
+  run over every existing fixture (templates without the new forms are byte-identical, except
+  that a `MTL618`/`MTL619`/`MTL624` message gains a hint where the stored text has one of the
+  four shapes).
 
 #### Numbering known gaps and why this design
 
 KNOWN GAPS (decided, accepted, listed so that a later change is a conscious one):
 
 - A heading that starts with a number by nature (`2026 plans`, `3D models`) reads as numbered
-  or malformed in a numbered file and there is no escape syntax or per-heading scope; use
-  `disable-line` on that heading (the six findings are suppressible; it removes that heading's
-  own finding only, see the next gap), or a pattern heading.
-- A second numbering line is ignored silently (first wins); no diagnostic is allocated.
-- Known limitation: the printed tag is rebuilt, not copied. `{tag}` of the messages and the
-  `--verify` `Numbering:` line come from the settings (`numberingTagText`): lower case, and the
-  default `:from:2` is not echoed, so `[numbering:decimal:from:2]` prints as
-  `[numbering:decimal]`. Storing the written text of the line is an option. Open for the owner.
+  or malformed in a numbered file and there is no escape syntax in the heading itself. Since
+  change C17 the template remedy is `[numbering:skip]` on the template heading that names it
+  (worked example 13); for a heading the template does not name, use `disable-line` on that
+  heading (the six findings are suppressible; it removes that heading's own finding only, see
+  the gap on slots below), or a pattern heading.
+- The printed tag is rebuilt, not copied (decided, owner decision A of change C17). `{tag}` of the
+  messages, the `--verify` `Numbering:` line and the JSON member `numbering` come from the
+  settings (`numberingTagText`): lower case, the defaults `:from:2` and `:start:1` are not
+  echoed, other values are printed in the order `decimal`, form, `from`, `start`, so
+  `[numbering:decimal:from:2:start:1]` prints as `[numbering:decimal]`. The written text of the
+  line is not stored.
 - The `compare-numbering` option of `[unique-headings-names]` is printed by `--verify` text (the
   `Unique heading names:` line and the heading token) but has no JSON member: the verify JSON
   `uniqueHeadingNames` stays a boolean.
@@ -5305,8 +5900,6 @@ KNOWN GAPS (decided, accepted, listed so that a later change is a conscious one)
   section in the middle shifts every later template number; the target without it gets one
   `MTL622` (worked example 2). Alpha and roman styles, a per-heading scope and the proposal's
   bare-text matching view are not built.
-- Setext headings and `#` lines in multi-line HTML comments follow 2.6, 2.13 and 2.14 (as the
-  TOC): known limitations, not numbering decisions.
 - A heading in the template walk below an UNKNOWN gap is skipped (no `MTL624` for a numbered
   child of a pattern heading).
 - Known limitation: a heading without a number takes a sibling slot, and a suppressed finding
@@ -5322,15 +5915,16 @@ KNOWN GAPS (decided, accepted, listed so that a later change is a conscious one)
   missing section: one `MTL622` on the next heading (worked example 2). Workaround: write such
   headings as patterns (`[pattern:"{digits}. {text}"]`), or `disable-line` on that one heading.
   Open for the owner.
-- Known limitation: the template cannot exempt a heading under the switch. Every template
-  heading at level `from` or deeper (outside a template-only heading and a pattern heading) needs
-  a number, or it is `MTL624` (`no number`); `MTL624` is not suppressible. Headings that are not
-  numbered by nature (`Appendix`, `References`) are not expressible as exact-text headings.
-  Workaround: write them as pattern headings (2.10; a gap, not checked) or put them above
-  `from`. Open for the owner.
+- The template exempts a heading under the switch with `[numbering:skip]` (change C17, "Numbering
+  skip"; this replaces the former limitation that every template heading at level `from` or
+  deeper needed a number or `MTL624` `no number`). Any other template heading at level `from` or
+  deeper (outside a template-only heading and a pattern heading) still needs a number, and
+  `MTL624` is not suppressible.
 - `from` details: `from:N` leaves the levels above `N` unnumbered and each heading above `N`
   restarts the numbering; `from:2` is the default and is not echoed in the printed tag (see the
-  printed-tag limitation above); the digit is one character from 1 to 6.
+  printed-tag gap above); the digit is one character from 1 to 6. `start:N` is the first last
+  part of every run, 0 to 99 (the zero part exists only with `start:0`); `start:1` is the
+  default and is not echoed.
 
 Why this design:
 
@@ -7024,7 +7618,7 @@ Unknown tags found (typo or unimplemented feature):
   `Filename:` (or in its place). The line `Frontmatter: [frontmatter:optional]` (2.12) only
   when the template carries that switch, right after `Unique heading names:` (or after
   `Filename:`, or first). The line `Numbering: [numbering:decimal]` (2.15, change C16; the tag
-  rebuilt from its settings, lower case, `:from:2` not echoed, for example `Numbering: [numbering:decimal:dot:from:3]`) only when the
+  rebuilt from its settings, lower case, `:from:2` and `:start:1` not echoed, for example `Numbering: [numbering:decimal:dot:from:3]` or `Numbering: [numbering:decimal:start:0]`) only when the
   template carries that switch, right after `Frontmatter:` (or after `Unique heading names:`,
   after `Filename:`, or first). With the option of 2.11 the unique-names line reads
   `Unique heading names: [unique-headings-names:compare-numbering]`. Then the one blank line before the table. Columns are padded
@@ -7077,7 +7671,8 @@ Unknown tags found (typo or unimplemented feature):
   `<#s>` prefix; `content:subheadings:disallow` prints in the rules list after the other
   content rules, then `content:subheadings:no-extra`, then `unique-headings-names`
   (2.11; once, however often the tag is written; with the option the token is
-  `unique-headings-names:compare-numbering`, change C16), then the TOC tokens last: `toc`,
+  `unique-headings-names:compare-numbering`, change C16), then `numbering:skip` (2.15, change
+  C17; the first tag of the kind, once), then the TOC tokens last: `toc`,
   `toc:from:N`, `toc:depth:N`, `toc:omit`, the first tag of each form, canonical lower case (2.14,
   change C15; an ignored copy and a malformed tag print as written). The `MTL012`, `MTL013`
   and `MTL015` items of `[toc]` use the sections above.
@@ -7186,7 +7781,8 @@ sample.
   `schemaVersion` stays 1.
   `numbering` (2.15, change C16) is a string or `null`, always present: the tag body after
   `numbering:` in lower case (`decimal`, `decimal:dot`, `decimal:from:3`,
-  `decimal:dot:from:3`) of the first well-formed `# [numbering:decimal]` line, `null` without
+  `decimal:dot:from:3`, and with change C17 `decimal:start:0`, `decimal:dot:from:3:start:0`;
+  `from:2` and `start:1` are never printed) of the first well-formed `# [numbering:decimal]` line, `null` without
   it, right after `frontmatterOptional` (so it follows `uniqueHeadingNames` and no existing
   member moves); additive, same pin. The `compare-numbering` option of 2.11 has no member.
   A verify template `status` is `ok`, `broken`, or `fail` (`fail`: it parses and has a
@@ -7801,6 +8397,11 @@ gen:syntax-doc`) landed with each rule.
   or unknown tag before and now activates the rule), `docs/architecture.md`,
   `CHANGELOG.md`.
 - Tests: the fixture and test list of 2.15 "Numbering fixtures and tests" and of 2.11.
+- Follow-up, change C17 (owner decisions of 2026-11-12, specified by phase F1, docs only; built
+  by F2 grammar `START`/`SKIP`/`numberingStart`/`bodyNumberingTag`, F3 engine, F4 rules,
+  `--verify` and docs, each with its test phase). No new code: the 4.3 pin stays at 100. See
+  2.15 "Numbering tag forms and placement", "Numbering messages and hints", "Numbering small
+  decisions" and "Numbering skip".
 
 Coverage check (read by `pnpm run check:rules`): every code of 4.3 appears in exactly one
 category row, except the `MTL9xx` run diagnostics, which belong to the engine and have no
@@ -8428,3 +9029,15 @@ Behaviour that differs from before and is not one of the numbered defects.
   template without the tags gives the same findings on every target, and the verify JSON
   gains the member `numbering` (`null`); a template that already writes `[numbering:...]`
   (a malformed or unknown tag today) activates the rule. Not breaking, minor release.
+- C17: heading numbering follow-up (2.15, 2.11, 2.7, 8.3, 8.5, ADR 0018). SPECIFIED by phase
+  F1 (docs only); grammar F2, engine F3, rules and `--verify` F4. Before, a numbering
+  line could not change the first number of a run, could not exempt a heading, and some
+  corner cases were gaps. The numbering line gains the part `:start:N` (N 0 to 99, default 1;
+  a number part `0` is valid only with `start:0`), the heading tag `[numbering:skip]` leaves a
+  matched heading and its subtree out of both numbering walks (no slot, no finding), the
+  messages `MTL618` and `MTL619` gain four hints, and the decisions m3, m5, m6, `{number}` and
+  the pattern gap are written down. The printed tag omits `from:2` and `start:1`. Compatibility:
+  a template without `start` and `skip` gives the same findings on every target, except that
+  a heading whose text has one of the four hinted shapes gets the hint at the end of its
+  `MTL618` or `MTL619` message (the codes, the counts and the exit status do not change). Not
+  breaking, minor release.

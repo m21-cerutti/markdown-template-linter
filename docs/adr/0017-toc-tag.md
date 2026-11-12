@@ -1,7 +1,7 @@
 ---
 id: 0017-toc-tag
 title: A [toc] tag that checks and writes a table of contents, compatible with Markdown All in One
-status: proposed
+status: accepted
 date: 2026-11-11
 deciders: [owner]
 ---

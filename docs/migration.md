@@ -31,9 +31,15 @@ legacy linter and the breaking changes of 0.2.0 are in
   takes a sibling slot, so `## Overview` followed by `## 1. Intro` gives `MTL618` on `Overview` and `MTL622` on
   `1. Intro`, and `disable-line` removes only that heading's finding, not the follow-on one (put it on both).
   An absent optional numbered section gives one `MTL622` on the next heading: numbering and optional sections
-  combine badly, use patterns (`[pattern:"{digits}. {text}"]`) or `disable-line`. Every template heading at
-  level `from` or deeper needs a number or a pattern, so a heading such as `Appendix` is not expressible as
-  plain text. The printed tag is rebuilt from its settings (lower case, `:from:2` not echoed).
+  combine badly, use patterns (`[pattern:"{digits}. {text}"]`) or `disable-line`. The printed tag is rebuilt
+  from its settings (lower case, `:from:2` and `:start:1` not echoed).
+- **`:start:N`, `[numbering:skip]` and message hints (specified, change C17, built in a later phase).**
+  `[numbering:decimal:start:0]` (N 0 to 99) makes every sibling run start at N and is the only form where a
+  `0` number part (`0.`, `1.0`) is valid; without it nothing changes. `[numbering:skip]` on a template
+  heading leaves that heading and its subtree out of the numbering checks, so a heading such as `Appendix`
+  needs no number and takes no slot (the TOC still lists it). `MTL618` and `MTL619` messages gain a short
+  `; hint: ...` for `1)`, `0.`, non-ASCII digits and inline markup before the number; codes and exit status
+  do not change. A template without the new forms keeps its findings.
 - **The number prefix is raw text** for the TOC (`## 1. Scope` is listed as `[1. Scope](#1-scope)`) and for
   `[unique-headings-names]` (`1. Notes` and `2. Notes` are different names).
 - **`[unique-headings-names:compare-numbering]`** (on the template-wide line or on a heading) compares the
