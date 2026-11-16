@@ -5,14 +5,15 @@
  *
  * Text, per template: a header line (`✓ <path>`, `PASS` in plain), then the spec 8.3 schema:
  * the `Filename:` line when declared, the `Unique heading names:` line under the template-wide
- * switch (spec 2.11), the `Frontmatter:` line under `# [frontmatter:optional]` (ADR 0015), the
- * `Field  Type  Rules` table, the `Headings:` list and the sections `Unknown tags found`,
+ * switch (spec 2.11, with the option `compare-numbering` the tag is printed with it), the
+ * `Frontmatter:` line under `# [frontmatter:optional]` (ADR 0015), the `Numbering:` line under
+ * `# [numbering:decimal...]` (spec 2.15), the `Field  Type  Rules` table, the `Headings:` list and the sections `Unknown tags found`,
  * `Malformed tags:`, `Misplaced tags:`, `Invalid patterns:`, `Conflicting tags:`, `Date fields
  * without format:` and, last, `Conflicting frontmatter tags:` (from the template warnings
  * `MTL010` to `MTL016` and `MTL031`, each item followed by the excerpt of its template line, spec
  * 8.3), then the template error sections `Duplicate patterns:` (`MTL017`), `Optional headings
- * with a minimum:` (`MTL018`), `Child headings out of level order:` (`MTL019`) and `Order tags
- * without repeat:` (`MTL030`). A template with a template error has the fail header
+ * with a minimum:` (`MTL018`), `Child headings out of level order:` (`MTL019`), `Order tags
+ * without repeat:` (`MTL030`) and `Template heading numbers:` (`MTL624`). A template with a template error has the fail header
  * (`✗ <path>`, `FAIL` in plain), the summary gains `Errors:` and loses `All templates
  * passed!`. A broken template prints `TEMPLATE ERROR: <path> - <message>` instead. `--quiet`
  * hides the schema and shows only broken templates, the fail header and error sections of a
@@ -100,6 +101,8 @@ function templateJson(item: VerifyTemplate): Record<string, unknown> {
   out["uniqueHeadingNames"] = schema?.uniqueHeadingNames ?? false;
   // ADR 0015: always present, right after `uniqueHeadingNames`.
   out["frontmatterOptional"] = schema?.frontmatterOptional ?? false;
+  // Spec 2.15, 8.5: a string or null, always present, right after `frontmatterOptional`.
+  out["numbering"] = schema?.numbering ?? null;
   out["fields"] = (schema?.fields ?? []).map((field) => ({
     name: cleanText(field.name),
     type: cleanText(field.type),
@@ -185,8 +188,8 @@ function itemsOf(diagnostics: readonly ReportedDiagnostic[], code: string, withP
 /**
  * The sections of the template errors (spec 8.3), after the warning sections:
  * `Duplicate patterns:` (`MTL017`), then `Optional headings with a minimum:` (`MTL018`), then
- * `Child headings out of level order:` (`MTL019`), last `Order tags without repeat:`
- * (`MTL030`). Items red, excerpts gray; each section ends with a blank line. Also printed
+ * `Child headings out of level order:` (`MTL019`), then `Order tags without repeat:`
+ * (`MTL030`), last `Template heading numbers:` (`MTL624`). Items red, excerpts gray; each section ends with a blank line. Also printed
  * under `--quiet` (an error is never hidden).
  */
 function errorLines(errors: readonly ReportedDiagnostic[]): Entry[] {
@@ -205,6 +208,7 @@ function errorLines(errors: readonly ReportedDiagnostic[]): Entry[] {
   section("Optional headings with a minimum:", "MTL018");
   section("Child headings out of level order:", "MTL019");
   section("Order tags without repeat:", "MTL030");
+  section("Template heading numbers:", "MTL624");
   return out;
 }
 
@@ -215,9 +219,11 @@ function schemaLines(schema: TemplateSchema, warnings: readonly ReportedDiagnost
     text.push(`Filename: [filename:case:${cleanText(schema.filenameCase)}]`);
   }
   // Spec 2.11, 8.3: right after `Filename:` (or in its place), then the blank line.
-  if (schema.uniqueHeadingNames) text.push("Unique heading names: [unique-headings-names]");
+  if (schema.uniqueHeadingNames) text.push(`Unique heading names: [unique-headings-names${schema.uniqueHeadingNamesCompareNumbering ? ":compare-numbering" : ""}]`);
   if (schema.frontmatterOptional) text.push("Frontmatter: [frontmatter:optional]");
-  if (schema.filenameCase !== null || schema.uniqueHeadingNames || schema.frontmatterOptional) text.push("");
+  // Spec 2.15, 8.3: right after `Frontmatter:` (or the previous line), then the blank line.
+  if (schema.numbering !== null) text.push(`Numbering: [numbering:${cleanText(schema.numbering)}]`);
+  if (schema.filenameCase !== null || schema.uniqueHeadingNames || schema.frontmatterOptional || schema.numbering !== null) text.push("");
   text.push(...tableLines(schema), "");
   if (schema.headings.length > 0) {
     text.push("Headings:");

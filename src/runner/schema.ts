@@ -12,7 +12,7 @@
  * `repeat-rules:same-level`, `repeat-rules:same-level:min:N` and
  * `repeat-rules:same-level:max:N` right after its presence, then its order tag
  * (`order:descending`, `order:first:date:ascending`, ...) (spec 8.3, 2.10), and
- * `unique-headings-names` (spec 2.11), then the TOC tokens `toc`, `toc:from:N`, `toc:depth:N`,
+ * `unique-headings-names` or `unique-headings-names:compare-numbering` (spec 2.11), then the TOC tokens `toc`, `toc:from:N`, `toc:depth:N`,
  * `toc:omit` last (spec 2.14). Rules of one kind that can appear once use the
  * first tag
  * (spec 2.1). Presence is ALWAYS the first rule, as the effective mode (spec 2.2 and 2.6
@@ -20,6 +20,7 @@
  * its text: `presence:conditional:<detail>`.
  */
 import { presenceMode, type DocumentModel, type Field, type Section } from "../engine/model.js";
+import { numberingTagText } from "../engine/numbering.js";
 import { orderToken } from "../engine/pattern.js";
 import { enumOptions } from "../rules/type.js";
 import type { BodyTag, FrontmatterFieldTag } from "../tags/ast.js";
@@ -108,7 +109,10 @@ function headingRules(section: Section): string[] {
   if (checks.includes("subheadings-disallow")) rules.push("content:subheadings:disallow");
   if (checks.includes("subheadings-no-extra")) rules.push("content:subheadings:no-extra");
   // Spec 2.11, 8.3: the per-heading unique-names switch prints last, once.
-  if (section.tags.some((tag) => tag.kind === "unique-names")) rules.push("unique-headings-names");
+  // With the option the token is `unique-headings-names:compare-numbering` (change C16, spec 2.11);
+  // the first tag of the heading decides.
+  const uniqueNames = section.tags.find((tag) => tag.kind === "unique-names");
+  if (uniqueNames?.kind === "unique-names") rules.push(uniqueNames.compareNumbering ? "unique-headings-names:compare-numbering" : "unique-headings-names");
   // Spec 2.14, 8.3: the TOC tags last, the first tag of each form, canonical lower case.
   for (const form of ["bare", "from", "depth", "omit"] as const) {
     const tag = section.tags.find((other) => other.kind === "toc" && other.form === form);
@@ -134,7 +138,10 @@ export function describeTemplate(model: DocumentModel): TemplateSchema {
   return {
     filenameCase: model.filename?.convention ?? null,
     uniqueHeadingNames: model.uniqueHeadingNames,
+    uniqueHeadingNamesCompareNumbering: model.uniqueHeadingNamesCompareNumbering,
     frontmatterOptional: model.frontmatterOptional,
+    // Spec 2.15: the tag body after `numbering:` (the tag is rebuilt from the configuration).
+    numbering: model.numbering === null ? null : numberingTagText(model.numbering).slice("[numbering:".length, -1),
     fields,
     headings,
   };

@@ -31,8 +31,8 @@
  * in-memory one for tests; the production runner builds the real one).
  *
  * `checkTemplate` splits the template-phase diagnostics by severity: tag
- * WARNINGS (MTL010 to MTL016, MTL031) and template ERRORS (MTL017, MTL018, MTL019 and
- * MTL030, spec 2.7). A template with errors is still ok (not broken): the
+ * WARNINGS (MTL010 to MTL016, MTL031) and template ERRORS (MTL017, MTL018, MTL019,
+ * MTL030 and MTL624, spec 2.7, 2.15). A template with errors is still ok (not broken): the
  * runner fails it (exit 1) and still lints its targets. Both lists are sorted
  * by source position (line, then column) across rules, ties in registry order.
  *
@@ -53,7 +53,7 @@ export type TemplateStatus =
       /** Template WARNINGS (`MTL010` to `MTL016`, `MTL031`), source order. */
       readonly warnings: Diagnostic[];
       /**
-       * Template ERRORS (spec 2.7: `MTL017`, `MTL018`, `MTL019`, `MTL030`), source order.
+       * Template ERRORS (spec 2.7, 2.15: `MTL017`, `MTL018`, `MTL019`, `MTL030`, `MTL624`), source order.
        * Counted apart from the warnings: they do not make the template broken, but fail it
        * (exit 1 in `--verify` and in a lint run, where the targets are still linted).
        */
@@ -73,7 +73,7 @@ function bySourcePosition(diagnostics: readonly Diagnostic[]): Diagnostic[] {
 
 /**
  * Parse a template. Broken (MTL001 to MTL004) or ok with its tag warnings
- * (MTL010 to MTL016, MTL031) and its template errors (MTL017, MTL018, MTL019, MTL030, spec 2.7)
+ * (MTL010 to MTL016, MTL031) and its template errors (MTL017, MTL018, MTL019, MTL030, MTL624, spec 2.7, 2.15)
  * apart, each sorted by source position across rules (spec 4.1, 8.4).
  */
 export async function checkTemplate(registry: RuleRegistry, text: string): Promise<TemplateStatus> {

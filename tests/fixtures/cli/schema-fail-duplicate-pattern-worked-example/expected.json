@@ -5,6 +5,7 @@
     "filenameCase": null,
     "uniqueHeadingNames": false,
     "frontmatterOptional": false,
+    "numbering": null,
     "fields": [{ "name": "title", "type": "string", "rules": ["presence:required"] }],
     "headings": [
       {

@@ -221,6 +221,7 @@ describe("cli --verify: details", () => {
         filenameCase: null,
         uniqueHeadingNames: false,
         frontmatterOptional: false,
+        numbering: null,
         fields: field,
         headings,
         diagnostics: [],
@@ -231,6 +232,7 @@ describe("cli --verify: details", () => {
         filenameCase: null,
         uniqueHeadingNames: false,
         frontmatterOptional: false,
+        numbering: null,
         fields: field,
         headings,
         diagnostics: [
@@ -258,6 +260,7 @@ describe("cli --verify: details", () => {
       filenameCase: null,
       uniqueHeadingNames: false,
       frontmatterOptional: false,
+      numbering: null,
       fields: [],
       headings: [],
       diagnostics: [],
@@ -386,6 +389,7 @@ describe("cli --verify: a template that is not UTF-8", () => {
         filenameCase: null,
         uniqueHeadingNames: false,
         frontmatterOptional: false,
+        numbering: null,
         fields: [],
         headings: [],
         diagnostics: [],
@@ -509,7 +513,7 @@ describe("cli --verify: [frontmatter:optional] (ADR 0015, spec 8.3, 8.5)", () =>
     const tagged = parseJson((await run(["--verify", "--format", "json", "switches.template.md"])).stdout);
     const entry = tagged.templates?.[0];
     expect(entry?.frontmatterOptional).toBe(true);
-    expect(Object.keys(entry ?? {})).toEqual(["path", "status", "filenameCase", "uniqueHeadingNames", "frontmatterOptional", "fields", "headings", "diagnostics"]);
+    expect(Object.keys(entry ?? {})).toEqual(["path", "status", "filenameCase", "uniqueHeadingNames", "frontmatterOptional", "numbering", "fields", "headings", "diagnostics"]);
     expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL016", "MTL031"]);
     const plain = parseJson((await run(["--verify", "--format", "json", "plain.template.md"])).stdout);
     expect(plain.templates?.[0]?.frontmatterOptional).toBe(false);

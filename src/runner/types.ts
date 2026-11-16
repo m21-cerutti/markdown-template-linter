@@ -5,7 +5,7 @@
  * (D08, D15).
  *
  * A template is `ok`, `broken` (MTL001 to MTL004: its files are not linted) or, when it
- * parses but has template errors (MTL017, MTL018, MTL019, MTL030, spec 2.7), failed: not
+ * parses but has template errors (MTL017, MTL018, MTL019, MTL030, MTL624, spec 2.7, 2.15), failed: not
  * broken, and the run exits 1. In a lint run its report has status `fail` and its files are
  * still linted; in `--verify` the errors are in `VerifyTemplate.errors` (JSON status `fail`).
  * Template warnings (MTL010 to MTL016, MTL031) never fail and are printed by `--verify` only.
@@ -70,7 +70,7 @@ export type TemplateReport =
       readonly path: string;
       /**
        * Lint run only (spec 7.5, 8.2, 8.5, owner decision 2 of A72l): the template parses but
-       * has template errors (`MTL017`, `MTL018`, `MTL019`, `MTL030`). Not broken: the files
+       * has template errors (`MTL017`, `MTL018`, `MTL019`, `MTL030`, `MTL624`). Not broken: the files
        * of the pair are linted.
        */
       readonly status: "fail";
@@ -171,8 +171,15 @@ export interface TemplateSchema {
   readonly filenameCase: string | null;
   /** The template-wide `# [unique-headings-names]` switch (spec 2.11); false without it. */
   readonly uniqueHeadingNames: boolean;
+  /** The option `compare-numbering` of the first template-wide unique-names line (spec 2.11, 8.3 text only; no JSON member). */
+  readonly uniqueHeadingNamesCompareNumbering: boolean;
   /** The template-wide `# [frontmatter:optional]` switch (ADR 0015); false without it. */
   readonly frontmatterOptional: boolean;
+  /**
+   * The tag body after `numbering:` of the effective `# [numbering:decimal...]` line (spec 2.15):
+   * `decimal`, `decimal:dot`, `decimal:from:3`, `decimal:dot:from:3`; null without the line.
+   */
+  readonly numbering: string | null;
   readonly fields: readonly SchemaField[];
   readonly headings: readonly SchemaHeading[];
 }
@@ -186,7 +193,7 @@ export interface VerifyTemplate {
    */
   readonly warnings: readonly ReportedDiagnostic[];
   /**
-   * Template ERRORS (`MTL017`, `MTL018`, `MTL019`, `MTL030`, spec 2.7) of an ok template, in
+   * Template ERRORS (`MTL017`, `MTL018`, `MTL019`, `MTL030`, `MTL624`, spec 2.7, 2.15) of an ok template, in
    * source order, each with its template line; empty when broken. At least one makes the
    * template FAIL (spec 7.3, 8.3, 8.5) without making it broken.
    */

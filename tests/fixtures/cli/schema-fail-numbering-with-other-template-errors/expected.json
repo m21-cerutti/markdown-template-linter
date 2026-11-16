@@ -1,0 +1,43 @@
+[
+  {
+    "path": "template.md",
+    "status": "fail",
+    "filenameCase": null,
+    "uniqueHeadingNames": false,
+    "frontmatterOptional": false,
+    "numbering": "decimal",
+    "fields": [{ "name": "title", "type": "string", "rules": ["presence:required"] }],
+    "headings": [
+      { "level": 2, "text": "Epic A", "rules": ["presence:required", "pattern:\"Epic {char}\"", "order:ascending"] },
+      { "level": 2, "text": "1. Setup", "rules": ["presence:required"] },
+      { "level": 2, "text": "Usage", "rules": ["presence:required"] },
+      { "level": 3, "text": "1.1 Install", "rules": ["presence:required"] }
+    ],
+    "diagnostics": [
+      {
+        "code": "MTL030",
+        "severity": "error",
+        "message": "Heading 'Epic A': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading)",
+        "line": 6,
+        "column": 35,
+        "sourceLine": "## Epic A [pattern:\"Epic {char}\"] [order:ascending]"
+      },
+      {
+        "code": "MTL624",
+        "severity": "error",
+        "message": "Heading 'Usage': template number: no number (expected '2')",
+        "line": 10,
+        "column": 4,
+        "sourceLine": "## Usage"
+      },
+      {
+        "code": "MTL624",
+        "severity": "error",
+        "message": "Heading '1.1 Install': template number: number '1.1' does not extend the number '2' of its parent 'Usage'",
+        "line": 12,
+        "column": 5,
+        "sourceLine": "### 1.1 Install"
+      }
+    ]
+  }
+]

@@ -57,6 +57,7 @@ export interface JsonRun {
     readonly filenameCase: string | null;
     readonly uniqueHeadingNames: boolean;
     readonly frontmatterOptional: boolean;
+    readonly numbering: string | null;
     readonly fields: readonly {
       readonly name: string;
       readonly type: string;

@@ -79,16 +79,65 @@ describe("json reporter", () => {
   };
 
   it("verify: template keys in the order of spec 8.5, uniqueHeadingNames then frontmatterOptional after filenameCase", () => {
-    const template = verifyTemplate({ filenameCase: null, uniqueHeadingNames: true, frontmatterOptional: false, fields: [], headings: [] });
-    expect(Object.keys(template)).toEqual(["path", "status", "filenameCase", "uniqueHeadingNames", "frontmatterOptional", "fields", "headings", "diagnostics"]);
+    const template = verifyTemplate({ filenameCase: null, uniqueHeadingNames: true, uniqueHeadingNamesCompareNumbering: false, frontmatterOptional: false, numbering: null, fields: [], headings: [] });
+    expect(Object.keys(template)).toEqual(["path", "status", "filenameCase", "uniqueHeadingNames", "frontmatterOptional", "numbering", "fields", "headings", "diagnostics"]);
     expect(template["uniqueHeadingNames"]).toBe(true);
     expect(template["frontmatterOptional"]).toBe(false);
   });
 
   it("verify: frontmatterOptional is true for a template with `# [frontmatter:optional]` (ADR 0015)", () => {
-    const template = verifyTemplate({ filenameCase: null, uniqueHeadingNames: false, frontmatterOptional: true, fields: [], headings: [] });
+    const template = verifyTemplate({ filenameCase: null, uniqueHeadingNames: false, uniqueHeadingNamesCompareNumbering: false, frontmatterOptional: true, numbering: null, fields: [], headings: [] });
     expect(template["frontmatterOptional"]).toBe(true);
     expect(Object.keys(template).indexOf("frontmatterOptional")).toBe(Object.keys(template).indexOf("uniqueHeadingNames") + 1);
+  });
+
+  it("verify: numbering is the given string right after frontmatterOptional, null without a switch, always present (spec 2.15, 8.5)", () => {
+    const base = { filenameCase: null, uniqueHeadingNames: false, uniqueHeadingNamesCompareNumbering: false, frontmatterOptional: true, fields: [], headings: [] };
+    const keys = ["path", "status", "filenameCase", "uniqueHeadingNames", "frontmatterOptional", "numbering", "fields", "headings", "diagnostics"];
+    for (const numbering of ["decimal", "decimal:dot", "decimal:nodot", "decimal:from:3", "decimal:dot:from:3"]) {
+      const template = verifyTemplate({ ...base, numbering });
+      expect(template["numbering"]).toBe(numbering);
+      expect(Object.keys(template)).toEqual(keys);
+      expect(Object.keys(template).indexOf("numbering")).toBe(Object.keys(template).indexOf("frontmatterOptional") + 1);
+    }
+    const none = verifyTemplate({ ...base, numbering: null });
+    expect(Object.keys(none)).toEqual(keys);
+    expect(none["numbering"]).toBeNull();
+  });
+
+  it("verify: the option compare-numbering adds no JSON member, uniqueHeadingNames stays a boolean (spec 2.15 known gaps)", () => {
+    const template = verifyTemplate({ filenameCase: null, uniqueHeadingNames: true, uniqueHeadingNamesCompareNumbering: true, frontmatterOptional: false, numbering: null, fields: [], headings: [] });
+    expect(Object.keys(template)).toEqual(["path", "status", "filenameCase", "uniqueHeadingNames", "frontmatterOptional", "numbering", "fields", "headings", "diagnostics"]);
+    expect(template["uniqueHeadingNames"]).toBe(true);
+  });
+
+  it("verify: an MTL624 error makes the template `fail`, its diagnostic keys are code, severity, message, line, column, sourceLine, schemaVersion stays 1", () => {
+    const result: VerifyResult = {
+      mode: "verify",
+      config: null,
+      templates: [
+        {
+          template: { path: "t.md", status: "ok" },
+          warnings: [],
+          errors: [
+            {
+              code: "MTL624",
+              severity: "error",
+              message: "Heading '3. Usage': template number: number '3' follows '1', expected '2'",
+              position: { line: 10, column: 4 },
+              excerpt: { line: 10, column: 4, text: "## 3. Usage", before: 0, after: 0, caret: 3, head: "## 3. Usage", headCut: false },
+            },
+          ],
+          schema: { filenameCase: null, uniqueHeadingNames: false, uniqueHeadingNamesCompareNumbering: false, frontmatterOptional: false, numbering: "decimal", fields: [], headings: [] },
+        },
+      ],
+      runErrors: [],
+      summary: { templates: 1, broken: 0, errors: 1, warnings: 0, runErrors: 0, exitCode: 1 },
+    };
+    const document = JSON.parse(reportVerify(result, { format: "json", version: VERSION }).stdout) as { schemaVersion: number; templates: { status: string; diagnostics: Record<string, unknown>[] }[] };
+    expect(document.schemaVersion).toBe(1);
+    expect(document.templates[0]?.status).toBe("fail");
+    expect(Object.keys(document.templates[0]?.diagnostics[0] ?? {})).toEqual(["code", "severity", "message", "line", "column", "sourceLine"]);
   });
 
   it("report-multi-root-warnings: warnings count diagnostics, filesWithWarnings counts files", async () => {

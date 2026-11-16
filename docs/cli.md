@@ -23,6 +23,7 @@ writes `mdtl`. Until the package is published, run it from a built clone: `node 
 - [Exit codes](#exit-codes)
 - [Full run and file arguments](#full-run-and-file-arguments)
 - [`--verify`](#--verify)
+- [Heading numbers](#heading-numbers)
 - [`--fix-toc`](#--fix-toc)
 - [Output](#output)
 - [Paths and backslashes](#paths-and-backslashes)
@@ -109,6 +110,15 @@ and the template errors). No target is read.
   prints the line `Frontmatter: [frontmatter:optional]` before its table; the JSON template object then has
   `frontmatterOptional: true` (`false` without the tag). A copy of the tag that has no effect is `MTL031`, listed
   in the section `Conflicting frontmatter tags:`.
+- A template that carries `# [numbering:decimal]` (spec [2.15](spec.md#215-heading-numbering-numberingdecimal))
+  prints the line `Numbering: [numbering:decimal]` (the tag rebuilt from its settings: lower case, and the
+  default `:from:2` is not echoed, so `[numbering:decimal:from:2]` prints as `[numbering:decimal]`; for example
+  `Numbering: [numbering:decimal:dot:from:3]`) after `Frontmatter:` and before its table. The JSON template
+  object has the member `numbering`, always present, right after `frontmatterOptional`: a string (the same
+  rebuilt tag body after `numbering:`, for example `"decimal:dot:from:3"`) or `null` without the tag. Wrong
+  numbers written in the template headings are the template error `MTL624`, listed in the section
+  `Template heading numbers:`; the template then fails (exit 1) and its targets are still linted. `MTL624`
+  cannot be suppressed (a directive naming it gives `MTL022`).
 
 ```bash
 mdtl --verify
@@ -116,7 +126,24 @@ mdtl --verify templates/generic/adr.template.md
 ```
 
 The heading rules of `--verify` (text and JSON `rules`) end with the TOC tokens `toc`, `toc:from:N`,
-`toc:depth:N` and `toc:omit`, the first tag of each form. `schemaVersion` stays `1`.
+`toc:depth:N` and `toc:omit`, the first tag of each form. A heading with `[unique-headings-names:compare-numbering]`
+prints the token `unique-headings-names:compare-numbering` (and the template-wide line prints the tag with the
+option). `schemaVersion` stays `1`.
+
+## Heading numbers
+
+A template with `# [numbering:decimal]` on a standalone comment line of its frontmatter asks that the target
+headings of level 2 and deeper carry decimal numbers by nesting depth (`## 1. Setup`, `### 1.1 Install`). The
+forms are `[numbering:decimal]`, `:dot` (every number ends with a dot), `:nodot` (none does) and `:from:N`
+(first numbered level, a digit 1 to 6; default 2), for example `[numbering:decimal:dot:from:3]`. The
+errors are `MTL618` to `MTL623` (missing, malformed, depth, parent, sequence, final dot), one per heading, on
+the target; `MTL624` is the template error, and it cannot be suppressed (a directive naming it gives `MTL022`).
+The tool only reports: there is no `--fix-numbering`, so renumber by hand and then run `mdtl --fix-toc` when a
+`[toc]` list links the renumbered headings. Known limitations (spec
+[2.15](spec.md#215-heading-numbering-numberingdecimal), "Numbering known gaps"): a heading without a number
+takes a sibling slot (`disable-line` removes only that heading's finding, not the follow-on one); an absent
+optional numbered section gives one `MTL622` on the next heading; every template heading at level `from` or
+deeper needs a number or a pattern (an `Appendix` heading is not expressible as plain text).
 
 ## `--fix-toc`
 

@@ -5,6 +5,7 @@
     "filenameCase": null,
     "uniqueHeadingNames": false,
     "frontmatterOptional": false,
+    "numbering": null,
     "fields": [
       { "name": "tags", "type": "list", "rules": ["presence:required"] },
       { "name": "name", "type": "string", "rules": ["presence:required"] }

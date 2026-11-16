@@ -1,0 +1,26 @@
+[
+  {
+    "path": "template.md",
+    "status": "fail",
+    "filenameCase": null,
+    "uniqueHeadingNames": false,
+    "frontmatterOptional": false,
+    "numbering": "decimal",
+    "fields": [{ "name": "title", "type": "string", "rules": ["presence:required"] }],
+    "headings": [
+      { "level": 1, "text": "Guide", "rules": ["presence:required"] },
+      { "level": 2, "text": "1. Setup", "rules": ["presence:required"] },
+      { "level": 2, "text": "3. Usage", "rules": ["presence:required"] }
+    ],
+    "diagnostics": [
+      {
+        "code": "MTL624",
+        "severity": "error",
+        "message": "Heading '3. Usage': template number: number '3' follows '1', expected '2'",
+        "line": 10,
+        "column": 4,
+        "sourceLine": "## 3. Usage"
+      }
+    ]
+  }
+]

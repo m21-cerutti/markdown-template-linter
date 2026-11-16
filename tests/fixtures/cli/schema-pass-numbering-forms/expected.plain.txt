@@ -1,0 +1,29 @@
+mdtl 9.9.9
+Config: (none)
+Template syntax reference: https://github.com/m21-cerutti/md-template-lint/blob/main/docs/syntax-reference.md
+========================
+
+  PASS template.md
+Filename: [filename:case:kebab-case]
+Unique heading names: [unique-headings-names:compare-numbering]
+Frontmatter: [frontmatter:optional]
+Numbering: [numbering:decimal:dot:from:3]
+
+Field  Type    Rules
+--------------------
+title  string  presence:required
+
+Headings:
+  # Guide (presence:required)
+  ## Part one (presence:required)
+  ### 1. Setup (presence:required, content:non-empty, unique-headings-names:compare-numbering)
+  ### 2. Usage (presence:required, unique-headings-names)
+
+========================
+Summary
+========================
+Templates:    1 checked, 0 broken
+Warnings:     0
+
+All templates passed!
+========================

@@ -243,6 +243,58 @@ const CASES: readonly Case[] = [
     ],
     lacks: ["Filename:", "Unknown tags", "Misplaced tags"],
   },
+  {
+    // Spec 2.15 "Numbering output", 8.3, 2.11: the four switch lines in their fixed order, the
+    // `Numbering:` line last (right after `Frontmatter:`), the tags printed as written in lower case
+    // (the template writes them in mixed case), then ONE blank line; the heading token with the option
+    // reads `unique-headings-names:compare-numbering`, the plain tag `unique-headings-names`.
+    name: "pass-numbering-forms",
+    shows: [
+      "  PASS template.md\nFilename: [filename:case:kebab-case]\nUnique heading names: [unique-headings-names:compare-numbering]\nFrontmatter: [frontmatter:optional]\nNumbering: [numbering:decimal:dot:from:3]\n\nField  Type    Rules",
+      "  ### 1. Setup (presence:required, content:non-empty, unique-headings-names:compare-numbering)",
+      "  ### 2. Usage (presence:required, unique-headings-names)\n",
+    ],
+    lacks: ["Template heading numbers:", "Errors:", "NUMBERING", "Decimal", "Conflicting"],
+  },
+  {
+    // Spec 2.11, 8.3: the option on the template-wide line prints in the `Unique heading names:` line
+    // (lower case, as written in the template) and on a heading as a token, with no `[numbering:...]`
+    // line: no `Numbering:` line, JSON `numbering` null, `uniqueHeadingNames` true (a boolean).
+    name: "pass-compare-numbering-without-numbering-line",
+    shows: ["PASS template.md\nUnique heading names: [unique-headings-names:compare-numbering]\n\nField  Type    Rules", "  ## Usage (presence:required, unique-headings-names:compare-numbering)"],
+    lacks: ["Numbering:", "Filename:", "Frontmatter:", "Template heading numbers:"],
+  },
+  {
+    // Worked example 5 of spec 2.15: `## 3. Usage` follows `1`, expected `2`: the template error
+    // MTL624 on template line 10, column 4, in the section `Template heading numbers:` with its
+    // excerpt (a two-digit line number, the caret under the `3`), `Errors:       1`, exit 1,
+    // JSON status `fail`.
+    name: "fail-numbering-template-number",
+    shows: [
+      "  FAIL template.md\nNumbering: [numbering:decimal]\n\nField  Type    Rules",
+      "  ## 3. Usage (presence:required)\n\nTemplate heading numbers:",
+      "  - Heading '3. Usage': template number: number '3' follows '1', expected '2' (line 10, column 4)\n      10 | ## 3. Usage\n         |    ^\n",
+      "Templates:    1 checked, 0 broken\nErrors:       1\nWarnings:     0",
+    ],
+    lacks: ["PASS", "All templates passed!", "Order tags without repeat:", "Unknown tags", "Malformed tags"],
+    exitCode: 1,
+  },
+  {
+    // Spec 8.3: `Template heading numbers:` is the LAST error section, after `Order tags without
+    // repeat:`; its items are in template line order, each with its own excerpt (the gutter is as wide
+    // as the line number of the item); `Errors:` counts the MTL030 and both MTL624 (3).
+    name: "fail-numbering-with-other-template-errors",
+    shows: [
+      "  FAIL template.md\nNumbering: [numbering:decimal]",
+      "Order tags without repeat:\n  - Heading 'Epic A': tag [order:ascending] needs",
+      '(line 6, column 35)\n      6 | ## Epic A [pattern:"Epic {char}"] [order:ascending]\n',
+      "Template heading numbers:\n  - Heading 'Usage': template number: no number (expected '2') (line 10, column 4)\n      10 | ## Usage\n         |    ^\n",
+      "  - Heading '1.1 Install': template number: number '1.1' does not extend the number '2' of its parent 'Usage' (line 12, column 5)\n      12 | ### 1.1 Install\n         |     ^\n",
+      "Templates:    1 checked, 0 broken\nErrors:       3\nWarnings:     0",
+    ],
+    lacks: ["PASS", "All templates passed!", "Duplicate patterns:", "Optional headings"],
+    exitCode: 1,
+  },
 ];
 
 const dir = (name: string): string => fixturePath("cli", `${GROUP}${name}`);
@@ -371,6 +423,128 @@ describe("cli --verify schema: details", () => {
     const full = expectedFile(name, "expected.plain.txt");
     const sections = full.slice(full.indexOf("Order tags without repeat:"), full.indexOf(RULE_LINE));
     expect(run.stdout).toBe(`  FAIL template.md\n${sections}`);
+  });
+
+  it("--quiet keeps the fail header and the `Template heading numbers:` section of worked example 5 (2.15)", async () => {
+    const name = "fail-numbering-template-number";
+    const run = await runCliIn(`${GROUP}${name}`, ["--verify", "--format", "plain", "--quiet", "template.md"]);
+    expect(run.exitCode).toBe(1);
+    const full = expectedFile(name, "expected.plain.txt");
+    const sections = full.slice(full.indexOf("Template heading numbers:"), full.indexOf(RULE_LINE));
+    expect(sections.startsWith("Template heading numbers:\n  - Heading '3. Usage'")).toBe(true);
+    expect(run.stdout).toBe(`  FAIL template.md\n${sections}`);
+    expect(run.stdout).not.toContain("Numbering:");
+  });
+
+  it("--quiet keeps both error sections, MTL030 first and MTL624 last, and no `Numbering:` line", async () => {
+    const name = "fail-numbering-with-other-template-errors";
+    const run = await runCliIn(`${GROUP}${name}`, ["--verify", "--format", "plain", "--quiet", "template.md"]);
+    expect(run.exitCode).toBe(1);
+    const full = expectedFile(name, "expected.plain.txt");
+    const sections = full.slice(full.indexOf("Order tags without repeat:"), full.indexOf(RULE_LINE));
+    expect(run.stdout).toBe(`  FAIL template.md\n${sections}`);
+    expect(run.stdout.indexOf("Order tags without repeat:")).toBeLessThan(run.stdout.indexOf("Template heading numbers:"));
+  });
+
+  it("--quiet hides a passing numbering template, and its `Numbering:` line", async () => {
+    const run = await runCliIn(`${GROUP}pass-numbering-forms`, ["--verify", "--format", "plain", "--quiet", "template.md"]);
+    expect(run).toMatchObject({ stdout: "", stderr: "", exitCode: 0 });
+  });
+
+  it("pretty text of the numbering fixtures is the plain text after the glyph header (✓ / ✗)", async () => {
+    const pass = `${GROUP}pass-numbering-forms`;
+    const prettyPass = await runCliIn(pass, ["--verify", "template.md"]);
+    expect(prettyPass.stdout).toContain("  ✓ template.md\nFilename: [filename:case:kebab-case]\n");
+    expect(prettyPass.stdout.replace("  ✓ template.md", "  PASS template.md")).toBe((await plainRun(pass)).stdout);
+    const fail = `${GROUP}fail-numbering-template-number`;
+    const prettyFail = await runCliIn(fail, ["--verify", "template.md"]);
+    expect(prettyFail.exitCode).toBe(1);
+    expect(prettyFail.stdout).toContain("  ✗ template.md\nNumbering: [numbering:decimal]\n");
+    expect(prettyFail.stdout).not.toContain("✓");
+    expect(prettyFail.stdout.replace("  ✗ template.md", "  FAIL template.md")).toBe((await plainRun(fail)).stdout);
+  });
+
+  it("--format text is the pretty output", async () => {
+    const fixture = `${GROUP}fail-numbering-template-number`;
+    const asText = await runCliIn(fixture, ["--verify", "--format", "text", "template.md"]);
+    expect(asText.stdout).toBe((await runCliIn(fixture, ["--verify", "template.md"])).stdout);
+    expect(asText.stdout).toContain("Template heading numbers:\n  - Heading '3. Usage': template number: number '3' follows '1', expected '2' (line 10, column 4)\n");
+  });
+
+  it("JSON of the numbering fixtures: the template keys with `numbering` right after `frontmatterOptional`, schemaVersion 1", async () => {
+    for (const name of ["pass-numbering-forms", "pass-compare-numbering-without-numbering-line", "fail-numbering-template-number"]) {
+      const run = await runCliIn(`${GROUP}${name}`, ["--verify", "--format", "json", "template.md"]);
+      const document = JSON.parse(run.stdout) as { schemaVersion: number; templates: Record<string, unknown>[] };
+      expect(document.schemaVersion, name).toBe(1);
+      expect(Object.keys(document.templates[0] ?? {}), name).toEqual(["path", "status", "filenameCase", "uniqueHeadingNames", "frontmatterOptional", "numbering", "fields", "headings", "diagnostics"]);
+    }
+  });
+
+  it("JSON: `numbering` is the tag body in lower case (a string) or null, whatever the case written", async () => {
+    const values: Record<string, string | null> = {};
+    for (const name of ["pass-numbering-forms", "pass-compare-numbering-without-numbering-line", "fail-numbering-template-number", "pass-frontmatter-optional"]) {
+      const run = await runCliIn(`${GROUP}${name}`, ["--verify", "--format", "json", "template.md"]);
+      values[name] = parseJson(run.stdout).templates?.[0]?.numbering ?? null;
+    }
+    expect(values).toEqual({
+      "pass-numbering-forms": "decimal:dot:from:3",
+      "pass-compare-numbering-without-numbering-line": null,
+      "fail-numbering-template-number": "decimal",
+      "pass-frontmatter-optional": null,
+    });
+  });
+
+  it("JSON: MTL624 is an error diagnostic with code, severity, message, line, column and sourceLine, in this key order, and fails the template and the run", async () => {
+    const run = await runCliIn(`${GROUP}fail-numbering-template-number`, ["--verify", "--format", "json", "template.md"]);
+    expect(run.exitCode).toBe(1);
+    const document = JSON.parse(run.stdout) as { templates: { status: string; diagnostics: Record<string, unknown>[] }[]; summary: Record<string, unknown> };
+    expect(document.templates[0]?.status).toBe("fail");
+    expect(document.templates[0]?.diagnostics).toHaveLength(1);
+    const [diagnostic] = document.templates[0]?.diagnostics ?? [];
+    expect(Object.keys(diagnostic ?? {})).toEqual(["code", "severity", "message", "line", "column", "sourceLine"]);
+    expect(diagnostic).toEqual({
+      code: "MTL624",
+      severity: "error",
+      message: "Heading '3. Usage': template number: number '3' follows '1', expected '2'",
+      line: 10,
+      column: 4,
+      sourceLine: "## 3. Usage",
+    });
+    expect(document.summary).toEqual({ templates: 1, broken: 0, errors: 1, warnings: 0, suppressed: 0, runErrors: 0, exitCode: 1 });
+  });
+
+  it("JSON: the diagnostics list the template errors in emission order, MTL030 before the two MTL624 (line order), summary.errors 3", async () => {
+    const run = await runCliIn(`${GROUP}fail-numbering-with-other-template-errors`, ["--verify", "--format", "json", "template.md"]);
+    expect(run.exitCode).toBe(1);
+    const parsed = parseJson(run.stdout);
+    const diagnostics = parsed.templates?.[0]?.diagnostics ?? [];
+    expect(diagnostics.map((diagnostic) => [diagnostic.code, diagnostic.line])).toEqual([
+      ["MTL030", 6],
+      ["MTL624", 10],
+      ["MTL624", 12],
+    ]);
+    expect(parsed.summary["errors"]).toBe(3);
+    expect(parsed.summary["warnings"]).toBe(0);
+  });
+
+  it("a passing numbering template has no diagnostics and an ok status in JSON, exit 0", async () => {
+    const run = await runCliIn(`${GROUP}pass-numbering-forms`, ["--verify", "--format", "json", "template.md"]);
+    expect(run.exitCode).toBe(0);
+    const [entry] = parseJson(run.stdout).templates ?? [];
+    expect(entry?.status).toBe("ok");
+    expect(entry?.diagnostics).toEqual([]);
+  });
+
+  it("--fix-toc with --verify stays MTL923 for a numbering template, exit 2 (spec 7.1)", async () => {
+    for (const args of [
+      ["--fix-toc", "--verify", "template.md"],
+      ["--verify", "--fix-toc", "--format", "json", "template.md"],
+    ]) {
+      const run = await runCliIn(`${GROUP}fail-numbering-template-number`, args);
+      expect(run.exitCode).toBe(2);
+      expect(run.stdout).toBe("");
+      expect(run.stderr).toBe("error MTL923: --fix-toc cannot be used with --verify\nTry 'mdtl --help' for usage.\n");
+    }
   });
 
   it("--quiet hides the schema", async () => {

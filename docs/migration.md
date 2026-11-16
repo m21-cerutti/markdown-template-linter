@@ -10,6 +10,40 @@ legacy linter and the breaking changes of 0.2.0 are in
 [ADR 0014](adr/0014-legacy-behaviour-catalogue.md). The full list of changes is in the
 [changelog](../CHANGELOG.md); the contract is [spec.md](spec.md).
 
+## Unreleased: the `[numbering:decimal]` tag
+
+- **A template that uses `[numbering:...]` activates the rule.** A standalone comment line of the template
+  frontmatter such as `# [numbering:decimal]`, `# [numbering:decimal:dot]` or
+  `# [numbering:decimal:dot:from:3]` makes every target heading of level `from` (default 2) or deeper carry a
+  decimal number by nesting depth, checked with the new errors `MTL618` to `MTL623` (spec 2.15,
+  [ADR 0018](adr/0018-numbering-tag.md)). A template that already wrote the tag (a comment line such as
+  `# [numbering:decimal]`, or a literal `[numbering]`; before, an unknown tag `MTL010` or `MTL011`) now
+  activates the rule and fails targets whose headings are not numbered; a malformed form (`[numbering]`,
+  `[numbering:roman]`) is `MTL012`. Number the headings, or remove the tag. Templates without the tag are unchanged.
+- **The template headings carry their numbers.** Matching is still on the exact heading text, so write
+  `## 1. Setup` in the template. A wrong or missing number there is the template error `MTL624` (`--verify`
+  lists it under `Template heading numbers:`, the run exits 1). `MTL624` cannot be suppressed: a directive
+  naming it gives `MTL022`. The tool never writes numbers: there is no fixer, renumber by hand and run
+  `mdtl --fix-toc` for the `[toc]` lists.
+- **A heading omitted from the TOC is still numbered.** Numbering reads the headings of the file, never the
+  list, so `<!-- omit in toc -->` or `[toc:omit]` does not skip a number.
+- **Known limitations** (spec 2.15 "Numbering known gaps", open for the owner): a heading without a number
+  takes a sibling slot, so `## Overview` followed by `## 1. Intro` gives `MTL618` on `Overview` and `MTL622` on
+  `1. Intro`, and `disable-line` removes only that heading's finding, not the follow-on one (put it on both).
+  An absent optional numbered section gives one `MTL622` on the next heading: numbering and optional sections
+  combine badly, use patterns (`[pattern:"{digits}. {text}"]`) or `disable-line`. Every template heading at
+  level `from` or deeper needs a number or a pattern, so a heading such as `Appendix` is not expressible as
+  plain text. The printed tag is rebuilt from its settings (lower case, `:from:2` not echoed).
+- **The number prefix is raw text** for the TOC (`## 1. Scope` is listed as `[1. Scope](#1-scope)`) and for
+  `[unique-headings-names]` (`1. Notes` and `2. Notes` are different names).
+- **`[unique-headings-names:compare-numbering]`** (on the template-wide line or on a heading) compares the
+  headings without their number prefix, so `1. Notes` and `2. Notes` are duplicates. It works with or without a
+  `[numbering:...]` line. `--verify` prints it as `Unique heading names: [unique-headings-names:compare-numbering]`
+  and as the heading token `unique-headings-names:compare-numbering`.
+- **`--verify` JSON** gains the template member `numbering` (a string such as `"decimal:dot:from:3"`, or
+  `null`) right after `frontmatterOptional`; `schemaVersion` stays `1`. The text output gains the line
+  `Numbering: [numbering:decimal]` only for a template with the tag.
+
 ## Unreleased: the `[toc]` tag
 
 - **A template that uses `[toc]` activates the rule.** Any heading with `[toc]`, `[toc:from:N]` or

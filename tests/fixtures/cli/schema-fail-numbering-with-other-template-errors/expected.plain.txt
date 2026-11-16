@@ -1,0 +1,39 @@
+mdtl 9.9.9
+Config: (none)
+Template syntax reference: https://github.com/m21-cerutti/md-template-lint/blob/main/docs/syntax-reference.md
+========================
+
+  FAIL template.md
+Numbering: [numbering:decimal]
+
+Field  Type    Rules
+--------------------
+title  string  presence:required
+
+Headings:
+  ## Epic A (presence:required, pattern:"Epic {char}", order:ascending)
+  ## 1. Setup (presence:required)
+  ## Usage (presence:required)
+  ### 1.1 Install (presence:required)
+
+Order tags without repeat:
+  - Heading 'Epic A': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading) (line 6, column 35)
+      6 | ## Epic A [pattern:"Epic {char}"] [order:ascending]
+        |                                   ^
+
+Template heading numbers:
+  - Heading 'Usage': template number: no number (expected '2') (line 10, column 4)
+      10 | ## Usage
+         |    ^
+  - Heading '1.1 Install': template number: number '1.1' does not extend the number '2' of its parent 'Usage' (line 12, column 5)
+      12 | ### 1.1 Install
+         |     ^
+
+========================
+Summary
+========================
+Templates:    1 checked, 0 broken
+Errors:       3
+Warnings:     0
+
+========================

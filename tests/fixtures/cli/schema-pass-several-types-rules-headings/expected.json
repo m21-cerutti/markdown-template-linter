@@ -5,6 +5,7 @@
     "filenameCase": "snake_case",
     "uniqueHeadingNames": false,
     "frontmatterOptional": false,
+    "numbering": null,
     "fields": [
       {
         "name": "id",

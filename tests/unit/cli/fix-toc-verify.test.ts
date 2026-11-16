@@ -71,7 +71,7 @@ describe("--verify prints the TOC tokens (spec 8.3)", () => {
     const verified = await run(project(), ["--verify", "--format", "json", "templates/doc.template.md"]);
     const document = JSON.parse(verified.stdout) as { schemaVersion: number; templates: Record<string, unknown>[] };
     expect(document.schemaVersion).toBe(1);
-    expect(Object.keys(document.templates[0] ?? {})).toEqual(["path", "status", "filenameCase", "uniqueHeadingNames", "frontmatterOptional", "fields", "headings", "diagnostics"]);
+    expect(Object.keys(document.templates[0] ?? {})).toEqual(["path", "status", "filenameCase", "uniqueHeadingNames", "frontmatterOptional", "numbering", "fields", "headings", "diagnostics"]);
     expect(Object.keys((document.templates[0]?.["headings"] as object[])[1] ?? {})).toEqual(["level", "text", "rules"]);
   });
 

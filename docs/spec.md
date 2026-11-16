@@ -4562,12 +4562,12 @@ matcher is UNCHANGED (option C of the proposal): the template carries the number
 matches a heading on its exact text, so numbering adds findings and changes no match, run, tail,
 extra list or order list. Every other rule is unchanged by the tag.
 
-Status: specified by phase N1 (docs only), implemented by N2 (grammar), N3 (engine), N4 (rules
-and fixtures; N4a registered `MTL618` and `MTL619`, N4b `MTL620` to `MTL622`, N4c `MTL623` and
-`MTL624`) and N5 (CLI and docs). The 4.3 table holds the rows of the seven codes (the table is read by
-`pnpm run check:rules`, which needs a registered rule per row); the rows and the 4.3 pin moved with
-each rule phase ("Numbering fixtures and tests"). The allocation is in "Numbering output
-(`--verify`, JSON) and code allocation".
+Status: IMPLEMENTED. History: specified by phase N1 (docs only), implemented by N2 (grammar), N3
+(engine), N4 (rules and fixtures; N4a registered `MTL618` and `MTL619`, N4b `MTL620` to `MTL622`,
+N4c `MTL623` and `MTL624`) and N5 (CLI and docs). The 4.3 table holds the rows of the seven codes
+(the table is read by `pnpm run check:rules`, which needs a registered rule per row). The allocation
+is in "Numbering output (`--verify`, JSON) and code allocation"; the known limitations are in
+"Numbering known gaps and why this design".
 
 Terms:
 
@@ -4641,9 +4641,8 @@ frontmatter key. `from:1` is allowed (the H1 title is then numbered too).
 
 One function reads the PREFIX of the stored text `T` of a heading. It is the only reader of a
 number: the walker, the template check and the `compare-numbering` option of 2.11 call it, and
-no number regex lives anywhere else (the pieces are written in `grammar/*.g4` or in one engine
-module that N3 names; the rule "no tag regex outside the grammar" is about tags, and a prefix
-is not a tag).
+no number regex lives anywhere else (the prefix parser is `src/engine/numbering.ts`; the rule
+"no tag regex outside the grammar" is about tags, and a prefix is not a tag).
 
 1. `T` is empty, or its first character is not an ASCII digit: NONE (the heading has no
    number).
@@ -4658,8 +4657,9 @@ is not a tag).
 
 Examples: `1. Setup`, `1.2 Setup`, `1.2. Setup` and `10 Setup` are OK; `Setup` and `(1) Setup`
 are NONE; `1)Setup`, `1.Setup`, `01. Setup`, `1..2 Setup`, `3D models` and a lone `1.` are BAD;
-`2026 plans` is OK with the number 2026 (known gap: a heading that starts with a number by
-nature reads as numbered and has no escape syntax; use `disable-line`, or a pattern heading).
+`2026 plans` is OK with the number 2026 (known limitation: a heading that starts with a number by
+nature reads as numbered and has no escape syntax; `disable-line` removes only that heading's
+own finding, see "Numbering known gaps and why this design"; or use a pattern heading).
 
 #### Numbering check and findings
 
@@ -4700,13 +4700,17 @@ bottom with the reference number empty.
   reference number plus H's (resynced) last part. Children are judged against it, whatever
   H's written prefix was: a heading with an error does not cascade onto its subtree.
 - A suppressed finding (4.4) still moves the reference: suppression filters the output only
-  (4.1 step 8).
+  (4.1 step 8). So `disable-line` removes only the finding of that heading; the follow-on
+  finding that the same wrong number causes on the next heading stays (known limitation, see
+  "Numbering known gaps and why this design").
 
 Findings (severity error, category `heading`, `src/rules/heading.ts`, phase `target`, step
 `headings`, message prefix `Heading: ` as for every code of that category; all suppressible,
-DIR6). `{text}` is the stored text of the heading as written, `{tag}` the numbering tag as
-written in the template. The detail is the part after the prefix and `'{text}': `, and it is
-shared with the template error `MTL624` (below):
+DIR6). `{text}` is the stored text of the heading as written, `{tag}` the numbering tag REBUILT
+from the settings of the template line (`numberingTagText` in `src/engine/numbering.ts`: lower
+case; the default `:from:2` is not echoed, so `[numbering:decimal:from:2]` prints as
+`[numbering:decimal]`; the written text is not stored). The detail is the part after the prefix
+and `'{text}': `, and it is shared with the template error `MTL624` (below):
 
 | Code     | Name                     | Message                                                                                                                                                                           | Anchor (DIR5)    |
 | -------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
@@ -4732,10 +4736,10 @@ shared with the template error `MTL624` (below):
 - Emission order: inside step 5 of 4.1, after every other heading finding and after `MTL613`,
   before the TOC findings (`MTL630` to `MTL637`, 2.14): numbering findings in target line
   order. The six rules are registered separately and the pipeline appends unanchored findings
-  in registry order (code order), so N4 orders them with the side-table sort of
-  `docs/architecture.md` (as T4 does for the TOC), not by registry order. N3 builds ONE walker
-  and the six rules each report the findings of their own cause: the resync does not depend
-  on which rules are registered.
+  in registry order (code order), so they are ordered with the side-table sort of
+  `docs/architecture.md` (as for the TOC), not by registry order. One walker serves the six
+  rules, each reporting the findings of its own cause: the resync does not depend on which
+  rules are registered.
 - Where numbering findings arise (a consequence of option C, stated once): a heading that the
   template names with its number is pinned by exact text (a wrong number there is a missing
   heading, `MTL601`, and the template error `MTL624` when the template itself is wrong), so the
@@ -4754,13 +4758,13 @@ category `heading`, severity error, phase `template`; template line of the headi
 column of the first character of its text; never suppressible (DIR6: the template carries no
 directives, DIR4). In a lint run it is printed as an error on the template file in the block of
 every pair that uses it, before the targets, and makes the run exit 1; the targets are still
-linted with the template as written. In `--verify` the template FAILS (7.3, 7.5) and the
+linted with the template as it is. In `--verify` the template FAILS (7.3, 7.5) and the
 section `Template heading numbers:` lists the findings in template line order (8.3).
 
 - Message: `Heading '{text}': template number: {detail}`, `{detail}` the detail of the six
   findings above (`MTL618` to `MTL623`), `{text}` the template heading text without its
-  recognized tags, `{tag}` the numbering tag as written. One finding per template heading, the
-  first cause.
+  recognized tags, `{tag}` the numbering tag rebuilt from its settings (as above). One finding
+  per template heading, the first cause.
 - Headings that take part: the template body headings of level `from` or deeper, in template
   order, outside fenced code. A heading of level below `from` starts a new scope, as in a
   target. Optional and conditional headings take part like required ones. A
@@ -4829,8 +4833,8 @@ One decision per case:
 #### Numbering output (`--verify`, JSON) and code allocation
 
 - `--verify` text: the template-wide switch prints the line `Numbering: [numbering:decimal]`
-  (the tag as written, lower case, for example `Numbering: [numbering:decimal:dot:from:3]`)
-  right after `Frontmatter:` (or after `Unique heading names:`, `Filename:`, or first when
+  (the tag rebuilt from its settings, lower case, the default `:from:2` not echoed, for
+  example `Numbering: [numbering:decimal:dot:from:3]`) right after `Frontmatter:` (or after `Unique heading names:`, `Filename:`, or first when
   none of them is printed), then the one blank line before the table (8.3). There is no
   per-heading numbering token. The `MTL012`, `MTL013` and `MTL010` items use the existing
   sections; `MTL624` has its own section `Template heading numbers:` after `Order tags without
@@ -4843,28 +4847,27 @@ repeat:` (8.3), with the excerpt of the template line.
   template with `MTL624` has `status` `fail` (8.5). `schemaVersion` stays 1. A lint JSON
   `heading` member of `MTL618` to `MTL623` is the stored text.
 - The `compare-numbering` token of 2.11 is the only heading token that this feature adds.
-- Codes (re-checked free against 4.2, the 4.3 tables, `src/` and `tests/` on 2026-11-12; no
-  rule, test or fixture uses `MTL618` to `MTL629`). Allocation, all in the `heading` range and
-  rule file `src/rules/heading.ts`:
+- Codes (allocated on 2026-11-12 after a check that `MTL618` to `MTL629` were free in 4.2, the
+  4.3 tables, `src/` and `tests/`). Allocation, all in the `heading` range and rule file
+  `src/rules/heading.ts`; the last column is the phase that registered the rule (history):
 
-| Code     | Name                     | Severity | Phase    | Suppressible | Rule phase |
-| -------- | ------------------------ | -------- | -------- | ------------ | ---------- |
-| `MTL618` | heading-number-missing   | error    | target   | yes          | N4a        |
-| `MTL619` | heading-number-malformed | error    | target   | yes          | N4a        |
-| `MTL620` | heading-number-depth     | error    | target   | yes          | N4b        |
-| `MTL621` | heading-number-parent    | error    | target   | yes          | N4b        |
-| `MTL622` | heading-number-sequence  | error    | target   | yes          | N4b        |
-| `MTL623` | heading-number-form      | error    | target   | yes          | N4c        |
-| `MTL624` | heading-number-template  | error    | template | no           | N4c        |
+| Code     | Name                     | Severity | Phase    | Suppressible | Registered by |
+| -------- | ------------------------ | -------- | -------- | ------------ | ------------- |
+| `MTL618` | heading-number-missing   | error    | target   | yes          | N4a           |
+| `MTL619` | heading-number-malformed | error    | target   | yes          | N4a           |
+| `MTL620` | heading-number-depth     | error    | target   | yes          | N4b           |
+| `MTL621` | heading-number-parent    | error    | target   | yes          | N4b           |
+| `MTL622` | heading-number-sequence  | error    | target   | yes          | N4b           |
+| `MTL623` | heading-number-form      | error    | target   | yes          | N4c           |
+| `MTL624` | heading-number-template  | error    | template | no           | N4c           |
 
 `MTL625` to `MTL629` stay free, kept for numbering. `MTL012`, `MTL013`, `MTL010`, `MTL011` and
-`MTL601` exist and are reused. The 4.3 code pin (93 rows before N4a) became 95 after N4a,
-98 after N4b and 100 after N4c.
+`MTL601` exist and are reused. The 4.3 code pin was 93 rows before N4a, 95 after N4a, 98 after
+N4b and is 100 since N4c.
 
 #### Numbering grammar at spec level and engine contract
 
-Names are normative where written; `grammar/*.g4` stays normative for the shape, and the phase
-records the names it picks (as A80b did).
+Names are normative where written; `grammar/*.g4` stays normative for the shape.
 
 - Lexer `grammar/MdTemplateLexer.g4`, mode `TAG_STRICT` only: the keyword tokens `NUMBERING`,
   `DECIMAL`, `DOT_WORD` and `NODOT` (case-insensitive by the grammar option; `DOT` is already
@@ -4887,14 +4890,15 @@ COLON numberingLevel)? ;`, and the digit rule is `numberingLevel` (the predicate
   family file of `src/tags/visitors/`, registered in `visitors/index.ts`.
 - The switch is `numbering` (style, form, `from`) or absent on `Frontmatter` and on the loaded
   document model; the first well-formed standalone line wins.
-- Engine: the prefix parser and the walker (one module, N3's name), used by the six target
-  rules, by the template check (`MTL624`) and by `MTL613` for `compare-numbering`. No rule
-  computes a number or a depth anywhere else (drift between the target check and the template
-  check is the risk, as for the TOC builder).
-- Pins that move (N2 confirms the numbers from the tests): `tagFamily` first set +1
-  (`NUMBERING`), `fmTagBody` alternatives +1 (`fmNumberingTag`), `bodyTagBody` unchanged (the
-  `compare-numbering` argument is not a new alternative); the 4.3 code pin per rule phase
-  (above); `docs/syntax-reference.md` through `pnpm run gen:syntax-doc` when a rule registers.
+- Engine: the prefix parser and the walker (one module, `src/engine/numbering.ts`; the template
+  walk is `src/engine/numbering-template.ts`), used by the six target rules, by the template
+  check (`MTL624`) and by `MTL613` for `compare-numbering`. No rule computes a number or a
+  depth anywhere else (drift between the target check and the template check is the risk, as
+  for the TOC builder).
+- Pins that moved: `tagFamily` first set +1 (`NUMBERING`), `fmTagBody` alternatives +1
+  (`fmNumberingTag`), `bodyTagBody` unchanged (the `compare-numbering` argument is not a new
+  alternative); the 4.3 code pin (above); `docs/syntax-reference.md` is regenerated by
+  `pnpm run gen:syntax-doc` when a rule registers.
 
 #### Numbering worked examples
 
@@ -5109,7 +5113,7 @@ Target `notes/guide.md`, written as the template says:
 - Template phase: `1. Setup` is the first sibling; `3. Usage` follows `1`, expected `2`:
   `MTL624` on template line 10, column 4 (the `3` of its text). Template headings of level 2
   take part because `from` is 2.
-- Lint phase: the template is used as written, so the target matches both headings by text.
+- Lint phase: the template is used as it is, so the target matches both headings by text.
   The walker reads the target numbers: `3. Usage` follows `1`, expected `2`: `MTL622` on line 9.
   One cause, two codes in two files: it is fixed in the template (`## 2. Usage`), and a
   target written as the template says fails until then.
@@ -5176,8 +5180,8 @@ Worked example 6, `from:3`: each H2 restarts the numbering. Template line 2 read
 
 #### Numbering fixtures and tests
 
-The contract of the numbering tests, written in phases N2b, N3b, N4f and N5 (the agent that
-writes a test is not the one that wrote the code). Names are `pass-<what is true>` and
+The numbering tests were written in phases N2b, N3b, N4f and N5 (the agent that wrote a test is
+not the one that wrote the code). Names are `pass-<what is true>` and
 `fail-<what goes wrong>`; every code has at least one of each. Pair fixtures
 `tests/fixtures/pairs/<CODE>/<case>/template.md` and `target.md`, tests
 `tests/target/heading/<CODE>-<name>.test.ts`:
@@ -5210,10 +5214,16 @@ writes a test is not the one that wrote the code). Names are `pass-<what is true
   numbered), a template without the switch (the same findings as before: parity run over every
   existing fixture, the verify JSON gaining `numbering: null`).
 - Template fixtures `tests/fixtures/templates/<CODE>/<case>.md`, tests under `tests/syntax/`:
-  - `MTL624`: `fail-gap`, `fail-no-number`, `fail-malformed`, `fail-depth`, `fail-parent`,
-    `fail-form-dot`, `pass-clean-template`, `pass-pattern-heading-is-a-gap`,
-    `pass-template-only-heading-skipped`, `pass-heading-above-from-not-checked`,
-    `pass-no-switch-no-check`;
+  - `MTL624` (test `tests/syntax/heading/MTL624-heading-number-template.test.ts`): `fail-gap`,
+    `fail-no-number`, `fail-malformed`, `fail-depth`, `fail-parent`, `fail-form-dot`,
+    `fail-nodot-form`, `fail-from-2-unnumbered-parts`, `pass-clean-template`,
+    `pass-pattern-heading-is-a-gap`, `pass-template-only-heading-skipped`,
+    `pass-heading-above-from-not-checked`, `pass-from-1-title-numbered`,
+    `pass-from-3-parts-and-numbers`, `pass-no-switch-no-check`; the lint-run behaviour (exit 1,
+    the targets still linted, `--quiet` keeps it) is in the same test file, and the pair
+    fixture `tests/fixtures/pairs/MTL622/fail-template-number-error-target-follows-template`
+    (run by `tests/target/heading/MTL622-heading-number-sequence.test.ts`) holds worked
+    example 5 (the target finding follows the template);
   - `MTL012`: `fail-numbering-roman`, `fail-numbering-alpha`, `fail-numbering-no-style`,
     `fail-numbering-from-zero`, `fail-numbering-from-seven`, `fail-numbering-from-two-digits`,
     `fail-numbering-from-leading-zero`, `fail-numbering-dot-and-nodot`,
@@ -5232,11 +5242,20 @@ writes a test is not the one that wrote the code). Names are `pass-<what is true
   comparison key (OK prefix stripped, NONE and BAD kept whole, the example `1. Notes` and
   `Notes`); the verify text lines and tokens; the JSON key-order pin with `numbering` after
   `frontmatterOptional`.
-- CLI fixtures `tests/fixtures/cli/numbering-<case>` (output compared in `plain` and `json`):
-  a lint run with a template error `MTL624` (exit 1, targets linted), `--verify` of a template
-  with the line (`Numbering:` line, JSON `numbering`, the `Template heading numbers:` section,
-  `Errors:` count), `--verify` with `compare-numbering` (heading token and `Unique heading
-names:` line), `--quiet` (a template error is never hidden).
+- CLI fixtures, the four `tests/fixtures/cli/schema-*numbering*` directories, run by
+  `tests/unit/cli/schema.test.ts` with `--verify` (output compared in `plain` and `json`, the
+  `--quiet` cases included; the `--verify` lines have more cases in
+  `tests/unit/cli/verify-numbering.test.ts`):
+  - `schema-pass-numbering-forms` (the `Numbering:` line, JSON `numbering`, the
+    `compare-numbering` heading token and `Unique heading names:` line);
+  - `schema-pass-compare-numbering-without-numbering-line` (`compare-numbering` alone: no
+    `Numbering:` line, JSON `numbering` null);
+  - `schema-fail-numbering-template-number` (the `Template heading numbers:` section, `Errors:`
+    count, exit 1; `--quiet` keeps the fail header and the section);
+  - `schema-fail-numbering-with-other-template-errors` (`MTL030` and `MTL624` together, `MTL624`
+    last).
+    The lint-run behaviour of `MTL624` (exit 1, targets linted, `--quiet` keeps it) is not a CLI
+    fixture: see the `MTL624` test and the pair fixture above.
 
 #### Numbering known gaps and why this design
 
@@ -5244,8 +5263,13 @@ KNOWN GAPS (decided, accepted, listed so that a later change is a conscious one)
 
 - A heading that starts with a number by nature (`2026 plans`, `3D models`) reads as numbered
   or malformed in a numbered file and there is no escape syntax or per-heading scope; use
-  `disable-line` on that heading (the six findings are suppressible), or a pattern heading.
+  `disable-line` on that heading (the six findings are suppressible; it removes that heading's
+  own finding only, see the next gap), or a pattern heading.
 - A second numbering line is ignored silently (first wins); no diagnostic is allocated.
+- Known limitation: the printed tag is rebuilt, not copied. `{tag}` of the messages and the
+  `--verify` `Numbering:` line come from the settings (`numberingTagText`): lower case, and the
+  default `:from:2` is not echoed, so `[numbering:decimal:from:2]` prints as
+  `[numbering:decimal]`. Storing the written text of the line is an option. Open for the owner.
 - The `compare-numbering` option of `[unique-headings-names]` is printed by `--verify` text (the
   `Unique heading names:` line and the heading token) but has no JSON member: the verify JSON
   `uniqueHeadingNames` stays a boolean.
@@ -5257,6 +5281,28 @@ KNOWN GAPS (decided, accepted, listed so that a later change is a conscious one)
   TOC): known limitations, not numbering decisions.
 - A heading in the template walk below an UNKNOWN gap is skipped (no `MTL624` for a numbered
   child of a pattern heading).
+- Known limitation: a heading without a number takes a sibling slot, and a suppressed finding
+  still moves the reference. With `## Overview` followed by `## 1. Intro`, `Overview` is the
+  first sibling (no number: `MTL618`) and `1. Intro` is then the second (`MTL622`, expected
+  `2`). `disable-line` removes only the finding of its own heading, never the follow-on one,
+  so it is not a full remedy for a heading that has no number by nature. Workaround: number the
+  heading, or put `disable-line` on both headings (the follow-on finding is on the next one).
+  Open for the owner.
+- Known limitation: numbering and optional or conditional numbered sections do not combine well.
+  When an optional (or conditional) numbered template section is absent from a target, the next
+  template number is pinned in the template and the target walk expects the sibling slot of the
+  missing section: one `MTL622` on the next heading (worked example 2). Workaround: write such
+  headings as patterns (`[pattern:"{digits}. {text}"]`), or `disable-line` on that one heading.
+  Open for the owner.
+- Known limitation: the template cannot exempt a heading under the switch. Every template
+  heading at level `from` or deeper (outside a template-only heading and a pattern heading) needs
+  a number, or it is `MTL624` (`no number`); `MTL624` is not suppressible. Headings that are not
+  numbered by nature (`Appendix`, `References`) are not expressible as exact-text headings.
+  Workaround: write them as pattern headings (2.10; a gap, not checked) or put them above
+  `from`. Open for the owner.
+- `from` details: `from:N` leaves the levels above `N` unnumbered and each heading above `N`
+  restarts the numbering; `from:2` is the default and is not echoed in the printed tag (see the
+  printed-tag limitation above); the digit is one character from 1 to 6.
 
 Why this design:
 
@@ -5500,9 +5546,8 @@ heading-subheadings-only-declared (ADR 0012); `MTL616` heading-extra (the only h
 warning); `MTL617` heading-order-key-missing; `MTL618`-`624` the heading numbering
 findings heading-number-missing, heading-number-malformed, heading-number-depth,
 heading-number-parent, heading-number-sequence, heading-number-form and the template error
-heading-number-template (2.15, ADR 0018, C16; specified by phase N1, their rows join the
-`heading` table of 4.3 with each rule, phases N4a to N4c; `MTL618` and `MTL619` are
-registered since N4a, `MTL620` to `MTL622` since N4b, `MTL623` and `MTL624` since N4c); `MTL625`-`629` free, kept for
+heading-number-template (2.15, ADR 0018, C16; all seven have their rows in the `heading` table
+of 4.3 and an implemented rule; history: registered by phases N4a to N4c); `MTL625`-`629` free, kept for
 heading numbering; `MTL630`-`637` the TOC findings toc-empty, toc-entry-not-link,
 toc-heading-unlisted, toc-entry-dead, toc-entry-text, toc-entry-order, toc-entry-depth and
 toc-entry-duplicate (2.14, ADR 0017, C15; all eight are registered with their rows in the
@@ -5764,9 +5809,9 @@ section-scope findings:
   written, `{line}` the target line of the earliest heading with the same folded text over
   the scopes that contain it. Anchor: the duplicate's line. Suppressible (DIR6). It has no
   template heading to sort by.
-- `MTL618` to `MTL624` (change C16, 2.15; specified by phase N1; all seven have their rows above
-  since phases N4a to N4c, each row joining the table with its rule because `pnpm run check:rules`
-  needs a registered rule for every row). `MTL618` to `MTL623` are the numbering findings
+- `MTL618` to `MTL624` (change C16, 2.15; all seven have their rows above, and `pnpm run
+check:rules` needs a registered rule for every row; history: registered by phases N4a to
+  N4c). `MTL618` to `MTL623` are the numbering findings
   heading-number-missing, heading-number-malformed, heading-number-depth,
   heading-number-parent, heading-number-sequence and heading-number-form of a target whose
   template has an effective `# [numbering:decimal]` line: errors, one per heading at most,
@@ -6064,7 +6109,8 @@ which removes the whole finding), `MTL607` per
 heading line when it has an anchor, `MTL605` and an anchorless `MTL607` (no instance) only
 by `disable-file`. `MTL613` (2.11) is suppressible per later duplicate heading line
 (`disable-line`, `disable-next-line`, a range over it, or `disable-file MTL613`); `MTL014`,
-`MTL017`, `MTL018`, `MTL019`, `MTL030` and `MTL031` (C14) are not suppressible. The TOC codes
+`MTL017`, `MTL018`, `MTL019`, `MTL030` and `MTL031` (C14) and `MTL624` (2.15, C16) are not
+suppressible. The TOC codes
 `MTL630` to `MTL637` (2.14, change C15) are in `MTL101` to `MTL899`, so they are
 suppressible, and all eight have an anchor: `MTL630` and `MTL632` on the line of the TOC
 heading, the other six per list item (a directive comment inside the list closes it, so an
@@ -6688,7 +6734,7 @@ for `MTL616` the text of the first listed tail heading, for `MTL617` the text of
 listed instance without order key, for `MTL613` the text of the later duplicate heading
 (2.11), for `MTL630` to `MTL637` the stored text of the target heading matched by the TOC
 heading (2.14); for `MTL601` it stays the text of the missing template heading, with or without the
-hint. The template diagnostics `MTL010` to `MTL019`, `MTL030` and `MTL031` carry no `heading` member.
+hint. The template diagnostics `MTL010` to `MTL019`, `MTL030`, `MTL031` and `MTL624` carry no `heading` member.
 A `field` member is NOT emitted (change C07). `message` is the message text of 4.3 without
 the code. Comparisons with the output of the earlier linter (ADR 0014) use
 `(path, severity, code, message)` after normalizing separators (D18). The directive warnings `MTL020` to `MTL025` carry `line` and `column` of
@@ -6706,8 +6752,8 @@ resolved once per diagnostic, by the runner, in this order:
 
 The source file is the file the diagnostic belongs to: the TARGET file for a target
 diagnostic (the field, filename, heading, content and directive codes), the TEMPLATE file for
-a template-phase diagnostic (`MTL010` to `MTL019`, `MTL030` and `MTL031`, shown by `--verify`, 8.3;
-the template errors `MTL017`, `MTL018`, `MTL019` and `MTL030` also in a lint run, 8.2). `MTL001` to
+a template-phase diagnostic (`MTL010` to `MTL019`, `MTL030`, `MTL031` and `MTL624`, shown by `--verify`, 8.3;
+the template errors `MTL017`, `MTL018`, `MTL019`, `MTL030` and `MTL624` also in a lint run, 8.2). `MTL001` to
 `MTL004` (no position, no anchor) and the run diagnostics `MTL9xx` have no source line. A line
 number outside the file (below 1 or above its line count) gives no source line. Line numbers
 and text follow the line-ending normalization of 1.1: CRLF and a lone CR are line ends, a
@@ -6718,7 +6764,7 @@ read again. What the runner keeps while matching, and what stays on a diagnostic
 
 Rationale for step 2: most findings concern one key or heading and have no column, so a
 position-only excerpt would show almost nothing (in a lint run only `MTL020` to `MTL025`
-and the template errors `MTL017` to `MTL019` and `MTL030` have a position). The anchor is already known, cheap (a table lookup) and unambiguous (DIR5 gives
+and the template errors `MTL017` to `MTL019`, `MTL030` and `MTL624` have a position). The anchor is already known, cheap (a table lookup) and unambiguous (DIR5 gives
 one target line per code, or none), and it is the line a user must edit: the key line of a
 field, the heading line of a section. A diagnostic about the whole file (`MTL101`, a missing
 key, `MTL601`, `MTL604`, `MTL605`, `MTL607` with no instance) has no anchor and
@@ -6807,7 +6853,7 @@ Rules:
   The extra line `(skipping remaining N target file(s) for this template)` of the earlier
   wrapper is not printed (change C02). The template is counted once in `checked` and once in `broken`, and is listed
   under `Broken templates:`.
-- Template with a template error (`MTL017`, `MTL018`, `MTL019`, `MTL030`, 2.7; decision 2 of the open questions in AS17): under
+- Template with a template error (`MTL017`, `MTL018`, `MTL019`, `MTL030`, 2.7, and `MTL624`, 2.15; decision 2 of the open questions in AS17): under
   its `Template:` and `Target:` lines, before the files of the pair, one entry
   `✗ <template> (template)` (`FAIL <template> (template)` in `plain`), then one `error` line
   per template error, in template line order then code, each with the excerpt of its
@@ -6889,7 +6935,7 @@ Rows added under a diagnostic line, in `pretty` and `plain` alike:
   file text, alive. The prepared lines live only while the diagnostics of one file are
   matched. In a lint run the template text is not retained after it is parsed: the only
   template lines quoted in lint mode are those of the template errors (`MTL017`, `MTL018`,
-  `MTL019`, `MTL030`), whose excerpts are built from the parsed text before it is dropped, at the same
+  `MTL019`, `MTL030`, `MTL624`), whose excerpts are built from the parsed text before it is dropped, at the same
   bounded cost per diagnostic; `--verify` holds a template text only until its tag
   diagnostics have their excerpts. A source line is therefore never held per diagnostic, and a
   report of N diagnostics holds O(N x 100) characters of source, not O(N x line length).
@@ -6900,7 +6946,7 @@ Rows added under a diagnostic line, in `pretty` and `plain` alike:
   content should not write it into lines that lint messages can quote.
 
 Example (a caret row exists only for a diagnostic with a column: in a lint run
-`MTL020` to `MTL025` and the template errors `MTL017` to `MTL019` and `MTL030`):
+`MTL020` to `MTL025` and the template errors `MTL017` to `MTL019`, `MTL030` and `MTL624`):
 
 ```text
   ✗ docs/adr/0004-fourth.md
@@ -6949,8 +6995,8 @@ Unknown tags found (typo or unimplemented feature):
   `Unique heading names: [unique-headings-names]` (2.11) only under the template-wide switch, right after
   `Filename:` (or in its place). The line `Frontmatter: [frontmatter:optional]` (2.12) only
   when the template carries that switch, right after `Unique heading names:` (or after
-  `Filename:`, or first). The line `Numbering: [numbering:decimal]` (2.15, change C16; the tag as
-  written, lower case, for example `Numbering: [numbering:decimal:dot:from:3]`) only when the
+  `Filename:`, or first). The line `Numbering: [numbering:decimal]` (2.15, change C16; the tag
+  rebuilt from its settings, lower case, `:from:2` not echoed, for example `Numbering: [numbering:decimal:dot:from:3]`) only when the
   template carries that switch, right after `Frontmatter:` (or after `Unique heading names:`,
   after `Filename:`, or first). With the option of 2.11 the unique-names line reads
   `Unique heading names: [unique-headings-names:compare-numbering]`. Then the one blank line before the table. Columns are padded
@@ -7009,8 +7055,8 @@ Unknown tags found (typo or unimplemented feature):
   and `MTL015` items of `[toc]` use the sections above.
 - A broken template prints `TEMPLATE ERROR: <template> - <message>` instead of its table.
 - Source excerpt (change C09, AS14). Every item of the tag sections above is followed by
-  the excerpt of its TEMPLATE line (the tag diagnostics `MTL010` to `MTL019`, `MTL030` and `MTL031` all carry line
-  and column), with the rules EX2 to EX6 of 8.2 except that the rows are indented 6 spaces
+  the excerpt of its TEMPLATE line (the tag diagnostics `MTL010` to `MTL019`, `MTL030` and `MTL031`, and
+  the template error `MTL624`, all carry line and column), with the rules EX2 to EX6 of 8.2 except that the rows are indented 6 spaces
   instead of 8 (the item text starts at column 5, the excerpt sits 2 columns to the right of
   it, as in 8.2). The caret is under the character the `column` names (for a malformed tag,
   the bad part). An item whose line does not exist has no excerpt. Example:
@@ -7696,8 +7742,9 @@ Heading numbering (2.15, ADR 0018, change C16, decisions of 2026-11-12). It adds
 `MTL618` to `MTL624` (the 4.3 table then holds 100 codes, pinned by
 `tests/consistency/rules.test.ts`: 95 after N4a, 98 after N4b, 100 after N4c) and reuses
 `MTL010` to `MTL013`; it also adds the option `compare-numbering` to `[unique-headings-names]`
-(2.11). Specified by phase N1 (docs only). Phases: N2 grammar, N2b its tests, N3 engine, N3b
-its tests, N4a to N4c the rules, N4f the fixtures, N5 the CLI and the docs.
+(2.11). History: specified by phase N1 (docs only), implemented by phases N2 to N5 (N2 grammar,
+N2b its tests, N3 engine, N3b its tests, N4a to N4c the rules, N4f the fixtures, N5 the CLI and
+the docs).
 
 - Grammar and tags (N2). Lexer keywords `NUMBERING`, `DECIMAL`, `DOT_WORD`, `NODOT` and
   `COMPARE_NUMBERING` in `TAG_STRICT`; parser `fmNumberingTag` in `fmTagBody` (no body
@@ -7717,13 +7764,13 @@ its tests, N4a to N4c the rules, N4f the fixtures, N5 the CLI and the docs.
   `MTL624` (phase `template`, severity `error`, template error of 2.7). Their 4.3 rows, the
   `FIX_NOTES` entries of `scripts/syntax-doc/notes.ts`, the pin in
   `tests/consistency/rules.test.ts` and `docs/syntax-reference.md` (`pnpm run
-gen:syntax-doc`) land with each rule.
+gen:syntax-doc`) landed with each rule.
 - CLI and docs (N5). The `--verify` line `Numbering:`, the JSON `numbering` member after
   `frontmatterOptional` (the `schema-*` `expected.json` fixtures and the key-order list of
   `tests/unit/reporters/json.test.ts` pin it), the section `Template heading numbers:`, the
   `compare-numbering` token and line in `src/runner/schema.ts` and `src/cli/verify-report.ts`,
-  README, `docs/migration.md` (a template that already writes `[numbering:...]`: today a
-  malformed or unknown tag, it now activates the rule), `docs/architecture.md`,
+  README, `docs/migration.md` (a template that already writes `[numbering:...]` was a malformed
+  or unknown tag before and now activates the rule), `docs/architecture.md`,
   `CHANGELOG.md`.
 - Tests: the fixture and test list of 2.15 "Numbering fixtures and tests" and of 2.11.
 
@@ -7777,7 +7824,7 @@ in the ADR that records them; do not confuse them with the kept quirks Q01 to Q0
 - AS12: Suppressible set (DIR6): `MTL101` to `MTL899` only, the heading warning `MTL616` and
   `MTL617` included. `MTL001` to `MTL004`, `MTL010` to `MTL013`, `MTL014` (since C12),
   `MTL015` (since C10), `MTL016` (since C11), `MTL017`, `MTL018`, `MTL019`, `MTL020` to
-  `MTL025`, `MTL030`, `MTL031` (since C14) and `MTL9xx` are not (`MTL022` when named). Rationale: only findings
+  `MTL025`, `MTL030`, `MTL031` (since C14), `MTL624` (since C16, 2.15) and `MTL9xx` are not (`MTL022` when named). Rationale: only findings
   about one parsed target's content are local to that file.
 - AS13: Reporting (DIR9): suppressed findings are dropped before counting and the exit code;
   only a count is shown (text `Suppressed:` when greater than 0, JSON `summary.suppressed`
@@ -7794,7 +7841,7 @@ in the ADR that records them; do not confuse them with the kept quirks Q01 to Q0
   `MTL016` since C11, `MTL014` since C12, `MTL017`, `MTL018`, `MTL019`, `MTL030` and `MTL031`
   since C14), and a
   lint run quotes the template line of the template errors `MTL017`, `MTL018`, `MTL019` and
-  `MTL030`. Rationale: see 8.1 and 8.2.
+  `MTL030` (history: `MTL624` joined both lists in C16, 2.15). Rationale: see 8.1 and 8.2.
 - AS15: All heading levels (2.6, change C10, ADR 0009). Decisions of 2026-10-30 (numbered as
   in ADR 0009), with the choices this spec adds:
   (a) every level H1 to H6 is read and checked, no compatibility flag, released as a breaking
@@ -8070,7 +8117,8 @@ in the ADR that records them; do not confuse them with the kept quirks Q01 to Q0
      letters and never a digits-only text, and `lowercase` and `uppercase` are added;
      `human` stays the default (2.10 PLACEHOLDERS);
   5. a later epic, after the heading patterns, for a table-of-contents tag and a
-     heading-numbering tag: design only, not specified, no code (section 9 "Later epics").
+     heading-numbering tag: design only at that time (historical; now specified and implemented
+     in 2.14 and 2.15, section 9 "Later epics").
 
   Choices this spec adds for the second revision (rationale next to each rule):
   - (gg) the FIRST SEMVER is the longest SEMVER prefix at the leftmost start (an ASCII
@@ -8335,7 +8383,7 @@ Behaviour that differs from before and is not one of the numbered defects.
   every target; a template that already writes `[toc]` (an unknown or malformed tag today)
   activates the rule. Not breaking, minor release.
 - C16: heading numbering (2.15, 2.11, 2.7, 2.14, 4.1, 4.2, 4.3, 7.5, 8.3, 8.5, DIR5, DIR6,
-  ADR 0018, ADR 0013 addendum). SPECIFIED by phase N1 (docs only; code in phases N2 to N5).
+  ADR 0018, ADR 0013 addendum). IMPLEMENTED (specified by phase N1, docs only; code in phases N2 to N5).
   Before, nothing checked heading numbers. md-template-lint adds the opt-in template-wide tag
   `# [numbering:decimal]` (a standalone frontmatter comment line, with the optional `:dot` or
   `:nodot` and `:from:N`, default `from:2`): the target headings from level `from` must carry

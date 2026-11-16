@@ -1,0 +1,22 @@
+[
+  {
+    "path": "template.md",
+    "status": "ok",
+    "filenameCase": "kebab-case",
+    "uniqueHeadingNames": true,
+    "frontmatterOptional": true,
+    "numbering": "decimal:dot:from:3",
+    "fields": [{ "name": "title", "type": "string", "rules": ["presence:required"] }],
+    "headings": [
+      { "level": 1, "text": "Guide", "rules": ["presence:required"] },
+      { "level": 2, "text": "Part one", "rules": ["presence:required"] },
+      {
+        "level": 3,
+        "text": "1. Setup",
+        "rules": ["presence:required", "content:non-empty", "unique-headings-names:compare-numbering"]
+      },
+      { "level": 3, "text": "2. Usage", "rules": ["presence:required", "unique-headings-names"] }
+    ],
+    "diagnostics": []
+  }
+]

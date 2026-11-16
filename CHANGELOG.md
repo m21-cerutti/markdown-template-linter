@@ -50,6 +50,21 @@ All notable changes to this project are listed here. The format follows
 - `toc:` block in `md-template-lint.yml` (`levels`, `slugifyMode`, `marker`, `indentSize`,
   `orderedList`); `.vscode/settings.json` is never read.
 - `--verify` prints the heading rule tokens `toc`, `toc:from:N`, `toc:depth:N` and `toc:omit`.
+- Opt-in `[numbering:decimal]` template-wide tag (`:dot`, `:nodot`, `:from:N`, spec 2.15, ADR
+  0018): a standalone comment line of the template frontmatter asks that target headings carry
+  decimal numbers by nesting depth. New error codes `MTL618` to `MTL623` on the target (no number,
+  malformed number, depth, parent, sequence, final dot) and the template error `MTL624` for wrong
+  numbers written in the template headings; `MTL624` cannot be suppressed (a directive naming it
+  gives `MTL022`). Report-only, no fixer; matching is unchanged. A template that uses the tag
+  activates the check; templates without it are unchanged (see
+  [docs/migration.md](docs/migration.md)). Known limitations are listed in spec 2.15.
+- Option `[unique-headings-names:compare-numbering]` (template-wide or on a heading): the duplicate
+  test ignores the number prefix of the headings (spec 2.11).
+- `--verify` prints the line `Numbering: [numbering:decimal]` for a template with the tag (the tag
+  is rebuilt from its settings: lower case, the default `:from:2` is not echoed), the
+  section `Template heading numbers:` for `MTL624`, and the token
+  `unique-headings-names:compare-numbering`. The JSON template object gains the member `numbering`
+  (a string, or `null`) right after `frontmatterOptional`; `schemaVersion` stays 1.
 
 ### Changed
 

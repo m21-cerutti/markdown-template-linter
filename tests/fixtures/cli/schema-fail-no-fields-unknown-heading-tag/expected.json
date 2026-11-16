@@ -5,6 +5,7 @@
     "filenameCase": "kebab-case",
     "uniqueHeadingNames": false,
     "frontmatterOptional": false,
+    "numbering": null,
     "fields": [],
     "headings": [
       {

@@ -16,7 +16,7 @@ target headings from level `from` (default 2) carry decimal numbers by nesting d
 `MTL624`). It never writes a number. The matcher is unchanged: the template carries the numbers
 and still matches on exact text. A new option `[unique-headings-names:compare-numbering]` makes
 `MTL613` compare heading names without the decimal prefix. Additive: a template without the tags
-behaves as before. Specified by phase N1 (docs only); implemented by N2 (grammar), N3
+behaves as before. History: specified by phase N1 (docs only); implemented by N2 (grammar), N3
 (engine), N4 (rules) and N5 (CLI and docs). The contract is spec 2.15 and 2.11.
 
 ## Context
@@ -97,26 +97,41 @@ behaves as before. Specified by phase N1 (docs only); implemented by N2 (grammar
 - Positive: numbering is checked with no change to the matcher, so every existing fixture is
   the parity gate and a template without the tags gives the same findings.
 - Positive: one cause per heading and a resync give short, actionable output; every finding
-  has an anchor line, so `disable-line` removes it.
+  has an anchor line, so `disable-line` removes that finding (not the follow-on finding of the
+  next heading, see the negative points below).
 - Positive: one prefix parser and one walker for the target check, the template check and
   `MTL613`: no drift between them.
 - Negative: option C. The template pins the numbers it names: inserting or deleting a matched
   numbered section means editing the template too, and a missing optional section in the
-  middle gives one `MTL622` in a target that the template accepts. Pattern headings
-  (`[pattern:"{digits}. {text}"]`) are the way to number instances.
+  middle gives one `MTL622` in a target that the template accepts (worked example 2 of spec
+  2.15): numbering and optional or conditional numbered sections do not combine well. Pattern
+  headings (`[pattern:"{digits}. {text}"]`) are the way to number instances, or `disable-line`.
 - Negative: a heading that starts with a number by nature (`2026 plans`, `3D models`) reads as
-  numbered or malformed, with no escape syntax and no per-heading scope; `disable-line` is the
-  remedy.
+  numbered or malformed, with no escape syntax and no per-heading scope; `disable-line` is a
+  partial remedy only: it removes the finding of that heading, and a suppressed finding still
+  moves the reference, so a follow-on finding on the next heading stays.
+- Negative: a heading without a number takes a sibling slot: `## Overview` followed by
+  `## 1. Intro` gives `MTL618` on `Overview` and `MTL622` on `1. Intro`, and `disable-line` on
+  one of them does not remove the other. Open for the owner.
+- Negative: the template cannot exempt a heading under the switch. Every template heading at
+  level `from` or deeper needs a number or a `[pattern:...]` tag, so `Appendix` or
+  `References` style headings are not expressible as exact text; `MTL624` is not suppressible.
+  Workaround: pattern headings, or put them above `from`. Open for the owner.
+- Negative: the printed numbering tag is rebuilt from the settings (`numberingTagText`), not
+  copied: lower case, and the default `:from:2` is not echoed, so
+  `[numbering:decimal:from:2]` prints as `[numbering:decimal]` (messages, the `--verify`
+  `Numbering:` line and the JSON `numbering` member). Storing the written text is an option.
 - Negative: a malformed number on a template-named heading gives two findings for one cause
   (`MTL601` missing, from the unchanged matcher, and `MTL619`); they say different things and
   are separately suppressible.
 - Negative: a new class of template error (`MTL624`) in the `heading` range, phase `template`;
   every place that lists the template errors gains a code.
 - Negative: the unique-names option has no JSON member in `--verify`.
-- Follow-up: N2 grammar, N2b tests, N3 engine, N3b tests, N4a to N4c rules, N4f fixtures, N5
-  CLI, README, `docs/migration.md` (a template that already writes `[numbering:...]` activates
-  the rule), `docs/architecture.md`, CHANGELOG; the spec 4.3 rows and the pins of
-  `tests/consistency/rules.test.ts` (93 codes now, 100 after N4c) land with the rules.
+- Follow-up, done (history): N2 grammar, N2b tests, N3 engine, N3b tests, N4a to N4c rules, N4f
+  fixtures, N5 CLI, README, `docs/migration.md` (a template that already writes `[numbering:...]`
+  was an unknown or malformed tag before and now activates the rule or is `MTL012`),
+  `docs/architecture.md`, CHANGELOG; the spec 4.3 rows and the pin of
+  `tests/consistency/rules.test.ts` (100 codes) came with the rules.
 
 ## Alternatives considered
 
@@ -149,9 +164,9 @@ behaves as before. Specified by phase N1 (docs only); implemented by N2 (grammar
 - Contract: `docs/spec.md` 2.6, 2.7, 2.10, 2.11, 2.12, 2.13, 2.14, 4.1 to 4.4, 8.3, 8.5; ADR
   0012 (positional matching), ADR 0013 (unique names), ADR 0015 (a frontmatter switch line),
   ADR 0017 (the TOC).
-- Code collision check (2026-11-12): `MTL618` to `MTL629` appear only as reserved prose in
-  `docs/spec.md` 4.2 and 2.14 and in this ADR; no rule, test, fixture or source file uses
-  them. `MTL010` to `MTL013` and `MTL601` exist and are reused.
+- Code collision check (2026-11-12, before the codes were allocated): `MTL618` to `MTL629`
+  appeared only as reserved prose in `docs/spec.md` 4.2 and 2.14 and in this ADR; no rule, test,
+  fixture or source file used them. `MTL010` to `MTL013` and `MTL601` exist and are reused.
 
 ## Notes
 
@@ -162,8 +177,8 @@ behaves as before. Specified by phase N1 (docs only); implemented by N2 (grammar
   `from` restarts the numbering; the `compare-numbering` key reads the prefix at every level;
   `{expected}`, `{parent}` and `{prev}` print in the canonical form (the final dot only under
   `:dot`), `{number}` as written without its final dot (`MTL623` prints it whole); the JSON `numbering` member follows `frontmatterOptional`.
-- Spec 4.3 rows are not written by this phase: `pnpm run check:rules` needs a registered rule
-  for every row, so each rule phase adds its rows (spec 2.15, 4.3).
+- Spec 4.3 holds the rows of the seven codes; `pnpm run check:rules` needs a registered rule for
+  every row (spec 2.15, 4.3).
 
 ## Open points
 
@@ -173,3 +188,15 @@ behaves as before. Specified by phase N1 (docs only); implemented by N2 (grammar
 - Revisit the bare-text view (option A) if option C proves too noisy for templates with many
   optional numbered sections.
 - Whether a template heading below a pattern heading should be checked (today skipped).
+- The printed tag is rebuilt, not copied: `:from:2` is not echoed, so
+  `[numbering:decimal:from:2]` prints as `[numbering:decimal]`; storing the written text is an
+  option.
+- A heading without a number takes a sibling slot and a suppressed finding still moves the
+  reference, so `disable-line` removes only that heading's finding (`## Overview` then
+  `## 1. Intro`: `MTL618` and `MTL622`).
+- Numbering and optional or conditional numbered sections: an absent optional section gives one
+  `MTL622` on the next pinned number (worked example 2); today the answer is patterns or
+  `disable-line`.
+- The template cannot exempt a heading under the switch (`Appendix`, `References`): every
+  template heading at level `from` or deeper needs a number or a pattern, and `MTL624` is not
+  suppressible.

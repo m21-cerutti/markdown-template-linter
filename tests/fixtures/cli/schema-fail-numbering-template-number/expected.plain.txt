@@ -1,0 +1,30 @@
+mdtl 9.9.9
+Config: (none)
+Template syntax reference: https://github.com/m21-cerutti/md-template-lint/blob/main/docs/syntax-reference.md
+========================
+
+  FAIL template.md
+Numbering: [numbering:decimal]
+
+Field  Type    Rules
+--------------------
+title  string  presence:required
+
+Headings:
+  # Guide (presence:required)
+  ## 1. Setup (presence:required)
+  ## 3. Usage (presence:required)
+
+Template heading numbers:
+  - Heading '3. Usage': template number: number '3' follows '1', expected '2' (line 10, column 4)
+      10 | ## 3. Usage
+         |    ^
+
+========================
+Summary
+========================
+Templates:    1 checked, 0 broken
+Errors:       1
+Warnings:     0
+
+========================
