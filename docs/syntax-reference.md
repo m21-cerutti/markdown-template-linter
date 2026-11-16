@@ -259,7 +259,8 @@ or inline code, or after a parse error. Keyword, verbs and codes are case-insens
   also on a heading line) and, in the frontmatter, a YAML comment (trailing a top-level key line, or
   a whole-line comment with `#` in column 1).
 - Codes are separated by commas or spaces. A free-text reason follows a lone `--`.
-- Suppressible range: `MTL101` to `MTL899` only. Everything else is not suppressible and gives
+- Suppressible range: `MTL101` to `MTL899` only, except `MTL624` (the template error heading-number-template).
+  Everything else is not suppressible and gives
   `MTL022` when named: `MTL001`-`MTL004`, `MTL010`-`MTL019`, `MTL020`-`MTL025`, `MTL030` and the run
   codes `MTL900`-`MTL999`.
 - There is no wildcard. A directive with no code is `MTL020`; an unknown code is `MTL021`.
@@ -379,7 +380,7 @@ Run codes (`MTL9xx`) are not rules; they report problems of the run itself.
 | `format` | `MTL301`–`MTL309` | 9 | error |
 | `bounds` | `MTL401`–`MTL407` | 7 | error |
 | `type` | `MTL501`–`MTL517` | 17 | error, warning |
-| `heading` | `MTL601`–`MTL637` | 29 | error, warning |
+| `heading` | `MTL601`–`MTL637` | 31 | error, warning |
 | `content` | `MTL701`–`MTL705` | 5 | error |
 | `io` | `MTL801`–`MTL805` | 5 | warning |
 | `run` | `MTL901`–`MTL923` | 18 | error, warning |
@@ -472,6 +473,8 @@ Run codes (`MTL9xx`) are not rules; they report problems of the run itself.
 | `MTL620` | heading-number-depth | error | heading | implemented | `'{text}': number '{number}' has {k} part(s), expected {d}` | Write as many number parts as the heading has numbered ancestors plus one: `1.2` under `1.`, not `1.2.3`. |
 | `MTL621` | heading-number-parent | error | heading | implemented | `'{text}': number '{number}' does not extend the number '{parent}' of its parent '{ptext}'` | Start the number with the number of the parent heading: `2.1` under `2. Usage`. |
 | `MTL622` | heading-number-sequence | error | heading | implemented | `'{text}': number '{number}' follows '{prev}', expected '{expected}'`, or `'{text}': number '{number}' is the first of its siblings, expected '{expected}'` | Number the heading one after its previous sibling (`1` for the first), or fix the missing section. |
+| `MTL623` | heading-number-form | error | heading | implemented | `'{text}': number '{number}' lacks the final dot required by {tag}`, or `'{text}': number '{number}' has a final dot, forbidden by {tag}` | Add or remove the final dot of the number to match the numbering tag (`:dot` or `:nodot`). |
+| `MTL624` | heading-number-template | error | heading | implemented | `Heading '{text}': template number: {detail}` | Fix the number written in the template heading, or write the heading as a `[pattern:...]`. |
 | `MTL630` | toc-empty | error | heading | implemented | `{label}: [toc] no table of contents entries found` | Write the list of links to the headings right after the heading. |
 | `MTL631` | toc-entry-not-link | error | heading | implemented | `{label}: [toc] list item is not a link to a heading` | Make the item one link `[text](#anchor)`, or remove it. |
 | `MTL632` | toc-heading-unlisted | error | heading | implemented | `{label}: [toc] {count} heading(s) not listed: {pylist}` | Add an entry for each listed heading, or omit the heading with `<!-- omit in toc -->` alone on the line above it, or `[toc:omit]` on its template heading. |

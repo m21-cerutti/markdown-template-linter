@@ -18,10 +18,13 @@ import { reportSequenced, setAnchorLine, type AnyRule, type TargetContext } from
  */
 export const RUN_CODES: readonly RuleCode[] = ["MTL901", "MTL902", "MTL903", "MTL904", "MTL905", "MTL906", "MTL907", "MTL908", "MTL909", "MTL910", "MTL911", "MTL912", "MTL913", "MTL914", "MTL920", "MTL921", "MTL922", "MTL923"];
 
-/** DIR6: the file diagnostics of a parsed target, MTL101 to MTL899. */
+/**
+ * DIR6: the file diagnostics of a parsed target, MTL101 to MTL899, except `MTL624` (heading-number-template):
+ * it lies in the range but is a template error, printed on the template file, which carries no directives.
+ */
 export function isSuppressible(code: string): boolean {
   const number = codeNumber(code);
-  return number !== null && number >= 101 && number <= 899;
+  return number !== null && number >= 101 && number <= 899 && number !== 624;
 }
 
 /** One directive diagnostic before it gets its code and message (MTL020 to MTL025). */

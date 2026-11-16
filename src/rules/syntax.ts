@@ -12,7 +12,7 @@
  */
 import { directiveDiagnostics } from "../engine/directives.js";
 import { defineRule, report, type AnyRule, type TemplateContext } from "../engine/rule.js";
-import { hasInvalidPattern, headingPattern, headingPresence, isFileScope, isRepeatHeading, type Diagnostic, type DocumentModel, type Section } from "../engine/model.js";
+import { hasInvalidPattern, headingPattern, headingPresence, isFileScope, isRepeatHeading, textColumn, type Diagnostic, type Section } from "../engine/model.js";
 import { formatName } from "../engine/pattern.js";
 import { tocBounds } from "../engine/toc.js";
 import type { BodyTag, PatternPiece, TagFinding, TagFindingReason, TagSubject } from "../tags/ast.js";
@@ -266,22 +266,6 @@ function samePattern(a: readonly PatternPiece[], b: readonly PatternPiece[]): bo
 function patternTagOf(section: Section): Extract<BodyTag, { kind: "pattern" }> | undefined {
   const tag = section.tags.find((item) => item.kind === "pattern");
   return tag?.kind === "pattern" ? tag : undefined;
-}
-
-/**
- * Column of the first character of the stored text of the heading on `line` (spec 2.10
- * "Position" of an exact-text heading): after the optional indent, the `#` run and the
- * blanks that follow it. Only heading tags at the end of the line are peeled (2.7), so the
- * text starts there. The prefix is ASCII, so the code unit index is the code point column.
- */
-function textColumn(template: DocumentModel, line: number): number {
-  const block = template.document.body.find((item) => item.line === line);
-  const raw = block?.kind === "heading" ? block.raw : "";
-  let at = 0;
-  while (raw[at] === " ") at += 1;
-  while (raw[at] === "#") at += 1;
-  while (raw[at] === " " || raw[at] === "\t") at += 1;
-  return at + 1;
 }
 
 /**

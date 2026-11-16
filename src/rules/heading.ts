@@ -22,17 +22,34 @@
  * `[content:subheadings:disallow]` heading; MTL615 at the direct children of a
  * `[content:subheadings:no-extra]` heading's match; MTL616 (the only warning) at the tail
  * headings of each run that no error names; MTL613 at the later duplicate names of the
- * `[unique-headings-names]` scopes (spec 2.11); MTL618 to MTL622 at the headings without a number,
- * with a malformed one, of the wrong depth, parent or sequence under a template-wide `[numbering:decimal]` (spec 2.15: the numbering
- * walker of `src/engine/numbering.ts`, one cause per heading); MTL630 to MTL637 at the list of each effective
+ * `[unique-headings-names]` scopes (spec 2.11); MTL618 to MTL623 at the headings without a number,
+ * with a malformed one, of the wrong depth, parent, sequence or form under a template-wide `[numbering:decimal]` (spec 2.15: the numbering
+ * walker of `src/engine/numbering.ts`, one cause per heading); MTL624 (template phase, template
+ * error) at the wrong numbers written in the template headings (`numbering-template.ts`); MTL630 to MTL637 at the list of each effective
  * `[toc]` heading (spec 2.14: the TOC driver below, `src/engine/toc-check.ts`). A repeat heading has one
  * `matchHeadings` entry per instance (spec 2.10 "Repeat rules"), so the
  * section-scope rules run once per instance; the order lists read entry 0.
  */
 import { defineRule, report, setAnchorLine, setSequence, type AnyRule, type TargetContext, type TargetRule } from "../engine/rule.js";
-import { headingMatches, headingPattern, headingPresence, isRepeatHeading, matchHeadings, matchLabel, writtenPattern, type Diagnostic, type DocumentModel, type HeadingMatch, type HeadingRun, type RuleCode, type Section } from "../engine/model.js";
+import {
+  headingMatches,
+  headingPattern,
+  headingPresence,
+  isRepeatHeading,
+  matchHeadings,
+  matchLabel,
+  textColumn,
+  writtenPattern,
+  type Diagnostic,
+  type DocumentModel,
+  type HeadingMatch,
+  type HeadingRun,
+  type RuleCode,
+  type Section,
+} from "../engine/model.js";
 import { compareOrderKeys, failingPiece, orderKey, orderTagText, type OrderTag } from "../engine/pattern.js";
 import { numberingDetail, numberingTagText, stripNumberPrefix, walkNumbering, type NumberingCause, type NumberingFinding } from "../engine/numbering.js";
+import { walkTemplateNumbering } from "../engine/numbering-template.js";
 import { tocChecks, type TocCheck } from "../engine/toc-check.js";
 import { reprValue } from "../engine/values.js";
 import type { PatternPiece, SourcePosition } from "../tags/ast.js";
@@ -928,6 +945,45 @@ const headingNumberSequence = defineRule({
 });
 
 /**
+ * A number whose final dot disagrees with the form the numbering tag asks for (`1.2` under `:dot`,
+ * `1.2.` under `:nodot`; spec 2.15): error `MTL623`, anchored on the heading line, `{number}` the
+ * word as written. Only under `:dot` or `:nodot` (the walker never reports a form for a tag
+ * without argument), and only when no earlier cause applies: a wrong number AND a wrong form
+ * give the number finding alone.
+ */
+const headingNumberForm = defineRule({
+  code: "MTL623",
+  name: "heading-number-form",
+  severity: "error",
+  category: "heading",
+  phase: "target",
+  step: "headings",
+  check: (context): Diagnostic[] => reportNumbering(headingNumberForm, "form", context),
+});
+
+/**
+ * The numbers written in the TEMPLATE headings (spec 2.15 "Numbering template numbers"): the same
+ * walker as a target, through `walkTemplateNumbering`, so the two checks cannot drift. A TEMPLATE
+ * ERROR (2.7) like `MTL017`: error `MTL624`, one per template heading at most, at the template line
+ * and the column of the first character of the heading text; never suppressible (the template
+ * carries no directives, DIR4 and DIR6). Nothing without a `[numbering:decimal]` line.
+ */
+const headingNumberTemplate = defineRule({
+  code: "MTL624",
+  name: "heading-number-template",
+  severity: "error",
+  category: "heading",
+  phase: "template",
+  check: (context): Diagnostic[] => {
+    const { template } = context;
+    const config = template.numbering;
+    if (config === null) return [];
+    const tag = numberingTagText(config);
+    return walkTemplateNumbering(template.sections, config).map((found) => report(headingNumberTemplate, `Heading '${found.heading}': template number: ${numberingDetail(found, tag)}`, { line: found.line, column: textColumn(template, found.line) }));
+  },
+});
+
+/**
  * One TOC finding before it becomes a diagnostic (spec 2.14 "TOC check and findings"): its code,
  * the message (with the `Heading: ` prefix), the target anchor line (DIR5) and the `heading`
  * member (spec 8.1: the stored text of M, for every TOC code).
@@ -1163,6 +1219,8 @@ export const rules: readonly AnyRule[] = [
   headingNumberDepth,
   headingNumberParent,
   headingNumberSequence,
+  headingNumberForm,
+  headingNumberTemplate,
   tocEmpty,
   tocEntryNotLink,
   tocHeadingUnlisted,

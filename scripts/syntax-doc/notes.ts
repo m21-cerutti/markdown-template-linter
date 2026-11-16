@@ -210,6 +210,8 @@ export const FIX_NOTES: Readonly<Record<string, string>> = {
   MTL620: "Write as many number parts as the heading has numbered ancestors plus one: `1.2` under `1.`, not `1.2.3`.",
   MTL621: "Start the number with the number of the parent heading: `2.1` under `2. Usage`.",
   MTL622: "Number the heading one after its previous sibling (`1` for the first), or fix the missing section.",
+  MTL623: "Add or remove the final dot of the number to match the numbering tag (`:dot` or `:nodot`).",
+  MTL624: "Fix the number written in the template heading, or write the heading as a `[pattern:...]`.",
   MTL630: "Write the list of links to the headings right after the heading.",
   MTL631: "Make the item one link `[text](#anchor)`, or remove it.",
   MTL632: "Add an entry for each listed heading, or omit the heading with `<!-- omit in toc -->` alone on the line above it, or `[toc:omit]` on its template heading.",

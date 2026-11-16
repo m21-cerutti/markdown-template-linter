@@ -18,6 +18,13 @@ const CASES: readonly (PairCase & { readonly note: string })[] = [
   { name: "pass-all-numbered", note: "an H4 straight under the H2 numbered `1.1`: the level skip is not a finding", findings: [] },
   { name: "pass-suppressed-by-disable-line", note: "disable-line MTL620 on the heading line hides the finding", findings: [] },
   { name: "fail-level-skip", note: "worked example 3: H4 `1.1.1 Details` under H2 has depth 2, then `1.2 Install` passes", findings: [depth(9, "1.1.1 Details", "1.1.1", 3, 2)] },
+  { name: "fail-too-many-parts", note: "H3 `1.1.1 Detail` under `1. Setup`: 3 parts, depth 2", findings: [depth(9, "1.1.1 Detail", "1.1.1", 3, 2)] },
+  { name: "fail-too-few-parts", note: "H3 `1. Detail` under `1. Setup`: 1 part, depth 2", findings: [depth(9, "1. Detail", "1", 1, 2)] },
+  { name: "pass-from-three-root-depth-one", note: "`from:3`: `1. Setup` under an unnumbered H2 is depth 1, `1.1` under it depth 2", findings: [] },
+  { name: "pass-clean-deep-nesting-and-levels", note: "reverse direction: a larger clean document with H2 to H5, nesting 4 deep, siblings after a deeper run", findings: [] },
+  { name: "pass-suppressed-by-disable-next-line", note: "disable-next-line MTL620 on the line before the heading", findings: [] },
+  { name: "pass-suppressed-by-disable-range", note: "begin disable / end disable MTL620 around the heading", findings: [] },
+  { name: "pass-suppressed-by-disable-file", note: "disable-file MTL620", findings: [] },
 ];
 
 describe("MTL620 heading-number-depth", { tags: ["MTL620", "heading"] }, () => {

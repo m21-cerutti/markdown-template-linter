@@ -18,6 +18,54 @@ const CASES: readonly (PairCase & { readonly note: string })[] = [
   { name: "pass-all-numbered", note: "H2 `1.`, H2 `2.`, H3 `2.1`", findings: [] },
   { name: "pass-suppressed-by-disable-line", note: "disable-line MTL622 on the heading line hides the finding", findings: [] },
   { name: "fail-deleted-section", note: "worked example 2: `3. Usage` after `1. Setup`, ONE finding, `3.1 Options` passes after the resync", findings: [sequence(9, "3. Usage", "3", "1", "2")] },
+  {
+    name: "fail-template-number-error-target-follows-template",
+    note: "worked example 5, lint phase: the template pins `3. Usage` after `1.` (its own MTL624), the target written as the template says gets MTL622",
+    findings: [sequence(9, "3. Usage", "3", "1", "2")],
+  },
+  { name: "fail-gap", note: "`1.3 Y` after `1.1 X`: expected '1.2'", findings: [sequence(11, "1.3 Y", "1.3", "1.1", "1.2")] },
+  { name: "fail-duplicate-number", note: "`1. B` after `1. A`: the number follows itself", findings: [sequence(9, "1. B", "1", "1", "2")] },
+  { name: "fail-first-sibling-not-one", note: "`2. Setup` is the first sibling: expected '1'", findings: [sequence(7, "2. Setup", "2", undefined, "1")] },
+  {
+    name: "fail-deleted-optional-section-one-finding",
+    note: "worked example 2 as written: template pins `2. Notes [presence:optional]`, target lacks it, `3.1.1 Detail` is free detail: one finding",
+    findings: [sequence(9, "3. Usage", "3", "1", "2")],
+  },
+  {
+    name: "fail-deleted-required-section-one-numbering-finding",
+    note: "worked example 2, `Notes` required: MTL601 as well, still one numbering finding",
+    findings: [sequence(9, "3. Usage", "3", "1", "2")],
+    others: ["MTL601"],
+  },
+  { name: "fail-restart-after-lower-level-heading", note: "`from:3`: `## Part two` restarts, so `### 2. C` is the first sibling (expected '1')", findings: [sequence(15, "2. C", "2", undefined, "1")] },
+  {
+    name: "pass-resync-no-cascade",
+    note: "a malformed `1)Setup` (MTL619) resyncs on the expected 1: `2. Usage` and `2.1 Options` pass",
+    findings: [numbered("MTL619", 7, "1)Setup", "'1)Setup' is not a valid number for [numbering:decimal]")],
+  },
+  { name: "pass-trailing-dot-variants-unchecked-form", note: "`1.`, `2`, `2.1.`, `2.2` mixed, no `:dot` or `:nodot`: no finding", findings: [] },
+  { name: "pass-two-h1-restart", note: "`from:2` and a second H1 `Appendix` (an MTL616 extra): its `## 1. C` restarts at 1", findings: [], others: ["MTL616"] },
+  { name: "pass-suppressed-finding-still-resyncs", note: "disable-line on `3. B` hides it; `4. C` is judged against the written 3", findings: [] },
+  {
+    name: "fail-trailing-directive-comment-keeps-number",
+    note: "a heading with a trailing directive comment keeps its number; the stored text drops the comment",
+    findings: [sequence(7, "3. Setup", "3", undefined, "1")],
+  },
+  { name: "pass-pattern-instances-numbered", note: '`[pattern:"{digits}. {text}"] [repeat-rules:same-level]` instances are numbered siblings 1, 2, 3', findings: [] },
+  { name: "fail-pattern-instance-gap", note: "pattern instances `1. Alpha`, `3. Beta`: expected '2'", findings: [sequence(9, "3. Beta", "3", "1", "2")] },
+  { name: "pass-pattern-gap-between-numbered-template-headings", note: "worked example 5 variant: template `1.`, pattern gap, `3.` and a target that follows it", findings: [] },
+  { name: "pass-repeat-run-under-numbered-parent", note: "a repeat run `1.{digits} {text}` under `1. Steps`: `1.1`, `1.2`", findings: [] },
+  { name: "fail-repeat-run-instance-gap", note: "repeat run instances `1.1`, `1.3`: expected '1.2'", findings: [sequence(11, "1.3 Beta", "1.3", "1.1", "1.2")] },
+  { name: "pass-order-first-number-key-ascending", note: "`[order:first:number:ascending]` reads the number prefix as its key: 1, 2, 3 ascend", findings: [] },
+  {
+    name: "fail-order-descending-numbers",
+    note: "keys 2 then 1 break the ascending order (MTL609) and the numbering (`2.` first, `1.` after `2`)",
+    findings: [sequence(7, "2. Alpha", "2", undefined, "1"), sequence(9, "1. Beta", "1", "2", "3")],
+    others: ["MTL609"],
+  },
+  { name: "pass-suppressed-by-disable-next-line", note: "disable-next-line MTL622 on the line before the heading", findings: [] },
+  { name: "pass-suppressed-by-disable-range", note: "begin disable / end disable MTL622 around the heading", findings: [] },
+  { name: "pass-suppressed-by-disable-file", note: "disable-file MTL622", findings: [] },
 ];
 
 describe("MTL622 heading-number-sequence", { tags: ["MTL622", "heading"] }, () => {
@@ -63,6 +111,17 @@ describe("MTL622 heading-number-sequence", { tags: ["MTL622", "heading"] }, () =
   it("two deleted sections are still one finding per gap, each resynced on the written number", async () => {
     const result = await lintTexts(template(), target("## 1. A", "", "## 3. B", "", "## 4. C", "", "## 6. D"));
     expect(numberingRows(result).map((row) => row.line)).toEqual([9, 13]);
+  });
+
+  it("CRLF input gives the same findings (line endings are normalized before the parser, 1.1)", async () => {
+    const crlf = target("## 1. Setup", "", "## 3. Usage").replaceAll("\n", "\r\n");
+    const result = await lintTexts(template(), crlf);
+    expect(numberingRows(result)).toEqual([sequence(9, "3. Usage", "3", "1", "2")]);
+  });
+
+  it("a numbered line in a fence or a setext heading takes no part: the numbers stay consecutive", async () => {
+    const result = await lintTexts(template(), target("## 1. Setup", "", "```text", "## 9. In a fence", "```", "", "Notes", "-----", "", "## 2. Usage"));
+    expect(numberingRows(result)).toEqual([]);
   });
 
   it("the cause order puts the parent check first: a wrong parent is not a sequence finding", async () => {

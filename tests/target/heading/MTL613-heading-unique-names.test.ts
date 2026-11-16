@@ -254,6 +254,38 @@ const CASES: readonly TestCase[] = [
     all: [["MTL601", null]],
     suppressed: 0,
   },
+  // Option `compare-numbering` (2.11, worked example 4; the pair fixtures list of 2.11): the keys
+  // drop the number prefix, so `2. Notes` repeats `1. Notes`; the printed text is never stripped.
+  { name: "fail-compare-numbering-heading-numbers-differ", ...fail([duplicate("2. Notes", 7, 9)]) },
+  // `1. Notes` and `Notes` are one name: the prefix parser gives OK for the first, NONE for the second.
+  { name: "fail-compare-numbering-bare-text-equals-unnumbered-heading", ...fail([duplicate("Notes", 7, 9)]) },
+  // Option on the template-wide line next to `# [numbering:decimal]` (2.15): levels play no part,
+  // `### 1.1 Notes` repeats `1. Notes`; the numbers themselves are clean, so no numbering finding.
+  { name: "fail-compare-numbering-frontmatter-line-with-numbering-line", ...fail([duplicate("1.1 Notes", 7, 9)]) },
+  // The option works without a `[numbering:...]` line (2.11): a name is a property of the text.
+  { name: "fail-compare-numbering-without-numbering-line", ...fail([duplicate("2. Notes", 7, 9)]) },
+  // Option on a heading: the region of `## Usage` (lines 11 to 15) compares without prefixes, so
+  // line 15 repeats line 13; `1. Notes` of line 9 lies in another region and is never compared.
+  { name: "fail-compare-numbering-region-only", ...fail([duplicate("Notes", 13, 15)]) },
+  // 2.15: independent rules. `3. Notes` is a duplicate name AND the wrong sibling number; MTL613
+  // comes first, the numbering finding follows it (2.11 emission order).
+  {
+    name: "fail-compare-numbering-and-numbering-findings-both-reported",
+    expected: [duplicate("3. Notes", 7, 9)],
+    all: [
+      [CODE, 9],
+      ["MTL622", 9],
+    ],
+    suppressed: 0,
+  },
+  // The plain tag (no option): `1. Notes` and `2. Notes` are different stored texts (the default, unchanged).
+  { name: "pass-without-option-numbers-make-names-differ", ...pass() },
+  // `1)Notes` is a BAD prefix: the key is the whole folded text `1)notes`, different from `notes`.
+  { name: "pass-compare-numbering-bad-prefix-keeps-whole-text", ...pass() },
+  // Different bare texts stay different names.
+  { name: "pass-compare-numbering-different-bare-text", ...pass() },
+  // 2.15: numbering with the plain tag: `Notes` and `Usage` differ, the numbers are clean.
+  { name: "pass-numbering-with-plain-unique-names", ...pass() },
 ];
 
 const read = (path: string): string => readFileSync(fileURLToPath(new URL(`../../../${path}`, import.meta.url)), "utf8");

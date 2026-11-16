@@ -3125,7 +3125,7 @@ rule, AGENTS.md "Independent tests"):
   template fixtures under `tests/fixtures/templates/MTL012/`, listed with the numbering tests in
   2.15): `fail-compare-numbering-heading-numbers-differ` (worked example 4),
   `fail-compare-numbering-bare-text-equals-unnumbered-heading` (`1. Notes` and `Notes`),
-  `fail-compare-numbering-frontmatter-line`, `fail-compare-numbering-without-numbering-line`,
+  `fail-compare-numbering-frontmatter-line-with-numbering-line`, `fail-compare-numbering-without-numbering-line`,
   `fail-compare-numbering-region-only` (the option on a heading, a duplicate outside the region
   is allowed), `pass-without-option-numbers-make-names-differ` (the default, unchanged),
   `pass-compare-numbering-bad-prefix-keeps-whole-text` (`1)Notes` and `Notes`),
@@ -4563,10 +4563,11 @@ matches a heading on its exact text, so numbering adds findings and changes no m
 extra list or order list. Every other rule is unchanged by the tag.
 
 Status: specified by phase N1 (docs only), implemented by N2 (grammar), N3 (engine), N4 (rules
-and fixtures; N4a registered `MTL618` and `MTL619`, N4b `MTL620` to `MTL622`) and N5 (CLI and
-docs). Until N4c registers the other codes, their rows are NOT in the 4.3 tables (the table is read by `pnpm run check:rules`, which needs a registered rule per
-row); the rows and the 4.3 pin move with each rule phase ("Numbering fixtures and tests"). The
-allocation is in "Numbering output (`--verify`, JSON) and code allocation".
+and fixtures; N4a registered `MTL618` and `MTL619`, N4b `MTL620` to `MTL622`, N4c `MTL623` and
+`MTL624`) and N5 (CLI and docs). The 4.3 table holds the rows of the seven codes (the table is read by
+`pnpm run check:rules`, which needs a registered rule per row); the rows and the 4.3 pin moved with
+each rule phase ("Numbering fixtures and tests"). The allocation is in "Numbering output
+(`--verify`, JSON) and code allocation".
 
 Terms:
 
@@ -4857,8 +4858,8 @@ repeat:` (8.3), with the excerpt of the template line.
 | `MTL624` | heading-number-template  | error    | template | no           | N4c        |
 
 `MTL625` to `MTL629` stay free, kept for numbering. `MTL012`, `MTL013`, `MTL010`, `MTL011` and
-`MTL601` exist and are reused. The 4.3 code pin (93 rows before N4a) became 95 after N4a and
-98 after N4b; it becomes 100 after N4c.
+`MTL601` exist and are reused. The 4.3 code pin (93 rows before N4a) became 95 after N4a,
+98 after N4b and 100 after N4c.
 
 #### Numbering grammar at spec level and engine contract
 
@@ -5181,23 +5182,23 @@ writes a test is not the one that wrote the code). Names are `pass-<what is true
 `tests/fixtures/pairs/<CODE>/<case>/template.md` and `target.md`, tests
 `tests/target/heading/<CODE>-<name>.test.ts`:
 
-- `MTL618`: `pass-all-numbered`, `pass-h1-title-not-numbered`, `fail-free-detail-heading-without-number`,
+- `MTL618`: `pass-all-numbered`, `pass-h1-title-not-numbered`, `fail-heading-without-number`,
   `fail-first-child-without-number`, `fail-pattern-instance-without-number`,
   `fail-extra-in-tail-without-number` (also in the `MTL616` list), `fail-expected-form-under-dot`;
 - `MTL619`: `fail-parenthesis-no-space` (`1)Setup`), `fail-dot-no-space` (`1.Setup`),
   `fail-leading-zero`, `fail-double-dot`, `fail-number-without-text` (`1.`),
   `fail-digit-then-letter` (`3D models`), `pass-year-reads-as-number` (`2026 plans`, reported as
   sequence by `MTL622`, not as malformed);
-- `MTL620`: `fail-too-many-parts`, `fail-too-few-parts`, `fail-level-skip-uses-nesting-depth`
-  (worked example 3), `pass-level-skip-two-parts`, `pass-from-3-root-depth-1`;
+- `MTL620`: `fail-too-many-parts`, `fail-too-few-parts`, `fail-level-skip`
+  (worked example 3), `pass-all-numbered` (the level skip written with two parts), `pass-from-three-root-depth-one`;
 - `MTL621`: `fail-wrong-parent-prefix` (worked example 6), `pass-parent-chain-resynced` (a wrong
   parent gives one finding and its children pass), `pass-root-has-no-parent-check`;
-- `MTL622`: `fail-gap`, `fail-duplicate-number`, `fail-first-sibling-not-1`,
-  `fail-deleted-section-one-finding` (worked example 2), `fail-restart-after-lower-level-heading`
+- `MTL622`: `fail-gap`, `fail-duplicate-number`, `fail-first-sibling-not-one`,
+  `fail-deleted-section` (worked example 2), `fail-restart-after-lower-level-heading`
   (`from:3`), `pass-resync-no-cascade`, `pass-trailing-dot-variants-unchecked-form`,
   `pass-two-h1-restart` (`from:2`), `pass-suppressed-finding-still-resyncs`;
 - `MTL623`: `fail-dot-required` (worked example 4), `fail-nodot-required`,
-  `pass-form-unchecked-without-argument` (a mix of `1.` and `2`), `pass-form-dot-all-dotted`,
+  `pass-form-unchecked` (no argument; a mix of `1.` and `2`), `pass-form-dot-all-dotted`,
   `pass-wrong-number-hides-form` (one cause per heading);
 - common: headings in fences ignored, CRLF input, a heading with a trailing directive comment,
   a setext heading ignored, a `#` line in a multi-line HTML comment (counted), `from:1`,
@@ -5501,7 +5502,7 @@ findings heading-number-missing, heading-number-malformed, heading-number-depth,
 heading-number-parent, heading-number-sequence, heading-number-form and the template error
 heading-number-template (2.15, ADR 0018, C16; specified by phase N1, their rows join the
 `heading` table of 4.3 with each rule, phases N4a to N4c; `MTL618` and `MTL619` are
-registered since N4a, `MTL620` to `MTL622` since N4b); `MTL625`-`629` free, kept for
+registered since N4a, `MTL620` to `MTL622` since N4b, `MTL623` and `MTL624` since N4c); `MTL625`-`629` free, kept for
 heading numbering; `MTL630`-`637` the TOC findings toc-empty, toc-entry-not-link,
 toc-heading-unlisted, toc-entry-dead, toc-entry-text, toc-entry-order, toc-entry-depth and
 toc-entry-duplicate (2.14, ADR 0017, C15; all eight are registered with their rows in the
@@ -5683,6 +5684,8 @@ All messages carry the prefix `Heading: `.
 | `MTL620` | heading-number-depth              | error    | `'{text}': number '{number}' has {k} part(s), expected {d}` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                                                              | new (ADR 0018)             |
 | `MTL621` | heading-number-parent             | error    | `'{text}': number '{number}' does not extend the number '{parent}' of its parent '{ptext}'` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                              | new (ADR 0018)             |
 | `MTL622` | heading-number-sequence           | error    | `'{text}': number '{number}' follows '{prev}', expected '{expected}'`, or `'{text}': number '{number}' is the first of its siblings, expected '{expected}'` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                              | new (ADR 0018)             |
+| `MTL623` | heading-number-form               | error    | `'{text}': number '{number}' lacks the final dot required by {tag}`, or `'{text}': number '{number}' has a final dot, forbidden by {tag}` (2.15; anchor: the heading line; the first form under `:dot`, the second under `:nodot`, never without the argument)                                                                                                                                                                                                                                            | new (ADR 0018)             |
+| `MTL624` | heading-number-template           | error    | `Heading '{text}': template number: {detail}` (`{text}` the template heading text without its recognized tags, `{detail}` the detail of `MTL618` to `MTL623`; phase `template`, template line of the heading and column of the first character of its text; one per template heading at most; template error like `MTL017`, lint exit 1 with targets still linted, `--verify` FAIL, never suppressible; 2.15 "Numbering template numbers")                                                                | new (ADR 0018)             |
 | `MTL630` | toc-empty                         | error    | `{label}: [toc] no table of contents entries found` (2.14; anchor: the line of M)                                                                                                                                                                                                                                                                                                                                                                                                                         | new (ADR 0017)             |
 | `MTL631` | toc-entry-not-link                | error    | `{label}: [toc] list item is not a link to a heading` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                                          | new (ADR 0017)             |
 | `MTL632` | toc-heading-unlisted              | error    | `{label}: [toc] {count} heading(s) not listed: {pylist}` (2.14; anchor: the line of M)                                                                                                                                                                                                                                                                                                                                                                                                                    | new (ADR 0017)             |
@@ -5761,10 +5764,9 @@ section-scope findings:
   written, `{line}` the target line of the earliest heading with the same folded text over
   the scopes that contain it. Anchor: the duplicate's line. Suppressible (DIR6). It has no
   template heading to sort by.
-- `MTL618` to `MTL624` (change C16, 2.15; specified by phase N1; `MTL618` to `MTL622` have
-  their rows above since phases N4a and N4b, the other two are NOT yet in the table: each row
-  joins it with its rule, phase N4c, because `pnpm run check:rules` needs a registered rule for
-  every row). `MTL618` to `MTL623` are the numbering findings
+- `MTL618` to `MTL624` (change C16, 2.15; specified by phase N1; all seven have their rows above
+  since phases N4a to N4c, each row joining the table with its rule because `pnpm run check:rules`
+  needs a registered rule for every row). `MTL618` to `MTL623` are the numbering findings
   heading-number-missing, heading-number-malformed, heading-number-depth,
   heading-number-parent, heading-number-sequence and heading-number-form of a target whose
   template has an effective `# [numbering:decimal]` line: errors, one per heading at most,

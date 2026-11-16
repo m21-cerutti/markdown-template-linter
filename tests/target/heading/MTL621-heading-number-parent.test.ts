@@ -17,6 +17,24 @@ const CASES: readonly (PairCase & { readonly note: string })[] = [
   { name: "pass-all-numbered", note: "H3 `1.1 Notes` extends the number 1 of `1. Install`", findings: [] },
   { name: "pass-suppressed-by-disable-line", note: "disable-line MTL621 on the heading line hides the finding", findings: [] },
   { name: "fail-parent-mismatch", note: "`2.1 Notes` under `1. Install`: the first part is not 1", findings: [parent(9, "2.1 Notes", "2.1", "1", "1. Install")] },
+  {
+    name: "fail-wrong-parent-prefix",
+    note: "worked example 6 (`from:3`): H4 `2.1 Notes` under `1. Install` after two restarting H2",
+    findings: [parent(17, "2.1 Notes", "2.1", "1", "1. Install")],
+  },
+  {
+    name: "pass-parent-chain-resynced",
+    note: "a wrong parent number gives one finding (here MTL622 on `3. Usage`) and its child `3.1 Options` passes against the written 3",
+    findings: [numbered("MTL622", 9, "3. Usage", "number '3' follows '1', expected '2'")],
+  },
+  {
+    name: "pass-root-has-no-parent-check",
+    note: "under the root a wrong prefix is a depth finding first, never MTL621",
+    findings: [numbered("MTL620", 7, "2.1 Setup", "number '2.1' has 2 part(s), expected 1")],
+  },
+  { name: "pass-suppressed-by-disable-next-line", note: "disable-next-line MTL621 on the line before the heading", findings: [] },
+  { name: "pass-suppressed-by-disable-range", note: "begin disable / end disable MTL621 around the heading", findings: [] },
+  { name: "pass-suppressed-by-disable-file", note: "disable-file MTL621", findings: [] },
 ];
 
 describe("MTL621 heading-number-parent", { tags: ["MTL621", "heading"] }, () => {

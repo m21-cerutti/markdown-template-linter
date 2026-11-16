@@ -269,6 +269,22 @@ export interface HeadingMatch {
 export const isFileScope = (section: Section): boolean => section.level <= 2 || section.parent === null;
 
 /**
+ * Column of the first character of the stored text of the heading on `line` (spec 2.10
+ * "Position" of an exact-text heading): after the optional indent, the `#` run and the
+ * blanks that follow it. Only heading tags at the end of the line are peeled (2.7), so the
+ * text starts there. The prefix is ASCII, so the code unit index is the code point column.
+ */
+export function textColumn(template: DocumentModel, line: number): number {
+  const block = template.document.body.find((item) => item.line === line);
+  const raw = block?.kind === "heading" ? block.raw : "";
+  let at = 0;
+  while (raw[at] === " ") at += 1;
+  while (raw[at] === "#") at += 1;
+  while (raw[at] === " " || raw[at] === "\t") at += 1;
+  return at + 1;
+}
+
+/**
  * The positional run of one sequence over the siblings of one scope (spec
  * 2.10 steps 1 to 4: exact-text and pattern positions, the
  * mismatch of steps 3c and 3d1, the repeat run of step 3d2, the tail and its

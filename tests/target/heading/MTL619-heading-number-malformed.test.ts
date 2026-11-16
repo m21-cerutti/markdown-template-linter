@@ -18,6 +18,19 @@ const CASES: readonly (PairCase & { readonly note: string })[] = [
   { name: "pass-all-numbered", note: "H2 `1. Setup`, H3 `1.1 Install`, H2 `2. Usage`", findings: [] },
   { name: "pass-suppressed-by-disable-line", note: "disable-line MTL619 on the heading line hides the finding", findings: [] },
   { name: "fail-parenthesis-no-space", note: "`1)Setup`: the first word is not a number", findings: [bad(7, "1)Setup", "1)Setup")] },
+  { name: "fail-dot-no-space", note: "`1.Setup`: no blank after the number, the prefix is the whole word", findings: [bad(7, "1.Setup", "1.Setup")] },
+  { name: "fail-leading-zero", note: "`01. Usage`: a part has no leading zero", findings: [bad(7, "01. Usage", "01.")] },
+  { name: "fail-double-dot", note: "`1..2 Notes`: an empty part", findings: [bad(7, "1..2 Notes", "1..2")] },
+  { name: "fail-number-without-text", note: "`1.` alone: a number with no bare text", findings: [bad(7, "1.", "1.")] },
+  { name: "fail-digit-then-letter", note: "`3D models`: the word `3D` is not a number", findings: [bad(7, "3D models", "3D")] },
+  {
+    name: "pass-year-reads-as-number",
+    note: "`2026 plans` is OK with the number 2026: not malformed, reported as sequence by MTL622 (known gap)",
+    findings: [numbered("MTL622", 7, "2026 plans", "number '2026' is the first of its siblings, expected '1'")],
+  },
+  { name: "pass-suppressed-by-disable-next-line", note: "disable-next-line MTL619 on the line before the heading", findings: [] },
+  { name: "pass-suppressed-by-disable-range", note: "begin disable / end disable MTL619 around the heading", findings: [] },
+  { name: "pass-suppressed-by-disable-file", note: "disable-file MTL619", findings: [] },
 ];
 
 describe("MTL619 heading-number-malformed", { tags: ["MTL619", "heading"] }, () => {
