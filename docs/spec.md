@@ -4563,7 +4563,7 @@ matches a heading on its exact text, so numbering adds findings and changes no m
 extra list or order list. Every other rule is unchanged by the tag.
 
 Status: specified by phase N1 (docs only), implemented by N2 (grammar), N3 (engine), N4 (rules
-and fixtures) and N5 (CLI and docs). Until N4a to N4c register the codes, their rows are NOT in
+and fixtures; N4a registered `MTL618` and `MTL619`) and N5 (CLI and docs). Until N4b and N4c register the other codes, their rows are NOT in
 the 4.3 tables (the table is read by `pnpm run check:rules`, which needs a registered rule per
 row); the rows and the 4.3 pin move with each rule phase ("Numbering fixtures and tests"). The
 allocation is in "Numbering output (`--verify`, JSON) and code allocation".
@@ -4765,9 +4765,14 @@ section `Template heading numbers:` lists the findings in template line order (8
   target. Optional and conditional headings take part like required ones. A
   `[presence:template-only]` heading and its template descendants are skipped (they never
   appear in a valid target and their descendants are never checked, 2.6). A heading with a
-  `[pattern:"..."]` tag (valid or not) is skipped with its descendants and is an UNKNOWN GAP:
-  the next sibling is not checked for sequence (it resyncs on its written last part), and an
-  `{expected}` that would depend on the gap is left out (`no number`).
+  `[pattern:"..."]` tag (valid or not: an invalid pattern counts as a gap like a valid one) is
+  skipped with its descendants and is an UNKNOWN GAP: the next sibling is not checked for
+  sequence (it resyncs on its written last part), and an `{expected}` that would depend on the
+  gap is left out (`no number`). So after a gap in the template an unnumbered heading is
+  `missing` with no expected number, and its numbered children skip the parent check and the
+  sequence check (their reference number is unknown) but keep the depth check. A
+  `[presence:template-only]` heading is not counted as a sibling: the headings around it are
+  consecutive siblings.
 - A template without the numbering line is never checked. A template with the line and no
   heading of level `from` or deeper has nothing to report.
 - An unnumbered template heading under the switch is `MTL624` (`no number`): the template then
@@ -5495,7 +5500,8 @@ warning); `MTL617` heading-order-key-missing; `MTL618`-`624` the heading numberi
 findings heading-number-missing, heading-number-malformed, heading-number-depth,
 heading-number-parent, heading-number-sequence, heading-number-form and the template error
 heading-number-template (2.15, ADR 0018, C16; specified by phase N1, their rows join the
-`heading` table of 4.3 with each rule, phases N4a to N4c); `MTL625`-`629` free, kept for
+`heading` table of 4.3 with each rule, phases N4a to N4c; `MTL618` and `MTL619` are
+registered since N4a); `MTL625`-`629` free, kept for
 heading numbering; `MTL630`-`637` the TOC findings toc-empty, toc-entry-not-link,
 toc-heading-unlisted, toc-entry-dead, toc-entry-text, toc-entry-order, toc-entry-depth and
 toc-entry-duplicate (2.14, ADR 0017, C15; all eight are registered with their rows in the
@@ -5672,6 +5678,8 @@ All messages carry the prefix `Heading: `.
 | `MTL615` | heading-subheadings-only-declared | error    | `Section '{parent}': heading '{text}' at level H{n} is not declared at this position [content:subheadings:no-extra]`                                                                                                                                                                                                                                                                                                                                                                                      | new (ADR 0012)             |
 | `MTL616` | heading-extra                     | warning  | `{in}{count} extra heading(s) at level H{n} after the template headings: {pylist}`                                                                                                                                                                                                                                                                                                                                                                                                                        | new (AS17)                 |
 | `MTL617` | heading-order-key-missing         | error    | `{in}{count} heading(s) have no {kind} to order by {tag}, use a [pattern:...] with {placeholder}: {pylist}` (2.10 "Order")                                                                                                                                                                                                                                                                                                                                                                                | new (AS17, first revision) |
+| `MTL618` | heading-number-missing            | error    | `'{text}': no number (expected '{expected}')` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                                                                            | new (ADR 0018)             |
+| `MTL619` | heading-number-malformed          | error    | `'{text}': '{prefix}' is not a valid number for {tag}` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                                                                   | new (ADR 0018)             |
 | `MTL630` | toc-empty                         | error    | `{label}: [toc] no table of contents entries found` (2.14; anchor: the line of M)                                                                                                                                                                                                                                                                                                                                                                                                                         | new (ADR 0017)             |
 | `MTL631` | toc-entry-not-link                | error    | `{label}: [toc] list item is not a link to a heading` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                                          | new (ADR 0017)             |
 | `MTL632` | toc-heading-unlisted              | error    | `{label}: [toc] {count} heading(s) not listed: {pylist}` (2.14; anchor: the line of M)                                                                                                                                                                                                                                                                                                                                                                                                                    | new (ADR 0017)             |
@@ -5750,9 +5758,10 @@ section-scope findings:
   written, `{line}` the target line of the earliest heading with the same folded text over
   the scopes that contain it. Anchor: the duplicate's line. Suppressible (DIR6). It has no
   template heading to sort by.
-- `MTL618` to `MTL624` (change C16, 2.15; specified by phase N1, NOT yet in the table above:
-  each row joins it with its rule, phases N4a to N4c, because `pnpm run check:rules` needs a
-  registered rule for every row). `MTL618` to `MTL623` are the numbering findings
+- `MTL618` to `MTL624` (change C16, 2.15; specified by phase N1; `MTL618` and `MTL619` have
+  their rows above since phase N4a, the other five are NOT yet in the table: each row joins it
+  with its rule, phases N4b and N4c, because `pnpm run check:rules` needs a registered rule for
+  every row). `MTL618` to `MTL623` are the numbering findings
   heading-number-missing, heading-number-malformed, heading-number-depth,
   heading-number-parent, heading-number-sequence and heading-number-form of a target whose
   template has an effective `# [numbering:decimal]` line: errors, one per heading at most,

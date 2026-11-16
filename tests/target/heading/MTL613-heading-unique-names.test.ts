@@ -301,8 +301,8 @@ describe("MTL613 heading-unique-names", { tags: ["MTL613", "heading"] }, () => {
     });
   });
 
-  it("is the last heading rule before the TOC rules (no template anchor: emitted after MTL604, spec 2.11)", () => {
-    const heading = registry.rules.filter((rule) => rule.category === "heading" && !rule.code.startsWith("MTL63"));
+  it("is the last heading rule before the numbering and TOC rules (no template anchor: emitted after MTL604, spec 2.11)", () => {
+    const heading = registry.rules.filter((rule) => rule.category === "heading" && !/^MTL6(1[89]|2\d|3\d)$/.test(rule.code));
     expect(heading.at(-1)?.code).toBe(CODE);
   });
 

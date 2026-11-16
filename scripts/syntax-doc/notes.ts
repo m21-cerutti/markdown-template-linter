@@ -205,6 +205,8 @@ export const FIX_NOTES: Readonly<Record<string, string>> = {
   MTL615: "Remove the heading, or declare it in the template.",
   MTL616: "Remove the extra headings, or add them to the template.",
   MTL617: "Add the number, date or semver the order tag reads to each heading.",
+  MTL618: "Write the decimal number before the heading text, as `1. Setup` or `1.2 Install`, or disable the line.",
+  MTL619: "Write the number as digits and dots, then a space, then the text: `1. Setup`, `1.2 Install`.",
   MTL630: "Write the list of links to the headings right after the heading.",
   MTL631: "Make the item one link `[text](#anchor)`, or remove it.",
   MTL632: "Add an entry for each listed heading, or omit the heading with `<!-- omit in toc -->` alone on the line above it, or `[toc:omit]` on its template heading.",

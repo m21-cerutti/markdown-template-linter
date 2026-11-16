@@ -353,12 +353,12 @@ does not match its file, a code outside the range, or a missing, unknown or unex
 Inside one step the order is the registry order; the result lists errors first, then warnings. Four
 steps re-sort their findings with side tables (`WeakMap`), never fields on the `Diagnostic`:
 
-| Step         | Order                                                                                | Recorded by             | Sorted by                    |
-| ------------ | ------------------------------------------------------------------------------------ | ----------------------- | ---------------------------- |
-| `headings`   | template heading line; unanchored `MTL604`, `MTL613`, then `MTL630` to `MTL637` last | the diagnostic position | stable sort in `pipeline.ts` |
-| `io`         | item order inside one field                                                          | `reportItem`            | `byItemIndex`                |
-| `content`    | template section order                                                               | `reportSection`         | `bySectionIndex`             |
-| `directives` | directive source order, item order, `MTL024` last                                    | `reportSequenced`       | `bySequence`                 |
+| Step         | Order                                                                                           | Recorded by             | Sorted by                    |
+| ------------ | ----------------------------------------------------------------------------------------------- | ----------------------- | ---------------------------- |
+| `headings`   | template heading line; unanchored `MTL604`, `MTL613`, `MTL618`+, then `MTL630` to `MTL637` last | the diagnostic position | stable sort in `pipeline.ts` |
+| `io`         | item order inside one field                                                                     | `reportItem`            | `byItemIndex`                |
+| `content`    | template section order                                                                          | `reportSection`         | `bySectionIndex`             |
+| `directives` | directive source order, item order, `MTL024` last                                               | `reportSequenced`       | `bySequence`                 |
 
 The `headings` step clears the template-line anchor after the sort and sets `Diagnostic.heading` (spec
 8.1) for the heading and content findings.

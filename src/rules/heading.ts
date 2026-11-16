@@ -22,7 +22,9 @@
  * `[content:subheadings:disallow]` heading; MTL615 at the direct children of a
  * `[content:subheadings:no-extra]` heading's match; MTL616 (the only warning) at the tail
  * headings of each run that no error names; MTL613 at the later duplicate names of the
- * `[unique-headings-names]` scopes (spec 2.11); MTL630 to MTL637 at the list of each effective
+ * `[unique-headings-names]` scopes (spec 2.11); MTL618 and MTL619 at the headings without a number
+ * or with a malformed one under a template-wide `[numbering:decimal]` (spec 2.15: the numbering
+ * walker of `src/engine/numbering.ts`, one cause per heading); MTL630 to MTL637 at the list of each effective
  * `[toc]` heading (spec 2.14: the TOC driver below, `src/engine/toc-check.ts`). A repeat heading has one
  * `matchHeadings` entry per instance (spec 2.10 "Repeat rules"), so the
  * section-scope rules run once per instance; the order lists read entry 0.
@@ -30,7 +32,7 @@
 import { defineRule, report, setAnchorLine, setSequence, type AnyRule, type TargetContext, type TargetRule } from "../engine/rule.js";
 import { headingMatches, headingPattern, headingPresence, isRepeatHeading, matchHeadings, matchLabel, writtenPattern, type Diagnostic, type DocumentModel, type HeadingMatch, type HeadingRun, type RuleCode, type Section } from "../engine/model.js";
 import { compareOrderKeys, failingPiece, orderKey, orderTagText, type OrderTag } from "../engine/pattern.js";
-import { stripNumberPrefix } from "../engine/numbering.js";
+import { numberingDetail, numberingTagText, stripNumberPrefix, walkNumbering, type NumberingCause, type NumberingFinding } from "../engine/numbering.js";
 import { tocChecks, type TocCheck } from "../engine/toc-check.js";
 import { reprValue } from "../engine/values.js";
 import type { PatternPiece, SourcePosition } from "../tags/ast.js";
@@ -816,6 +818,70 @@ const headingUniqueNames = defineRule({
 });
 
 /**
+ * The numbering findings of a target (spec 2.15), in target line order, ONE walk per target (cached:
+ * every numbering rule reads the same list, so the resync never depends on which rules are
+ * registered). Empty when the template has no `[numbering:decimal]` line.
+ */
+const NUMBERING_FINDINGS = new WeakMap<TargetContext, readonly NumberingFinding[]>();
+
+function numberingFindings(context: TargetContext): readonly NumberingFinding[] {
+  const known = NUMBERING_FINDINGS.get(context);
+  if (known !== undefined) return known;
+  const config = context.template.numbering;
+  const found = config === null ? [] : walkNumbering(context.target.sections, config);
+  NUMBERING_FINDINGS.set(context, found);
+  return found;
+}
+
+/**
+ * The diagnostics of `rule` among the numbering findings (the findings of `cause`). The pipeline
+ * appends the unanchored findings in registry order, so each one records its rank in the list of
+ * ALL the numbering findings (sequence 1 and up) and the `headings` step sorts by it: target line
+ * order across the codes, after `MTL613` (sequence 0) and before the TOC findings, whose ranks
+ * start after the last numbering one (spec 2.15 "Emission order"). The `heading` member is the
+ * stored text of the heading; the target anchor line (DIR5) is the heading line.
+ */
+function reportNumbering(rule: TargetRule, cause: NumberingCause, context: TargetContext): Diagnostic[] {
+  const config = context.template.numbering;
+  if (config === null) return [];
+  return numberingFindings(context).flatMap((found, index) => {
+    if (found.cause !== cause) return [];
+    const diagnostic = { ...report(rule, `Heading: '${found.heading}': ${numberingDetail(found, numberingTagText(config))}`), heading: found.heading };
+    return [setSequence(setAnchorLine(diagnostic, found.line), index + 1)];
+  });
+}
+
+/**
+ * A numbered heading (level `from` or deeper, spec 2.15) whose text has no number prefix: error
+ * `MTL618`, anchored on the heading line, `{expected}` the canonical number (left out after an
+ * unknown pattern gap in the template walk only). Active only with a `[numbering:decimal]` line.
+ */
+const headingNumberMissing = defineRule({
+  code: "MTL618",
+  name: "heading-number-missing",
+  severity: "error",
+  category: "heading",
+  phase: "target",
+  step: "headings",
+  check: (context): Diagnostic[] => reportNumbering(headingNumberMissing, "missing", context),
+});
+
+/**
+ * A numbered heading whose first word starts with a digit but is not a number followed by text
+ * (`1)Setup`, `1.Setup`, `01. Setup`, `3D models`, a lone `1.`; spec 2.15 prefix parser): error
+ * `MTL619`, anchored on the heading line, `{prefix}` the word.
+ */
+const headingNumberMalformed = defineRule({
+  code: "MTL619",
+  name: "heading-number-malformed",
+  severity: "error",
+  category: "heading",
+  phase: "target",
+  step: "headings",
+  check: (context): Diagnostic[] => reportNumbering(headingNumberMalformed, "malformed", context),
+});
+
+/**
  * One TOC finding before it becomes a diagnostic (spec 2.14 "TOC check and findings"): its code,
  * the message (with the `Heading: ` prefix), the target anchor line (DIR5) and the `heading`
  * member (spec 8.1: the stored text of M, for every TOC code).
@@ -894,10 +960,12 @@ function tocFindings(context: TargetContext): readonly TocFinding[] {
  * No template anchor: the `heading` member is set here, the target anchor line is kept apart.
  */
 function reportToc(rule: TargetRule, context: TargetContext): Diagnostic[] {
+  // The TOC ranks follow the numbering ranks (spec 2.15: numbering findings come first).
+  const after = numberingFindings(context).length;
   return tocFindings(context).flatMap((found, index) => {
     if (found.code !== rule.code) return [];
     const diagnostic = { ...report(rule, found.message), heading: found.heading };
-    return [setSequence(setAnchorLine(diagnostic, found.line), index + 1)];
+    return [setSequence(setAnchorLine(diagnostic, found.line), after + index + 1)];
   });
 }
 
@@ -1025,7 +1093,8 @@ const tocEntryDuplicate = defineRule({
 
 // Registry order is code order: findings on one template line keep it (spec 4.3, stable sort).
 // MTL613 has no template anchor and comes after MTL604, so it is emitted last in step 5 (2.11);
-// the TOC findings (MTL630 and up, 2.14) follow it, ordered by `setSequence`, not by registry order.
+// the numbering findings (MTL618 and up, 2.15) follow it, then the TOC findings (MTL630 and up,
+// 2.14), ordered by `setSequence`, not by registry order.
 export const rules: readonly AnyRule[] = [
   headingMissing,
   headingTemplateOnly,
@@ -1043,6 +1112,8 @@ export const rules: readonly AnyRule[] = [
   headingExtra,
   headingOrderKeyMissing,
   headingUniqueNames,
+  headingNumberMissing,
+  headingNumberMalformed,
   tocEmpty,
   tocEntryNotLink,
   tocHeadingUnlisted,
