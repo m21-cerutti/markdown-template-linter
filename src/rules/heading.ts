@@ -22,8 +22,8 @@
  * `[content:subheadings:disallow]` heading; MTL615 at the direct children of a
  * `[content:subheadings:no-extra]` heading's match; MTL616 (the only warning) at the tail
  * headings of each run that no error names; MTL613 at the later duplicate names of the
- * `[unique-headings-names]` scopes (spec 2.11); MTL618 and MTL619 at the headings without a number
- * or with a malformed one under a template-wide `[numbering:decimal]` (spec 2.15: the numbering
+ * `[unique-headings-names]` scopes (spec 2.11); MTL618 to MTL622 at the headings without a number,
+ * with a malformed one, of the wrong depth, parent or sequence under a template-wide `[numbering:decimal]` (spec 2.15: the numbering
  * walker of `src/engine/numbering.ts`, one cause per heading); MTL630 to MTL637 at the list of each effective
  * `[toc]` heading (spec 2.14: the TOC driver below, `src/engine/toc-check.ts`). A repeat heading has one
  * `matchHeadings` entry per instance (spec 2.10 "Repeat rules"), so the
@@ -882,6 +882,52 @@ const headingNumberMalformed = defineRule({
 });
 
 /**
+ * A numbered heading whose number has not as many parts as its nesting depth (`1.1.1` for an H3
+ * under an H2, a plain `3.` for an H3; spec 2.15, the depth counts the numbered ancestors, not
+ * the level): error `MTL620`, anchored on the heading line, `{number}` the word without its final
+ * dot.
+ */
+const headingNumberDepth = defineRule({
+  code: "MTL620",
+  name: "heading-number-depth",
+  severity: "error",
+  category: "heading",
+  phase: "target",
+  step: "headings",
+  check: (context): Diagnostic[] => reportNumbering(headingNumberDepth, "depth", context),
+});
+
+/**
+ * A numbered heading whose number has the right depth but whose leading parts are not the
+ * reference number of its parent (`2.1` under `1. Install`; spec 2.15): error `MTL621`, anchored
+ * on the heading line. Only under a numbered parent.
+ */
+const headingNumberParent = defineRule({
+  code: "MTL621",
+  name: "heading-number-parent",
+  severity: "error",
+  category: "heading",
+  phase: "target",
+  step: "headings",
+  check: (context): Diagnostic[] => reportNumbering(headingNumberParent, "parent", context),
+});
+
+/**
+ * A numbered heading whose last part is not the previous sibling's plus one (1 for the first
+ * sibling; spec 2.15): error `MTL622`, anchored on the heading line. The walk resyncs on the
+ * written part, so one deleted section is ONE finding.
+ */
+const headingNumberSequence = defineRule({
+  code: "MTL622",
+  name: "heading-number-sequence",
+  severity: "error",
+  category: "heading",
+  phase: "target",
+  step: "headings",
+  check: (context): Diagnostic[] => reportNumbering(headingNumberSequence, "sequence", context),
+});
+
+/**
  * One TOC finding before it becomes a diagnostic (spec 2.14 "TOC check and findings"): its code,
  * the message (with the `Heading: ` prefix), the target anchor line (DIR5) and the `heading`
  * member (spec 8.1: the stored text of M, for every TOC code).
@@ -1114,6 +1160,9 @@ export const rules: readonly AnyRule[] = [
   headingUniqueNames,
   headingNumberMissing,
   headingNumberMalformed,
+  headingNumberDepth,
+  headingNumberParent,
+  headingNumberSequence,
   tocEmpty,
   tocEntryNotLink,
   tocHeadingUnlisted,

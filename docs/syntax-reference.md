@@ -379,7 +379,7 @@ Run codes (`MTL9xx`) are not rules; they report problems of the run itself.
 | `format` | `MTL301`–`MTL309` | 9 | error |
 | `bounds` | `MTL401`–`MTL407` | 7 | error |
 | `type` | `MTL501`–`MTL517` | 17 | error, warning |
-| `heading` | `MTL601`–`MTL637` | 26 | error, warning |
+| `heading` | `MTL601`–`MTL637` | 29 | error, warning |
 | `content` | `MTL701`–`MTL705` | 5 | error |
 | `io` | `MTL801`–`MTL805` | 5 | warning |
 | `run` | `MTL901`–`MTL923` | 18 | error, warning |
@@ -469,6 +469,9 @@ Run codes (`MTL9xx`) are not rules; they report problems of the run itself.
 | `MTL617` | heading-order-key-missing | error | heading | implemented | `{in}{count} heading(s) have no {kind} to order by {tag}, use a [pattern:...] with {placeholder}: {pylist}` | Add the number, date or semver the order tag reads to each heading. |
 | `MTL618` | heading-number-missing | error | heading | implemented | `'{text}': no number (expected '{expected}')` | Write the decimal number before the heading text, as `1. Setup` or `1.2 Install`, or disable the line. |
 | `MTL619` | heading-number-malformed | error | heading | implemented | `'{text}': '{prefix}' is not a valid number for {tag}` | Write the number as digits and dots, then a space, then the text: `1. Setup`, `1.2 Install`. |
+| `MTL620` | heading-number-depth | error | heading | implemented | `'{text}': number '{number}' has {k} part(s), expected {d}` | Write as many number parts as the heading has numbered ancestors plus one: `1.2` under `1.`, not `1.2.3`. |
+| `MTL621` | heading-number-parent | error | heading | implemented | `'{text}': number '{number}' does not extend the number '{parent}' of its parent '{ptext}'` | Start the number with the number of the parent heading: `2.1` under `2. Usage`. |
+| `MTL622` | heading-number-sequence | error | heading | implemented | `'{text}': number '{number}' follows '{prev}', expected '{expected}'`, or `'{text}': number '{number}' is the first of its siblings, expected '{expected}'` | Number the heading one after its previous sibling (`1` for the first), or fix the missing section. |
 | `MTL630` | toc-empty | error | heading | implemented | `{label}: [toc] no table of contents entries found` | Write the list of links to the headings right after the heading. |
 | `MTL631` | toc-entry-not-link | error | heading | implemented | `{label}: [toc] list item is not a link to a heading` | Make the item one link `[text](#anchor)`, or remove it. |
 | `MTL632` | toc-heading-unlisted | error | heading | implemented | `{label}: [toc] {count} heading(s) not listed: {pylist}` | Add an entry for each listed heading, or omit the heading with `<!-- omit in toc -->` alone on the line above it, or `[toc:omit]` on its template heading. |

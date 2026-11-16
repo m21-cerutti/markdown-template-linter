@@ -1,0 +1,66 @@
+/**
+ * MTL621 heading-number-parent (src/rules/heading.ts, docs/spec.md 2.15 "Numbering check and
+ * findings", worked example 6, 4.3, 4.4 DIR5, DIR6). Phase N4b: the minimal pass and fail pair; the
+ * full fixture matrix is phase N4f. Expected values come from the spec, not from the code. Only
+ * under a numbered parent; `{parent}` is the canonical reference number, `{ptext}` the stored text.
+ */
+import { describe, expect, it } from "vitest";
+import { caseDirs, codesOf, expectPairCase, lintPair, lintTexts, numbered, numberingRows, registry, type PairCase } from "../../helpers/numbering-pairs.js";
+
+const CODE = "MTL621";
+const DIR = "tests/fixtures/pairs/MTL621";
+
+const parent = (line: number, text: string, found: string, ref: string, parentText: string) => numbered(CODE, line, text, `number '${found}' does not extend the number '${ref}' of its parent '${parentText}'`);
+
+/** Case -> fixture dir (same name) -> expected numbering findings. At least 1 pass- and 1 fail-. */
+const CASES: readonly (PairCase & { readonly note: string })[] = [
+  { name: "pass-all-numbered", note: "H3 `1.1 Notes` extends the number 1 of `1. Install`", findings: [] },
+  { name: "pass-suppressed-by-disable-line", note: "disable-line MTL621 on the heading line hides the finding", findings: [] },
+  { name: "fail-parent-mismatch", note: "`2.1 Notes` under `1. Install`: the first part is not 1", findings: [parent(9, "2.1 Notes", "2.1", "1", "1. Install")] },
+];
+
+describe("MTL621 heading-number-parent", { tags: ["MTL621", "heading"] }, () => {
+  it("is registered in category heading, error, target step headings", () => {
+    expect(registry.byCode.get(CODE)).toMatchObject({ name: "heading-number-parent", category: "heading", severity: "error", phase: "target", step: "headings" });
+  });
+
+  it("has at least 1 pass- case and at least 1 fail- case, one fixture dir each", () => {
+    expect(caseDirs(DIR)).toEqual(CASES.map((testCase) => testCase.name).sort());
+    expect(CASES.some((testCase) => testCase.name.startsWith("pass-"))).toBe(true);
+    expect(CASES.some((testCase) => testCase.name.startsWith("fail-"))).toBe(true);
+  });
+
+  for (const testCase of CASES) {
+    it(`${testCase.name}: ${DIR}/${testCase.name} (${testCase.note})`, async () => {
+      expectPairCase(CODE, testCase, await lintPair(DIR, testCase.name));
+    });
+  }
+
+  const template = (tag = "[numbering:decimal]"): string => ["---", `# ${tag}`, 'title: "string"', "---", "", "# Guide"].join("\n");
+  const target = (...lines: string[]): string => ["---", "title: Guide", "---", "", "# Guide", "", ...lines].join("\n");
+
+  it("the parent number is the canonical reference (final dot under `:dot`)", async () => {
+    const result = await lintTexts(template("[numbering:decimal:dot]"), target("## 1. Install", "", "### 2.1. Notes"));
+    expect(numberingRows(result)).toEqual([parent(9, "2.1. Notes", "2.1", "1.", "1. Install")]);
+  });
+
+  it("worked example 6: an H4 under an H3 chain is judged against the whole reference number", async () => {
+    const result = await lintTexts(template(), target("## 1. Install", "", "### 1.1 Setup", "", "#### 2.1.1 Notes"));
+    expect(numberingRows(result)).toEqual([parent(11, "2.1.1 Notes", "2.1.1", "1.1", "1.1 Setup")]);
+  });
+
+  it("the parent check comes before the sequence check: one cause per heading", async () => {
+    const result = await lintTexts(template(), target("## 1. Install", "", "### 2.5 Notes"));
+    expect(codesOf(result)).toEqual(["MTL621"]);
+  });
+
+  it("the parent chain resyncs: the next sibling is judged against the reference of its parent", async () => {
+    const result = await lintTexts(template(), target("## 1. Install", "", "### 2.1 Notes", "", "### 1.2 More"));
+    expect(numberingRows(result)).toEqual([parent(9, "2.1 Notes", "2.1", "1", "1. Install")]);
+  });
+
+  it("under the root no parent finding exists (a wrong prefix is a depth finding)", async () => {
+    const result = await lintTexts(template(), target("## 2.1 Setup"));
+    expect(codesOf(result)).toEqual(["MTL620"]);
+  });
+});
