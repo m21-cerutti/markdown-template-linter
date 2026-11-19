@@ -5,8 +5,8 @@
  * the research, not from the code.
  */
 import { describe, expect, it } from "vitest";
-import { SLUGIFY_MODES, uniqueSlugs, type SlugifyMode } from "../../src/engine/toc-slug.js";
-import { headingsOf, slugOf, text } from "../helpers/toc.js";
+import { SLUGIFY_MODES, uniqueSlugs, type SlugifyMode } from "../../../src/engine/toc-slug.js";
+import { headingsOf, slugOf, text } from "../../helpers/toc.js";
 
 type Table = readonly (readonly [raw: string, slug: string])[];
 

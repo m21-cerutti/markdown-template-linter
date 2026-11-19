@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { MdTemplateLexer } from "../../src/generated/MdTemplateLexer.js";
-import { NOT_LINK_REASONS } from "../../src/tags/ast.js";
-import { readListBlocks } from "../../src/tags/list-reader.js";
-import { parseDocument } from "../../src/tags/parser.js";
+import { MdTemplateLexer } from "../../../src/generated/MdTemplateLexer.js";
+import { NOT_LINK_REASONS } from "../../../src/tags/ast.js";
+import { readListBlocks } from "../../../src/tags/list-reader.js";
+import { parseDocument } from "../../../src/tags/parser.js";
 
 // The `unreadable` reason (spec 2.13, reason 2): "the reader grammar reported a syntax error on
 // the item line ... the reader fails closed instead of reading a recovered tree". The grammar
@@ -12,8 +12,8 @@ import { parseDocument } from "../../src/tags/parser.js";
 // used the tree instead of failing closed would return a LINK and fail these tests. Stage 1
 // (`parseDocument`, other lexer modes) is untouched.
 
-vi.mock("../../src/tags/listeners.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../src/tags/listeners.js")>();
+vi.mock("../../../src/tags/listeners.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../src/tags/listeners.js")>();
   return {
     ...actual,
     createRecognizers: (...args: Parameters<typeof actual.createRecognizers>) => {

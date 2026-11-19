@@ -14,11 +14,11 @@
  * Expected values come from the spec text and examples, never from the code under test.
  */
 import { describe, expect, it } from "vitest";
-import { createEnv } from "../../src/engine/rule.js";
-import { formatToc, type TocSettings } from "../../src/engine/toc.js";
-import { SLUGIFY_MODES, type SlugifyMode } from "../../src/engine/toc-slug.js";
-import { caseDirs, codesOf, finding, lintTexts, otherCodes, read, tocRows } from "../helpers/toc-pairs.js";
-import { SPEC_DEFAULTS, rowsOf } from "../helpers/toc.js";
+import { createEnv } from "../../../src/engine/rule.js";
+import { formatToc, type TocSettings } from "../../../src/engine/toc.js";
+import { SLUGIFY_MODES, type SlugifyMode } from "../../../src/engine/toc-slug.js";
+import { caseDirs, codesOf, finding, lintTexts, otherCodes, read, tocRows } from "../../helpers/toc-pairs.js";
+import { SPEC_DEFAULTS, rowsOf } from "../../helpers/toc.js";
 
 const FRONT_TEMPLATE = '---\ntitle: "string"\n---\n\n';
 const FRONT_TARGET = "---\ntitle: Guide\n---\n\n";

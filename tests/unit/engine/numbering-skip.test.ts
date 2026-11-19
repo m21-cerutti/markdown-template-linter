@@ -9,10 +9,10 @@
  * ones. Expected values are derived from the spec worked examples by hand.
  */
 import { describe, expect, it } from "vitest";
-import { checkTemplate, lintTarget } from "../../src/engine/pipeline.js";
-import { createEnv } from "../../src/engine/rule.js";
-import { doc, lines, template } from "../helpers/numbering.js";
-import { codesOf, numbered, numberingRows, registry } from "../helpers/numbering-pairs.js";
+import { checkTemplate, lintTarget } from "../../../src/engine/pipeline.js";
+import { createEnv } from "../../../src/engine/rule.js";
+import { doc, lines, template } from "../../helpers/numbering.js";
+import { codesOf, numbered, numberingRows, registry } from "../../helpers/numbering-pairs.js";
 
 const NUMBERING = "[numbering:decimal]";
 const START0 = "[numbering:decimal:start:0]";

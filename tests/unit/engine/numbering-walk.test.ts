@@ -6,8 +6,8 @@
  * reader's. Expected values are derived from the spec by hand, never from the output of the code.
  */
 import { describe, expect, it } from "vitest";
-import { numberingDetail, numberingTagText, walkNumbering } from "../../src/engine/numbering.js";
-import { DEFAULT, DOT, NODOT, config, doc, headingsOf, lines, targetMessage, walk } from "../helpers/numbering.js";
+import { numberingDetail, numberingTagText, walkNumbering } from "../../../src/engine/numbering.js";
+import { DEFAULT, DOT, NODOT, config, doc, headingsOf, lines, targetMessage, walk } from "../../helpers/numbering.js";
 
 describe("clean documents give no finding", () => {
   it("worked example 1: the title is above `from`, the numbers follow the nesting", () => {

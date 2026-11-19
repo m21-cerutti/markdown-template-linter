@@ -4766,11 +4766,11 @@ F2b updated, as a deliberate change, every existing assertion of the old column)
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------- |
 | `tests/syntax/syntax/MTL012-malformed-tag.test.ts` | the `NUMBERING_FORMS` row `["[numbering:decimal:from:3:dot]", 28, 33]` (line ~48), which also feeds `fail-numbering-malformed-on-key-line` and `-on-standalone-line` | 28 / 33                | 29 / 34                |
 | `tests/syntax/syntax/MTL012-malformed-tag.test.ts` | case `fail-numbering-wrong-order` (`threePlaces(..., 28, 33)`, line ~250) and its comment "the `:` after the level is refused"                                       | 28 / 33                | 29 / 34                |
-| `tests/unit/numbering-tag.test.ts`                 | the `MALFORMED` row `["[numbering:decimal:from:3:dot]", 28, 33]` (line ~45)                                                                                          | 28 / 33                | 29 / 34                |
+| `tests/unit/tags/numbering-tag.test.ts`            | the `MALFORMED` row `["[numbering:decimal:from:3:dot]", 28, 33]` (line ~45)                                                                                          | 28 / 33                | 29 / 34                |
 
 The heading column of the same fixture (`## A [numbering:decimal:from:3:dot]`) does not move.
 Tests with the same shape but no asserted column are unaffected in their assertions
-(`tests/unit/numbering-tag.test.ts` line ~267: `[numbering:decimal:from:3:nodot]` and
+(`tests/unit/tags/numbering-tag.test.ts` line ~267: `[numbering:decimal:from:3:nodot]` and
 `[numbering:decimal:from:3:from:4]` are still malformed, their columns would be 29 and 29 as well).
 Every other existing form keeps its column: `dot:nodot` (the `nodot` token, 26 / 31), `x` after
 `decimal:` (22 / 27), `from:0`, `from:7`, `from:03`, `from:12` (the number token, 27 / 32),

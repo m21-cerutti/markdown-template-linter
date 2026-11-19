@@ -6,8 +6,8 @@
  * (phase N4c). Expected values are derived from the spec by hand.
  */
 import { describe, expect, it } from "vitest";
-import { numberingDetail, numberingTagText, walkNumbering, type NumberingFinding } from "../../src/engine/numbering.js";
-import { lines, load, lineOf, template, templateWalk } from "../helpers/numbering.js";
+import { numberingDetail, numberingTagText, walkNumbering, type NumberingFinding } from "../../../src/engine/numbering.js";
+import { lines, load, lineOf, template, templateWalk } from "../../helpers/numbering.js";
 
 const PATTERN = '## [pattern:"{digits}. {text}"] [repeat-rules:same-level]';
 const NUMBERING = "[numbering:decimal]";

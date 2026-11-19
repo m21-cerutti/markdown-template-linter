@@ -5,9 +5,9 @@
  * and the research, not from the code.
  */
 import { describe, expect, it } from "vitest";
-import { TOC_DEFAULTS, TOC_MARKERS, buildTocRows, formatToc, tocHeadings, type TocRange, type TocSettings } from "../../src/engine/toc.js";
-import { parseDocument } from "../../src/tags/parser.js";
-import { SPEC_DEFAULTS, headingsOf, rowsOf, text, tocOf } from "../helpers/toc.js";
+import { TOC_DEFAULTS, TOC_MARKERS, buildTocRows, formatToc, tocHeadings, type TocRange, type TocSettings } from "../../../src/engine/toc.js";
+import { parseDocument } from "../../../src/tags/parser.js";
+import { SPEC_DEFAULTS, headingsOf, rowsOf, text, tocOf } from "../../helpers/toc.js";
 
 const ALL: TocRange = { start: 1, end: 6 };
 const ORDERED: TocSettings = { ...SPEC_DEFAULTS, orderedList: true, indentSize: 3, levels: ALL };

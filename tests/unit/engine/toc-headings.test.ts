@@ -5,8 +5,8 @@
  * code.
  */
 import { describe, expect, it } from "vitest";
-import { tocBounds, tocRange, type TocRange } from "../../src/engine/toc.js";
-import { headingsOf, tagsOf, text } from "../helpers/toc.js";
+import { tocBounds, tocRange, type TocRange } from "../../../src/engine/toc.js";
+import { headingsOf, tagsOf, text } from "../../helpers/toc.js";
 
 describe("headings of a file (spec 2.14 builder step 1)", () => {
   it("lists every ATX heading in file order with line, level, raw content, entry text and slug", () => {

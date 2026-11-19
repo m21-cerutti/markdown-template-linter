@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { NOT_LINK_REASONS, type ListBlock, type ListItem, type NotLinkReason } from "../../src/tags/ast.js";
-import { readListBlocks } from "../../src/tags/list-reader.js";
-import { parseDocument } from "../../src/tags/parser.js";
+import { NOT_LINK_REASONS, type ListBlock, type ListItem, type NotLinkReason } from "../../../src/tags/ast.js";
+import { readListBlocks } from "../../../src/tags/list-reader.js";
+import { parseDocument } from "../../../src/tags/parser.js";
 
 // Tests of the list-item and inline-link reader (docs/spec.md 2.13, ADR 0017), written from the
-// spec. Like tests/unit/tags.test.ts, they parse short strings instead of fixture files.
+// spec. Like tests/unit/tags/tags.test.ts, they parse short strings instead of fixture files.
 // The `unreadable` reason cannot come from real input (the grammar accepts every line), so it is
-// forced in tests/unit/list-reader-unreadable.test.ts.
+// forced in tests/unit/tags/list-reader-unreadable.test.ts.
 
 const readText = (text: string): ListBlock[] => readListBlocks(parseDocument(text).body);
 const read = (...lines: string[]): ListBlock[] => readText(lines.join("\n"));

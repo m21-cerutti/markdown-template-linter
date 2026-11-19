@@ -7,13 +7,13 @@
  * diagnostics) are tested in `tests/syntax/syntax/`.
  */
 import { describe, expect, it } from "vitest";
-import { loadDocument } from "../../src/engine/load.js";
-import { numberingTagText } from "../../src/engine/numbering.js";
-import { checkTarget, checkTemplate } from "../../src/engine/pipeline.js";
-import { createRegistry } from "../../src/engine/registry.js";
-import { createEnv, createMemoryIo } from "../../src/engine/rule.js";
-import type { BodyHeading, NumberingConfig } from "../../src/tags/ast.js";
-import { parseDocument, parseHeadingSuffix } from "../../src/tags/parser.js";
+import { loadDocument } from "../../../src/engine/load.js";
+import { numberingTagText } from "../../../src/engine/numbering.js";
+import { checkTarget, checkTemplate } from "../../../src/engine/pipeline.js";
+import { createRegistry } from "../../../src/engine/registry.js";
+import { createEnv, createMemoryIo } from "../../../src/engine/rule.js";
+import type { BodyHeading, NumberingConfig } from "../../../src/tags/ast.js";
+import { parseDocument, parseHeadingSuffix } from "../../../src/tags/parser.js";
 
 const lines = (...text: string[]) => text.join("\n");
 const template = (...frontmatter: string[]) => lines("---", ...frontmatter, "---", "", "# Guide");

@@ -7,12 +7,12 @@
  * frontmatter takes lines 1 to 4), one heading per line, no blank lines.
  */
 import { describe, expect, it } from "vitest";
-import { loadDocument } from "../../src/engine/load.js";
-import { matchHeadings, type DocumentModel } from "../../src/engine/model.js";
-import { omittedByTocTag, tocChecks } from "../../src/engine/toc-check.js";
-import { tocBounds, tocHeadings, tocRange } from "../../src/engine/toc.js";
-import { parseDocument } from "../../src/tags/parser.js";
-import { SPEC_DEFAULTS, tagsOf, text } from "../helpers/toc.js";
+import { loadDocument } from "../../../src/engine/load.js";
+import { matchHeadings, type DocumentModel } from "../../../src/engine/model.js";
+import { omittedByTocTag, tocChecks } from "../../../src/engine/toc-check.js";
+import { tocBounds, tocHeadings, tocRange } from "../../../src/engine/toc.js";
+import { parseDocument } from "../../../src/tags/parser.js";
+import { SPEC_DEFAULTS, tagsOf, text } from "../../helpers/toc.js";
 
 const FRONTMATTER = ["---", "title: x", "---", ""];
 

@@ -14,8 +14,8 @@
  * that a fix is noticed and the row moves to the passing table.
  */
 import { describe, expect, it } from "vitest";
-import { slugOf } from "../helpers/toc.js";
-import type { SlugifyMode } from "../../src/engine/toc-slug.js";
+import { slugOf } from "../../helpers/toc.js";
+import type { SlugifyMode } from "../../../src/engine/toc-slug.js";
 
 /** `[heading, slug]` for the hand corpus; `[char, slug]` for the sweep (the heading is `a<char>b`). */
 type Table = readonly (readonly [text: string, slug: string])[];

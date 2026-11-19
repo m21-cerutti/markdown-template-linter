@@ -7,11 +7,11 @@
  * Expected values are the rows (built from the spec tables in toc-rows.test.ts), not the code.
  */
 import { describe, expect, it } from "vitest";
-import { formatToc, type TocSettings } from "../../src/engine/toc.js";
-import { SLUGIFY_MODES } from "../../src/engine/toc-slug.js";
-import { readListBlocks } from "../../src/tags/list-reader.js";
-import { parseDocument } from "../../src/tags/parser.js";
-import { SPEC_DEFAULTS, rowsOf, text, tocOf } from "../helpers/toc.js";
+import { formatToc, type TocSettings } from "../../../src/engine/toc.js";
+import { SLUGIFY_MODES } from "../../../src/engine/toc-slug.js";
+import { readListBlocks } from "../../../src/tags/list-reader.js";
+import { parseDocument } from "../../../src/tags/parser.js";
+import { SPEC_DEFAULTS, rowsOf, text, tocOf } from "../../helpers/toc.js";
 
 const ALL = { start: 1, end: 6 } as const;
 

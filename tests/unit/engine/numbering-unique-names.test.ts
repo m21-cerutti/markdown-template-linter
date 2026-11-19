@@ -8,10 +8,10 @@
  * the real ones. Expected values are derived from the spec by hand.
  */
 import { describe, expect, it } from "vitest";
-import { checkTemplate, lintTarget } from "../../src/engine/pipeline.js";
-import { createRegistry } from "../../src/engine/registry.js";
-import { anchorLineOf, createEnv } from "../../src/engine/rule.js";
-import { doc, lines } from "../helpers/numbering.js";
+import { checkTemplate, lintTarget } from "../../../src/engine/pipeline.js";
+import { createRegistry } from "../../../src/engine/registry.js";
+import { anchorLineOf, createEnv } from "../../../src/engine/rule.js";
+import { doc, lines } from "../../helpers/numbering.js";
 
 const registry = createRegistry();
 

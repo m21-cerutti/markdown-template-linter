@@ -5,8 +5,8 @@
  * derived from the spec and the research, not from the code.
  */
 import { describe, expect, it } from "vitest";
-import { contentText, headingContent, plainText, scanInline } from "../../src/engine/toc-inline.js";
-import { compact, entryOf, headingsOf, text } from "../helpers/toc.js";
+import { contentText, headingContent, plainText, scanInline } from "../../../src/engine/toc-inline.js";
+import { compact, entryOf, headingsOf, text } from "../../helpers/toc.js";
 
 type Table = readonly (readonly [string, string])[];
 

@@ -5,7 +5,7 @@
  * code.
  */
 import { describe, expect, it } from "vitest";
-import { parseNumberPrefix, stripNumberPrefix, type NumberPrefix } from "../../src/engine/numbering.js";
+import { parseNumberPrefix, stripNumberPrefix, type NumberPrefix } from "../../../src/engine/numbering.js";
 
 const ok = (number: string, parts: string[], dot: boolean, rest: string): NumberPrefix => ({ kind: "ok", parts, dot, number, rest });
 const bad = (prefix: string): NumberPrefix => ({ kind: "malformed", prefix });
