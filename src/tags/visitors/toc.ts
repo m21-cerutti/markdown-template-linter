@@ -1,5 +1,5 @@
 /**
- * Family `toc` (spec 2.14, ADR 0017): `[toc]`, `[toc:from:N]`, `[toc:depth:N]`, `[toc:omit]`.
+ * Family `toc` (spec 2.14, ADR 0018): `[toc]`, `[toc:from:N]`, `[toc:depth:N]`, `[toc:omit]`.
  * Rule bodyTocTag. The grammar predicate of tocLevel refuses a level that is not one digit from
  * 1 to 6; `omit` takes no argument.
  */

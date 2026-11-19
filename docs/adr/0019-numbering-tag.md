@@ -1,12 +1,12 @@
 ---
-id: 0018-numbering-tag
+id: 0019-numbering-tag
 title: A template-wide [numbering:decimal] tag that checks decimal heading numbers, and a compare-numbering option for unique names
 status: accepted
 date: 2026-11-12
 deciders: [owner]
 ---
 
-# ADR 0018: The `[numbering:decimal]` tag, a heading numbering check
+# ADR 0019: The `[numbering:decimal]` tag, a heading numbering check
 
 One opt-in template-wide tag, `# [numbering:decimal]` (with the optional `:dot` or `:nodot`,
 `:from:N` and `:start:N`), written as a standalone comment line in the template frontmatter, asks
@@ -25,7 +25,7 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
 
 ## Context
 
-- Mission B asks for numbered headings next to the TOC (ADR 0017). Authors number sections by
+- Mission B asks for numbered headings next to the TOC (ADR 0018). Authors number sections by
   hand (`## 1. Setup`, `### 1.1 Install`) and no tool checks that the numbers stay in order
   after a section is inserted or deleted.
 - The proposal (`docs/proposals/toc-and-heading-numbering.md`, not tracked) offered a bare-text
@@ -215,7 +215,7 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
 - Owner decisions of 2026-11-11 and 2026-11-12, recorded above.
 - Contract: `docs/spec.md` 2.6, 2.7, 2.10, 2.11, 2.12, 2.13, 2.14, 4.1 to 4.4, 8.3, 8.5; ADR
   0012 (positional matching), ADR 0013 (unique names), ADR 0015 (a frontmatter switch line),
-  ADR 0017 (the TOC).
+  ADR 0018 (the TOC).
 - Code collision check (2026-11-12, before the codes were allocated): `MTL618` to `MTL629`
   appeared only as reserved prose in `docs/spec.md` 4.2 and 2.14 and in this ADR; no rule, test,
   fixture or source file used them. `MTL010` to `MTL013` and `MTL601` exist and are reused.

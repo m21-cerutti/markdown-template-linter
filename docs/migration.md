@@ -16,7 +16,7 @@ legacy linter and the breaking changes of 0.2.0 are in
   frontmatter such as `# [numbering:decimal]`, `# [numbering:decimal:dot]` or
   `# [numbering:decimal:dot:from:3]` makes every target heading of level `from` (default 2) or deeper carry a
   decimal number by nesting depth, checked with the new errors `MTL618` to `MTL623` (spec 2.15,
-  [ADR 0018](adr/0018-numbering-tag.md)). A template that already wrote the tag (a comment line such as
+  [ADR 0019](adr/0019-numbering-tag.md)). A template that already wrote the tag (a comment line such as
   `# [numbering:decimal]`, or a literal `[numbering]`; before, an unknown tag `MTL010` or `MTL011`) now
   activates the rule and fails targets whose headings are not numbered; a malformed form (`[numbering]`,
   `[numbering:roman]`) is `MTL012`. Number the headings, or remove the tag. Templates without the tag are unchanged.
@@ -64,7 +64,7 @@ legacy linter and the breaking changes of 0.2.0 are in
 
 - **A template that uses `[toc]` activates the rule.** Any heading with `[toc]`, `[toc:from:N]` or
   `[toc:depth:N]` makes the first list under the matching target heading a table of contents, checked
-  with the new errors `MTL630` to `MTL637` (spec 2.14, [ADR 0017](adr/0017-toc-tag.md)). A template that
+  with the new errors `MTL630` to `MTL637` (spec 2.14, [ADR 0018](adr/0018-toc-tag.md)). A template that
   already wrote `[toc]` (before, an unknown tag `MTL011`) now fails targets whose list is stale. Fix the
   lists with `mdtl --fix-toc`, or remove the tag. Templates without the tag are unchanged.
 - **The omit comment goes on the line above the heading.** `<!-- omit in toc -->` (or

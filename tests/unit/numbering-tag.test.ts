@@ -1,7 +1,7 @@
 /**
  * `[numbering:decimal...]` and `[unique-headings-names:compare-numbering]` parse contract
  * (docs/spec.md 2.15 "Numbering tag forms and placement", 2.11 "OPTION compare-numbering",
- * ADR 0018): the visitor data (`form`, `from`, `compareNumbering`), the document model fields
+ * ADR 0019): the visitor data (`form`, `from`, `compareNumbering`), the document model fields
  * (`numbering`, `uniqueHeadingNamesCompareNumbering`), the placement table at tag level, the
  * columns of the MTL012 findings and LF/CRLF equality. The template-fixture cases (the `--verify`
  * diagnostics) are tested in `tests/syntax/syntax/`.

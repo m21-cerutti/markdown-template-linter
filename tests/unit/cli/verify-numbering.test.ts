@@ -1,6 +1,6 @@
 /**
  * CLI `--verify` of a template with the numbering switch (docs/spec.md 2.15 "Numbering output",
- * 2.11 option `compare-numbering`, 8.3, 8.5; ADR 0018): the `Numbering:` line and its position, the
+ * 2.11 option `compare-numbering`, 8.3, 8.5; ADR 0019): the `Numbering:` line and its position, the
  * `Unique heading names:` line and heading token with the option, the JSON member `numbering`, and
  * the template error `MTL624` in the section `Template heading numbers:`. The fixtures of the
  * `schema-*` group (tests/unit/cli/schema.test.ts) pin whole outputs; this file pins the forms and

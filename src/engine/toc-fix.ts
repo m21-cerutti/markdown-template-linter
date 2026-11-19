@@ -1,5 +1,5 @@
 /**
- * TOC generator (spec 2.14 "TOC generator (`--fix-toc`)", ADR 0017): the new text of a target
+ * TOC generator (spec 2.14 "TOC generator (`--fix-toc`)", ADR 0018): the new text of a target
  * whose template has an effective `[toc]`. The rows, the block and the omitted-by-tag lines come
  * from `tocChecks` (the same builder, selection and helper as the check), so the round trip holds
  * by construction. Pure function, no I/O: the runner reads and writes the file.

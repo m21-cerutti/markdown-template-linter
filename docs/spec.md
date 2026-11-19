@@ -18,7 +18,7 @@ Conventions in this file:
   "changed". Every change has an id: defects D01 to D18 (section 5), assumptions AS1 to AS17
   (section 10), kept quirks Q01 to Q08 and other changes C01 to C17 (section 11). The
   catalogue of D01 to D18 and C01 to C13 is [ADR 0014](adr/0014-legacy-behaviour-catalogue.md);
-  the later changes C14 (ADR 0015), C15 (ADR 0017), C16 and C17 (ADR 0018) are in the change
+  the later changes C14 (ADR 0015), C15 (ADR 0018), C16 and C17 (ADR 0019) are in the change
   list of section 11.2.
 - `AS<n>` is an assumption, `Q<nn>` a kept quirk, `C<nn>` a change beyond the defect list,
   `DIR<n>` a decision of the disable directives section (4.4).
@@ -202,7 +202,7 @@ Three syntaxes carry tags:
 
 The standalone comment line of the second row carries four template-wide switches, each
 alone on its line: `# [filename:case:<convention>]` (2.5), `# [unique-headings-names]` (2.11,
-also `# [unique-headings-names:compare-numbering]`), `# [frontmatter:optional]` (2.12, ADR 0015) and `# [numbering:decimal]` (2.15, ADR 0018). The last two parse as `fmFilenameLine` too:
+also `# [unique-headings-names:compare-numbering]`), `# [frontmatter:optional]` (2.12, ADR 0015) and `# [numbering:decimal]` (2.15, ADR 0019). The last two parse as `fmFilenameLine` too:
 the family keyword and one tag alternative are the only grammar additions (2.12 "Grammar at
 spec level", 2.15 "Numbering grammar at spec level").
 
@@ -2661,7 +2661,7 @@ and a `--verify` output. Its fixtures are listed in section 9.
 There are two switches and one tag, spelled `[unique-headings-names]`. The plural `headings`
 is part of the name; keywords are case-insensitive (section 2).
 
-OPTION `compare-numbering` (change C16, ADR 0018, 2.15): the tag takes one optional argument,
+OPTION `compare-numbering` (change C16, ADR 0019, 2.15): the tag takes one optional argument,
 `[unique-headings-names:compare-numbering]`, in both placements (the template-wide line
 `# [unique-headings-names:compare-numbering]` and the heading suffix
 `## Section [unique-headings-names:compare-numbering]`). With the option the duplicate test
@@ -3341,7 +3341,7 @@ Why this design:
 
 ### 2.13 List-item and inline-link reader
 
-Specified by phase I1 (ADR 0016), implemented by phase I2 (grammar and parser), tested by
+Specified by phase I1 (ADR 0017), implemented by phase I2 (grammar and parser), tested by
 phase I3, revised by phase I4. It is the reader that the `[toc]` tag (check and generator) reads
 its input from: the items of an existing Markdown list, their nesting and one inline link per
 item. Heading numbering reads headings, not lists, and does not use it. It is not a tag, has
@@ -3657,7 +3657,7 @@ computed.
 ### 2.14 TOC (`[toc]`)
 
 One opt-in tag, written on a template heading, makes the target section that heading matches a
-TABLE OF CONTENTS (TOC): a nested list of links to the headings of the file (ADR 0017, change
+TABLE OF CONTENTS (TOC): a nested list of links to the headings of the file (ADR 0018, change
 C15). The tool CHECKS that list (eight findings, `MTL630` to `MTL637`) and can WRITE it
 (`--fix-toc`, 7.1). Both read one list builder, and the list it builds is the list that the VS
 Code extension Markdown All in One 3.6.3 ("the extension") writes for the same headings, so a
@@ -3673,7 +3673,7 @@ source of 3.6.3 was read, not run). A point the research does not settle is mark
 with what is implemented, and the points are collected in "TOC known differences and gaps".
 
 Revision of the omit rule (owner decision 2026-11-11, phase U1 docs only, code U2, tests U2b;
-ADR 0017): the omit comments now act only ALONE on the line directly before the heading, never at
+ADR 0018): the omit comments now act only ALONE on the line directly before the heading, never at
 the end of the heading line, and the new template tag `[toc:omit]` omits the target heading that a
 template heading matches. Both are described in "TOC list builder" (OMIT) and "TOC tag forms and
 placement".
@@ -3813,7 +3813,7 @@ One module builds the ROWS of a TOC from the headings of the file and the settin
 (effective range, `marker`, `indentSize`, `orderedList`, `slugifyMode`), and one formats rows to
 text. The check compares the block with the rows; `--fix-toc` writes the formatted rows. Slugs
 and entry text are computed nowhere else (drift between check and generator is the main
-risk, ADR 0017).
+risk, ADR 0018).
 
 Builder input (contract of change C15, owner decision 3, phase U1): the headings of the file,
 the effective range, the settings, AND the OMITTED-BY-TAG LINES (the lines of the target headings
@@ -3887,14 +3887,14 @@ a directive and an omit comment is needed. `markdown.extension.toc.omittedFromTo
 
 Why the trailing form was dropped: the end of a heading line is where the disable directives
 live, a heading's raw content with extra comments gives surprising entry texts and slugs, and
-the line above is unambiguous (ADR 0017).
+the line above is unambiguous (ADR 0018).
 
 #### TOC entry text and slugs
 
 The ENTRY TEXT of a heading is its raw content read as inline Markdown, then written back by
 the rule below. The SLUG is made from the same inline reading. The reference is markdown-it in
 the `commonmark` preset, no plugins. The scanner implements the subset below and nothing else
-(the dependency choice is T3's, ADR 0017 Notes). It parses the raw content with NO link
+(the dependency choice is T3's, ADR 0018 Notes). It parses the raw content with NO link
 reference definitions (so `[foo]` and `[foo][bar]` are plain text); the extension passes the
 references of the whole document, a confirmed KNOWN GAP (see "TOC known differences and gaps"):
 
@@ -4093,7 +4093,7 @@ The flag changes files in place, so it is meant for a developer and for lint-sta
 `"*.md": "md-template-lint --fix-toc --quiet"` rewrites the staged files, and lint-staged adds
 the changes to the commit (a behaviour of lint-staged, not of this tool). `--fix-toc` with
 `--verify` is `MTL923` (`--fix-toc cannot be used with --verify`); no target is read then. A
-write failure is a run error (`MTL914`, allocated by T5, exit 2, ADR 0017); the
+write failure is a run error (`MTL914`, allocated by T5, exit 2, ADR 0018); the
 other files are still processed (D14). Output: the text format prints, under the file line and
 before its diagnostics, one row `fixed [toc] lines {start}-{end}` per rewritten TOC (the line
 range of the new list in the written file, 1-based); `--quiet` does not print it; the JSON
@@ -4140,7 +4140,7 @@ Known limits of the generator (documented on purpose, none is validated or refus
   `gitlab` mode (comrak, no dash collapse, `Gitlab::HeadingSlug`). The mode follows the
   extension on purpose.
 
-Interplay with heading numbering (2.15, ADR 0018, decided by phase N1; no change to this section).
+Interplay with heading numbering (2.15, ADR 0019, decided by phase N1; no change to this section).
 The TOC entry text and the slug are built from the RAW content, which keeps the number prefix of
 a numbered heading: `## 1. Scope` is listed as `[1. Scope](#1-scope)`, and every `{heading}` of a
 TOC finding is a raw content as before. A heading omitted from the TOC (the omit comment or
@@ -4262,7 +4262,7 @@ Differences from the extension (all documented, none is a bug of this tool):
 - Omit comment: the extension also accepts the TRAILING form, a comment at the end of the
   heading line (`## Summary <!-- omit in toc -->`); this tool does not (the end of a heading
   line is where the disable directives live, and the raw content with extra comments gives
-  surprising entry texts and slugs, ADR 0017). For this tool that heading is listed like any
+  surprising entry texts and slugs, ADR 0018). For this tool that heading is listed like any
   other; its stored text is `Summary` (the comment is dropped, 2.6), so it still matches its
   template heading, and its raw content `Summary <!-- omit in toc -->` has the base slug
   `summary-`. A file that the extension updates with a trailing omit comment therefore gives
@@ -4601,7 +4601,7 @@ wrong>`; every code has at least one of each.
 
 One opt-in template-wide tag, written as a standalone comment line in the template frontmatter,
 asks that the target headings carry decimal numbers by nesting depth: `## 1. Setup`, `### 1.1
-Install`, `### 1.2 Configure`, `## 2. Usage` (ADR 0018, change C16). The tool CHECKS the numbers
+Install`, `### 1.2 Configure`, `## 2. Usage` (ADR 0019, change C16). The tool CHECKS the numbers
 (six target findings, `MTL618` to `MTL623`) and checks the numbers written in the TEMPLATE
 (one template error, `MTL624`). It never WRITES them: numbering is report-only (below). The
 matcher is UNCHANGED (option C of the proposal): the template carries the numbers and still
@@ -6185,11 +6185,11 @@ heading-subheadings-only-declared (ADR 0012); `MTL616` heading-extra (the only h
 warning); `MTL617` heading-order-key-missing; `MTL618`-`624` the heading numbering
 findings heading-number-missing, heading-number-malformed, heading-number-depth,
 heading-number-parent, heading-number-sequence, heading-number-form and the template error
-heading-number-template (2.15, ADR 0018, C16; all seven have their rows in the `heading` table
+heading-number-template (2.15, ADR 0019, C16; all seven have their rows in the `heading` table
 of 4.3 and an implemented rule; history: registered by phases N4a to N4c); `MTL625`-`629` free, kept for
 heading numbering; `MTL630`-`637` the TOC findings toc-empty, toc-entry-not-link,
 toc-heading-unlisted, toc-entry-dead, toc-entry-text, toc-entry-order, toc-entry-depth and
-toc-entry-duplicate (2.14, ADR 0017, C15; all eight are registered with their rows in the
+toc-entry-duplicate (2.14, ADR 0018, C15; all eight are registered with their rows in the
 `heading` table of 4.3, phases T4a to T4c); `MTL638`-`649`
 free, kept for the TOC; `MTL650`-`699` free.
 
@@ -6363,21 +6363,21 @@ All messages carry the prefix `Heading: `.
 | `MTL615` | heading-subheadings-only-declared | error    | `Section '{parent}': heading '{text}' at level H{n} is not declared at this position [content:subheadings:no-extra]`                                                                                                                                                                                                                                                                                                                                                                                      | new (ADR 0012)             |
 | `MTL616` | heading-extra                     | warning  | `{in}{count} extra heading(s) at level H{n} after the template headings: {pylist}`                                                                                                                                                                                                                                                                                                                                                                                                                        | new (AS17)                 |
 | `MTL617` | heading-order-key-missing         | error    | `{in}{count} heading(s) have no {kind} to order by {tag}, use a [pattern:...] with {placeholder}: {pylist}` (2.10 "Order")                                                                                                                                                                                                                                                                                                                                                                                | new (AS17, first revision) |
-| `MTL618` | heading-number-missing            | error    | `'{text}': no number (expected '{expected}')` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                                                                            | new (ADR 0018)             |
-| `MTL619` | heading-number-malformed          | error    | `'{text}': '{prefix}' is not a valid number for {tag}` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                                                                   | new (ADR 0018)             |
-| `MTL620` | heading-number-depth              | error    | `'{text}': number '{number}' has {k} part(s), expected {d}` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                                                              | new (ADR 0018)             |
-| `MTL621` | heading-number-parent             | error    | `'{text}': number '{number}' does not extend the number '{parent}' of its parent '{ptext}'` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                              | new (ADR 0018)             |
-| `MTL622` | heading-number-sequence           | error    | `'{text}': number '{number}' follows '{prev}', expected '{expected}'`, or `'{text}': number '{number}' is the first of its siblings, expected '{expected}'` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                              | new (ADR 0018)             |
-| `MTL623` | heading-number-form               | error    | `'{text}': number '{number}' lacks the final dot required by {tag}`, or `'{text}': number '{number}' has a final dot, forbidden by {tag}` (2.15; anchor: the heading line; the first form under `:dot`, the second under `:nodot`, never without the argument)                                                                                                                                                                                                                                            | new (ADR 0018)             |
-| `MTL624` | heading-number-template           | error    | `Heading '{text}': template number: {detail}` (`{text}` the template heading text without its recognized tags, `{detail}` the detail of `MTL618` to `MTL623`; phase `template`, template line of the heading and column of the first character of its text; one per template heading at most; template error like `MTL017`, lint exit 1 with targets still linted, `--verify` FAIL, never suppressible; 2.15 "Numbering template numbers")                                                                | new (ADR 0018)             |
-| `MTL630` | toc-empty                         | error    | `{label}: [toc] no table of contents entries found` (2.14; anchor: the line of M)                                                                                                                                                                                                                                                                                                                                                                                                                         | new (ADR 0017)             |
-| `MTL631` | toc-entry-not-link                | error    | `{label}: [toc] list item is not a link to a heading` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                                          | new (ADR 0017)             |
-| `MTL632` | toc-heading-unlisted              | error    | `{label}: [toc] {count} heading(s) not listed: {pylist}` (2.14; anchor: the line of M)                                                                                                                                                                                                                                                                                                                                                                                                                    | new (ADR 0017)             |
-| `MTL633` | toc-entry-dead                    | error    | `{label}: [toc] entry '{text}' links to '#{anchor}', no listed heading has this anchor` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                        | new (ADR 0017)             |
-| `MTL634` | toc-entry-text                    | error    | `{label}: [toc] entry '{text}' differs from heading '{heading}'` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                               | new (ADR 0017)             |
-| `MTL635` | toc-entry-order                   | error    | `{label}: [toc] entry '{text}' is not in document order after '{prev}', {count} pair(s)` (2.14; anchor: the first line of the later entry)                                                                                                                                                                                                                                                                                                                                                                | new (ADR 0017)             |
-| `MTL636` | toc-entry-depth                   | error    | `{label}: [toc] entry '{text}' is nested at depth {k}, heading is at depth {d}` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                | new (ADR 0017)             |
-| `MTL637` | toc-entry-duplicate               | error    | `{label}: [toc] heading '{heading}' is listed twice` (2.14; anchor: the first line of the repeated item)                                                                                                                                                                                                                                                                                                                                                                                                  | new (ADR 0017)             |
+| `MTL618` | heading-number-missing            | error    | `'{text}': no number (expected '{expected}')` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                                                                            | new (ADR 0019)             |
+| `MTL619` | heading-number-malformed          | error    | `'{text}': '{prefix}' is not a valid number for {tag}` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                                                                   | new (ADR 0019)             |
+| `MTL620` | heading-number-depth              | error    | `'{text}': number '{number}' has {k} part(s), expected {d}` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                                                              | new (ADR 0019)             |
+| `MTL621` | heading-number-parent             | error    | `'{text}': number '{number}' does not extend the number '{parent}' of its parent '{ptext}'` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                              | new (ADR 0019)             |
+| `MTL622` | heading-number-sequence           | error    | `'{text}': number '{number}' follows '{prev}', expected '{expected}'`, or `'{text}': number '{number}' is the first of its siblings, expected '{expected}'` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                              | new (ADR 0019)             |
+| `MTL623` | heading-number-form               | error    | `'{text}': number '{number}' lacks the final dot required by {tag}`, or `'{text}': number '{number}' has a final dot, forbidden by {tag}` (2.15; anchor: the heading line; the first form under `:dot`, the second under `:nodot`, never without the argument)                                                                                                                                                                                                                                            | new (ADR 0019)             |
+| `MTL624` | heading-number-template           | error    | `Heading '{text}': template number: {detail}` (`{text}` the template heading text without its recognized tags, `{detail}` the detail of `MTL618` to `MTL623`; phase `template`, template line of the heading and column of the first character of its text; one per template heading at most; template error like `MTL017`, lint exit 1 with targets still linted, `--verify` FAIL, never suppressible; 2.15 "Numbering template numbers")                                                                | new (ADR 0019)             |
+| `MTL630` | toc-empty                         | error    | `{label}: [toc] no table of contents entries found` (2.14; anchor: the line of M)                                                                                                                                                                                                                                                                                                                                                                                                                         | new (ADR 0018)             |
+| `MTL631` | toc-entry-not-link                | error    | `{label}: [toc] list item is not a link to a heading` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                                          | new (ADR 0018)             |
+| `MTL632` | toc-heading-unlisted              | error    | `{label}: [toc] {count} heading(s) not listed: {pylist}` (2.14; anchor: the line of M)                                                                                                                                                                                                                                                                                                                                                                                                                    | new (ADR 0018)             |
+| `MTL633` | toc-entry-dead                    | error    | `{label}: [toc] entry '{text}' links to '#{anchor}', no listed heading has this anchor` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                        | new (ADR 0018)             |
+| `MTL634` | toc-entry-text                    | error    | `{label}: [toc] entry '{text}' differs from heading '{heading}'` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                               | new (ADR 0018)             |
+| `MTL635` | toc-entry-order                   | error    | `{label}: [toc] entry '{text}' is not in document order after '{prev}', {count} pair(s)` (2.14; anchor: the first line of the later entry)                                                                                                                                                                                                                                                                                                                                                                | new (ADR 0018)             |
+| `MTL636` | toc-entry-depth                   | error    | `{label}: [toc] entry '{text}' is nested at depth {k}, heading is at depth {d}` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                | new (ADR 0018)             |
+| `MTL637` | toc-entry-duplicate               | error    | `{label}: [toc] heading '{heading}' is listed twice` (2.14; anchor: the first line of the repeated item)                                                                                                                                                                                                                                                                                                                                                                                                  | new (ADR 0018)             |
 
 Since change C10 (2.6) and the positional match (2.10, ADR 0012): the baseline messages of
 `MTL601`, `MTL603` and `MTL604` are unchanged (except the "found later" hint that `MTL601`
@@ -7134,7 +7134,7 @@ pairs: # required, at least one
 | `aliases`              | map name to path          | no       | empty             | Names as above. The name is written WITHOUT `@` (changed: a leading `@` used to be stripped, now it is rejected with `MTL905`). Value is a non-empty string, else `MTL904`.                                |
 | `approvedPaths`        | list of path              | no       | empty             | Non-empty strings. An absolute value in a document is probed only inside one of these folders.                                                                                                             |
 | `allowPrivateNetworks` | boolean                   | no       | `false`           | When `true`, URL probes of `[io:exists]` may reach RFC 1918, 100.64.0.0/10 and fc00::/7 addresses. Loopback, link-local, cloud metadata and IPv4-mapped IPv6 stay blocked (AS8). Other types are `MTL904`. |
-| `toc`                  | map                       | no       | defaults below    | Settings of the `[toc]` tag and of `--fix-toc` (2.14, ADR 0017); global, not per pair. Not a map: `MTL904`; unknown key under it: `MTL903`. `.vscode/settings.json` is never read.                         |
+| `toc`                  | map                       | no       | defaults below    | Settings of the `[toc]` tag and of `--fix-toc` (2.14, ADR 0018); global, not per pair. Not a map: `MTL904`; unknown key under it: `MTL903`. `.vscode/settings.json` is never read.                         |
 | `toc.levels`           | string `A..B`             | no       | `2..4`            | `A` and `B` from 1 to 6, `A` at most `B`, else `MTL904`. `[toc:from:N]` and `[toc:depth:N]` replace the start and the end of it for one TOC.                                                               |
 | `toc.slugifyMode`      | enum                      | no       | `github`          | `github`, `azureDevops`, `bitbucket-cloud`, `gitea`, `gitlab` or `vscode`, else `MTL904` (`zola` is not supported).                                                                                        |
 | `toc.marker`           | `-`, `*` or `+`           | no       | `-`               | Bullet of an unordered list. Quote `"*"` in YAML. Else `MTL904`.                                                                                                                                           |
@@ -7258,7 +7258,7 @@ md-template-lint --verify [options] [templates...]
 | `--format <name>` | `text` (default, same as `pretty`), `plain` or `json` (8.2). Other value: `MTL922`.                                                                                              |
 | `--quiet`         | Text only: print only failing files, broken templates, templates with template errors and run errors. No headers, no OK lines, no warnings, no summary. JSON is always complete. |
 | `--verify`        | Template-syntax check only. No target is read (7.3).                                                                                                                             |
-| `--fix-toc`       | Before linting, rewrite the list of each `[toc]` section of every target, then lint (2.14, ADR 0017). Not with `--verify`: `MTL923`. No value.                                   |
+| `--fix-toc`       | Before linting, rewrite the list of each `[toc]` section of every target, then lint (2.14, ADR 0018). Not with `--verify`: `MTL923`. No value.                                   |
 | `--version`       | Print the package version and exit 0.                                                                                                                                            |
 | `--help`, `-h`    | Print usage and exit 0.                                                                                                                                                          |
 
@@ -8274,7 +8274,7 @@ disagreeing.
 
 Later epics (decision 5 of the second revision of AS17; historical): a later epic was to hold
 two document tags, a table-of-contents tag and a heading-numbering tag. They are now specified:
-the TOC tag in 2.14 (ADR 0017, change C15) and the heading-numbering tag in 2.15 (ADR 0018,
+the TOC tag in 2.14 (ADR 0018, change C15) and the heading-numbering tag in 2.15 (ADR 0019,
 change C16).
 
 Unique heading names (2.11, ADR 0013, decisions of 2026-11-04). It adds the code `MTL613`
@@ -8349,7 +8349,7 @@ Optional frontmatter (2.12, ADR 0015, change C14, decisions of 2026-11-11). It a
   `tests/fixtures/optional-frontmatter/` with `tests/unit/engine/optional-frontmatter.test.ts`, the CLI
   fixtures `schema-pass-frontmatter-optional` and `schema-fail-frontmatter-tag-conflict`.
 
-TOC (2.14, ADR 0017, change C15, decisions of 2026-11-11). It adds the codes `MTL630`
+TOC (2.14, ADR 0018, change C15, decisions of 2026-11-11). It adds the codes `MTL630`
 to `MTL637` (the 4.3 table then holds 93 codes, pinned by `tests/consistency/rules.test.ts`; the pin was 90
 after T4b and is 93 since T4c) and reuses `MTL012`, `MTL013` and `MTL015`. Phases: T2 grammar, T2b its tests, T3
 engine, T3b its tests, T4a to T4c the rules, T4f the fixtures, T5 the CLI and the docs.
@@ -8379,7 +8379,7 @@ engine, T3b its tests, T4a to T4c the rules, T4f the fixtures, T5 the CLI and th
   `[toc]` activates the rule), `docs/architecture.md`.
 - Tests: the fixture and test list of 2.14 "TOC fixtures and tests".
 
-Heading numbering (2.15, ADR 0018, change C16, decisions of 2026-11-12). It adds the codes
+Heading numbering (2.15, ADR 0019, change C16, decisions of 2026-11-12). It adds the codes
 `MTL618` to `MTL624` (the 4.3 table then holds 100 codes, pinned by
 `tests/consistency/rules.test.ts`: 95 after N4a, 98 after N4b, 100 after N4c) and reuses
 `MTL010` to `MTL013`; it also adds the option `compare-numbering` to `[unique-headings-names]`
@@ -9013,7 +9013,7 @@ Behaviour that differs from before and is not one of the numbered defects.
   `MTL001`. The warning `MTL031` frontmatter-tag-conflict reports a copy of the tag that has
   no effect. Compatibility: a template without the tag gives the same findings on every
   target. Not breaking, minor release.
-- C15: TOC tag (2.14, 2.7, 4.1, 4.2, 6.3, 7.1, 8.2, 8.3, 8.5, ADR 0017). IMPLEMENTED (specified
+- C15: TOC tag (2.14, 2.7, 4.1, 4.2, 6.3, 7.1, 8.2, 8.3, 8.5, ADR 0018). IMPLEMENTED (specified
   by phase T1; code in phases T2 to T5, U2). Before, nothing checked a table of contents.
   md-template-lint adds the opt-in heading tag `[toc]` (with `[toc:depth:N]` and
   `[toc:from:N]`): the first list after the matched heading is checked against the headings of
@@ -9029,7 +9029,7 @@ Behaviour that differs from before and is not one of the numbered defects.
   every target; a template that already writes `[toc]` (an unknown or malformed tag today)
   activates the rule. Not breaking, minor release.
 - C16: heading numbering (2.15, 2.11, 2.7, 2.14, 4.1, 4.2, 4.3, 7.5, 8.3, 8.5, DIR5, DIR6,
-  ADR 0018, ADR 0013 addendum). IMPLEMENTED (specified by phase N1, docs only; code in phases N2 to N5).
+  ADR 0019, ADR 0013 addendum). IMPLEMENTED (specified by phase N1, docs only; code in phases N2 to N5).
   Before, nothing checked heading numbers. md-template-lint adds the opt-in template-wide tag
   `# [numbering:decimal]` (a standalone frontmatter comment line, with the optional `:dot` or
   `:nodot` and `:from:N`, default `from:2`): the target headings from level `from` must carry
@@ -9046,7 +9046,7 @@ Behaviour that differs from before and is not one of the numbered defects.
   template without the tags gives the same findings on every target, and the verify JSON
   gains the member `numbering` (`null`); a template that already writes `[numbering:...]`
   (a malformed or unknown tag today) activates the rule. Not breaking, minor release.
-- C17: heading numbering follow-up (2.15, 2.11, 2.7, 8.3, 8.5, ADR 0018). Specified by phase
+- C17: heading numbering follow-up (2.15, 2.11, 2.7, 8.3, 8.5, ADR 0019). Specified by phase
   F1 (docs only); implemented by grammar F2, engine F3, rules and `--verify` F4. Before, a numbering
   line could not change the first number of a run, could not exempt a heading, and some
   corner cases were gaps. The numbering line gains the part `:start:N` (N 0 to 99, default 1;

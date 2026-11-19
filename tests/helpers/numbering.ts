@@ -1,5 +1,5 @@
 /**
- * Shared helpers of the numbering engine tests (docs/spec.md 2.15, ADR 0018): the headings of a
+ * Shared helpers of the numbering engine tests (docs/spec.md 2.15, ADR 0019): the headings of a
  * loaded document, the walker over them, the template walker over a loaded template, and the
  * three configurations written out as literals (so a test never reads a default from `src/`).
  * The expected values live in the tests, never here.

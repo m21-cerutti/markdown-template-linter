@@ -1,12 +1,12 @@
 ---
-id: 0017-toc-tag
+id: 0018-toc-tag
 title: A [toc] tag that checks and writes a table of contents, compatible with Markdown All in One
 status: accepted
 date: 2026-11-11
 deciders: [owner]
 ---
 
-# ADR 0017: The `[toc]` tag, a table of contents check and generator
+# ADR 0018: The `[toc]` tag, a table of contents check and generator
 
 One opt-in tag, `[toc]` (with `[toc:depth:N]`, `[toc:from:N]` and `[toc:omit]`), written on a
 template heading, makes the matching target section a table of contents (TOC). The linter checks the
@@ -35,7 +35,7 @@ contract is spec 2.14.
   and not only the TOC section's level range (question 3), the anchor algorithm follows the
   extension and is selectable (question 4), and the tool also WRITES the list (non-goal N1 is
   reversed).
-- The reader exists: ADR 0016 and spec 2.13 give the list blocks, the items, the nesting and
+- The reader exists: ADR 0017 and spec 2.13 give the list blocks, the items, the nesting and
   one inline link per item. It is lenient and syntactic: it does not know which block is a TOC
   and does not tie a nesting depth to a heading level.
 - The template is the schema: where a TOC must exist is a template property, and the tagged
@@ -205,9 +205,9 @@ contract is spec 2.14.
   the placement table (4.1) and the failure cases (section 12).
 - Owner decisions of 2026-11-11, recorded above.
 - Contract: `docs/spec.md` 2.6, 2.10, 2.11, 2.12, 2.13, 4.1 to 4.4, 6.3, 7.1, 8.3, 8.5; ADR 0013
-  (a per-heading switch on a matched section), ADR 0015 (format), ADR 0016 (the reader).
+  (a per-heading switch on a matched section), ADR 0015 (format), ADR 0017 (the reader).
 - Code collision check: `MTL630` to `MTL637` appear only in this ADR and in spec 2.13 and
-  ADR 0016 as reserved prose; no rule, test or fixture uses them. `MTL012`, `MTL013` and
+  ADR 0017 as reserved prose; no rule, test or fixture uses them. `MTL012`, `MTL013` and
   `MTL015` exist as template diagnostics.
 
 ## Notes

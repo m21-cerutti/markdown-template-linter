@@ -1,6 +1,6 @@
 /**
  * `[toc]`, `[toc:from:N]`, `[toc:depth:N]` parse contract (docs/spec.md 2.14 "TOC tag forms and
- * placement" and "TOC grammar at spec level and engine contract", ADR 0017): the visitor data
+ * placement" and "TOC grammar at spec level and engine contract", ADR 0018): the visitor data
  * (`kind`, `form`, `level`, `raw`, position), the level predicate (exactly one digit from 1 to 6),
  * the placement table at tag level, and LF/CRLF equality. The MTL015 reasons and the
  * template-fixture cases are tested in `tests/syntax/syntax/`.

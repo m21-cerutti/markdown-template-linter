@@ -432,7 +432,7 @@ fmUniqueNamesTag
     : UNIQUE_HEADINGS_NAMES (COLON COMPARE_NUMBERING)?
     ;
 
-// spec 2.15 (ADR 0018). Effective only on a standalone comment line of a template frontmatter;
+// spec 2.15 (ADR 0019). Effective only on a standalone comment line of a template frontmatter;
 // inert after a key. On a heading the switch is the wrong region (MTL013); the only heading form is
 // `bodyNumberingTag`. The parts come in this order only; `dot` / `nodot` is the FORM, omitted means
 // it is not checked.
@@ -644,7 +644,7 @@ directiveProse
     ;
 
 // ===========================================================================
-// List-item and inline-link reader (list*), spec 2.13, ADR 0016
+// List-item and inline-link reader (list*), spec 2.13, ADR 0017
 // ===========================================================================
 
 // Lexer mode LIST_LINE over body lines (no heading, no fence), one listLine per

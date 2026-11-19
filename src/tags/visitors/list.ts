@@ -1,5 +1,5 @@
 /**
- * List-item and inline-link reader, line level (spec 2.13, ADR 0016). Not a tag
+ * List-item and inline-link reader, line level (spec 2.13, ADR 0017). Not a tag
  * family (not in visitors/index.ts), like directive.ts. Two helpers:
  *
  * - ListLineVisitor reads one listLine tree (lexer mode LIST_LINE): the line

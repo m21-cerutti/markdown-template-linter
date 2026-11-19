@@ -1,6 +1,6 @@
 /**
  * `[unique-headings-names:compare-numbering]` on MTL613 (docs/spec.md 2.11 "OPTION
- * compare-numbering" and "DUPLICATE", 2.15 "Numbering and the other rules"; ADR 0018). The
+ * compare-numbering" and "DUPLICATE", 2.15 "Numbering and the other rules"; ADR 0019). The
  * option compares the folded text WITHOUT its decimal number prefix, in both placements
  * (template-wide line, heading suffix), the FIRST copy of the tag decides, and each scope compares
  * with the key of its own tag; the plain form and a target without the tag are unchanged. Run

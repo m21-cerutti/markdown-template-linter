@@ -3,7 +3,7 @@ import { NOT_LINK_REASONS, type ListBlock, type ListItem, type NotLinkReason } f
 import { readListBlocks } from "../../src/tags/list-reader.js";
 import { parseDocument } from "../../src/tags/parser.js";
 
-// Tests of the list-item and inline-link reader (docs/spec.md 2.13, ADR 0016), written from the
+// Tests of the list-item and inline-link reader (docs/spec.md 2.13, ADR 0017), written from the
 // spec. Like tests/unit/tags.test.ts, they parse short strings instead of fixture files.
 // The `unreadable` reason cannot come from real input (the grammar accepts every line), so it is
 // forced in tests/unit/list-reader-unreadable.test.ts.

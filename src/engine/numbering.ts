@@ -1,5 +1,5 @@
 /**
- * Heading numbering engine (spec 2.15, ADR 0018): the PREFIX parser, the WALKER and the shared
+ * Heading numbering engine (spec 2.15, ADR 0019): the PREFIX parser, the WALKER and the shared
  * finding detail. One reader of a number and one walker serve the six target findings
  * (`MTL618` to `MTL623`, the rules of phase N4), the template check (`MTL624`, see
  * `numbering-template.ts`) and the `compare-numbering` option of `MTL613` (spec 2.11). Pure

@@ -1,6 +1,6 @@
 /**
  * CLI `--fix-toc`, core and refusals (docs/spec.md 2.14 "TOC generator" and worked examples 1 and 4,
- * ADR 0017). Each case writes a variant of the target of worked example 1 into a temporary copy
+ * ADR 0018). Each case writes a variant of the target of worked example 1 into a temporary copy
  * of tests/fixtures/cli/fix-toc-guide/, runs the CLI and compares the whole file with the
  * original target, so the lines outside the list are proved unchanged too. The expected lists,
  * ranges and finding codes are those of the spec text, not read from the output.

@@ -319,10 +319,10 @@ REPEAT_RULES : 'repeat-rules' ;
 UNIQUE_HEADINGS_NAMES : 'unique-headings-names' ;
 // `[frontmatter:optional]` (ADR 0015): effective on a standalone template frontmatter comment line.
 FRONTMATTER : 'frontmatter' ;
-// `[toc]`, `[toc:depth:N]`, `[toc:from:N]`, `[toc:omit]` (spec 2.14, ADR 0017): heading tags only. The level N is
+// `[toc]`, `[toc:depth:N]`, `[toc:from:N]`, `[toc:omit]` (spec 2.14, ADR 0018): heading tags only. The level N is
 // the NUMBER token, checked by a parser predicate.
 TOC : 'toc' ;
-// `[numbering:decimal(:dot|:nodot)(:from:N)(:start:N)]` (spec 2.15, ADR 0018): a standalone template
+// `[numbering:decimal(:dot|:nodot)(:from:N)(:start:N)]` (spec 2.15, ADR 0019): a standalone template
 // frontmatter comment line only; `[numbering:skip]` (change C17): a template heading tag. The numbers are
 // the NUMBER token, checked by parser predicates.
 NUMBERING : 'numbering' ;
@@ -367,7 +367,7 @@ DECIMAL       : 'decimal' ;
 DOT_WORD      : 'dot' ;
 NODOT         : 'nodot' ;
 // The argument `start:N` of `[numbering:decimal...]` and the heading form `[numbering:skip]`
-// (spec 2.15, change C17, ADR 0018). The start number is the NUMBER token, checked by a predicate.
+// (spec 2.15, change C17, ADR 0019). The start number is the NUMBER token, checked by a predicate.
 // `SKIP` is a reserved rule name of ANTLR (the lexer command), so the word `skip` is SKIP_WORD, as the
 // word `dot` is DOT_WORD.
 START         : 'start' ;
@@ -459,7 +459,7 @@ DIR_WS : [ \t]+ -> type(WS) ;
 DIR_WORD : ~[, \t\n]+ ;
 
 // ===========================================================================
-// List-item and inline-link reader (spec 2.13, ADR 0016). Stage-2 modes, never
+// List-item and inline-link reader (spec 2.13, ADR 0017). Stage-2 modes, never
 // reached from DEFAULT_MODE. src/tags/list-reader.ts re-lexes body lines (not
 // headings, not fences) from LIST_LINE and parses them with listLineEntry.
 // Every mode has a catch-all, so any line lexes; every line ends with `\n`.

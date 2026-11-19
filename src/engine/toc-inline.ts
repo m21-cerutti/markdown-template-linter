@@ -1,11 +1,11 @@
 /**
- * Heading inline text for the TOC (spec 2.14 "TOC entry text and slugs", ADR 0017): the RAW
+ * Heading inline text for the TOC (spec 2.14 "TOC entry text and slugs", ADR 0018): the RAW
  * CONTENT of a heading line, a scanner for the CommonMark subset the spec lists (markdown-it,
  * `commonmark` preset, no plugins, no link reference definitions), and the three texts built
  * from its tokens: the ENTRY TEXT, the PLAIN TEXT (slug input of `github` and `gitlab`) and the
  * token content concatenation of the `vscode` slug mode.
  *
- * No runtime dependency (ADR 0017 Notes, confirmed by phase T3): the scanner is a port of the
+ * No runtime dependency (ADR 0018 Notes, confirmed by phase T3): the scanner is a port of the
  * markdown-it rules it needs (escape, backticks, emphasis with balance_pairs, link, image,
  * autolink, html_inline, entity), read character by character. Pure functions, no I/O.
  *

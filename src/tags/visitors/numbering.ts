@@ -1,5 +1,5 @@
 /**
- * Family `numbering` (spec 2.15, ADR 0018): `[numbering:decimal(:dot|:nodot)(:from:N)(:start:N)]`.
+ * Family `numbering` (spec 2.15, ADR 0019): `[numbering:decimal(:dot|:nodot)(:from:N)(:start:N)]`.
  * Rule fmNumberingTag, frontmatter only. The grammar predicates refuse a level that is not one
  * digit from 1 to 6 (numberingLevel) and a start that is not 0 to 99 without a leading zero
  * (numberingStart). The tag takes effect only on a standalone comment line (the orchestrator

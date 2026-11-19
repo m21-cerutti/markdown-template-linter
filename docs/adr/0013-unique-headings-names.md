@@ -113,7 +113,7 @@ and tags) and A80c (rule); A80d adds the full fixture list (spec section 9).
 
 - Since phase A80b the bracket is a known tag (grammar and tag parsing); since phase A80c the
   rule MTL613 is implemented.
-- Addendum (ADR 0018, 2026-11-12, phase N1, accepted): the tag gains ONE optional argument,
+- Addendum (ADR 0019, 2026-11-12, phase N1, accepted): the tag gains ONE optional argument,
   `[unique-headings-names:compare-numbering]`, in both placements (frontmatter line and heading
   suffix). With it, `MTL613` compares heading texts without their decimal number prefix, read by
   the prefix parser of spec 2.15 (OK prefix stripped; none or malformed prefix keeps the whole

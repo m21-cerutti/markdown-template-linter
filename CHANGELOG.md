@@ -34,7 +34,7 @@ All notable changes to this project are listed here. The format follows
 ### Added
 
 - Opt-in `[toc]` heading tag (`[toc:from:N]`, `[toc:depth:N]`, `[toc:omit]`, spec 2.14, ADR
-  0017): the first list after a `[toc]` heading is checked against the headings of the file, in
+  0018): the first list after a `[toc]` heading is checked against the headings of the file, in
   the format of the Markdown All in One extension. New error codes `MTL630` to `MTL637` (no
   list, NOT-LINK item, unlisted heading, dead entry, text, order, nesting, repeated entry). A
   template that uses `[toc]` activates the check; templates without it are unchanged. A heading
@@ -52,7 +52,7 @@ All notable changes to this project are listed here. The format follows
   `orderedList`); `.vscode/settings.json` is never read.
 - `--verify` prints the heading rule tokens `toc`, `toc:from:N`, `toc:depth:N` and `toc:omit`.
 - Opt-in `[numbering:decimal]` template-wide tag (`:dot`, `:nodot`, `:from:N`, spec 2.15, ADR
-  0018): a standalone comment line of the template frontmatter asks that target headings carry
+  0019): a standalone comment line of the template frontmatter asks that target headings carry
   decimal numbers by nesting depth. New error codes `MTL618` to `MTL623` on the target (no number,
   malformed number, depth, parent, sequence, final dot) and the template error `MTL624` for wrong
   numbers written in the template headings; `MTL624` cannot be suppressed (a directive naming it
@@ -66,13 +66,13 @@ All notable changes to this project are listed here. The format follows
   section `Template heading numbers:` for `MTL624`, and the token
   `unique-headings-names:compare-numbering`. The JSON template object gains the member `numbering`
   (a string, or `null`) right after `frontmatterOptional`; `schemaVersion` stays 1.
-- Numbering follow-up (spec 2.15, ADR 0018, change C17): the part
+- Numbering follow-up (spec 2.15, ADR 0019, change C17): the part
   `[numbering:decimal:start:N]` (N 0 to 99, first number of every sibling run; a `0` part only with
   `start:0`), the template heading tag `[numbering:skip]` (the heading and its subtree are left out
   of both numbering checks and take no slot), four hints on `MTL618` and `MTL619` messages (`1)`,
   `0.`, non-ASCII digits, inline markup), the token `numbering:skip` in `--verify`, and decisions
   for the first numbering line, `#` lines, nested `compare-numbering` scopes, `{number}` and
-  pattern gaps. The printed tag omits `from:2` and `start:1`. ADR 0017 and ADR 0018 are accepted.
+  pattern gaps. The printed tag omits `from:2` and `start:1`. ADR 0018 and ADR 0019 are accepted.
 
 ### Changed
 

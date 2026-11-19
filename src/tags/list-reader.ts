@@ -1,5 +1,5 @@
 /**
- * List-item and inline-link reader (spec 2.13, ADR 0016): the list blocks of a
+ * List-item and inline-link reader (spec 2.13, ADR 0017): the list blocks of a
  * parsed document body, their items, nesting and one inline link per item.
  *
  * FENCE and HEADING lines come from the stage-1 body blocks (src/tags/parser.ts);

@@ -85,7 +85,7 @@ export type FrontmatterUniqueNamesTag = Fm<{ readonly kind: "unique-names"; read
 export type NumberingForm = "none" | "dot" | "nodot";
 
 /**
- * spec 2.15, ADR 0018: `[numbering:decimal(:dot|:nodot)(:from:N)(:start:N)]`. `from` is the first
+ * spec 2.15, ADR 0019: `[numbering:decimal(:dot|:nodot)(:from:N)(:start:N)]`. `from` is the first
  * numbered level, one digit 1 to 6 (default 2); `start` (change C17) is the last part of the first
  * heading of every sibling run, 0 to 99 (default 1). Effective only on a standalone comment line of
  * a template frontmatter; inert after a key.
@@ -465,7 +465,7 @@ export interface BodyLine {
 export type BodyBlock = BodyHeading | BodyFence | BodyLine;
 
 // ---------------------------------------------------------------------------
-// List-item and inline-link reader (spec 2.13, ADR 0016). Parse data only: the
+// List-item and inline-link reader (spec 2.13, ADR 0017). Parse data only: the
 // reader reports nothing; the TOC rules read these nodes.
 // ---------------------------------------------------------------------------
 

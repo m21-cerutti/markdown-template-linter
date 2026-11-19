@@ -1,5 +1,5 @@
 /**
- * TOC list builder (spec 2.14 "TOC list builder", ADR 0017): the settings of the `toc:` config
+ * TOC list builder (spec 2.14 "TOC list builder", ADR 0018): the settings of the `toc:` config
  * block, the effective level range of a TOC heading, the headings of a file with their entry
  * text, slug and omit flag, the ROWS of one TOC and their text. The check (phase T4) and
  * `--fix-toc` (phase T5) read only this module: neither computes a slug or an entry text.

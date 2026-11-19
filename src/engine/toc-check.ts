@@ -1,5 +1,5 @@
 /**
- * TOC check data (spec 2.14 "TOC check and findings", steps 1 to 4, ADR 0017): for each effective
+ * TOC check data (spec 2.14 "TOC check and findings", steps 1 to 4, ADR 0018): for each effective
  * TOC heading D and each match M, the ROWS the builder expects (`src/engine/toc.ts`, the only
  * place that computes a slug or an entry text), the list block selected after M, its NOT-LINK
  * items, and the PAIRING of the entries (LINK items) with the rows, then the FINDINGS built from
