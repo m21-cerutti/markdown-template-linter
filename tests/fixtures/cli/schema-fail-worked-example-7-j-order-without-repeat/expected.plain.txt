@@ -13,7 +13,7 @@ Headings:
 
 Order tags without repeat:
   - Heading 'Epic A - Title': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading) (line 5, column 52)
-      5 | ## Epic A - Title [pattern:"Epic {char} - {text}"] [order:ascending] [content:table]
+      5 | ## Epic A - Title [pattern:"Epic {char} - {text}"] [order:ascending]
         |                                                    ^
 
 ========================

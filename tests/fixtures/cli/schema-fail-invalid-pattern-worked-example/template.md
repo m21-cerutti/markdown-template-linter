@@ -8,4 +8,8 @@ version: "string"
 
 ## Release [pattern:"[{version}] - {date}"] [repeat-rules:same-level]
 
-### Added [presence:optional] [content:list]
+### Added [presence:optional]
+
+<!-- [content:list] -->
+
+- item

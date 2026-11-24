@@ -17,7 +17,16 @@ everything: "red | green" # [io:exists] [order:ascending] [format:scheme:https,h
 
 ## Context [presence:required] [content:non-empty]
 
-## Options [content:table] [content:list] [content:min-lines:2] [content:max-lines:10]
+## Options [content:min-lines:2] [content:max-lines:10]
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
+
+<!-- [content:list] -->
+
+- item
 
 ## Notes [presence:optional]
 

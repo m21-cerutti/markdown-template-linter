@@ -12,11 +12,20 @@ homepage: "https://example.org" # [format:scheme:https] [io:exists]
 
 # Release notes
 
-## Changes [pattern:"{text}"] [content:table]
+## Changes [pattern:"{text}"]
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 ## Overview [presence:required] [content:non-empty]
 
-## Steps [content:list] [content:max-lines:3]
+## Steps [content:max-lines:3]
+
+<!-- [content:list] -->
+
+- item
 
 ## Summary
 
