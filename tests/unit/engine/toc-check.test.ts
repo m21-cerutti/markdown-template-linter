@@ -296,7 +296,7 @@ describe('TOC check: the eight findings together (spec 2.14 "Emission order", "I
 });
 
 describe("TOC check: [content:list] (MTL-C0301) on the TOC section keeps its own definition (spec 2.13 last paragraph, 2.14 Interplay)", () => {
-  const tpl = template("# Guide", "## Summary [toc] [content:list]", "## Setup");
+  const tpl = template("# Guide", "## Summary [toc]", "", "<!-- [content:list] -->", "", "- item", "", "## Setup");
 
   it("a TOC section with its list passes both", async () => {
     expect(codesOf(await lintTexts(tpl, target("# Guide", SUMMARY, "- [Setup](#setup)", "## Setup")))).toEqual([]);

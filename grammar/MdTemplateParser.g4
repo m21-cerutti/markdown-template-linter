@@ -479,16 +479,29 @@ bodyPresenceTag
     : PRESENCE COLON (REQUIRED | OPTIONAL | TEMPLATE_ONLY | CONDITIONAL_ARG tagFreeText)
     ;
 
+// Heading form (suffix of a template heading). `table` and `list` are no longer heading tags:
+// they are next-block tags of a body comment (`bodyCommentTag`), so `## T [content:table]` is
+// refused here (malformed).
 bodyContentTag
     : CONTENT COLON
       ( NON_EMPTY
-      | TABLE
-      | LIST
       | MIN_LINES COLON NUMBER
       | MAX_LINES COLON NUMBER
       | SUBHEADINGS COLON DISALLOW
       | SUBHEADINGS COLON NO_EXTRA
       )
+    ;
+
+// Comment form: the whole content of a body comment `<!-- [content:table] -->` is one bracket.
+// The comment tags bind to the next block (src/tags). Extension point `content:table:<modifier>`:
+// reserved, no rule behind it. Today any modifier fails this rule and is a malformed tag; a future
+// modifier is added as `TABLE (COLON <MODIFIER_KEYWORD>)?` here.
+bodyCommentTagEntry
+    : LBRACK bodyCommentTag RBRACK EOF
+    ;
+
+bodyCommentTag
+    : CONTENT COLON (TABLE | LIST)
     ;
 
 // spec 2.10. The quoted text is lexed in mode TAG_PATTERN; its pieces (literal

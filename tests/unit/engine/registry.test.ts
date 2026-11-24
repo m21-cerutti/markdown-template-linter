@@ -47,6 +47,8 @@ describe("rule registry", () => {
       "MTL-S0205",
       "MTL-S0300",
       "MTL-S0301",
+      "MTL-S0401",
+      "MTL-S0402",
     ]);
     expect(registry.byCode.get("MTL-S0102")).toMatchObject({
       name: "malformed-tag",

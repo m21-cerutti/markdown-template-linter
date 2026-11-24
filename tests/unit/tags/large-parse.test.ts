@@ -63,7 +63,7 @@ function bodyBlock(index: number): string[] {
     case 3:
       return [`#### Rel ${n} [pattern:"v{semver}"] [repeat-rules:same-level:max:5] [order:descending]`];
     case 4:
-      return [`##### Note ${n} [presence:template-only] [content:table] [content:list]`];
+      return [`##### Note ${n} [presence:template-only] [content:non-empty] [content:min-lines:1]`];
     case 5:
       return [`###### Deep ${n} [content:min-lines:2] [content:max-lines:9] [content:subheadings:disallow] [content:subheadings:no-extra]`];
     case 6:
@@ -93,7 +93,7 @@ function bodyBlock(index: number): string[] {
     case 18:
       return [`## Emoji ${n} 🎉 𝒜 [presence:optional]`, `Text with é and 🙂`];
     case 19:
-      return [`## Spaced ${n}   [presence:optional]   [content:list]   <!-- md-template-lint disable-line MTL-H0001 -->`];
+      return [`## Spaced ${n}   [presence:optional]   [content:non-empty]   <!-- md-template-lint disable-line MTL-H0001 -->`];
     case 20:
       return [`## Bare ${n} [toc:from:2] [toc:depth:3] [numbering:skip]`, ""];
     case 21:
@@ -224,7 +224,7 @@ const PINS: Readonly<Record<string, unknown>> = {
     },
     blockKinds: { blank: 40, fence: 40, heading: 400, "html-comment": 140, "list-item": 60, "table-row": 60, text: 260 },
     headingLevels: { "1": 20, "2": 280, "3": 40, "4": 20, "5": 20, "6": 20 },
-    headingTags: { content: 120, "content-lines": 40, "numbering-skip": 20, order: 100, pattern: 80, presence: 100, repeat: 40, toc: 40, "unique-names": 20 },
+    headingTags: { content: 100, "content-lines": 60, "numbering-skip": 20, order: 100, pattern: 80, presence: 100, repeat: 40, toc: 40, "unique-names": 20 },
     fieldTags: {
       count: 10,
       "filename-case": 5,
@@ -251,7 +251,7 @@ const PINS: Readonly<Record<string, unknown>> = {
         ["frontmatter", 83, 16, "# md-template-lint disable-line MTL-P0001", "disable-line"],
       ],
       tail: [
-        ["body", 1315, 56, "<!-- md-template-lint disable-line MTL-H0001 -->", "disable-line"],
+        ["body", 1315, 61, "<!-- md-template-lint disable-line MTL-H0001 -->", "disable-line"],
         ["body", 1324, 1, "<!-- md-template-lint disable-line MTL-H0001 -->", "disable-line"],
       ],
     },
@@ -268,7 +268,7 @@ const PINS: Readonly<Record<string, unknown>> = {
         ["body", "wrong-region", "[filename:case:snake_case]", 1312, 42, "[filename:case:snake_case]"],
       ],
     },
-    digest: "1c7ac7cbe3c858c523790f717e107da9",
+    digest: "2d5492e43a21e462059583d6b24f7609",
   },
   "sink unclosed": {
     document: { unclosed: true, blocks: 0 },
@@ -280,7 +280,7 @@ const PINS: Readonly<Record<string, unknown>> = {
     fieldTags: {},
     directives: NO_DIRECTIVES,
     findings: NO_FINDINGS,
-    digest: "a520f5af35acc30bd9447b95c38f1326",
+    digest: "c09c2bc2a15c516c98667c52f337902b",
   },
   "book template (600 headings)": {
     document: { unclosed: false, blocks: 600 },
@@ -292,7 +292,7 @@ const PINS: Readonly<Record<string, unknown>> = {
     fieldTags: { "format-shape": 1, presence: 1 },
     directives: NO_DIRECTIVES,
     findings: NO_FINDINGS,
-    digest: "e65d829e427e82ff45d24f96c0661835",
+    digest: "9c79ea02c17fec57a98b96ab58f38e6c",
   },
   "book target, fault level 0": {
     document: { unclosed: false, blocks: 806 },
@@ -304,7 +304,7 @@ const PINS: Readonly<Record<string, unknown>> = {
     fieldTags: {},
     directives: NO_DIRECTIVES,
     findings: NO_FINDINGS,
-    digest: "232e562ab06f7d2d56ebac29186911a7",
+    digest: "2a4d4fb8182f133d1968be997259ba10",
   },
   "book target, fault level 4": {
     document: { unclosed: false, blocks: 796 },
@@ -316,7 +316,7 @@ const PINS: Readonly<Record<string, unknown>> = {
     fieldTags: {},
     directives: NO_DIRECTIVES,
     findings: NO_FINDINGS,
-    digest: "610379f08a5ed1709f964c31cc674eb4",
+    digest: "1afedfd09e0fd8ffa4da3371feb3891f",
   },
   "wide template": {
     document: { unclosed: false, blocks: 17 },
@@ -328,7 +328,7 @@ const PINS: Readonly<Record<string, unknown>> = {
     fieldTags: {},
     directives: NO_DIRECTIVES,
     findings: NO_FINDINGS,
-    digest: "6514e2f8a21e687a27af3da99c77eca1",
+    digest: "3387ff598c0b7636f643162e3ff7cc95",
   },
   "wide target (5308 headings)": {
     document: { unclosed: false, blocks: 5619 },
@@ -340,27 +340,27 @@ const PINS: Readonly<Record<string, unknown>> = {
     fieldTags: {},
     directives: NO_DIRECTIVES,
     findings: NO_FINDINGS,
-    digest: "be4a550c08c09c67a4c4bd784108e5db",
+    digest: "78bdab76cb9b5307c6611843aa2297a2",
   },
   // Name -> [findings, directives, digest of the whole analysis]. "bom" and "crlf" share one digest: both analyze to the same tree as the plain document.
   odd: {
-    empty: [0, 0, "dbef793117ee6ea3c0c00150444017d4"],
-    "only newline": [0, 0, "f0ba5214ac42349b9b8b010a3ca1c406"],
-    "nul in value": [0, 0, "6796f92d3eb58eb6bf9231103bea6e49"],
-    bom: [0, 0, "ffd3dc3b612ad497de4103e2471e4450"],
-    "unclosed frontmatter": [0, 0, "a520f5af35acc30bd9447b95c38f1326"],
-    "tab key": [1, 0, "6209365ecb2edea26ac00db1c92875f9"],
-    "open brackets": [2, 0, "448a4fb40feeca8bb7dbc65e7aac22a3"],
-    "control characters": [0, 0, "eb9e8b1475acb0ac7535184b19326776"],
-    "lone surrogate": [0, 0, "c5fa339b9fe462115e3314e4ecf27260"],
-    "5000 open brackets": [0, 0, "4f59a8bb5cbcf1096dddec491e33ec6a"],
-    "empty frontmatter": [0, 0, "9bfe001aaab4ed0e13544e4f2ae17283"],
-    "directive in fence": [0, 0, "0c3a9f771b04dfad0fb6b86083622633"],
-    crlf: [0, 0, "ffd3dc3b612ad497de4103e2471e4450"],
-    "empty arguments": [1, 0, "197bceafa4435289fc46579d5fe637b4"],
-    "malformed comment lines": [3, 0, "bef088e8c4e6e13fb1a7ba086388d94e"],
-    "nested fences": [0, 0, "d701423a69cd08457031e8f113d202e2"],
-    "no final newline": [0, 0, "4206e28e4f542924df6c3d3047dc0edd"],
+    empty: [0, 0, "060e568e4a97a41e7c7a5cece6f13703"],
+    "only newline": [0, 0, "7aa49511c280996cab4b93981bfe79e9"],
+    "nul in value": [0, 0, "3a187aea24bb56411f423a6266839ee7"],
+    bom: [0, 0, "52b6690cf226c4a0f3ea5e95e9633197"],
+    "unclosed frontmatter": [0, 0, "c09c2bc2a15c516c98667c52f337902b"],
+    "tab key": [1, 0, "0a1414fd968ca83c743785f8b279ac17"],
+    "open brackets": [2, 0, "d5849a0bcf0e517e92dc684d0fa8acc0"],
+    "control characters": [0, 0, "31b9ecf64c5439ba642a4ea99dcc6bd2"],
+    "lone surrogate": [0, 0, "a85e2571e914fc64906c255e50c305a0"],
+    "5000 open brackets": [0, 0, "974ad8caed25a1c6979498d66bc2f385"],
+    "empty frontmatter": [0, 0, "9c0951938224c7e7f76ed0e79d0bdf2b"],
+    "directive in fence": [0, 0, "5c7fcc52ab258b5ba4f10340c2c6218f"],
+    crlf: [0, 0, "52b6690cf226c4a0f3ea5e95e9633197"],
+    "empty arguments": [1, 0, "9d66bfd9eb3fd46e853a0ac90810c9b2"],
+    "malformed comment lines": [3, 0, "8c7e699a939d43b836bc8343c356bc6e"],
+    "nested fences": [0, 0, "0658851600e94425745ac4ffee70f0f3"],
+    "no final newline": [0, 0, "a8171a508ebba3dc849f4c0bb96ad6f0"],
   },
 };
 

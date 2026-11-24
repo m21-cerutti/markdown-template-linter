@@ -353,28 +353,32 @@ describe("target pipeline: content step lists findings in template section order
     return found.filter((d) => d.code.startsWith("MTL-C"));
   };
 
+  // Next-block comment tags (`table`, `list`) with the block each one binds to.
+  const TABLE = ["", "<!-- [content:table] -->", "", "| c |", "| - |", ""];
+  const LIST = ["", "<!-- [content:list] -->", "", "- item", ""];
+
   it("passes: a target whose sections satisfy every content tag has no finding", async () => {
-    const templateText = lines("---", "a: x", "---", "## A [content:table]", "## B [content:non-empty]");
+    const templateText = lines("---", "a: x", "---", "## A", ...TABLE, "## B [content:non-empty]");
     const target = lines("---", "a: x", "---", "## A", "| x |", "## B", "text");
     expect(await findings(templateText, target)).toEqual([]);
   });
 
   it("fails: section A (MTL-C0201) comes before section B (MTL-C0001), not grouped by rule", async () => {
-    const templateText = lines("---", "a: x", "---", "## A [content:table]", "## B [content:non-empty]");
+    const templateText = lines("---", "a: x", "---", "## A", ...TABLE, "## B [content:non-empty]");
     const target = lines("---", "a: x", "---", "## A", "## B");
     const found = await findings(templateText, target);
     expect(found.map((d) => `${d.code} ${d.message}`)).toEqual(["MTL-C0201 Section 'A': [content:table] no markdown table row found", "MTL-C0001 Section 'B': [content:non-empty] section body is empty"]);
   });
 
   it("fails: one section keeps registry order (MTL-C0001 to MTL-C0003), sections stay in template order", async () => {
-    const templateText = lines("---", "a: x", "---", "## A [content:non-empty] [content:list] [content:min-lines:2]", "## B [content:table] [content:max-lines:0]");
+    const templateText = lines("---", "a: x", "---", "## A [content:non-empty] [content:min-lines:2]", ...LIST, "## B [content:max-lines:0]", ...TABLE);
     const target = lines("---", "a: x", "---", "## A", "## B", "text");
     const found = await findings(templateText, target);
     expect(found.map((d) => `${d.code} ${d.message.split(":")[0]}`)).toEqual(["MTL-C0001 Section 'A'", "MTL-C0301 Section 'A'", "MTL-C0002 Section 'A'", "MTL-C0201 Section 'B'", "MTL-C0003 Section 'B'"]);
   });
 
   it("never lets the section index reach the diagnostic seen by reporters", async () => {
-    const templateText = lines("---", "a: x", "---", "## A [content:table]", "## B [content:non-empty]");
+    const templateText = lines("---", "a: x", "---", "## A", ...TABLE, "## B [content:non-empty]");
     const found = await findings(templateText, lines("---", "a: x", "---", "## A", "## B"));
     expect(found).toHaveLength(2);
     // The index is not a key; the only addition is the `heading` of the section (spec 8.1).

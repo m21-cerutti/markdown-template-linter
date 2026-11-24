@@ -23,7 +23,7 @@ const findingsOf = (...lines: string[]) =>
 
 describe("listeners: fixture table", () => {
   it("passes: clean input collects no grammar error and no finding", () => {
-    const analysis = analyzeDocument("---\nid: x # [presence:optional] [date]\n---\n## Notes [content:list]\n");
+    const analysis = analyzeDocument("---\nid: x # [presence:optional] [date]\n---\n## Notes [content:non-empty]\n");
     expect(analysis.grammarErrors).toEqual([]);
     expect(analysis.findings).toEqual([]);
     expect(analysis.document).not.toBeNull();

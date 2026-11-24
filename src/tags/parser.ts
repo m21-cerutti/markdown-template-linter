@@ -10,7 +10,7 @@
  * AST (src/tags/ast.ts) and the findings (region, reason, location, subject).
  * Codes, severities and messages belong to src/rules/ (A9).
  */
-import { ParseTreeWalker, ParserRuleContext, Token } from "antlr4ng";
+import { ErrorNode, ParseTreeWalker, ParserRuleContext, Token } from "antlr4ng";
 import { MdTemplateLexer } from "../generated/MdTemplateLexer.js";
 import {
   BodyBlankLineContext,
@@ -30,7 +30,11 @@ import {
 } from "../generated/MdTemplateParser.js";
 import type {
   BodyBlock,
+  BodyCommentTag,
+  BodyLine,
   BodyTag,
+  CommentTag,
+  CommentTagBinding,
   Directive,
   FilenameComment,
   Frontmatter,
@@ -52,11 +56,13 @@ import type {
   TagSubject,
 } from "./ast.js";
 import { keySubject } from "./key.js";
+import { classifyLine, type LineKind } from "./line-kind.js";
 import { createRecognizers, DiagnosticCollector, parseSll, type GrammarError, type PositionMap, type SyntaxEvent, type SyntaxEventLog } from "./listeners.js";
 import { BracketShapeVisitor } from "./visitors/brackets.js";
 import { DirectiveVisitor, scanComments } from "./visitors/directive.js";
 import { HeadingVisitor, peelHeading, type HeadingItemResult } from "./visitors/heading.js";
 import { TypeHintListener } from "./visitors/hints.js";
+import { ContentCommentVisitor } from "./visitors/content.js";
 import { BODY_TAG_VISITORS, FRONTMATTER_TAG_VISITORS } from "./visitors/index.js";
 
 /** 1-based position of the first character of the parsed text in its file. */
@@ -96,6 +102,7 @@ type Classified<T> = Resolved<T> | null;
 const bracketShapes = new BracketShapeVisitor();
 const headingParts = new HeadingVisitor();
 const directiveParts = new DirectiveVisitor();
+const commentTagParts = new ContentCommentVisitor();
 
 /** Spec 1.1: BOM ignored, CRLF and lone CR become LF. Shared with src/engine/load.ts. */
 export function normalizeLineEnds(text: string): string {
@@ -215,7 +222,14 @@ class ParseSession {
     const other = this.strict(bracket);
     if (region === "frontmatter") other.parser.bodyTagEntry();
     else other.parser.fmTagEntry();
-    if (other.log.isEmpty) {
+    // A frontmatter bracket is also misplaced when only a body COMMENT tag (`[content:table]`) accepts it.
+    let accepted = other.log.isEmpty;
+    if (!accepted && region === "frontmatter") {
+      const comment = this.strict(bracket);
+      comment.parser.bodyCommentTagEntry();
+      accepted = comment.log.isEmpty;
+    }
+    if (accepted) {
       return {
         region,
         reason: "wrong-region",
@@ -287,6 +301,41 @@ class ParseSession {
       return shape.shaped ? { finding: this.unknown("body", shape.ctx) } : null;
     }
     return this.bodyTag(shape.ctx);
+  }
+
+  // --- body tag comments (PLAN content-tags-refactor, assumption 8) ----------
+
+  /** True when `[word]` names a known tag family (`[content]`): a bare bracket of a known family is malformed. */
+  private isFamilyWord(bracket: ParserRuleContext): boolean {
+    const { parser } = this.strict(bracket);
+    // The probe stops at the missing colon; the family rule itself holds a real token or an error node.
+    const first = parser.tagFamilyEntry().tagFamily().getChild(0);
+    return first !== null && !(first instanceof ErrorNode);
+  }
+
+  private commentTag(bracket: ParserRuleContext): Resolved<BodyCommentTag> {
+    const { parser, log } = this.strict(bracket);
+    const body = parser.bodyCommentTagEntry().bodyCommentTag();
+    const issue = log.first;
+    if (issue !== undefined) {
+      return { finding: { region: "body", reason: "malformed", tag: bracket.getText(), position: issue.position, offending: issue.offending, detail: issue.message } };
+    }
+    const data = commentTagParts.visit(body);
+    if (data === null) throw new Error(`internal: no comment tag visitor for ${bracket.getText()}`);
+    return { tag: { ...data, ...this.located(bracket, "body") } };
+  }
+
+  /**
+   * The only item of a comment whose whole content is one bracket. Unlike a heading, a bare
+   * bracket is a finding only for a known family (`[content]` is malformed); `[todo]` is prose.
+   */
+  classifyComment(item: ParserRuleContext): Classified<BodyCommentTag> {
+    const shape = bracketShapes.visit(item);
+    if (shape === null || shape.kind === "inert") return null;
+    if (shape.kind === "unknown") return { finding: this.unknown("body", shape.ctx) };
+    if (shape.kind === "bare") return this.isFamilyWord(shape.ctx) ? this.commentTag(shape.ctx) : null;
+    if (this.family(shape.ctx) === null) return shape.shaped ? { finding: this.unknown("body", shape.ctx) } : null;
+    return this.commentTag(shape.ctx);
   }
 
   // --- disable directives (spec 4.4) ---------------------------------------
@@ -637,6 +686,75 @@ function buildBodyBlock(session: ParseSession, block: BodyBlockContext): BodyBlo
   return { kind, line, raw };
 }
 
+/** Classify one whole-line HTML comment block: null when it is not a tag comment (prose). */
+function classifyCommentBlock(block: BodyLine): Classified<BodyCommentTag> {
+  const open = block.raw.indexOf("<!--");
+  const close = block.raw.lastIndexOf("-->");
+  const content = block.raw.slice(open + 4, close);
+  // Perf shortcut only: a bracket item starts with `[`; the grammar still decides everything else.
+  if (!content.trimStart().startsWith("[")) return null;
+  const session = new ParseSession(content, MdTemplateLexer.TAG_TEXT, true, { line: block.line, column: open + 5 });
+  const tree = session.parser.bodyHeadingTextEntry();
+  session.assertStageOne("bodyHeadingTextEntry", "body");
+  const items = tree.bodyHeadingItem().filter((item) => item.getText().trim() !== "");
+  const only = items[0];
+  // A tag comment is a comment whose WHOLE content is one bracket.
+  if (items.length !== 1 || only === undefined) return null;
+  return session.classifyComment(only);
+}
+
+/**
+ * Kind of a body block for the binding. Headings, fences (one block, by the lexer's fence structure)
+ * and one-line comments come from the lexer; every other line is classified by the shared line
+ * classifier (src/tags/line-kind.ts, also used by the table and list rules), never by the lexer's own
+ * table-row, list-item or blank kinds, which accept fewer shapes (ASCII markers only, space and tab).
+ */
+function bindKind(block: BodyBlock): "heading" | "fence" | "comment" | LineKind {
+  if (block.kind === "heading") return "heading";
+  if (block.kind === "fence") return "fence";
+  if (block.kind === "html-comment") return "comment";
+  return classifyLine(block.raw, false);
+}
+
+/** The block after `body[from]`: blank lines and other comments are skipped, so tag comments stack. */
+function bindNext(body: readonly BodyBlock[], from: number): CommentTagBinding {
+  const kindAt = (at: number) => {
+    const block = body[at];
+    return block === undefined ? null : bindKind(block);
+  };
+  let index = from + 1;
+  while (kindAt(index) === "blank" || kindAt(index) === "comment") index += 1;
+  const next = body[index];
+  const nextKind = kindAt(index);
+  if (next === undefined || nextKind === null) return { state: "dangling", before: "eof" };
+  if (nextKind === "heading") return { state: "dangling", before: "heading" };
+  if (next.kind === "fence") return { state: "bound", block: { kind: "fence", line: next.line, endLine: next.endLine } };
+  let end = next.line;
+  for (let at = index + 1; at < body.length; at += 1) {
+    const block = body[at];
+    if (block === undefined || kindAt(at) !== nextKind || block.line !== end + 1) break;
+    end = block.line;
+  }
+  const kind = nextKind === "table-row" ? "table" : nextKind === "list-item" ? "list" : "paragraph";
+  return { state: "bound", block: { kind, line: next.line, endLine: end } };
+}
+
+/**
+ * Tag comments of the body (outside fences: a fence is one block). A comment that carries a
+ * directive is a directive, never a tag comment. Findings go to `session`; tags are bound.
+ */
+function buildCommentTags(session: ParseSession, body: readonly BodyBlock[], directiveLines: ReadonlySet<number>): CommentTag[] {
+  const tags: CommentTag[] = [];
+  for (const [index, block] of body.entries()) {
+    if (block.kind !== "html-comment" || directiveLines.has(block.line)) continue;
+    const result = classifyCommentBlock(block);
+    if (result === null) continue;
+    if ("finding" in result) session.collector.report(withSubject([result.finding], { bodyComment: block.line }));
+    else tags.push({ tag: result.tag, binding: bindNext(body, index) });
+  }
+  return tags;
+}
+
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
@@ -673,6 +791,7 @@ export function analyzeDocument(text: string): DocumentAnalysis {
   const frontmatter = fmCtx === null ? null : buildFrontmatter(session, fmCtx, directives);
   const blocks = tree.body()?.bodyBlock() ?? [];
   const body = blocks.map((block) => buildBodyBlock(session, block));
+  let commentTags: CommentTag[] = [];
   if (!unclosed) {
     // DIR4: no directive inside a fence (the stage-1 fence modes decide).
     const fenced = new Set<number>();
@@ -682,13 +801,15 @@ export function analyzeDocument(text: string): DocumentAnalysis {
     }
     const firstLine = frontmatter === null ? 1 : frontmatter.endLine + 1;
     directives.push(...session.bodyDirectives(source, firstLine, fenced));
+    const directiveLines = new Set(directives.filter((directive) => directive.region === "body").map((directive) => directive.line));
+    commentTags = buildCommentTags(session, body, directiveLines);
   }
   if (session.collector.errors.length > 0) {
     return { document: null, grammarErrors: session.collector.errors, findings: [] };
   }
   const findings = session.collector.findings;
   return {
-    document: { frontmatter, frontmatterUnclosed: unclosed, body, directives, findings },
+    document: { frontmatter, frontmatterUnclosed: unclosed, body, directives, commentTags, findings },
     grammarErrors,
     findings,
   };

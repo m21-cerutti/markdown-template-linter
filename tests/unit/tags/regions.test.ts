@@ -40,9 +40,9 @@ describe("frontmatter delimiters", () => {
   });
 
   it("accepts CRLF and lone CR line ends", () => {
-    const result = parseDocument("---\r\na: b # [presence:optional]\r\n---\r# T [content:list]\r\n");
+    const result = parseDocument("---\r\na: b # [presence:optional]\r\n---\r# T [content:non-empty]\r\n");
     expect(result.frontmatter?.lines).toMatchObject([{ kind: "key", key: "a", comment: { tags: [{ mode: "optional" }] } }]);
-    expect(headingTexts("---\r\n---\r\n# T [content:list]")).toEqual(["T"]);
+    expect(headingTexts("---\r\n---\r\n# T [content:non-empty]")).toEqual(["T"]);
   });
 });
 

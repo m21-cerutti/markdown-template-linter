@@ -76,6 +76,34 @@ export interface Section {
   readonly parent: number | null;
 }
 
+/**
+ * Index in `model.sections` of the section a body line belongs to: the last heading before the
+ * line; -1 when the line comes before the first heading.
+ */
+export function sectionIndexAt(model: DocumentModel, line: number): number {
+  let found = -1;
+  for (const [index, section] of model.sections.entries()) {
+    if (section.line < line) found = index;
+    else break;
+  }
+  return found;
+}
+
+/**
+ * The content checks (`table`, `list`) a template section takes from its next-block tag comments
+ * (`<!-- [content:table] -->`): only a tag bound to a block of its own kind is active; a dangling
+ * or wrong-kind tag is reported (MTL-C0101, MTL-C0102) and checks nothing. Each check once, in
+ * `table`, `list` order.
+ */
+export function commentChecks(model: DocumentModel, sectionIndex: number): readonly ("table" | "list")[] {
+  const active = new Set<"table" | "list">();
+  for (const { tag, binding } of model.document.commentTags) {
+    if (binding.state !== "bound" || binding.block.kind !== tag.check) continue;
+    if (sectionIndexAt(model, tag.position.line) === sectionIndex) active.add(tag.check);
+  }
+  return (["table", "list"] as const).filter((check) => active.has(check));
+}
+
 export type HeadingPresence = "required" | "optional" | "conditional" | "template-only";
 
 /**

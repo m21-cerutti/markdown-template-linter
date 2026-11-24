@@ -32,7 +32,11 @@ const NOT_BLANK_CASES = NOT_BLANK.map((codePoint) => [label(codePoint), codePoin
 
 /** Diagnostics of `code` for a one-section template (`heading` tags) and a target body. */
 async function lint(code: string, tags: string, body: string): Promise<string[]> {
-  const status = await checkTemplate(registry, `---\ntitle: "string"\n---\n\n## Body ${tags}\n\nTemplate text.\n`);
+  // `table` and `list` are next-block comment tags bound to a block of their kind; the others are heading tags.
+  const blocks: Record<string, string> = { "[content:table]": "| Column |\n| ------ |", "[content:list]": "- item" };
+  const block = blocks[tags];
+  const template = block === undefined ? `## Body ${tags}\n\nTemplate text.\n` : `## Body\n\n<!-- ${tags} -->\n\n${block}\n`;
+  const status = await checkTemplate(registry, `---\ntitle: "string"\n---\n\n${template}`);
   if (status.status !== "ok") throw new Error("template is broken");
   expect(status.warnings).toEqual([]);
   const found = await checkTarget(registry, status.model, `---\ntitle: "x"\n---\n\n## Body\n${body}\n`, "target.md", createEnv());

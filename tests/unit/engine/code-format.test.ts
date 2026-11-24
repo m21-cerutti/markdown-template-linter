@@ -25,8 +25,10 @@ describe("rule code format", () => {
     expect(bad).toEqual([]);
   });
 
-  it("the real codes are exactly the mapped new codes", () => {
-    expect([...new Set(realCodes)].sort()).toEqual([...newCodes].sort());
+  it("the real codes are exactly the mapped new codes plus the codes added after the renumber", () => {
+    // Epic B: body-comment tag findings (S04xx) and the next-block content findings (C01xx) have no old code.
+    const added = ["MTL-S0401", "MTL-S0402", "MTL-C0101", "MTL-C0102"];
+    expect([...new Set(realCodes)].sort()).toEqual([...newCodes, ...added].sort());
   });
 });
 

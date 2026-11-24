@@ -72,6 +72,8 @@ import { BodyTagEntryContext } from "./MdTemplateParser.js";
 import { BodyTagBodyContext } from "./MdTemplateParser.js";
 import { BodyPresenceTagContext } from "./MdTemplateParser.js";
 import { BodyContentTagContext } from "./MdTemplateParser.js";
+import { BodyCommentTagEntryContext } from "./MdTemplateParser.js";
+import { BodyCommentTagContext } from "./MdTemplateParser.js";
 import { BodyPatternTagContext } from "./MdTemplateParser.js";
 import { PatternPieceContext } from "./MdTemplateParser.js";
 import { BodyRepeatTagContext } from "./MdTemplateParser.js";
@@ -816,6 +818,26 @@ export class MdTemplateParserListener implements ParseTreeListener {
      * @param ctx the parse tree
      */
     exitBodyContentTag?: (ctx: BodyContentTagContext) => void;
+    /**
+     * Enter a parse tree produced by `MdTemplateParser.bodyCommentTagEntry`.
+     * @param ctx the parse tree
+     */
+    enterBodyCommentTagEntry?: (ctx: BodyCommentTagEntryContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.bodyCommentTagEntry`.
+     * @param ctx the parse tree
+     */
+    exitBodyCommentTagEntry?: (ctx: BodyCommentTagEntryContext) => void;
+    /**
+     * Enter a parse tree produced by `MdTemplateParser.bodyCommentTag`.
+     * @param ctx the parse tree
+     */
+    enterBodyCommentTag?: (ctx: BodyCommentTagContext) => void;
+    /**
+     * Exit a parse tree produced by `MdTemplateParser.bodyCommentTag`.
+     * @param ctx the parse tree
+     */
+    exitBodyCommentTag?: (ctx: BodyCommentTagContext) => void;
     /**
      * Enter a parse tree produced by `MdTemplateParser.bodyPatternTag`.
      * @param ctx the parse tree

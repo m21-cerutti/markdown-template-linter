@@ -10,6 +10,7 @@
  * `matchAllowingFinalNewline` keeps that behaviour for these predicates.
  */
 import type { FilenameConvention } from "../tags/ast.js";
+import { SPACE_SET, isUnicodeSpace, stripUnicodeSpace } from "../tags/line-kind.js";
 import { isList, type YamlValue } from "./model.js";
 
 const DATE_SHAPES: readonly RegExp[] = [/^\d{4}-\d{2}-\d{2}$/, /^\d{4}-\d{2}$/, /^\d{4}$/, /^\d{2}\/\d{2}\/\d{4}$/];
@@ -112,27 +113,12 @@ export function isPathLike(value: YamlValue): boolean {
 }
 
 /**
- * The whitespace characters of the value predicates, as the inside of a regex
- * character class: U+0009-000D, U+001C-0020, U+0085, U+00A0, U+1680,
- * U+2000-200A, U+2028, U+2029, U+202F, U+205F and U+3000. Not `String.trim`:
- * ECMAScript trims U+FEFF and keeps U+001C-001F and U+0085, this set does the
- * opposite. Single source of the whitespace set (`isUnicodeSpace`,
- * `stripUnicodeSpace`).
+ * The whitespace set of the value predicates (`SPACE_SET`, `isUnicodeSpace`, `stripUnicodeSpace`) is
+ * defined once in src/tags/line-kind.ts (the next-block line classifier shares it) and re-exported here.
  */
-const SPACE_SET = "\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
 const SPACE_SET_ANY = new RegExp(`[${SPACE_SET}]`, "u");
-const SPACE_SET_ONE = new RegExp(`^[${SPACE_SET}]$`, "u");
 const SPACE_SET_EDGES = new RegExp(`^[${SPACE_SET}]+|[${SPACE_SET}]+$`, "gu");
-
-/** True when the code point is in the whitespace set above. */
-export function isUnicodeSpace(codePoint: number): boolean {
-  return SPACE_SET_ONE.test(String.fromCodePoint(codePoint));
-}
-
-/** `text` without leading and trailing whitespace of the set above. */
-export function stripUnicodeSpace(text: string): string {
-  return text.replace(SPACE_SET_EDGES, "");
-}
+export { isUnicodeSpace, stripUnicodeSpace };
 const URL_SCHEME_SHAPE = /^[A-Za-z][A-Za-z0-9+.-]*$/;
 const URL_BAD_AUTHORITY = /[<>"{}|\\^]/;
 

@@ -58,7 +58,7 @@ describe("document structure", () => {
   });
 
   it("(b) recognizes body tags on a heading", () => {
-    const result = doc("---", "a: b", "---", "## Notes [presence:optional] [content:list]");
+    const result = doc("---", "a: b", "---", "## Notes [presence:optional] [content:non-empty]");
     expect(headings(result.body)).toMatchObject([
       {
         level: 2,
@@ -66,7 +66,7 @@ describe("document structure", () => {
         text: "Notes",
         tags: [
           { region: "body", kind: "presence", mode: "optional", position: { line: 4, column: 10 } },
-          { region: "body", kind: "content", check: "list" },
+          { region: "body", kind: "content", check: "non-empty" },
         ],
       },
     ]);
@@ -171,7 +171,7 @@ describe("document structure", () => {
   });
 
   it("peels tags of every heading level H1 to H6 (spec 2.6, ADR 0009)", () => {
-    const result = doc("# One [presence:optional]", "### Deep [presence:optional]", "#### Four [content:list]", "##### Five [presence:required] [content:non-empty]", "###### Six [content:max-lines:3]", "####### seven [presence:optional]");
+    const result = doc("# One [presence:optional]", "### Deep [presence:optional]", "#### Four [content:min-lines:1]", "##### Five [presence:required] [content:non-empty]", "###### Six [content:max-lines:3]", "####### seven [presence:optional]");
     expect(result.body).toMatchObject([
       { kind: "heading", level: 1, text: "One", tags: [{ kind: "presence", mode: "optional" }] },
       {
@@ -180,7 +180,7 @@ describe("document structure", () => {
         text: "Deep",
         tags: [{ region: "body", kind: "presence", mode: "optional", position: { line: 2 } }],
       },
-      { kind: "heading", level: 4, text: "Four", tags: [{ kind: "content", check: "list" }] },
+      { kind: "heading", level: 4, text: "Four", tags: [{ kind: "content-lines", bound: "min", value: 1 }] },
       {
         kind: "heading",
         level: 5,

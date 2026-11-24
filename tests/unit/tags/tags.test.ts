@@ -229,7 +229,7 @@ describe("heading suffix", () => {
   });
 
   it("parses every body tag", () => {
-    const result = parseHeadingSuffix("A [presence:required] [presence:template-only] " + "[presence:conditional:x] [content:non-empty] [content:table] [content:list] [content:max-lines:9]");
+    const result = parseHeadingSuffix("A [presence:required] [presence:template-only] " + "[presence:conditional:x] [content:non-empty] [content:subheadings:disallow] [content:subheadings:no-extra] [content:max-lines:9]");
     expect(result.text).toBe("A");
     expect(result.tags).toHaveLength(7);
     expect(result.findings).toEqual([]);

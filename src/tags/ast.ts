@@ -144,9 +144,10 @@ export type BodyContentTag =
       readonly kind: "content";
       /**
        * `subheadings-disallow` is `[content:subheadings:disallow]` (spec 2.6, ADR 0009);
-       * `subheadings-no-extra` is `[content:subheadings:no-extra]` (spec 2.10).
+       * `subheadings-no-extra` is `[content:subheadings:no-extra]` (spec 2.10). `table` and `list`
+       * are not heading tags: they are next-block comment tags (`BodyCommentTag`).
        */
-      readonly check: "non-empty" | "table" | "list" | "subheadings-disallow" | "subheadings-no-extra";
+      readonly check: "non-empty" | "subheadings-disallow" | "subheadings-no-extra";
     }>
   | Body<{ readonly kind: "content-lines"; readonly bound: Bound; readonly value: number }>;
 
@@ -223,6 +224,37 @@ export type BodyNumberingSkipTag = Body<{ readonly kind: "numbering-skip" }>;
 
 export type BodyTag = BodyPresenceTag | BodyContentTag | BodyPatternTag | BodyUniqueNamesTag | BodyTocTag | BodyNumberingSkipTag;
 
+/**
+ * Next-block content tag of a body comment, `<!-- [content:table] -->` or `<!-- [content:list] -->`
+ * (PLAN content-tags-refactor, assumptions 2 and 8). It is not a heading tag: it never appears in
+ * `BodyHeading.tags` and is not part of `BodyTag`. `position` is the `[` of the bracket.
+ */
+export type BodyCommentTag = Body<{ readonly kind: "content"; readonly check: "table" | "list" }>;
+
+/** Kind of the block a tag comment binds to. `paragraph` is a run of text lines. */
+export type BoundBlockKind = "table" | "list" | "fence" | "paragraph";
+
+/** The block a tag comment binds to: its kind and its 1-based inclusive line range in the file. */
+export interface BoundBlock {
+  readonly kind: BoundBlockKind;
+  readonly line: number;
+  readonly endLine: number;
+}
+
+/**
+ * What a tag comment binds to. Blank lines and other HTML comments (tag, prose, directive) between
+ * the comment and the block are skipped, so consecutive tag comments stack on the same block.
+ * `dangling` means no block follows: the next thing is a heading, or the file ends. Reporting a
+ * dangling or wrong-kind binding is the job of the content rules, not of the parser.
+ */
+export type CommentTagBinding = { readonly state: "bound"; readonly block: BoundBlock } | { readonly state: "dangling"; readonly before: "heading" | "eof" };
+
+/** One well-formed tag comment of the body and its binding, in source order. */
+export interface CommentTag {
+  readonly tag: BodyCommentTag;
+  readonly binding: CommentTagBinding;
+}
+
 // ---------------------------------------------------------------------------
 // Tag kinds at run time. `satisfies Record<kind, true>` makes the compiler
 // reject a missing or an extra kind, so these lists cannot drift from the
@@ -271,9 +303,9 @@ export const BODY_TAG_KINDS = Object.keys(BODY_KIND_SET) as BodyTag["kind"][];
 /**
  * The field, heading or comment line a finding belongs to, when known. No subject (`null`) means
  * the filename comment; `commentLine` is the 1-based file line of a standalone frontmatter
- * comment line.
+ * comment line; `bodyComment` is the 1-based file line of a body tag comment (`<!-- [...] -->`).
  */
-export type TagSubject = { readonly field: string } | { readonly heading: string } | { readonly commentLine: number };
+export type TagSubject = { readonly field: string } | { readonly heading: string } | { readonly commentLine: number } | { readonly bodyComment: number };
 
 /**
  * Why a bracket is a problem. Mapping to codes is the registry's job; see
@@ -595,6 +627,13 @@ export interface MarkdownDocument {
    * `loadDocument` keeps the frontmatter ones on YAML key and comment lines.
    */
   readonly directives: readonly Directive[];
+  /**
+   * Every well-formed tag comment of the body outside fences, in source order, each with the
+   * block it binds to (or its dangling state). Unknown and malformed tag comments are in
+   * `findings` (subject `bodyComment`), not here. Prose and directive comments are not here.
+   * Empty when the body has no tag comment (or the frontmatter is unclosed).
+   */
+  readonly commentTags: readonly CommentTag[];
   /**
    * Every tag finding of the document, in source order. Field findings carry
    * the key line; A9 keeps only those whose line matches a YAML top-level key.

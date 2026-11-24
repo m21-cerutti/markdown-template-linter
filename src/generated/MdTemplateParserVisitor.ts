@@ -72,6 +72,8 @@ import { BodyTagEntryContext } from "./MdTemplateParser.js";
 import { BodyTagBodyContext } from "./MdTemplateParser.js";
 import { BodyPresenceTagContext } from "./MdTemplateParser.js";
 import { BodyContentTagContext } from "./MdTemplateParser.js";
+import { BodyCommentTagEntryContext } from "./MdTemplateParser.js";
+import { BodyCommentTagContext } from "./MdTemplateParser.js";
 import { BodyPatternTagContext } from "./MdTemplateParser.js";
 import { PatternPieceContext } from "./MdTemplateParser.js";
 import { BodyRepeatTagContext } from "./MdTemplateParser.js";
@@ -535,6 +537,18 @@ export class MdTemplateParserVisitor<Result> extends AbstractParseTreeVisitor<Re
      * @return the visitor result
      */
     visitBodyContentTag?: (ctx: BodyContentTagContext) => Result;
+    /**
+     * Visit a parse tree produced by `MdTemplateParser.bodyCommentTagEntry`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitBodyCommentTagEntry?: (ctx: BodyCommentTagEntryContext) => Result;
+    /**
+     * Visit a parse tree produced by `MdTemplateParser.bodyCommentTag`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitBodyCommentTag?: (ctx: BodyCommentTagContext) => Result;
     /**
      * Visit a parse tree produced by `MdTemplateParser.bodyPatternTag`.
      * @param ctx the parse tree

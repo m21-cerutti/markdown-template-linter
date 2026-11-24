@@ -273,7 +273,7 @@ describe("brackets.ts (BracketShapeVisitor)", () => {
 });
 
 describe("heading.ts (HeadingVisitor, peelHeading)", () => {
-  it.each([["two tags and a trailing HTML comment", "Notes [presence:optional] [content:list] <!-- c -->", "Notes", 2]])("passes: %s", (_label, text, expectedText, tagCount) => {
+  it.each([["two tags and a trailing HTML comment", "Notes [presence:optional] [content:non-empty] <!-- c -->", "Notes", 2]])("passes: %s", (_label, text, expectedText, tagCount) => {
     const result = parseHeadingSuffix(text);
     expect(result.findings).toEqual([]);
     expect(result.text).toBe(expectedText);

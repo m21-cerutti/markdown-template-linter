@@ -30,7 +30,7 @@ const S0108 =
 const S0109 = "      error MTL-S0109 Heading 'Steps' (H3): comes after the deeper child 'Details' (H4, line 9) under 'Setup'\n" + "        11 | ### Steps\n" + "           | ^\n";
 const S0300 =
   "      error MTL-S0300 Heading 'Epic A - Title': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading)\n" +
-  '        5 | ## Epic A - Title [pattern:"Epic {char} - {text}"] [order:ascending] [content:table]\n' +
+  '        5 | ## Epic A - Title [pattern:"Epic {char} - {text}"] [order:ascending]\n' +
   `          | ${" ".repeat(51)}^\n`;
 
 /**
