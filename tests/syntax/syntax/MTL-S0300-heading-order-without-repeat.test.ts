@@ -52,7 +52,7 @@ const fail = ({ name }: { readonly name: string }, ...diagnostics: VerifyDiagnos
 /** A passing case: no MTL-S0300, so ok and exit 0; tag warnings may remain (MTL-S0104, MTL-S0105). */
 const pass = ({ name }: { readonly name: string }, ...diagnostics: VerifyDiagnostic[]): VerifyCase => ({ name, exitCode: 0, status: "ok", diagnostics });
 
-const J = '## Epic A - Title [pattern:"Epic {char} - {text}"] [order:ascending] [content:table]';
+const J = '## Epic A - Title [pattern:"Epic {char} - {text}"] [order:ascending]';
 const FORMS = [
   ["Step", "[order:descending]", 5, 35, '## Step [pattern:"Step {digits}"] [order:descending]'],
   ["Step", "[order:first:number:ascending]", 7, 33, '## Step [pattern:"Step {text}"] [order:first:number:ascending]'],
@@ -210,7 +210,7 @@ describe("MTL-S0300 in a lint run: the order tag has no effect (spec 2.7)", { ta
   };
 
   it("with the repeat tag the order compares the instances (MTL-H0009)", async () => {
-    const repeat = '## Epic A - Title [pattern:"Epic {char} - {text}"] [repeat-rules:same-level] ' + "[order:ascending] [content:table]";
+    const repeat = '## Epic A - Title [pattern:"Epic {char} - {text}"] [repeat-rules:same-level] ' + "[order:ascending]";
     expect(await codesWith(repeat)).toContain("MTL-H0009");
   });
 

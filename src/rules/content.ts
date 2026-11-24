@@ -9,8 +9,9 @@
  * section (spec 4.4 DIR5).
  */
 import { defineRule, reportSection, type AnyRule, type TargetContext } from "../engine/rule.js";
-import { matchHeadings, matchLabel, type Diagnostic, type Section } from "../engine/model.js";
-import { isUnicodeSpace, stripUnicodeSpace } from "../engine/values.js";
+import { matchHeadings, matchLabel, sectionIndexAt, type Diagnostic, type DocumentModel, type Section } from "../engine/model.js";
+import type { BoundBlockKind, CommentTag } from "../tags/ast.js";
+import { classifyLine, isBlankLine, type LineKind } from "../tags/line-kind.js";
 
 /** A checked template section, its target match and the message label. */
 interface CheckedSection {
@@ -39,20 +40,14 @@ function checkedSections(context: TargetContext): CheckedSection[] {
   });
 }
 
-/**
- * True when every code point of `text` is whitespace of `isUnicodeSpace` (an
- * empty text is blank). Not `String.trim`: ECMAScript trims U+FEFF and keeps
- * U+001C-001F and U+0085, `isUnicodeSpace` does the opposite.
- */
-function isBlank(text: string): boolean {
-  for (const char of text) {
-    if (!isUnicodeSpace(char.codePointAt(0) ?? 0)) return false;
-  }
-  return true;
-}
+/** Blank test of the whitespace set (not `String.trim`, see src/tags/line-kind.ts). */
+const isBlank = isBlankLine;
+
+/** The one line classifier of the table and list rules; the parser binds a tag comment with the same one. */
+export { classifyLine, type LineKind };
 
 /** True when the template section carries the tag `[content:<check>]`. */
-function hasContentTag(section: Section, check: "non-empty" | "table" | "list"): boolean {
+function hasContentTag(section: Section, check: "non-empty"): boolean {
   return section.tags.some((tag) => tag.kind === "content" && tag.check === check);
 }
 
@@ -73,34 +68,6 @@ function nonBlankLineCount(body: string): number {
   return body.split("\n").filter((line) => !isBlank(line)).length;
 }
 
-/**
- * Table row, `^\s*\|.*\|\s*$` on one line: after trimming, at least two
- * characters, the first and the last a pipe. A lone `|` is not a row.
- */
-function isTableRow(line: string): boolean {
-  const trimmed = stripUnicodeSpace(line);
-  return trimmed.length >= 2 && trimmed.startsWith("|") && trimmed.endsWith("|");
-}
-
-/**
- * List item, `^\s*(?:[-*+]\s+|\d+[.)]\s+)` anchored at the start of one line:
- * `\s` is `isUnicodeSpace`, `\d` any decimal digit (category Nd).
- * A marker alone at the end of the line is not an item: whitespace must follow.
- */
-function isListItem(line: string): boolean {
-  const chars = [...line];
-  const isSpaceAt = (index: number): boolean => index < chars.length && isUnicodeSpace(chars[index]?.codePointAt(0) ?? 0);
-  let index = 0;
-  while (isSpaceAt(index)) index += 1;
-  const first = chars[index] ?? "";
-  if (first === "-" || first === "*" || first === "+") return isSpaceAt(index + 1);
-  const digitsFrom = index;
-  while (index < chars.length && /^\p{Nd}$/u.test(chars[index] ?? "")) index += 1;
-  if (index === digitsFrom) return false;
-  const marker = chars[index];
-  return (marker === "." || marker === ")") && isSpaceAt(index + 1);
-}
-
 const contentNonEmpty = defineRule({
   code: "MTL-C0001",
   name: "content-non-empty",
@@ -116,6 +83,83 @@ const contentNonEmpty = defineRule({
     }),
 });
 
+/**
+ * Line kinds of the body of target section `found`, one per body line. Fenced lines (the whole
+ * fence, markers included, as the lexer found it) are `fence`: a tag never scans a fence.
+ * The body starts on the line after the heading.
+ */
+function sectionLineKinds(target: DocumentModel, found: Section): LineKind[] {
+  const fenced = new Set<number>();
+  for (const block of target.document.body) {
+    if (block.kind !== "fence") continue;
+    for (let line = block.line; line <= block.endLine; line += 1) fenced.add(line);
+  }
+  return found.body.split("\n").map((text, offset) => classifyLine(text, fenced.has(found.line + 1 + offset)));
+}
+
+/** A well-formed next-block tag comment of the template and the template section it sits in. */
+interface AttachedTag {
+  readonly entry: CommentTag;
+  /** Index in `template.sections`; -1 before the first heading. */
+  readonly sectionIndex: number;
+}
+
+function attachedTags(template: DocumentModel): AttachedTag[] {
+  return template.document.commentTags.map((entry) => ({ entry, sectionIndex: sectionIndexAt(template, entry.tag.position.line) }));
+}
+
+const BLOCK_NAME: Record<BoundBlockKind, string> = { table: "a table", list: "a list", fence: "a fenced code block", paragraph: "a paragraph" };
+
+/** `Section '...'` of the first checked entry of the tag's section, else `Template line N`. */
+function tagLabel(context: TargetContext, item: AttachedTag): { readonly label: string; readonly anchor: number | null } {
+  const first = checkedSections(context).find((checked) => checked.index === item.sectionIndex);
+  return { label: first?.label ?? `Template line ${item.entry.tag.position.line}`, anchor: first?.found.line ?? null };
+}
+
+const contentDanglingTag = defineRule({
+  code: "MTL-C0101",
+  name: "content-dangling-tag",
+  severity: "error",
+  category: "content",
+  phase: "target",
+  step: "content",
+  check: (context: TargetContext): Diagnostic[] =>
+    attachedTags(context.template).flatMap((item) => {
+      const { tag, binding } = item.entry;
+      if (binding.state !== "dangling") return [];
+      const { label, anchor } = tagLabel(context, item);
+      const next = binding.before === "heading" ? "a heading follows" : "the file ends";
+      return [reportSection(contentDanglingTag, `${label}: [content:${tag.check}] tag comment on line ${tag.position.line} has no block after it (${next})`, Math.max(item.sectionIndex, 0), anchor)];
+    }),
+});
+
+const contentWrongBlock = defineRule({
+  code: "MTL-C0102",
+  name: "content-wrong-block",
+  severity: "error",
+  category: "content",
+  phase: "target",
+  step: "content",
+  check: (context: TargetContext): Diagnostic[] =>
+    attachedTags(context.template).flatMap((item) => {
+      const { tag, binding } = item.entry;
+      if (binding.state !== "bound" || binding.block.kind === tag.check) return [];
+      const { label, anchor } = tagLabel(context, item);
+      return [reportSection(contentWrongBlock, `${label}: [content:${tag.check}] tag comment on line ${tag.position.line} is followed by ${BLOCK_NAME[binding.block.kind]}, not ${BLOCK_NAME[tag.check]}`, Math.max(item.sectionIndex, 0), anchor)];
+    }),
+});
+
+/**
+ * Sections whose next-block tag comment of kind `check` is ACTIVE: bound to a block of its own
+ * kind (a dangling or wrong-kind tag is reported by MTL-C0101 or MTL-C0102 and checks nothing).
+ * The target check is the matched target section, outside fences (not the bound template
+ * block: a list item with a continuation line is one list however far its run extends).
+ */
+function missingBlock(context: TargetContext, check: "table" | "list", kind: LineKind): CheckedSection[] {
+  const active = new Set(attachedTags(context.template).flatMap(({ entry, sectionIndex }) => (entry.tag.check === check && entry.binding.state === "bound" && entry.binding.block.kind === check ? [sectionIndex] : [])));
+  return checkedSections(context).filter(({ index, found }) => active.has(index) && !sectionLineKinds(context.target, found).includes(kind));
+}
+
 const contentTable = defineRule({
   code: "MTL-C0201",
   name: "content-table",
@@ -123,12 +167,7 @@ const contentTable = defineRule({
   category: "content",
   phase: "target",
   step: "content",
-  check: (context: TargetContext): Diagnostic[] =>
-    checkedSections(context).flatMap(({ section, index, found, label }) => {
-      if (!hasContentTag(section, "table")) return [];
-      if (found.body.split("\n").some(isTableRow)) return [];
-      return [reportSection(contentTable, `${label}: [content:table] no markdown table row found`, index, found.line)];
-    }),
+  check: (context: TargetContext): Diagnostic[] => missingBlock(context, "table", "table-row").map(({ index, found, label }) => reportSection(contentTable, `${label}: [content:table] no markdown table row found`, index, found.line)),
 });
 
 const contentList = defineRule({
@@ -138,12 +177,7 @@ const contentList = defineRule({
   category: "content",
   phase: "target",
   step: "content",
-  check: (context: TargetContext): Diagnostic[] =>
-    checkedSections(context).flatMap(({ section, index, found, label }) => {
-      if (!hasContentTag(section, "list")) return [];
-      if (found.body.split("\n").some(isListItem)) return [];
-      return [reportSection(contentList, `${label}: [content:list] no markdown list item found`, index, found.line)];
-    }),
+  check: (context: TargetContext): Diagnostic[] => missingBlock(context, "list", "list-item").map(({ index, found, label }) => reportSection(contentList, `${label}: [content:list] no markdown list item found`, index, found.line)),
 });
 
 const contentMinLines = defineRule({
@@ -182,6 +216,8 @@ const contentMaxLines = defineRule({
 
 export const rules: readonly AnyRule[] = [
   contentNonEmpty,
+  contentDanglingTag,
+  contentWrongBlock,
   contentTable,
   contentList,
   contentMinLines,

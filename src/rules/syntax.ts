@@ -25,12 +25,18 @@ function label(item: { readonly subject: TagSubject | null }): string {
   if (subject === null) return "Filename comment";
   if ("field" in subject) return `Field '${subject.field}'`;
   if ("heading" in subject) return `Heading '${subject.heading}'`;
+  if ("bodyComment" in subject) return `Comment at line ${subject.bodyComment}`;
   return `Comment line ${subject.commentLine}`;
 }
 
 /** Findings of `reason` (and `region` when given) in source order. */
 function findingsOf(context: TemplateContext, reason: TagFindingReason, region?: TagFinding["region"]): TagFinding[] {
   return context.template.findings.filter((finding) => finding.reason === reason && (region === undefined || finding.region === region));
+}
+
+/** True for a finding of a body tag comment `<!-- [...] -->` (MTL-S0401, MTL-S0402), not of a heading. */
+function isCommentFinding(finding: TagFinding): boolean {
+  return finding.subject !== null && "bodyComment" in finding.subject;
 }
 
 const frontmatterMissing = defineRule({
@@ -84,7 +90,10 @@ const unknownHeadingTag = defineRule({
   severity: "warning",
   category: "syntax",
   phase: "template",
-  check: (context): Diagnostic[] => findingsOf(context, "unknown", "body").map((finding) => report(unknownHeadingTag, `${label(finding)}: unknown tag ${finding.tag}`, finding.position)),
+  check: (context): Diagnostic[] =>
+    findingsOf(context, "unknown", "body")
+      .filter((finding) => !isCommentFinding(finding))
+      .map((finding) => report(unknownHeadingTag, `${label(finding)}: unknown tag ${finding.tag}`, finding.position)),
 });
 
 const malformedTag = defineRule({
@@ -93,7 +102,10 @@ const malformedTag = defineRule({
   severity: "warning",
   category: "syntax",
   phase: "template",
-  check: (context): Diagnostic[] => findingsOf(context, "malformed").map((finding) => report(malformedTag, `${label(finding)}: malformed tag ${finding.tag}`, finding.position)),
+  check: (context): Diagnostic[] =>
+    findingsOf(context, "malformed")
+      .filter((finding) => !isCommentFinding(finding))
+      .map((finding) => report(malformedTag, `${label(finding)}: malformed tag ${finding.tag}`, finding.position)),
 });
 
 const misplacedTag = defineRule({
@@ -482,6 +494,32 @@ const frontmatterTagConflict = defineRule({
     }),
 });
 
+/** An unknown tag in a body tag comment, `<!-- [nope:x] -->` (the heading form is MTL-S0101). */
+const unknownCommentTag = defineRule({
+  code: "MTL-S0401",
+  name: "unknown-comment-tag",
+  severity: "warning",
+  category: "syntax",
+  phase: "template",
+  check: (context): Diagnostic[] =>
+    findingsOf(context, "unknown", "body")
+      .filter(isCommentFinding)
+      .map((finding) => report(unknownCommentTag, `${label(finding)}: unknown tag ${finding.tag}`, finding.position)),
+});
+
+/** A malformed tag in a body tag comment, `<!-- [content:nope] -->` (the heading form is MTL-S0102). */
+const malformedCommentTag = defineRule({
+  code: "MTL-S0402",
+  name: "malformed-comment-tag",
+  severity: "warning",
+  category: "syntax",
+  phase: "template",
+  check: (context): Diagnostic[] =>
+    findingsOf(context, "malformed", "body")
+      .filter(isCommentFinding)
+      .map((finding) => report(malformedCommentTag, `${label(finding)}: malformed tag ${finding.tag}`, finding.position)),
+});
+
 export const rules: readonly AnyRule[] = [
   frontmatterMissing,
   yamlInvalid,
@@ -505,5 +543,7 @@ export const rules: readonly AnyRule[] = [
   directiveAlreadyDisabled,
   headingOrderWithoutRepeat,
   frontmatterTagConflict,
+  unknownCommentTag,
+  malformedCommentTag,
   // new:rule inserts above this line
 ];

@@ -183,7 +183,7 @@ describe("MTL-S0104 in a lint run (docs/grammar.md Checked, spec 2.10, DIR6)", {
   });
 
   it("worked example 2 of 2.10: the heading and its section-scope child are not checked", async () => {
-    const template = `${head}# Changelog\n\n## Release [pattern:"[{version}] - {date}"] [repeat-rules:same-level]\n\n` + "### Added [content:list]\n";
+    const template = `${head}# Changelog\n\n## Release [pattern:"[{version}] - {date}"] [repeat-rules:same-level]\n\n` + "### Added\n\n<!-- [content:list] -->\n\n- item\n";
     const target = `${head}# Changelog\n`;
     expect(await lint(template, target)).toEqual([]);
     // Same lint as the template without that heading and its descendants.

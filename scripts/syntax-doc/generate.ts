@@ -127,7 +127,7 @@ export function renderErrors(rows: readonly ErrorRow[]): string {
 // ---------------------------------------------------------------------------
 
 export interface TagForm {
-  readonly region: "frontmatter" | "heading";
+  readonly region: "frontmatter" | "heading" | "comment";
   /** The family keyword, first word of the tag (`presence`, `format`, ...). */
   readonly family: string;
   /** Normalised form: numbers are `N`, free text is `<text>`. */
@@ -137,6 +137,8 @@ export interface TagForm {
 const TAG_REGIONS = [
   { region: "frontmatter", rule: MdTemplateParser.RULE_fmTagBody },
   { region: "heading", rule: MdTemplateParser.RULE_bodyTagBody },
+  // Next-block tags of a body comment `<!-- [content:table] -->` (a single rule, no alternative rules).
+  { region: "comment", rule: MdTemplateParser.RULE_bodyCommentTag },
 ] as const;
 
 /** Tokens that stand for user text: the sample text of the lexer is replaced by a placeholder. */
@@ -186,7 +188,8 @@ export function tagForms(): TagForm[] {
   const forms: TagForm[] = [];
   for (const { region, rule } of TAG_REGIONS) {
     const found: TagForm[] = [];
-    for (const alternative of firstSymbols(atn, rule).rules) {
+    const alternatives: Iterable<number> = region === "comment" ? [rule] : firstSymbols(atn, rule).rules;
+    for (const alternative of alternatives) {
       for (const sentence of sentences(atn, alternative)) {
         const last = sentence.at(-1);
         // `constant:` with no text is the empty-argument form of the `constant:<text>` entry.
@@ -267,7 +270,9 @@ export function documentTagFamilies(text: string): Record<TagForm["region"], Rea
   for (const block of document.body) {
     if (block.kind === "heading") for (const tag of block.tags) heading.add(BODY_FAMILY[tag.kind]);
   }
-  return { frontmatter, heading };
+  // Well-formed next-block tag comments: the only comment tags are `[content:table]` and `[content:list]`.
+  const comment = new Set<string>(document.commentTags.map(() => "content"));
+  return { frontmatter, heading, comment };
 }
 
 /**

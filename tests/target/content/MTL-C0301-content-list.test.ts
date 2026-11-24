@@ -140,6 +140,36 @@ describe("MTL-C0301 content-list", { tags: ["MTL-C0301", "content"] }, () => {
     expect(added.found.map((diagnostic) => anchorLineOf(diagnostic))).toEqual([17]);
   });
 
+  // Pinned list semantics (B4): the check is "the matched target section holds a list item outside
+  // fences", not "the bound block's run". A continuation line or a lazy line does not end the list
+  // early, and a list item after other text still counts.
+  describe("list semantics", () => {
+    const TEMPLATE = '---\ntitle: "string"\n---\n\n## Steps\n\n<!-- [content:list] -->\n\n- item\n';
+    const run = async (body: string): Promise<string[]> => {
+      const status = await checkTemplate(registry, TEMPLATE);
+      if (status.status !== "ok") throw new Error("template is broken");
+      const found = await checkTarget(registry, status.model, `---\ntitle: "x"\n---\n\n## Steps\n\n${body}`, "t.md", createEnv());
+      return found.filter((diagnostic) => diagnostic.code === CODE).map((diagnostic) => diagnostic.message);
+    };
+
+    it.each([
+      ["an item with an indented continuation line", "- one\n  continued\n"],
+      ["an item with a lazy continuation line", "- one\ncontinued\n"],
+      ["an item after a continuation line", "- one\n  continued\n- two\n"],
+      ["an item after a paragraph", "Intro text.\n\n- one\n"],
+    ])("passes: %s", async (_label, body) => {
+      expect(await run(body)).toEqual([]);
+    });
+
+    it.each([
+      ["only a fenced list", "```\n- one\n- two\n```\n"],
+      ["only a tilde-fenced list", "~~~\n- one\n~~~\n"],
+      ["a continuation-like text and no marker", "one\n  continued\n"],
+    ])("fails: %s", async (_label, body) => {
+      expect(await run(body)).toEqual(["Section 'Steps': [content:list] no markdown list item found"]);
+    });
+  });
+
   for (const testCase of CASES) {
     it(`${testCase.name}: ${DIR}/${testCase.name}`, async () => {
       const { found, warnings } = await lint(testCase);

@@ -93,7 +93,7 @@ export function checkFamilies(doc: string, registered: readonly AnyRule[], runCo
 
 /** Rows of the tags block: one per tag form. */
 function tagRows(doc: string): string[] | undefined {
-  return blockLines(doc, "tags")?.filter((line) => /^\| (frontmatter|heading) \|/.test(line));
+  return blockLines(doc, "tags")?.filter((line) => /^\| (frontmatter|heading|comment) \|/.test(line));
 }
 
 /** Every tag form row ends with a link to an existing pass fixture; the doc is at `docDir`. */

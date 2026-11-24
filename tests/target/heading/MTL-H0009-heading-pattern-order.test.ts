@@ -365,8 +365,8 @@ describe("MTL-H0009 heading-pattern-order", { tags: ["MTL-H0009", "heading"] }, 
 });
 
 /** The `--verify` heading tokens (spec 8.3) of a one-heading template. */
-async function headingTokens(tags: string): Promise<readonly string[]> {
-  const status = await checkTemplate(registry, `---\ntitle: "string"\n---\n\n## Step ${tags}\n`);
+async function headingTokens(tags: string, body = ""): Promise<readonly string[]> {
+  const status = await checkTemplate(registry, `---\ntitle: "string"\n---\n\n## Step ${tags}\n${body}`);
   if (status.status !== "ok") throw new Error("template is broken");
   return describeTemplate(status.model).headings[0]?.rules ?? [];
 }
@@ -375,7 +375,8 @@ describe("MTL-H0009 --verify order tokens (spec 8.3)", { tags: ["MTL-H0009", "he
   const forms = ["order:ascending", "order:descending", "order:first:number:ascending", "order:first:number:descending", "order:first:date:ascending", "order:first:date:descending", "order:first:semver:ascending", "order:first:semver:descending"];
   for (const form of forms) {
     it(`[${form}] prints as ${form}, after the pattern and repeat tokens`, async () => {
-      expect(await headingTokens(`[${form}] [content:list] [repeat-rules:same-level:max:3] [pattern:"Step {digits}"] [repeat-rules:same-level]`)).toEqual([
+      // `content:list` is a next-block comment tag of the section body, not a heading tag.
+      expect(await headingTokens(`[${form}] [repeat-rules:same-level:max:3] [pattern:"Step {digits}"] [repeat-rules:same-level]`, "\n<!-- [content:list] -->\n\n- item\n")).toEqual([
         "presence:required",
         'pattern:"Step {digits}"',
         "repeat-rules:same-level",

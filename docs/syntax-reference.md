@@ -128,9 +128,7 @@ written `[a:b:c]`, every colon part is a literal keyword.
 | frontmatter | `unique-headings-names` | `[unique-headings-names:compare-numbering]` | Standalone comment line: as the plain form, but the headings are compared without their decimal number prefix, so `1. Notes` and `2. Notes` are duplicates. | `# [unique-headings-names:compare-numbering]` | [MTL-H0103 pass](../tests/fixtures/pairs/MTL-H0103/pass-differs-after-folding/template.md) |
 | frontmatter | `unique-headings-names` | `[unique-headings-names]` | Standalone comment line: no two target headings may share a name (case folded, any level). | `# [unique-headings-names]` | [MTL-H0103 pass](../tests/fixtures/pairs/MTL-H0103/pass-differs-after-folding/template.md) |
 | frontmatter | `value` | `[value:filename]` | The value must equal the target file name without its extension. | `id: x # [value:filename]` | [MTL-N0002 pass](../tests/fixtures/pairs/MTL-N0002/pass-value-equals-file-stem/template.md) |
-| heading | `content` | `[content:non-empty]` | Section body rules (non-empty, table, list, line bounds) and sub-heading rules (disallow, no-extra). | `## Overview [content:non-empty] [content:min-lines:3]` | [MTL-C0001 pass](../tests/fixtures/pairs/MTL-C0001/pass-section-has-text/template.md) |
-| heading | `content` | `[content:table]` | " | " | [MTL-C0001 pass](../tests/fixtures/pairs/MTL-C0001/pass-section-has-text/template.md) |
-| heading | `content` | `[content:list]` | " | " | [MTL-C0001 pass](../tests/fixtures/pairs/MTL-C0001/pass-section-has-text/template.md) |
+| heading | `content` | `[content:non-empty]` | Section body rules (non-empty, line bounds) and sub-heading rules (disallow, no-extra). `table` and `list` are comment tags, see the `comment` rows. | `## Overview [content:non-empty] [content:min-lines:3]` | [MTL-C0001 pass](../tests/fixtures/pairs/MTL-C0001/pass-section-has-text/template.md) |
 | heading | `content` | `[content:min-lines:N]` | " | " | [MTL-C0001 pass](../tests/fixtures/pairs/MTL-C0001/pass-section-has-text/template.md) |
 | heading | `content` | `[content:max-lines:N]` | " | " | [MTL-C0001 pass](../tests/fixtures/pairs/MTL-C0001/pass-section-has-text/template.md) |
 | heading | `content` | `[content:subheadings:disallow]` | " | " | [MTL-C0001 pass](../tests/fixtures/pairs/MTL-C0001/pass-section-has-text/template.md) |
@@ -158,6 +156,8 @@ written `[a:b:c]`, every colon part is a literal keyword.
 | heading | `toc` | `[toc]` | " | " | [MTL-S0101 pass](../tests/fixtures/templates/MTL-S0101/pass-toc-forms.md) |
 | heading | `unique-headings-names` | `[unique-headings-names:compare-numbering]` | As the plain form, but the headings of the matched section are compared without their decimal number prefix. | `## Changes [unique-headings-names:compare-numbering]` | [MTL-H0103 pass](../tests/fixtures/pairs/MTL-H0103/pass-repeat-instances-each-their-own-region/template.md) |
 | heading | `unique-headings-names` | `[unique-headings-names]` | No two target headings inside the matched section (heading included) may share a name. | `## Changes [unique-headings-names]` | [MTL-H0103 pass](../tests/fixtures/pairs/MTL-H0103/pass-repeat-instances-each-their-own-region/template.md) |
+| comment | `content` | `[content:table]` | Next-block tag, the whole content of a body comment: the next block of the template (blank lines and other comments are skipped) must be a table or a list, and the matched target section must hold one outside fences. A comment with no block after it is `MTL-C0101`, one before a block of another kind is `MTL-C0102`. | `<!-- [content:table] -->` | [MTL-C0101 pass](../tests/fixtures/pairs/MTL-C0101/pass-tag-comment-before-its-block/template.md) |
+| comment | `content` | `[content:list]` | " | " | [MTL-C0101 pass](../tests/fixtures/pairs/MTL-C0101/pass-tag-comment-before-its-block/template.md) |
 <!-- END GENERATED: tags -->
 <!-- prettier-ignore-end -->
 
@@ -381,7 +381,7 @@ Run codes (`MTL-E`) are not rules; they report problems of the run itself.
 <!-- BEGIN GENERATED: families -->
 | Family | Code range | Count | Severities |
 | ------ | ---------- | ----- | ---------- |
-| `syntax` | `MTL-S0001`–`MTL-S0301` | 22 | error, warning |
+| `syntax` | `MTL-S0001`–`MTL-S0402` | 24 | error, warning |
 | `run` | `MTL-E0001`–`MTL-E0203` | 18 | error, warning |
 | `presence` | `MTL-P0001`–`MTL-P0002` | 2 | error, warning |
 | `type` | `MTL-T0001`–`MTL-T0107` | 17 | error, warning |
@@ -390,7 +390,7 @@ Run codes (`MTL-E`) are not rules; they report problems of the run itself.
 | `bounds` | `MTL-B0001`–`MTL-B0007` | 7 | error |
 | `io` | `MTL-I0001`–`MTL-I0005` | 5 | warning |
 | `heading` | `MTL-H0001`–`MTL-H0307` | 31 | error, warning |
-| `content` | `MTL-C0001`–`MTL-C0301` | 5 | error |
+| `content` | `MTL-C0001`–`MTL-C0301` | 7 | error |
 <!-- END GENERATED: families -->
 <!-- prettier-ignore-end -->
 
@@ -422,6 +422,8 @@ Run codes (`MTL-E`) are not rules; they report problems of the run itself.
 | `MTL-S0205` | directive-already-disabled | warning | syntax | implemented | `Directive on line {line}: '{directive} {code}' while {code} is already disabled since line {open}` | Remove the redundant directive. |
 | `MTL-S0300` | heading-order-without-repeat | error | syntax | implemented | `Heading '{text}': tag {tag} needs [repeat-rules:same-level] (an order compares the repeats of one heading)` | Add a `[repeat-rules:...]` tag or remove the `[order:...]` tag. |
 | `MTL-S0301` | frontmatter-tag-conflict | warning | syntax | implemented | `Comment line {line}: tag [frontmatter:optional] has no effect (already set on line {first})`, `Field '{key}': tag [frontmatter:optional] has no effect (it must be alone on its comment line)` or `Comment line {line}: tag [frontmatter:optional] has no effect (it must be alone on its comment line)` | Keep one `# [frontmatter:optional]` alone on its own comment line; remove the others. |
+| `MTL-S0401` | unknown-comment-tag | warning | syntax | implemented | `Comment at line {line}: unknown tag {tag}` | Fix the tag spelling in the comment, or remove the comment. |
+| `MTL-S0402` | malformed-comment-tag | warning | syntax | implemented | `Comment at line {line}: malformed tag {tag}` | Correct the comment tag to `[content:table]` or `[content:list]`. |
 | `MTL-E0001` | config-not-found | error | run | run | `config file not found: {path}` or `no md-template-lint.yml found from {dir} upward` | Create `md-template-lint.yml` or pass `--config <path>`. |
 | `MTL-E0002` | config-yaml-invalid | error | run | run | `cannot parse {path}: {detail}` | Fix the config YAML syntax. |
 | `MTL-E0003` | config-unknown-key | error | run | run | `{keyPath}: unknown key '{key}'` | Remove or rename the unknown config key. |
@@ -516,6 +518,8 @@ Run codes (`MTL-E`) are not rules; they report problems of the run itself.
 | `MTL-C0001` | content-non-empty | error | content | implemented | `{label}: [content:non-empty] section body is empty` | Write content under the heading. |
 | `MTL-C0002` | content-min-lines | error | content | implemented | `{label}: [content:min-lines:{n}] only {count} non-blank line(s)` | Add non-blank lines up to the minimum. |
 | `MTL-C0003` | content-max-lines | error | content | implemented | `{label}: [content:max-lines:{n}] {count} non-blank line(s)` | Remove non-blank lines down to the maximum. |
+| `MTL-C0101` | content-dangling-tag | error | content | implemented | `{label}: [content:{kind}] tag comment on line {line} has no block after it ({next})` | Put the tag comment right before its block, or remove it. |
+| `MTL-C0102` | content-wrong-block | error | content | implemented | `{label}: [content:{kind}] tag comment on line {line} is followed by {block}, not {expected}` | Put the tag comment before a block of its own kind: a table for `[content:table]`, a list for `[content:list]`. |
 | `MTL-C0201` | content-table | error | content | implemented | `{label}: [content:table] no markdown table row found` | Add a Markdown table row. |
 | `MTL-C0301` | content-list | error | content | implemented | `{label}: [content:list] no markdown list item found` | Add a list item. |
 <!-- END GENERATED: errors -->

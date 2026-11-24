@@ -58,8 +58,13 @@ export const TAG_NOTES: Readonly<Record<string, TagNote>> = {
     description: "The value must equal the target file name without its extension.",
     example: "`id: x # [value:filename]`",
   },
+  "comment:content": {
+    description:
+      "Next-block tag, the whole content of a body comment: the next block of the template (blank lines and other comments are skipped) must be a table or a list, and the matched target section must hold one outside fences. A comment with no block after it is `MTL-C0101`, one before a block of another kind is `MTL-C0102`.",
+    example: "`<!-- [content:table] -->`",
+  },
   "heading:content": {
-    description: "Section body rules (non-empty, table, list, line bounds) and sub-heading rules (disallow, no-extra).",
+    description: "Section body rules (non-empty, line bounds) and sub-heading rules (disallow, no-extra). `table` and `list` are comment tags, see the `comment` rows.",
     example: "`## Overview [content:non-empty] [content:min-lines:3]`",
   },
   "heading:numbering": {
@@ -113,6 +118,7 @@ export const TAG_FORM_NOTES: Readonly<Record<string, TagNote>> = {
  * The generator checks that the file exists, is a `pass-` case and holds the family tag in its region.
  */
 export const TAG_FIXTURES: Readonly<Record<string, string>> = {
+  "comment:content": "tests/fixtures/pairs/MTL-C0101/pass-tag-comment-before-its-block/template.md",
   "frontmatter:count": "tests/fixtures/pairs/MTL-B0001/pass-lengths-meet-minimum-and-other-values-stay-silent/template.md",
   "frontmatter:filename": "tests/fixtures/pairs/MTL-N0001/pass-stem-matches-template-case-and-inert-tags-stay-silent/template.md",
   "frontmatter:frontmatter": "tests/fixtures/optional-frontmatter/pass-target-without-frontmatter/template.md",
@@ -158,6 +164,8 @@ export const FIX_NOTES: Readonly<Record<string, string>> = {
   "MTL-S0205": "Remove the redundant directive.",
   "MTL-S0300": "Add a `[repeat-rules:...]` tag or remove the `[order:...]` tag.",
   "MTL-S0301": "Keep one `# [frontmatter:optional]` alone on its own comment line; remove the others.",
+  "MTL-S0401": "Fix the tag spelling in the comment, or remove the comment.",
+  "MTL-S0402": "Correct the comment tag to `[content:table]` or `[content:list]`.",
   "MTL-N0001": "Rename the file to the required case.",
   "MTL-N0002": "Set the field to the file name without its extension.",
   "MTL-P0001": "Fill the field, or tag it `[presence:optional]` in the template.",
@@ -227,6 +235,8 @@ export const FIX_NOTES: Readonly<Record<string, string>> = {
   "MTL-H0306": "Indent the entry to the depth of its heading, relative to the shallowest listed level.",
   "MTL-H0307": "Remove the repeated entry: list each heading once.",
   "MTL-C0001": "Write content under the heading.",
+  "MTL-C0101": "Put the tag comment right before its block, or remove it.",
+  "MTL-C0102": "Put the tag comment before a block of its own kind: a table for `[content:table]`, a list for `[content:list]`.",
   "MTL-C0201": "Add a Markdown table row.",
   "MTL-C0301": "Add a list item.",
   "MTL-C0002": "Add non-blank lines up to the minimum.",

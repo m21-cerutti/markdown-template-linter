@@ -64,7 +64,8 @@ describe("MTL-S0301 frontmatter-tag-conflict (--verify)", { tags: ["MTL-S0301", 
     });
     const codes = registry.byCategory.get("syntax")?.map((rule) => rule.code) ?? [];
     expect(codes.indexOf(CODE)).toBe(codes.indexOf("MTL-S0300") + 1);
-    expect(codes.at(-1)).toBe(CODE);
+    // Only the body-comment tag findings (Epic B) come after it.
+    expect(codes.slice(codes.indexOf(CODE) + 1)).toEqual(["MTL-S0401", "MTL-S0402"]);
   });
 
   it("has at least 1 pass- case and at least 1 fail- case, one fixture file each", () => {

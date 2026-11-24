@@ -20,7 +20,7 @@
  * precedence; `required` when no presence tag is written), and a conditional one carries
  * its text: `presence:conditional:<detail>`.
  */
-import { presenceMode, type DocumentModel, type Field, type Section } from "../engine/model.js";
+import { commentChecks, presenceMode, type DocumentModel, type Field, type Section } from "../engine/model.js";
 import { numberingTagText } from "../engine/numbering.js";
 import { orderToken } from "../engine/pattern.js";
 import { enumOptions } from "../rules/type.js";
@@ -80,7 +80,7 @@ function fieldRules(field: Field): string[] {
 }
 
 /** Heading presence precedence (spec 2.6): conditional, template-only, optional, required. */
-function headingRules(section: Section): string[] {
+function headingRules(section: Section, comment: readonly ("table" | "list")[]): string[] {
   const modes = section.tags.flatMap((tag) => (tag.kind === "presence" ? [tag.mode] : []));
   const mode = (["conditional", "template-only", "optional"] as const).find((candidate) => modes.includes(candidate)) ?? "required";
   const rules: string[] = [presenceToken(mode, section.tags)];
@@ -98,9 +98,9 @@ function headingRules(section: Section): string[] {
   const order = section.tags.find((tag) => tag.kind === "order");
   if (order?.kind === "order") rules.push(orderToken(order));
   const checks = section.tags.flatMap((tag) => (tag.kind === "content" ? [tag.check] : []));
-  for (const check of ["non-empty", "table", "list"] as const) {
-    if (checks.includes(check)) rules.push(`content:${check}`);
-  }
+  if (checks.includes("non-empty")) rules.push("content:non-empty");
+  // `table` and `list` come from the next-block tag comments of the section (`<!-- [content:table] -->`).
+  for (const check of comment) rules.push(`content:${check}`);
   const lines = section.tags.flatMap((tag) => (tag.kind === "content-lines" ? [tag] : []));
   for (const bound of ["min", "max"] as const) {
     const found = lines.find((tag) => tag.bound === bound);
@@ -134,10 +134,10 @@ export function describeTemplate(model: DocumentModel): TemplateSchema {
     type: field.type,
     rules: fieldRules(field),
   }));
-  const headings: SchemaHeading[] = model.sections.map((section) => ({
+  const headings: SchemaHeading[] = model.sections.map((section, index) => ({
     level: section.level,
     text: section.text,
-    rules: headingRules(section),
+    rules: headingRules(section, commentChecks(model, index)),
   }));
   return {
     filenameCase: model.filename?.convention ?? null,
