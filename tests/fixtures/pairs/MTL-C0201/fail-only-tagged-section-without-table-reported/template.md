@@ -2,7 +2,12 @@
 title: "string"
 ---
 
-## Summary [content:table]
+## Summary
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 | Column | Value |
 
@@ -12,6 +17,11 @@ title: "string"
 
 Describe the details.
 
-## Results [content:table]
+## Results
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 | Column | Value |

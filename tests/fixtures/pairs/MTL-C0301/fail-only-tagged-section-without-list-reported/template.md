@@ -2,7 +2,11 @@
 title: "string"
 ---
 
-## Summary [content:list]
+## Summary
+
+<!-- [content:list] -->
+
+- item
 
 - First point
 
@@ -12,6 +16,10 @@ title: "string"
 
 Describe the details.
 
-## Steps [content:list]
+## Steps
+
+<!-- [content:list] -->
+
+- item
 
 - First step

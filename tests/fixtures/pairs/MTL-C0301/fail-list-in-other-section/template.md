@@ -2,7 +2,11 @@
 title: "string"
 ---
 
-## Steps [content:list]
+## Steps
+
+<!-- [content:list] -->
+
+- item
 
 - First step
 

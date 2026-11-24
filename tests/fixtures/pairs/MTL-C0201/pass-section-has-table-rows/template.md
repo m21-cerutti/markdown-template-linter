@@ -2,19 +2,39 @@
 title: "string"
 ---
 
-## Results [content:table]
+## Results
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 | Column | Value |
 | ------ | ----- |
 
-## Trailing [content:table]
+## Trailing
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 | a |
 
-## Padded [content:table]
+## Padded
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 | a |
 
-## DoublePipe [content:table]
+## DoublePipe
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 | a |

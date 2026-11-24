@@ -2,7 +2,12 @@
 title: "string"
 ---
 
-## Results [content:table]
+## Results
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 | Column | Value |
 | ------ | ----- |

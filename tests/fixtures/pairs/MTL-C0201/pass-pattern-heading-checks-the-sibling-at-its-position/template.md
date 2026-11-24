@@ -2,4 +2,9 @@
 title: "string"
 ---
 
-## Changes [pattern:"{text}"] [content:table]
+## Changes [pattern:"{text}"]
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |

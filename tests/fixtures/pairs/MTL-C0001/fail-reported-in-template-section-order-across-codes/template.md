@@ -2,7 +2,12 @@
 title: "string"
 ---
 
-## Changes [content:table]
+## Changes
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 | Item | Note |
 | ---- | ---- |

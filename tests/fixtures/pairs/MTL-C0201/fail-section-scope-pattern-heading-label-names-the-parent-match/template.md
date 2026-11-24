@@ -4,4 +4,9 @@ title: "string"
 
 ## Epic [pattern:"Epic {char}"]
 
-### Step [pattern:"Step {number}"] [content:table]
+### Step [pattern:"Step {number}"]
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |

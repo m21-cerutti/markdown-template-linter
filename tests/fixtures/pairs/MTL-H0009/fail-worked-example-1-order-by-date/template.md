@@ -8,4 +8,8 @@ version: "string"
 
 ## Release [pattern:"[{semver}] - {date}"] [repeat-rules:same-level] [order:first:date:descending]
 
-### Added [presence:optional] [content:list]
+### Added [presence:optional]
+
+<!-- [content:list] -->
+
+- item

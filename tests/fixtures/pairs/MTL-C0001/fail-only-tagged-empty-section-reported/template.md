@@ -8,11 +8,20 @@ Describe the summary.
 
 ## Notes
 
-## Table [content:table]
+## Table
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 | Column | Value |
 
-## List [content:list]
+## List
+
+<!-- [content:list] -->
+
+- item
 
 - First item
 

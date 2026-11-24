@@ -4,4 +4,9 @@ title: "string"
 
 ## Context
 
-### Results [content:table]
+### Results
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
