@@ -16,21 +16,33 @@ or conflict, what is still unknown, and a direct answer. List every source in th
 
 **What are we researching?** Restate the goal from the frontmatter in your own words.
 
-## I. Facts [content:list]
+## I. Facts
+
+<!-- [content:list] -->
+
+- item
 
 One fact per line, each with its source as `[SOURCE: URL]` or `[SOURCE: file:line]`.
 
 - First fact, stated plainly. [SOURCE: https://example.org/source]
 - Second fact. [SOURCE: docs/spec.md:42]
 
-## II. Cross-references [content:list]
+## II. Cross-references
+
+<!-- [content:list] -->
+
+- item
 
 Where the sources agree or conflict.
 
 - Sources A and B both report the same behaviour.
 - Sources A and C disagree on a detail. (A: [SOURCE: https://example.org/a], C: [SOURCE: https://example.org/c])
 
-## III. Gaps [content:list]
+## III. Gaps
+
+<!-- [content:list] -->
+
+- item
 
 What was not found: ambiguities, unresolved questions, missing context.
 
@@ -42,14 +54,22 @@ What was not found: ambiguities, unresolved questions, missing context.
 A direct answer to the research question that synthesizes the key facts, in one to
 three sentences connecting the findings to the original question.
 
-### Key points [content:list]
+### Key points
+
+<!-- [content:list] -->
+
+- item
 
 The most relevant facts, as a short list.
 
 - First key point.
 - Second key point.
 
-### Caveats & limitations [content:list]
+### Caveats & limitations
+
+<!-- [content:list] -->
+
+- item
 
 Version-specific gotchas, context-dependent answers and limits of the research.
 

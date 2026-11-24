@@ -19,7 +19,9 @@ Scope: [runtime dependencies only, runtime and bundled, or all]. Not listed:
 
 - Table of contents: one link per section.
 
-## Packages [content:table]
+## Packages
+
+<!-- [content:table] -->
 
 | Package | Version | License (SPDX) | Scope                       |
 | ------- | ------- | -------------- | --------------------------- |

@@ -23,13 +23,17 @@ what breaks if nothing is decided. State facts, not preferences.
 What was chosen, in the present tense: "The backend uses X."
 Include the concrete shape (names, folders, protocols) that follows from it.
 
-## Consequences [content:list]
+## Consequences
+
+<!-- [content:list] -->
 
 - Positive consequence.
 - Negative consequence or accepted cost.
 - Follow-up work this decision creates.
 
-## Alternatives considered [content:table]
+## Alternatives considered
+
+<!-- [content:table] -->
 
 | Option          | Pros                | Cons          | Verdict  |
 | --------------- | ------------------- | ------------- | -------- |

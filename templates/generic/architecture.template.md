@@ -26,26 +26,39 @@ flowchart LR
 
 Sources: `path/to/entry-point`, `path/to/main-module`
 
-## Legend [content:table]
+## Legend
+
+<!-- [content:table] -->
 
 | Symbol       | Meaning                              |
 | ------------ | ------------------------------------ |
 | Solid arrow  | Direct call or data flow.            |
 | Dashed arrow | Asynchronous or optional dependency. |
 
-## Layering rules [presence:optional] [content:list]
+## Layering rules [presence:optional]
+
+<!-- [content:list] -->
 
 - Dependencies point one way: a layer imports only from the layers below it.
 
-## Decisions [presence:optional] [content:list]
+## Decisions [presence:optional]
+
+<!-- [content:list] -->
 
 - Short title of the choice, linked to its ADR.
 
-## Known limits [presence:optional] [content:list]
+## Known limits [presence:optional]
+
+<!-- [content:list] -->
 
 - A weakness or boundary of the current design, and where it bites.
 
-## Discrepancies [content:table]
+## Discrepancies
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 Places where the diagrams and the code differ. Write "None." in the first cell
 when there are none.

@@ -13,18 +13,24 @@ technical spec and the architecture document.
 
 One short paragraph: the problem, the audience, and the value delivered.
 
-## Principles [content:list]
+## Principles
+
+<!-- [content:list] -->
 
 - Principle one, as a rule a reader can check a feature against.
 - Principle two.
 
-## Vocabulary [content:table]
+## Vocabulary
+
+<!-- [content:table] -->
 
 | Term | Meaning                                    |
 | ---- | ------------------------------------------ |
 | Term | One sentence, the same meaning everywhere. |
 
-## Users [content:list]
+## Users
+
+<!-- [content:list] -->
 
 - User role: what they need and what they do with the product.
 
@@ -46,15 +52,21 @@ they get. Give each a stable id (`S1`, `S2`).
 
 Who starts, what they do and what they get, naming the areas (`F1`) it uses.
 
-## Non-functional requirements [content:list]
+## Non-functional requirements
+
+<!-- [content:list] -->
 
 - Quality target as a checkable statement (speed, safety, privacy, accessibility).
 
-## Out of scope [content:list]
+## Out of scope
+
+<!-- [content:list] -->
 
 - Something this product deliberately does not do.
 
-## Deferred [presence:optional] [content:list]
+## Deferred [presence:optional]
+
+<!-- [content:list] -->
 
 - Something wanted later, with the reason it waits.
 

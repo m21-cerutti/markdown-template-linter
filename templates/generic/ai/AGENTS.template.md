@@ -6,14 +6,18 @@ last_updated: 2026-10-30 # [presence:required] [format:date] [date]
 
 # AGENTS.md
 
-## Mandatory instructions [content:list]
+## Mandatory instructions
+
+<!-- [content:list] -->
 
 - [Project rule: the one rule every change must respect.]
 - [Security rule: what must never be committed or exposed.]
 - [Session rule: what to run or record before ending a task.]
 - [Escalation rule: when to stop and ask a human or a stronger model.]
 
-## Behavioral principles [content:list]
+## Behavioral principles
+
+<!-- [content:list] -->
 
 - **Think Before Coding.** Don't assume. If a requirement has multiple
   interpretations, list them. If a simpler approach exists, say so.
@@ -24,7 +28,9 @@ last_updated: 2026-10-30 # [presence:required] [format:date] [date]
 - **Goal-Driven Execution.** Turn instructions into verifiable goals: "fix
   the bug" becomes "write a failing test, then make it pass".
 
-## Do NOT [content:list]
+## Do NOT
+
+<!-- [content:list] -->
 
 - Do NOT [forbidden action specific to this project].
 - Do NOT [second forbidden action specific to this project].
@@ -34,7 +40,9 @@ last_updated: 2026-10-30 # [presence:required] [format:date] [date]
 
 [One paragraph: what the project does, who uses it, and what it is not.]
 
-## Tech stack and key tools [content:list]
+## Tech stack and key tools
+
+<!-- [content:list] -->
 
 - **Language:** [language and minimum runtime version]
 - **Package manager:** [tool name]
@@ -55,7 +63,9 @@ last_updated: 2026-10-30 # [presence:required] [format:date] [date]
 [test command]
 ```
 
-## Acceptance criteria and quality gates [content:list]
+## Acceptance criteria and quality gates
+
+<!-- [content:list] -->
 
 - All tests pass.
 - Format and lint checks pass.
@@ -63,21 +73,27 @@ last_updated: 2026-10-30 # [presence:required] [format:date] [date]
 - Commit message follows Conventional Commits.
 - No credentials committed (`.env`, keys, tokens).
 
-## Error handling and recovery [content:list]
+## Error handling and recovery
+
+<!-- [content:list] -->
 
 - **Test failure:** find the root cause, fix, re-run before moving on.
 - **Type or lint error:** fix at the source; do not silence the checker.
 - **Missing information:** ask the user before guessing.
 - **Same error twice:** escalate to a higher-tier model instead of retrying.
 
-## Agent workflow [presence:optional] [content:list]
+## Agent workflow [presence:optional]
+
+<!-- [content:list] -->
 
 1. **Plan:** break multi-step work into small tracked items.
 2. **Execute:** one item at a time; commit only after verification passes.
 3. **Verify:** run the build and test commands above.
 4. **Document:** update the README or `docs/` for non-obvious changes.
 
-## References [content:list]
+## References
+
+<!-- [content:list] -->
 
 - AI capability inventory: [docs/ai-capabilities.md](docs/ai-capabilities.md)
 - Project configuration: `[config file name]`

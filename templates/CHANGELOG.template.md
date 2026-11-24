@@ -13,101 +13,149 @@ Changelog and the project uses semantic versioning.
 
 ## Unreleased
 
-### Added [presence:optional] [content:list]
+### Added [presence:optional]
+
+<!-- [content:list] -->
 
 - New feature, written for a user, not for a developer.
 
-#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level] [content:list]
+#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level]
+
+<!-- [content:list] -->
 
 - New feature of this area (for example CLI, Rules or Documentation).
 
-### Changed [presence:optional] [content:list]
+### Changed [presence:optional]
+
+<!-- [content:list] -->
 
 - Change in existing behaviour.
 
-#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level] [content:list]
+#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level]
+
+<!-- [content:list] -->
 
 - Change of this area.
 
-### Deprecated [presence:optional] [content:list]
+### Deprecated [presence:optional]
+
+<!-- [content:list] -->
 
 - Feature that will be removed in a later release.
 
-#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level] [content:list]
+#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level]
+
+<!-- [content:list] -->
 
 - Deprecated feature of this area.
 
-### Removed [presence:optional] [content:list]
+### Removed [presence:optional]
+
+<!-- [content:list] -->
 
 - Feature removed in this release.
 
-#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level] [content:list]
+#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level]
+
+<!-- [content:list] -->
 
 - Feature of this area removed in this release.
 
-### Fixed [presence:optional] [content:list]
+### Fixed [presence:optional]
+
+<!-- [content:list] -->
 
 - Bug fix, with the symptom the user saw.
 
-#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level] [content:list]
+#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level]
+
+<!-- [content:list] -->
 
 - Bug fix of this area.
 
-### Security [presence:optional] [content:list]
+### Security [presence:optional]
+
+<!-- [content:list] -->
 
 - Vulnerability fixed, with the affected versions.
 
-#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level] [content:list]
+#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level]
+
+<!-- [content:list] -->
 
 - Vulnerability of this area.
 
 ## Release [pattern:"[{semver}] - {date}"] [presence:optional] [repeat-rules:same-level] [order:first:date:descending] [content:subheadings:disallow]
 
-### Added [presence:optional] [content:list]
+### Added [presence:optional]
+
+<!-- [content:list] -->
 
 - Initial release.
 
-#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level] [content:list]
+#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level]
+
+<!-- [content:list] -->
 
 - New feature of this area (for example CLI, Rules or Documentation).
 
-### Changed [presence:optional] [content:list]
+### Changed [presence:optional]
+
+<!-- [content:list] -->
 
 - Change in existing behaviour.
 
-#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level] [content:list]
+#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level]
+
+<!-- [content:list] -->
 
 - Change of this area.
 
-### Deprecated [presence:optional] [content:list]
+### Deprecated [presence:optional]
+
+<!-- [content:list] -->
 
 - Feature that will be removed in a later release.
 
-#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level] [content:list]
+#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level]
+
+<!-- [content:list] -->
 
 - Deprecated feature of this area.
 
-### Removed [presence:optional] [content:list]
+### Removed [presence:optional]
+
+<!-- [content:list] -->
 
 - Feature removed in this release.
 
-#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level] [content:list]
+#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level]
+
+<!-- [content:list] -->
 
 - Feature of this area removed in this release.
 
-### Fixed [presence:optional] [content:list]
+### Fixed [presence:optional]
+
+<!-- [content:list] -->
 
 - Bug fix, with the symptom the user saw.
 
-#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level] [content:list]
+#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level]
+
+<!-- [content:list] -->
 
 - Bug fix of this area.
 
-### Security [presence:optional] [content:list]
+### Security [presence:optional]
+
+<!-- [content:list] -->
 
 - Vulnerability fixed, with the affected versions.
 
-#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level] [content:list]
+#### Area [pattern:"{text}"] [presence:optional] [repeat-rules:same-level]
+
+<!-- [content:list] -->
 
 - Vulnerability of this area.
 

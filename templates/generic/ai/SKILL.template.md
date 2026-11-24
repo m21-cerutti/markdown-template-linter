@@ -14,13 +14,17 @@ One sentence: the skill in plain words.
 The triggers: the requests, files or situations that should load this skill. Say
 what it is NOT for, and name the neighbouring skill that covers that case.
 
-## Steps [content:list]
+## Steps
+
+<!-- [content:list] -->
 
 1. First action, with the exact command or file to touch.
 2. Second action.
 3. Check the result and report it.
 
-## Resources [presence:optional] [content:non-empty] [content:list]
+## Resources [presence:optional] [content:non-empty]
+
+<!-- [content:list] -->
 
 - `scripts/example.ts`: what it does and how to run it.
 - `references/example.md`: when to read it.

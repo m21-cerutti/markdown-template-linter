@@ -25,12 +25,16 @@ One or two sentences: what breaks and when.
 
 The smallest input or command that triggers the bug. Use a code block.
 
-## How to reproduce [content:list]
+## How to reproduce
+
+<!-- [content:list] -->
 
 1. Step one.
 2. Step two.
 
-## Expected vs result [content:table]
+## Expected vs result
+
+<!-- [content:table] -->
 
 | Expected            | Result                |
 | ------------------- | --------------------- |

@@ -30,30 +30,52 @@ one recommended solution with its alternatives. List every source in the
 4. Cost: licensing, infrastructure, operational cost.
 5. Performance: speed, resource usage, scalability.
 
-## I. Facts [content:list]
+## I. Facts
+
+<!-- [content:list] -->
+
+- item
 
 One fact per line, each with its source as `[SOURCE: URL]` or `[SOURCE: file:line]`.
 
 - First fact, stated plainly. [SOURCE: https://example.org/source]
 - Second fact. [SOURCE: docs/spec.md:42]
 
-## II. Cross-references [content:list]
+## II. Cross-references
+
+<!-- [content:list] -->
+
+- item
 
 Where the sources agree or conflict.
 
 - Sources A and B both report the same behaviour.
 - Sources A and C disagree on a detail. (A: [SOURCE: https://example.org/a], C: [SOURCE: https://example.org/c])
 
-## III. Gaps [content:list]
+## III. Gaps
+
+<!-- [content:list] -->
+
+- item
 
 What was not found: ambiguities, version-dependent details, unresolved questions.
 
 - Unresolved question, with what would settle it.
 - Platform support that is still undocumented.
 
-## IV. Metrics summary [content:table]
+## IV. Metrics summary
 
-### Comparison table [content:table]
+<!-- [content:table] -->
+
+| Column |
+| ------ |
+
+### Comparison table
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 Sort rows by the priority criteria (fit first), then by popularity as tiebreaker.
 Use one `Fit` column per criterion of `priority_order`, then the key metrics.
@@ -63,7 +85,9 @@ Use one `Fit` column per criterion of `priority_order`, then the key metrics.
 | Solution A   | ✓✓✓                  | ✓✓                   | 5.2K stars     | v1.2.0             | 2026-10-01      | Windows, Linux | MIT         | Active      |
 | Solution B   | ✓✓                   | ✓✓✓                  | 2.1K stars     | v0.9.0             | 2026-05-12      | macOS, Linux   | Apache-2.0  | Maintenance |
 
-### Fit scoring legend [content:list]
+### Fit scoring legend
+
+<!-- [content:list] -->
 
 - ✓ = Partial fit (meets the criterion with limitations).
 - ✓✓ = Good fit (meets the criterion well).
@@ -81,17 +105,23 @@ heading below.
 priorities, for example "Solution X best aligns with your priorities: full
 feature parity (✓✓✓), active maintenance and no cost barrier."
 
-### Pros [content:list]
+### Pros
+
+<!-- [content:list] -->
 
 - Specific advantage.
 - Another specific advantage.
 
-### Cons [content:list]
+### Cons
+
+<!-- [content:list] -->
 
 - Trade-off or limitation.
 - Another trade-off.
 
-### Fit score against your criteria [content:table]
+### Fit score against your criteria
+
+<!-- [content:table] -->
 
 | Criterion   | Assessment    | Evidence                    |
 | ----------- | ------------- | --------------------------- |
@@ -100,7 +130,11 @@ feature parity (✓✓✓), active maintenance and no cost barrier."
 | Criterion 3 | ✓ Partial     | Why, and the limitation.    |
 | Criterion 4 | ✗ Poor        | Why, or why not applicable. |
 
-### Next steps [content:list]
+### Next steps
+
+<!-- [content:list] -->
+
+- item
 
 How to get started, resources and known pitfalls.
 
@@ -124,7 +158,11 @@ per alternative.
 - Advantage: what it does better.
 - Disadvantage: what it does worse.
 
-## Caveats & unknowns [presence:optional] [content:list]
+## Caveats & unknowns [presence:optional]
+
+<!-- [content:list] -->
+
+- item
 
 Version-specific gotchas, deprecated features and limits of the research.
 

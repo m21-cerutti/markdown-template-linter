@@ -10,7 +10,9 @@ last_updated: 2026-10-29 # [presence:required] [format:date] [date]
 
 One short paragraph: what this project is for and where it should go.
 
-## Ideas [content:list]
+## Ideas
+
+<!-- [content:list] -->
 
 - 2026-10-29 [new] Add a dry-run flag to the sync script.
 - 2026-10-30 [explored] Cache the parsed templates between runs.

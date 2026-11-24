@@ -18,7 +18,9 @@ What this contract covers and what it leaves to other documents.
 The core objects and their relations. Define each term once, then use it
 unchanged.
 
-## Requirements [content:table]
+## Requirements
+
+<!-- [content:table] -->
 
 | Id  | Requirement                          | Verified by        |
 | --- | ------------------------------------ | ------------------ |
@@ -29,13 +31,17 @@ unchanged.
 Inputs, outputs, commands, files, formats and their exact syntax. Use code blocks
 for grammars and examples.
 
-## Errors and codes [content:table]
+## Errors and codes
+
+<!-- [content:table] -->
 
 | Code | Name       | Severity | When                    |
 | ---- | ---------- | -------- | ----------------------- |
 | E001 | short-name | error    | The condition, exactly. |
 
-## Assumptions [presence:optional] [content:list]
+## Assumptions [presence:optional]
+
+<!-- [content:list] -->
 
 - A fact taken as true without proof, and what changes if it is false.
 

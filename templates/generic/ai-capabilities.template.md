@@ -29,7 +29,12 @@ the rulebook: [AGENTS.md](../AGENTS.md) and the executable configuration
 Something listed in [TODO.md](../TODO.md) as planned may not exist yet; check
 the actual folder before relying on it.
 
-## Agents [content:table]
+## Agents
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 Project agents live in `.opencode/agents/`.
 
@@ -37,7 +42,12 @@ Project agents live in `.opencode/agents/`.
 | -------- | ------------------------------------- |
 | `[name]` | [Role, scope and limits in one line.] |
 
-## Skills [content:table]
+## Skills
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 Project skills live in `.opencode/skills/`.
 
@@ -45,7 +55,12 @@ Project skills live in `.opencode/skills/`.
 | -------- | ------------------------------------ |
 | `[name]` | [What it does and when it triggers.] |
 
-## Commands [content:table]
+## Commands
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 Project commands live in `.opencode/commands/`.
 
@@ -53,7 +68,12 @@ Project commands live in `.opencode/commands/`.
 | --------- | ------------------------ |
 | `/[name]` | [What the command runs.] |
 
-## Tools [content:table]
+## Tools
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 Project tools live in `.opencode/tools/`.
 
@@ -61,7 +81,12 @@ Project tools live in `.opencode/tools/`.
 | -------- | ------------------------------------- |
 | `[name]` | [What it wraps and its side effects.] |
 
-## Scripts [presence:optional] [content:table]
+## Scripts [presence:optional]
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 CLI entry points live in `scripts/`.
 
@@ -69,7 +94,12 @@ CLI entry points live in `scripts/`.
 | ----------- | ------------------------------------------- |
 | `[name.py]` | [What it does, key flags, dry-run default.] |
 
-## MCP servers [presence:optional] [content:table]
+## MCP servers [presence:optional]
+
+<!-- [content:table] -->
+
+| Column |
+| ------ |
 
 Declared in `opencode.jsonc`.
 

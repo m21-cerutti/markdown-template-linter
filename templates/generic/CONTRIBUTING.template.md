@@ -17,7 +17,9 @@ problem, propose a change and get a pull request merged.
 Start here: open an issue first, fork the repository, make the change on a
 branch of your fork, and open a pull request against `[default branch]`.
 
-## Ways to contribute [content:list]
+## Ways to contribute
+
+<!-- [content:list] -->
 
 - **Bug:** open an issue with a minimal way to reproduce it.
 - **Question:** ask in [Discussions or the support channel], not in the issue
@@ -31,7 +33,9 @@ New features and behavior changes need an accepted issue before a pull
 request. A pull request without one may be closed. Small fixes (a typo, a
 broken link) may skip this step.
 
-## Fork and pull request workflow [content:list]
+## Fork and pull request workflow
+
+<!-- [content:list] -->
 
 1. Fork the repository on [hosting platform] and clone your fork.
 2. Create a branch from `[default branch]`: `feat/[topic]` or `fix/[topic]`.
@@ -84,7 +88,9 @@ fix(parser): reject an empty heading
 Certificate of Origin. Add an `Assisted-by: [tool]` trailer when an AI tool
 helped.]
 
-## Pull request checklist [content:list]
+## Pull request checklist
+
+<!-- [content:list] -->
 
 - The pull request links an accepted issue.
 - Tests cover the change.

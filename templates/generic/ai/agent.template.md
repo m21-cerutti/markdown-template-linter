@@ -28,7 +28,9 @@ expects and the steps it follows, in order.
 The exact shape of the final answer: sections, tables or a verdict line. The
 caller parses it, so keep it stable.
 
-## Rules [presence:optional] [content:list]
+## Rules [presence:optional]
+
+<!-- [content:list] -->
 
 - Short, checkable rule one.
 - Short, checkable rule two.

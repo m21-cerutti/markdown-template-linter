@@ -24,7 +24,9 @@ AI tools are allowed. The human who submits the work is accountable for it.
 You must understand every line you submit and be able to explain it without
 the tool.
 
-## Disclosure [content:list]
+## Disclosure
+
+<!-- [content:list] -->
 
 - Say in the pull request or issue that an AI tool helped: the tool name and
   the extent, for example "drafted with [tool], reviewed and edited by me".
@@ -32,7 +34,9 @@ the tool.
 - Disclose translation tools too, so the text is not taken for unreviewed
   output.
 
-## What must be human [content:list]
+## What must be human
+
+<!-- [content:list] -->
 
 - The text of an issue.
 - The description of a pull request.
