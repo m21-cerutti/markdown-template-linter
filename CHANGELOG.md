@@ -14,6 +14,7 @@ All notable changes to this project are listed here. The format follows
 <!-- prettier-ignore-end -->
 
 - [Unreleased](#unreleased)
+- [\[0.4.0\] - 2026-12-10](#040---2026-12-10)
   - [Changed](#changed)
 - [\[0.3.1\] - 2026-12-10](#031---2026-12-10)
   - [Fixed](#fixed)
@@ -35,6 +36,8 @@ All notable changes to this project are listed here. The format follows
 
 ## Unreleased
 
+## [0.4.0] - 2026-12-10
+
 ### Changed
 
 - BREAKING: rule codes use the new format `MTL-CTTRR` (category letter, two-digit type or
@@ -44,6 +47,19 @@ All notable changes to this project are listed here. The format follows
   [ADR 0020](docs/adr/0020-rule-code-format.md) and `scripts/renumber-codes.ts`. Update every
   disable directive and every config or tool that names an old code: an old code in a directive
   now gives `MTL-S0201`, and the `code` field of the JSON output carries the new code.
+- BREAKING: `[content:table]` and `[content:list]` are no longer heading suffix tags. They are
+  next-block tag comments, `<!-- [content:table] -->` and `<!-- [content:list] -->`, written on
+  one line before the table or list they describe (blank lines and other comments are skipped,
+  consecutive tag comments stack, a comment inside a fenced code block is inert; spec 2.6,
+  [ADR 0021](docs/adr/0021-next-block-content-tags.md)). The old heading form, for example
+  `## Changes [content:table]`, now reports the malformed tag `MTL-S0102` (and the heading as
+  missing, `MTL-H0001`); there is no migration code. Migration: move the tag from the heading to
+  a `<!-- [content:table] -->` comment before the table. New codes: `MTL-C0101` (tag comment with
+  no block after it), `MTL-C0102` (tag comment before a block of another kind), `MTL-S0401`
+  (unknown tag in a body comment) and `MTL-S0402` (malformed tag in a body comment). The template
+  side and the target side share one line classifier (`src/tags/line-kind.ts`); `MTL-C0201` and
+  `MTL-C0301` never read a fenced code block. The shipped templates are converted. The extension
+  point `[content:table:<modifier>]` is reserved (no modifier is defined).
 
 ## [0.3.1] - 2026-12-10
 
@@ -356,6 +372,7 @@ published.
   the linter once per file.
 - A global alias file `approved_path.yml` for the paths a template may read.
 
+[0.4.0]: https://github.com/m21-cerutti/md-template-lint/compare/0.3.1...0.4.0
 [0.3.1]: https://github.com/m21-cerutti/md-template-lint/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/m21-cerutti/md-template-lint/compare/0.2.3...0.3.0
 [0.2.3]: https://github.com/m21-cerutti/md-template-lint/compare/0.2.2...0.2.3

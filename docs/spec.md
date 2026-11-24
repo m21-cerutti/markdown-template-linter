@@ -444,7 +444,7 @@ Examples:
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `# ADR [presence:exist]`                      | `# ADR - Title [pattern:"ADR - {text}"]`, or `# Title [pattern:"{text}"]` for any H1                                                                                     |
 | `## Epic A - Title [presence:exist]`          | `## Epic A - Title [pattern:"Epic {char} - {text}"] [repeat-rules:same-level] [order:ascending]` (one heading per epic, epics in letter order; worked example 7 of 2.10) |
-| `## Changes [presence:exist] [content:table]` | `## Changes [content:table]` when the heading text is fixed (plain required heading)                                                                                     |
+| `## Changes [presence:exist] [content:table]` | `## Changes` plus a `<!-- [content:table] -->` comment before a table, when the heading text is fixed (plain required heading)                                           |
 | `### Version [presence:exist]`                | `### 0.0.0 [pattern:"{semver}"]`                                                                                                                                         |
 
 One difference: `{text}` refuses a PURELY NUMERIC text (2.10).
@@ -557,17 +557,104 @@ template parent). Why: the template text of a pattern heading is only an author 
 LABEL). The target text says WHICH instance failed, and the pattern says which template
 heading asked for the content. An exact-text heading needs no pattern: its text is both.
 
-| Tag                     | Rule                                                                                                                      | Code        |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `[content:non-empty]`   | Section body must not be blank.                                                                                           | `MTL-C0001` |
-| `[content:table]`       | Some line, trimmed, starts and ends with `\|` and has 2+ chars (a separator row counts).                                  | `MTL-C0201` |
-| `[content:list]`        | Some line starts (after whitespace) with a `-`, `*` or `+` bullet or `N.` / `N)` and then whitespace. Nested items count. | `MTL-C0301` |
-| `[content:min-lines:N]` | At least `N` non-blank lines in the body.                                                                                 | `MTL-C0002` |
-| `[content:max-lines:N]` | At most `N` non-blank lines in the body.                                                                                  | `MTL-C0003` |
+| Tag                     | Rule                                      | Code        |
+| ----------------------- | ----------------------------------------- | ----------- |
+| `[content:non-empty]`   | Section body must not be blank.           | `MTL-C0001` |
+| `[content:min-lines:N]` | At least `N` non-blank lines in the body. | `MTL-C0002` |
+| `[content:max-lines:N]` | At most `N` non-blank lines in the body.  | `MTL-C0003` |
 
-`[content:list]` keeps this definition. It does not use the list-item and inline-link reader of
-2.13 and differs from it on purpose (it counts `N)` markers and any number of digits); the
-reader does not change `MTL-C0301`.
+`[content:table]` and `[content:list]` are NOT heading suffix tags any more. They are next-block
+tag comments (below). The shared line classifier defines what a table row and a list item are.
+
+#### Next-block tag comments (`[content:table]`, `[content:list]`)
+
+Syntax: a one-line HTML comment in the body of the template whose WHOLE content is one bracket
+tag, written before the block it describes:
+
+```text
+## Changes
+
+<!-- [content:table] -->
+
+| Task | Status |
+| ---- | ------ |
+
+## Notes
+
+<!-- [content:list] -->
+
+- A note.
+```
+
+| Tag               | Rule on the target                                                                               | Code        |
+| ----------------- | ------------------------------------------------------------------------------------------------ | ----------- |
+| `[content:table]` | The matched section holds a table row (a line the classifier calls a table row), outside fences. | `MTL-C0201` |
+| `[content:list]`  | The matched section holds a list item (a line the classifier calls a list item), outside fences. | `MTL-C0301` |
+
+Reserved extension point: `[content:table:<modifier>]` (and `[content:list:<modifier>]`) keeps its
+place in the grammar. No modifier is defined, so any modifier is a malformed tag today
+(`MTL-S0402`).
+
+Binding (the comment binds to the NEXT block of the template):
+
+- Blank lines between the comment and the block are skipped. A comment with no blank line binds to
+  the very next line.
+- Consecutive tag comments stack on the same block: none of them is dangling.
+- A comment is a tag comment only if its WHOLE content is brackets and it is a single line. Prose
+  around a bracket (`<!-- see [content:table] -->`) is inert, and a multi-line comment is never a
+  tag comment. A comment that follows other text on its line (`- item <!-- [content:table] -->`) is
+  inert too.
+- A comment that starts with `md-template-lint` stays a directive (4.4), never a tag comment.
+- Prose comments and directive comments between a tag comment and its block are transparent: they
+  are skipped when binding.
+- A comment inside a fenced code block is inert: it is no tag and gives no finding. Fences are
+  backtick and tilde fences; a closing fence may be longer than the opening one; an unclosed fence
+  runs to the end of the file.
+- The block kinds are `table` (consecutive table rows), `list` (consecutive list items),
+  `paragraph` (consecutive other text lines) and `fence` (one whole fenced block, markers included).
+  A heading is not a block.
+
+The shared line classifier (`src/tags/line-kind.ts`) is the ONE definition of a line, used by the
+template binding and by the target rules, so a template block that binds as a list is a list for
+the target check:
+
+- Whitespace is the Unicode set of the value predicates (not `String.trim`): U+0009 to U+000D,
+  U+001C to U+0020, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F and
+  U+3000.
+- A table row, trimmed, starts and ends with `|` and has 2 or more characters (a separator row
+  counts, a lone `|` does not).
+- A list item starts, after whitespace, with a `-`, `*` or `+` marker or with digits and `.` or `)`
+  (`1.`, `1)`, any number of decimal digits of category Nd), and the marker is followed by
+  whitespace. A marker alone at the end of the line is not an item.
+- A line inside a fence is `fence`, whatever it looks like.
+- It does not use the list-item and inline-link reader of 2.13 and differs from it on purpose; the
+  reader does not change `MTL-C0301`.
+
+Errors:
+
+| Code        | When                                                                                                                                    |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `MTL-C0101` | Dangling tag comment: the next thing is a heading, the end of the section or the end of the file.                                       |
+| `MTL-C0102` | Wrong block kind: `[content:table]` before a list, a fence or a paragraph, or `[content:list]` before a table, a fence or a paragraph.  |
+| `MTL-S0401` | Unknown tag in a body comment, `<!-- [nope:x] -->` (template warning; the heading form is `MTL-S0101`).                                 |
+| `MTL-S0402` | Malformed tag in a body comment, `<!-- [content:nope] -->` or `<!-- [content] -->` (template warning; the heading form is `MTL-S0102`). |
+
+- `MTL-C0101` and `MTL-C0102` are target-phase errors, reported per target file (once per tag,
+  anchored on the first matched section of the tag's template section). A tag that is dangling or
+  of the wrong kind checks nothing else: no `MTL-C0201` or `MTL-C0301` for it.
+- `MTL-C0201` and `MTL-C0301` read the matched TARGET section, not the bound block: a list item or
+  table row anywhere in the section body counts, outside fences, as the section holds one.
+  A tag never scans a fence, so rows or items inside a fenced block (tilde, 4-backtick or unclosed)
+  of the target do not satisfy it.
+- The heading form is no longer a content tag, with no migration code: `## T [content:table]` and
+  `## T [content:list]` are a MALFORMED heading tag (`MTL-S0102`, like `## T [content:nope]`).
+  Peeling stops at the bracket and it stays in the heading text, so a lint run also reports the
+  heading missing: `MTL-S0102`, then `MTL-H0001` (missing required heading) and `MTL-H0106` (the
+  target heading `T` is an extra), as pinned in
+  `tests/integration/content-next-block-comment.test.ts`. Migration: move the tag from the heading
+  to a `<!-- [content:table] -->` comment before the table.
+- In a frontmatter comment, `[content:table]` is still a known tag in the wrong region: the
+  warning `MTL-S0103` (misplaced tag).
 
 If a heading carries several `min-lines` (or `max-lines`) tags, the first (leftmost) one is
 used. A malformed `N` (for example `[content:min-lines:abc]`) is only an `MTL-S0102` warning and
@@ -758,9 +845,17 @@ version: "string"
 
 ## Unreleased [content:subheadings:disallow]
 
-### Added [presence:optional] [content:list]
+### Added [presence:optional]
 
-### Fixed [presence:optional] [content:list]
+<!-- [content:list] -->
+
+- Item.
+
+### Fixed [presence:optional]
+
+<!-- [content:list] -->
+
+- Item.
 
 ## Notes [presence:optional]
 ```
@@ -2061,7 +2156,11 @@ not part of the file):
 8
 9  ## Release [pattern:"[{semver}] - {date}"] [repeat-rules:same-level] [order:descending]
 10
-11 ### Added [presence:optional] [content:list]
+11 ### Added [presence:optional]
+12
+13 <!-- [content:list] -->
+14
+15 - Item.
 ```
 
 Target:
@@ -2191,7 +2290,11 @@ Worked example 2, template warnings (`--verify`). Template `changelog.template.m
 8
 9  ## Release [pattern:"[{version}] - {date}"] [repeat-rules:same-level]
 10
-11 ### Added [presence:optional] [content:list]
+11 ### Added [presence:optional]
+12
+13 <!-- [content:list] -->
+14
+15 - Item.
 ```
 
 - Line 7: `[order:ascending]` on a heading without pattern: `MTL-S0105`, column 35 (the `[` of
@@ -2563,8 +2666,9 @@ Worked example 7, examples J and K (`{char}`, string order, the content label,
 variant of K). Frontmatter, blank line 4 and file `notes/a.md` as in worked example 4.
 
 - J. Template line 5: `## Epic A - Title [pattern:"Epic {char} - {text}"]
-[repeat-rules:same-level] [order:ascending] [content:table]` (`Epic A - Title` is the
-  LABEL, an author hint). Target:
+[repeat-rules:same-level] [order:ascending]`, then on lines 7 to 9 the comment
+  `<!-- [content:table] -->`, a blank line and a table row `| Task | Status |` (`Epic A - Title`
+  is the LABEL, an author hint). Target:
 
 ```text
 1  ---
@@ -2597,7 +2701,7 @@ row on line 7; line 9 (section lines 9 to 11) has none:
 heading(s) at level H2 after the template headings: ['Epic 2 - Release']` on line 9, and
   no content check reads line 9.
 - Variant, without `[repeat-rules:same-level]` (template line 5 `## Epic A - Title
-[pattern:"Epic {char} - {text}"] [order:ascending] [content:table]`): the order
+[pattern:"Epic {char} - {text}"] [order:ascending]`, the table comment and row unchanged): the order
   tag on a pattern heading without repeat tag is the template error `MTL-S0300` (2.7), at
   column 52 (the `[` of `[order:ascending]`: `## ` is 3 characters, the label 14, a space,
   the pattern tag 32 on columns 19 to 50, a space). In a lint run with a config pair
@@ -2611,7 +2715,7 @@ heading(s) at level H2 after the template headings: ['Epic 2 - Release']` on lin
 ```text
   FAIL templates/epics.template.md (template)
       error MTL-S0300 Heading 'Epic A - Title': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading)
-        5 | ## Epic A - Title [pattern:"Epic {char} - {text}"] [order:ascending] [content:table]
+        5 | ## Epic A - Title [pattern:"Epic {char} - {text}"] [order:ascending]
           |                                                    ^
   PASS notes/a.md
       warn  MTL-H0106 Heading: 1 extra heading(s) at level H2 after the template headings: ['Epic B - Release']
@@ -3644,7 +3748,7 @@ block is a rule of the reader, not of the lexer. A last line with no final LF is
 parser adds the missing final LF before lexing (the input contract of the lexer is that the
 text ends with LF).
 
-`[content:list]` (`MTL-C0301`, section 2.6 content table, `src/rules/content.ts` `isListItem`)
+`[content:list]` (`MTL-C0301`, section 2.6 next-block tag comments, `src/tags/line-kind.ts` `isListItem`)
 keeps its own definition and does not use this reader: it accepts `N)` and any number of
 decimal digits, needs no link and no list structure, and counts any line of the section body.
 That differs from this section on purpose. The reader does not touch `MTL-C0301` or `isListItem`.
@@ -6185,8 +6289,9 @@ Inside `syntax`:
 - `MTL-S0300`-`MTL-S0399`: template tag diagnostics, continued. `MTL-S0300`
   heading-order-without-repeat is a template error (AS17). `MTL-S0301` frontmatter-tag-conflict is
   a template warning (C14, ADR 0015). `MTL-S0302`-`MTL-S0399` are free.
-- `MTL-S0400`-`MTL-S0499`: reserved for a malformed or unknown tag in a body comment (no rule yet).
-  `MTL-S0500` and above are free.
+- `MTL-S0400`-`MTL-S0499`: a malformed or unknown tag in a body comment. `MTL-S0401`
+  unknown-comment-tag and `MTL-S0402` malformed-comment-tag are template warnings (2.6).
+  `MTL-S0403`-`MTL-S0499` are free. `MTL-S0500` and above are free.
 
 Inside `format`: `MTL-F0001`-`MTL-F0005` are the original codes and `MTL-F0006`-`MTL-F0009` the
 field formats (C11).
@@ -6219,22 +6324,23 @@ no rule yet).
 
 Inside `content`, `TT` is the content type. Only `00` to `03` hold rules; `04` to `10` are reserved:
 
-| TT   | Content type                                                                            |
-| ---- | --------------------------------------------------------------------------------------- |
-| `00` | section-wide (`MTL-C0001` non-empty, `MTL-C0002` min-lines, `MTL-C0003` max-lines)      |
-| `01` | general next-block: target errors of a tag comment (reserved, no rule yet): `MTL-C01xx` |
-| `02` | table (`MTL-C0201` content-table)                                                       |
-| `03` | list (`MTL-C0301` content-list)                                                         |
-| `04` | paragraph (reserved)                                                                    |
-| `05` | code (reserved)                                                                         |
-| `06` | hr (reserved)                                                                           |
-| `07` | quote (reserved)                                                                        |
-| `08` | alert (reserved)                                                                        |
-| `09` | link (reserved)                                                                         |
-| `10` | path style (reserved)                                                                   |
+| TT   | Content type                                                                       |
+| ---- | ---------------------------------------------------------------------------------- |
+| `00` | section-wide (`MTL-C0001` non-empty, `MTL-C0002` min-lines, `MTL-C0003` max-lines) |
+| `01` | general next-block: target errors of a tag comment (`MTL-C0101`, `MTL-C0102`)      |
+| `02` | table (`MTL-C0201` content-table)                                                  |
+| `03` | list (`MTL-C0301` content-list)                                                    |
+| `04` | paragraph (reserved)                                                               |
+| `05` | code (reserved)                                                                    |
+| `06` | hr (reserved)                                                                      |
+| `07` | quote (reserved)                                                                   |
+| `08` | alert (reserved)                                                                   |
+| `09` | link (reserved)                                                                    |
+| `10` | path style (reserved)                                                              |
 
-`MTL-C01xx` is reserved for the next-block target errors: a dangling tag comment (a heading or the
-end of the section follows) and a tag comment whose next block has the wrong kind.
+`MTL-C01xx` holds the next-block target errors: `MTL-C0101` a dangling tag comment (a heading, the
+end of the section or the end of the file follows) and `MTL-C0102` a tag comment whose next block
+has the wrong kind (2.6). `MTL-C0103`-`MTL-C0199` are free.
 
 ### 4.3 Code table
 
@@ -7926,14 +8032,14 @@ the tests of a rule are written by someone other than its author.
 
 | File                    | Codes                                                                                                                                            | Tags and checks                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/rules/syntax.ts`   | `MTL-S0001`-`MTL-S0004`, `MTL-S0100`-`MTL-S0109`, `MTL-S0200`-`MTL-S0205`, `MTL-S0300`-`MTL-S0301`                                               | Frontmatter and YAML parse errors, unknown, malformed, misplaced and conflicting tags, invalid heading patterns, date fields without format, duplicate heading patterns, optional repeat headings with a minimum, child headings out of level order, order tags without repeat, `[frontmatter:optional]` copies without effect (2.12); target disable directive warnings (4.4).                                                                                                                                                                                                                                                   |
+| `src/rules/syntax.ts`   | `MTL-S0001`-`MTL-S0004`, `MTL-S0100`-`MTL-S0109`, `MTL-S0200`-`MTL-S0205`, `MTL-S0300`-`MTL-S0301`, `MTL-S0401`-`MTL-S0402`                      | Frontmatter and YAML parse errors, unknown, malformed, misplaced and conflicting tags, invalid heading patterns, date fields without format, duplicate heading patterns, optional repeat headings with a minimum, child headings out of level order, order tags without repeat, `[frontmatter:optional]` copies without effect (2.12); target disable directive warnings (4.4).                                                                                                                                                                                                                                                   |
 | `src/rules/filename.ts` | `MTL-N0001`, `MTL-N0002`                                                                                                                         | `[filename:case:<convention>]`, `[value:filename]`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `src/rules/presence.ts` | `MTL-P0001`, `MTL-P0002`                                                                                                                         | `[presence:required]`, `[presence:optional]`, `[presence:conditional:<text>]` on fields; unknown keys.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `src/rules/format.ts`   | `MTL-F0001`-`MTL-F0009`                                                                                                                          | `[format:constant:...]`, `[format:snake_case]`, `[format:kebab-case]`, `[format:elements:...]`, `[format:scheme:...]`, `[format:semver]`, `[format:date]`, `[format:elements:semver]`, `[format:elements:date]`.                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `src/rules/bounds.ts`   | `MTL-B0001`-`MTL-B0007`                                                                                                                          | `[count:min:N]`, `[count:max:N]`, `[range:min:N]`, `[range:max:N]`, `[order:ascending]`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `src/rules/type.ts`     | `MTL-T0001`-`MTL-T0107`                                                                                                                          | The 17 types and enum membership; type inference lives in the engine core.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `src/rules/heading.ts`  | `MTL-H0001`-`MTL-H0107` (`MTL-H0002` retired: no rule, reserved), `MTL-H0108`-`MTL-H0204` (numbering, 2.15), `MTL-H0300`-`MTL-H0307` (TOC, 2.14) | Heading suffix presence tags (required, optional, conditional, template-only) and order, at every level and per parent section, on the positional match; `[content:subheadings:disallow]`, `[content:subheadings:no-extra]`; `[pattern:"..."]`, `[repeat-rules:same-level...]` and the eight `[order:...]` forms on headings (2.10); the extra-heading warning of every run's tail; `[unique-headings-names]`, template-wide and per heading, with the option `compare-numbering` (2.11); the numbering findings and the template number error of the template-wide `# [numbering:decimal]` line (2.15); the TOC findings (2.14). |
-| `src/rules/content.ts`  | `MTL-C0001`-`MTL-C0003`                                                                                                                          | `[content:non-empty]`, `[content:table]`, `[content:list]`, `[content:min-lines:N]`, `[content:max-lines:N]`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `src/rules/content.ts`  | `MTL-C0001`-`MTL-C0003`, `MTL-C0101`-`MTL-C0102`, `MTL-C0201`, `MTL-C0301`                                                                       | `[content:non-empty]`, `[content:min-lines:N]`, `[content:max-lines:N]`, and the next-block tag comments `<!-- [content:table] -->` and `<!-- [content:list] -->` with the line classifier of `src/tags/line-kind.ts` (2.6).                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `src/rules/io.ts`       | `MTL-I0001`-`MTL-I0005`                                                                                                                          | `[io:exists]`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 Outside `src/rules/`: the engine core (frontmatter and heading extraction, comment
@@ -8995,7 +9101,7 @@ Behaviour that differs from before and is not one of the numbered defects.
   `## Context [pattern:"{text}"]` (any non-numeric text at that level; the text before the
   tag is an author hint), or a tighter pattern (`# ADR - Title [pattern:"ADR - {text}"]`,
   `### 0.0.0 [pattern:"{semver}"]`), or a plain heading when the text is fixed
-  (`## Changes [content:table]`); a purely numeric heading needs `{digits}` (or one of its
+  (`## Changes` with a `<!-- [content:table] -->` comment before its table); a purely numeric heading needs `{digits}` (or one of its
   formats, `padding:N` for `007`), `{number}` or a `{date}` format.
   [ADR 0014](adr/0014-legacy-behaviour-catalogue.md) section "The `exist` presence tag is
   removed".

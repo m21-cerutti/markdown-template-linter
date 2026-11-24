@@ -136,7 +136,7 @@ Ship the first version.
 Run `mdtl` in the project root:
 
 ```text
-mdtl 0.3.1
+mdtl 0.4.0
 Config: md-template-lint.yml
 ========================
 
@@ -231,18 +231,18 @@ A template starts with a YAML frontmatter block. Each top-level key is a field. 
 
 The rules are grouped by category, each with its own range of codes:
 
-| Category | Codes       | Tags and what they check                                                                                                                                                                                                                        |
-| -------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| syntax   | `MTL-Sxxxx` | Parsing, template tag problems and disable directive problems. No tag of its own.                                                                                                                                                               |
-| filename | `MTL-Nxxxx` | `# [filename:case:<convention>]` on a standalone comment line, `[value:filename]`: the file name and a value that must equal it.                                                                                                                |
-| presence | `MTL-Pxxxx` | `[presence:required]`, `[presence:optional]`, `[presence:conditional:<text>]`, and `[presence:template-only]` on a heading.                                                                                                                     |
-| format   | `MTL-Fxxxx` | `[format:constant:<value>]`, `[format:snake_case]`, `[format:kebab-case]`, `[format:semver]`, `[format:date]`, `[format:scheme:<list>]`, `elements:` forms.                                                                                     |
-| bounds   | `MTL-Bxxxx` | `[count:min:N]`, `[count:max:N]`, `[range:min:N]`, `[range:max:N]`, `[order:ascending]`.                                                                                                                                                        |
-| type     | `MTL-Txxxx` | Type hints choose the field type: `[date]`, `[list-of-int]`, `url`, `path`, `@name/`, an option list `a \| b`. Without a hint the type is inferred.                                                                                             |
-| heading  | `MTL-Hxxxx` | `[pattern:"..."]`, `[repeat-rules:same-level]`, `[order:...]`, `[content:subheadings:disallow]`, `[content:subheadings:no-extra]`, `[unique-headings-names]`, `[toc]`, `[toc:omit]`, `[numbering:decimal]` (template-wide), `[numbering:skip]`. |
-| content  | `MTL-Cxxxx` | `[content:non-empty]`, `[content:table]`, `[content:list]`, `[content:min-lines:N]`, `[content:max-lines:N]` on the section body of a heading.                                                                                                  |
-| io       | `MTL-Ixxxx` | `[io:exists]` checks that a path or a URL exists. Opt-in, warnings only. See [Security](#security).                                                                                                                                             |
-| run      | `MTL-Exxxx` | Not rules: problems of the run itself (config, command line, missing files).                                                                                                                                                                    |
+| Category | Codes       | Tags and what they check                                                                                                                                                                                                                                                      |
+| -------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| syntax   | `MTL-Sxxxx` | Parsing, template tag problems and disable directive problems. No tag of its own.                                                                                                                                                                                             |
+| filename | `MTL-Nxxxx` | `# [filename:case:<convention>]` on a standalone comment line, `[value:filename]`: the file name and a value that must equal it.                                                                                                                                              |
+| presence | `MTL-Pxxxx` | `[presence:required]`, `[presence:optional]`, `[presence:conditional:<text>]`, and `[presence:template-only]` on a heading.                                                                                                                                                   |
+| format   | `MTL-Fxxxx` | `[format:constant:<value>]`, `[format:snake_case]`, `[format:kebab-case]`, `[format:semver]`, `[format:date]`, `[format:scheme:<list>]`, `elements:` forms.                                                                                                                   |
+| bounds   | `MTL-Bxxxx` | `[count:min:N]`, `[count:max:N]`, `[range:min:N]`, `[range:max:N]`, `[order:ascending]`.                                                                                                                                                                                      |
+| type     | `MTL-Txxxx` | Type hints choose the field type: `[date]`, `[list-of-int]`, `url`, `path`, `@name/`, an option list `a \| b`. Without a hint the type is inferred.                                                                                                                           |
+| heading  | `MTL-Hxxxx` | `[pattern:"..."]`, `[repeat-rules:same-level]`, `[order:...]`, `[content:subheadings:disallow]`, `[content:subheadings:no-extra]`, `[unique-headings-names]`, `[toc]`, `[toc:omit]`, `[numbering:decimal]` (template-wide), `[numbering:skip]`.                               |
+| content  | `MTL-Cxxxx` | `[content:non-empty]`, `[content:min-lines:N]`, `[content:max-lines:N]` on the section body of a heading, and the next-block comments `<!-- [content:table] -->` and `<!-- [content:list] -->` before a table or a list (`MTL-C0101`, `MTL-C0102`, `MTL-C0201`, `MTL-C0301`). |
+| io       | `MTL-Ixxxx` | `[io:exists]` checks that a path or a URL exists. Opt-in, warnings only. See [Security](#security).                                                                                                                                                                           |
+| run      | `MTL-Exxxx` | Not rules: problems of the run itself (config, command line, missing files).                                                                                                                                                                                                  |
 
 Headings are matched by position, with exact text and exact level. A heading pattern such as `## Release [pattern:"[{semver}] - {date}"]` matches any heading of that shape, and `[repeat-rules:same-level]` lets it repeat.
 

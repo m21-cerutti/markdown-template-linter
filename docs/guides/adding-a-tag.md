@@ -31,6 +31,7 @@ and delete the branch afterwards. Background: [Grammar and listeners](grammar-an
 - [5. Visitor: build the tag](#5-visitor-build-the-tag)
 - [6. The rule that consumes the tag](#6-the-rule-that-consumes-the-tag)
 - [7. Check the work](#7-check-the-work)
+  - [Heading form or comment form](#heading-form-or-comment-form)
 - [8. Docs, syntax reference and gates](#8-docs-syntax-reference-and-gates)
 - [See also](#see-also)
 
@@ -135,7 +136,9 @@ fmIoTag
 ```
 
 For a tag in the heading suffix the rules are `bodyPresenceTag`, `bodyContentTag`, `bodyPatternTag`,
-`bodyRepeatTag` and `bodyOrderTag`, reached from `bodyTagBody`. Regenerate and verify the generated parser (never edit `src/generated/` by hand):
+`bodyRepeatTag` and `bodyOrderTag`, reached from `bodyTagBody`. A tag in the comment form (a
+next-block tag, see "Heading form or comment form" below) has its own entry rule
+`bodyCommentTagEntry` and rule `bodyCommentTag`. Regenerate and verify the generated parser (never edit `src/generated/` by hand):
 
 ```bash
 pnpm run gen:parser
@@ -232,6 +235,35 @@ For a new FAMILY (a new alternative of `fmTagBody` or `bodyTagBody`, a new keywo
 `...RULE_fmTagBody).rules.size` (10) and `...RULE_bodyTagBody).rules.size` (7). The same test pins
 `...RULE_tagWord).tokens.size` (9), which a new family does not change. Raise the one you
 changed by one. A new argument of an existing family, as in the example, changes none of them.
+
+### Heading form or comment form
+
+A body tag has one of two forms, and the form decides where it is added:
+
+- **Heading form**, `## Title [presence:optional]`: the tag describes the heading and its section.
+  Add it to `bodyContentTag` (or the family rule) as shown above. Rules read it from the section
+  tags of the heading.
+- **Comment form (next-block tag)**, `<!-- [content:table] -->` alone on one line: the tag describes
+  the NEXT block of the template, which a heading suffix cannot do. `[content:table]` and
+  `[content:list]` exist only in this form (ADR 0021); the heading form of them is a malformed tag
+  (`MTL-S0102`). To add a next-block tag:
+  1. Grammar: add the alternative to `bodyCommentTag` (entry rule `bodyCommentTagEntry`) in
+     `grammar/MdTemplateParser.g4`, and keep it out of `bodyContentTag`. No tag regex outside
+     `grammar/*.g4`.
+  2. Visitor: `src/tags/visitors/content.ts` answers for the rule `bodyCommentTag`.
+  3. Binding: `src/tags/parser.ts` `buildCommentTags` classifies each one-line comment and calls
+     `bindNext`, which skips blank lines and other comments and returns `bound` (a `table`, `list`,
+     `paragraph` or `fence` block) or `dangling` (a heading or the end of the file follows).
+     Directive comments never become tag comments.
+  4. Line kinds: `src/tags/line-kind.ts` is the ONE classifier (`classifyLine`, `isTableRow`,
+     `isListItem`) for the template binding and for the target rules. Never write a second one.
+  5. Rules: read the tags with `template.document.commentTags` (each entry holds `tag` and
+     `binding`) in `src/rules/content.ts`. `MTL-C0101` (dangling) and `MTL-C0102` (wrong block
+     kind) are target-phase rules; the tag's own target rule (`MTL-C0201`, `MTL-C0301`) checks
+     only the tags bound to a block of their kind. The warnings `MTL-S0401` and `MTL-S0402` for
+     unknown and malformed comment tags are in `src/rules/syntax.ts`.
+  6. Tests: a pass and a fail case per code under `tests/fixtures/pairs/<code>/`, and the inline
+     cases in `tests/integration/content-next-block-comment.test.ts`.
 
 ## 8. Docs, syntax reference and gates
 
