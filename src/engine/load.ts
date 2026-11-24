@@ -119,7 +119,7 @@ export interface LoadOptions {
 }
 
 /**
- * Parse `text` into a DocumentModel, or a parse failure (MTL001 to MTL003).
+ * Parse `text` into a DocumentModel, or a parse failure (MTL-S0001 to MTL-S0003).
  * A grammar bug throws InternalParseError (never a user diagnostic).
  */
 export function loadDocument(text: string, options?: LoadOptions): LoadResult {
@@ -181,7 +181,7 @@ export function loadDocument(text: string, options?: LoadOptions): LoadResult {
   const bindsTags = (line: number) => keyLines.has(line) || (commentLines.has(line) && !interior.has(line));
   const findings = analysis.findings.filter((finding: TagFinding) => isBodyRegion(finding) || filenameLines.has(finding.position.line) || bindsTags(finding.position.line));
   // Spec 2.1: a `[frontmatter:optional]` inside a multi-line value is inert, so it neither sets
-  // the switch nor counts as the first standalone line (ADR 0015, MTL031).
+  // the switch nor counts as the first standalone line (ADR 0015, MTL-S0301).
   let firstLine: number | null = null;
   const optionalTags = frontmatter.optionalTags
     .filter((entry) => bindsTags(entry.line))
@@ -207,7 +207,7 @@ export function loadDocument(text: string, options?: LoadOptions): LoadResult {
   });
 }
 
-/** Read `path` as strict UTF-8 and load it; read or decode errors are MTL004. */
+/** Read `path` as strict UTF-8 and load it; read or decode errors are MTL-S0004. */
 export async function loadFile(path: string): Promise<LoadResult> {
   let text: string;
   try {

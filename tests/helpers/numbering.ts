@@ -53,7 +53,7 @@ export const walk = (source: string, settings: NumberingConfig = DEFAULT): Numbe
 /** `'{text}': {detail}`, the message of a target finding after its prefix (spec 2.15 findings table). */
 export const targetMessage = (finding: NumberingFinding, settings: NumberingConfig): string => `'${finding.heading}': ${numberingDetail(finding, numberingTagText(settings))}`;
 
-/** The effective numbering configuration of a loaded template, and the findings of its template walk (MTL624). */
+/** The effective numbering configuration of a loaded template, and the findings of its template walk (MTL-H0204). */
 export function templateWalk(source: string): { readonly model: DocumentModel; readonly settings: NumberingConfig; readonly findings: NumberingFinding[] } {
   const model = load(source);
   if (model.numbering === null) throw new Error("the template has no numbering switch");

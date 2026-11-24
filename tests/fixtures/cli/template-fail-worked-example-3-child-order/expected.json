@@ -13,7 +13,7 @@
         "status": "fail",
         "diagnostics": [
           {
-            "code": "MTL019",
+            "code": "MTL-S0109",
             "severity": "error",
             "message": "Heading 'Steps' (H3): comes after the deeper child 'Details' (H4, line 9) under 'Setup'",
             "line": 11,
@@ -28,7 +28,7 @@
           "status": "fail",
           "errors": [
             {
-              "code": "MTL611",
+              "code": "MTL-H0101",
               "severity": "error",
               "message": "Heading: Section 'Setup': heading order mismatch: template order ['Details', 'Steps'] vs target order ['Steps', 'Details']",
               "heading": "Setup"

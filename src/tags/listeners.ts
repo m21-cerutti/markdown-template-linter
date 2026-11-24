@@ -7,8 +7,8 @@
  *   FILE (through a PositionMap), into one SyntaxEventLog per parse.
  * - DiagnosticCollector is the one sink of a whole document parse: stage-1
  *   syntax events become GrammarError records (a grammar bug, never a user
- *   diagnostic), tag problems become TagFinding records (mapped to MTL010 to
- *   MTL013 by src/rules/syntax.ts).
+ *   diagnostic), tag problems become TagFinding records (mapped to MTL-S0100 to
+ *   MTL-S0103 by src/rules/syntax.ts).
  *
  * No tag regex here: the grammar (grammar/*.g4) decides what is an error.
  */

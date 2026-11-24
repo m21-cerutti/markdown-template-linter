@@ -18,13 +18,13 @@
           "status": "fail",
           "errors": [
             {
-              "code": "MTL613",
+              "code": "MTL-H0103",
               "severity": "error",
               "message": "Heading: duplicate heading name 'Steps' (first at line 9)",
               "heading": "Steps"
             },
             {
-              "code": "MTL613",
+              "code": "MTL-H0103",
               "severity": "error",
               "message": "Heading: duplicate heading name 'setup' (first at line 7)",
               "heading": "setup"

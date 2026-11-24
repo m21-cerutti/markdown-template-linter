@@ -2,7 +2,7 @@
  * CLI `--fix-toc`, what the run prints and returns (docs/spec.md 2.14 "TOC generator", 7.1, 7.5,
  * 8.2, 8.5, docs/cli.md): the `fixed [toc] lines S-E` row in text and plain, `--quiet`, the JSON
  * member `tocFixed` and the key order of the document, the usage errors (`--fix-toc --verify` is
- * MTL923, an unknown flag is still MTL920), `--help`, stdout, stderr and exit codes.
+ * MTL-E0203, an unknown flag is still MTL-E0200), `--help`, stdout, stderr and exit codes.
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { USAGE } from "../../../src/cli/args.js";
@@ -98,7 +98,7 @@ describe("--fix-toc text output (spec 8.2)", () => {
       const fixed = await run(project, ["--fix-toc", "--format", "plain"]);
       const file = fixed.stdout.indexOf("  FAIL docs/guide.md\n");
       const row = fixed.stdout.indexOf("      fixed [toc] lines 10-12\n");
-      const error = fixed.stdout.indexOf("      error MTL201");
+      const error = fixed.stdout.indexOf("      error MTL-P0001");
       expect(file).toBeGreaterThanOrEqual(0);
       expect(row).toBeGreaterThan(file);
       expect(error).toBeGreaterThan(row);
@@ -109,7 +109,7 @@ describe("--fix-toc text output (spec 8.2)", () => {
 
     it("--quiet prints the failing file and its error, never the row", async () => {
       const fixed = await run(failing(), ["--fix-toc", "--quiet", "--format", "plain"]);
-      expect(fixed.stdout).toContain("  FAIL docs/guide.md\n      error MTL201");
+      expect(fixed.stdout).toContain("  FAIL docs/guide.md\n      error MTL-P0001");
       expect(fixed.stdout).not.toContain("fixed [toc]");
       expect(fixed.exitCode).toBe(1);
     });
@@ -179,7 +179,7 @@ describe("--fix-toc JSON output (spec 8.5)", () => {
 });
 
 describe("--fix-toc usage (spec 7.1)", () => {
-  it("--fix-toc with --verify is MTL923: exit 2 on stderr, nothing on stdout, no file read or written", async () => {
+  it("--fix-toc with --verify is MTL-E0203: exit 2 on stderr, nothing on stdout, no file read or written", async () => {
     const before = withList(STALE);
     const project = guideProject(before);
     project.age(GUIDE_FILE);
@@ -192,14 +192,14 @@ describe("--fix-toc usage (spec 7.1)", () => {
       const fixed = await run(project, args);
       expect(fixed.exitCode).toBe(2);
       expect(fixed.stdout).toBe("");
-      expect(fixed.stderr).toBe(`error MTL923: --fix-toc cannot be used with --verify\n${HINT}\n`);
+      expect(fixed.stderr).toBe(`error MTL-E0203: --fix-toc cannot be used with --verify\n${HINT}\n`);
       expect(fixed.ioCalls).toEqual([]);
     }
     expect(project.read(GUIDE_FILE)).toBe(before);
     expect(project.mtime(GUIDE_FILE)).toBe(OLD_TIME.getTime());
   });
 
-  it("an unknown flag next to --fix-toc is still MTL920 and nothing is written", async () => {
+  it("an unknown flag next to --fix-toc is still MTL-E0200 and nothing is written", async () => {
     const before = withList(STALE);
     const project = guideProject(before);
     for (const [args, message] of [
@@ -207,10 +207,10 @@ describe("--fix-toc usage (spec 7.1)", () => {
       [["--fix-toc=1"], "unknown option: --fix-toc=1"],
     ] as const) {
       const fixed = await run(project, args);
-      expect(fixed).toMatchObject({ stdout: "", stderr: `error MTL920: ${message}\n${HINT}\n`, exitCode: 2 });
+      expect(fixed).toMatchObject({ stdout: "", stderr: `error MTL-E0200: ${message}\n${HINT}\n`, exitCode: 2 });
     }
     const format = await run(project, ["--fix-toc", "--format", "xml"]);
-    expect(format.stderr).toBe(`error MTL922: invalid value 'xml' for --format (expected text, plain or json)\n${HINT}\n`);
+    expect(format.stderr).toBe(`error MTL-E0202: invalid value 'xml' for --format (expected text, plain or json)\n${HINT}\n`);
     expect(project.read(GUIDE_FILE)).toBe(before);
   });
 

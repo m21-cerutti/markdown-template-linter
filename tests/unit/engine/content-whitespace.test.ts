@@ -1,5 +1,5 @@
 /**
- * Unicode whitespace set (`isUnicodeSpace`) in the content rules MTL701-MTL705
+ * Unicode whitespace set (`isUnicodeSpace`) in the content rules MTL-C0001-MTL-C0003
  * (src/rules/content.ts, docs/spec.md 2.6). The characters are built from
  * code points, so this file stays plain ASCII (the Write tool cannot store
  * U+001C-001F, U+0085 or the no-break space class in a fixture file).
@@ -39,68 +39,68 @@ async function lint(code: string, tags: string, body: string): Promise<string[]>
   return found.filter((diagnostic) => diagnostic.code === code).map((d) => d.message);
 }
 
-describe("MTL701 content-non-empty: a body of only one character", { tags: ["MTL701", "content"] }, () => {
+describe("MTL-C0001 content-non-empty: a body of only one character", { tags: ["MTL-C0001", "content"] }, () => {
   const MESSAGE = "Section 'Body': [content:non-empty] section body is empty";
 
   it.each(BLANK_CASES)("%s is blank: the body is empty", async (_label, codePoint) => {
     const char = String.fromCodePoint(codePoint);
-    expect(await lint("MTL701", "[content:non-empty]", `${char}\n${char}${char}`)).toEqual([MESSAGE]);
+    expect(await lint("MTL-C0001", "[content:non-empty]", `${char}\n${char}${char}`)).toEqual([MESSAGE]);
   });
 
   it.each(NOT_BLANK_CASES)("%s is not blank: the body has text", async (_label, codePoint) => {
     const char = String.fromCodePoint(codePoint);
-    expect(await lint("MTL701", "[content:non-empty]", char)).toEqual([]);
+    expect(await lint("MTL-C0001", "[content:non-empty]", char)).toEqual([]);
   });
 });
 
-describe("MTL702 content-table: whitespace around a row", { tags: ["MTL702", "content"] }, () => {
+describe("MTL-C0201 content-table: whitespace around a row", { tags: ["MTL-C0201", "content"] }, () => {
   const MESSAGE = "Section 'Body': [content:table] no markdown table row found";
 
   it.each(BLANK_CASES)("%s around | a | is trimmed: a row", async (_label, codePoint) => {
     const char = String.fromCodePoint(codePoint);
-    expect(await lint("MTL702", "[content:table]", `${char}| a |${char}`)).toEqual([]);
+    expect(await lint("MTL-C0201", "[content:table]", `${char}| a |${char}`)).toEqual([]);
   });
 
   it.each(NOT_BLANK_CASES)("%s before | a | is not trimmed: no row", async (_label, codePoint) => {
     const char = String.fromCodePoint(codePoint);
-    expect(await lint("MTL702", "[content:table]", `${char}| a |${char}`)).toEqual([MESSAGE]);
+    expect(await lint("MTL-C0201", "[content:table]", `${char}| a |${char}`)).toEqual([MESSAGE]);
   });
 });
 
-describe("MTL703 content-list: whitespace after the marker", { tags: ["MTL703", "content"] }, () => {
+describe("MTL-C0301 content-list: whitespace after the marker", { tags: ["MTL-C0301", "content"] }, () => {
   const MESSAGE = "Section 'Body': [content:list] no markdown list item found";
 
   it.each(BLANK_CASES)("-%s then text is a list item", async (_label, codePoint) => {
     const char = String.fromCodePoint(codePoint);
-    expect(await lint("MTL703", "[content:list]", `-${char}a`)).toEqual([]);
+    expect(await lint("MTL-C0301", "[content:list]", `-${char}a`)).toEqual([]);
   });
 
   it.each(NOT_BLANK_CASES)("-%s then text is not a list item", async (_label, codePoint) => {
     const char = String.fromCodePoint(codePoint);
-    expect(await lint("MTL703", "[content:list]", `-${char}a`)).toEqual([MESSAGE]);
+    expect(await lint("MTL-C0301", "[content:list]", `-${char}a`)).toEqual([MESSAGE]);
   });
 });
 
-describe("MTL704 content-min-lines: a line of only one character is not counted", { tags: ["MTL704", "content"] }, () => {
+describe("MTL-C0002 content-min-lines: a line of only one character is not counted", { tags: ["MTL-C0002", "content"] }, () => {
   it.each(BLANK_CASES)("%s line is blank: only 1 non-blank line", async (_label, codePoint) => {
     const char = String.fromCodePoint(codePoint);
-    expect(await lint("MTL704", "[content:min-lines:2]", `Line one.\n${char}`)).toEqual(["Section 'Body': [content:min-lines:2] only 1 non-blank line(s)"]);
+    expect(await lint("MTL-C0002", "[content:min-lines:2]", `Line one.\n${char}`)).toEqual(["Section 'Body': [content:min-lines:2] only 1 non-blank line(s)"]);
   });
 
   it.each(NOT_BLANK_CASES)("%s line is text: 2 non-blank lines", async (_label, codePoint) => {
     const char = String.fromCodePoint(codePoint);
-    expect(await lint("MTL704", "[content:min-lines:2]", `Line one.\n${char}`)).toEqual([]);
+    expect(await lint("MTL-C0002", "[content:min-lines:2]", `Line one.\n${char}`)).toEqual([]);
   });
 });
 
-describe("MTL705 content-max-lines: a line of only one character is not counted", { tags: ["MTL705", "content"] }, () => {
+describe("MTL-C0003 content-max-lines: a line of only one character is not counted", { tags: ["MTL-C0003", "content"] }, () => {
   it.each(BLANK_CASES)("%s line is blank: 1 non-blank line", async (_label, codePoint) => {
     const char = String.fromCodePoint(codePoint);
-    expect(await lint("MTL705", "[content:max-lines:1]", `Line one.\n${char}`)).toEqual([]);
+    expect(await lint("MTL-C0003", "[content:max-lines:1]", `Line one.\n${char}`)).toEqual([]);
   });
 
   it.each(NOT_BLANK_CASES)("%s line is text: 2 non-blank lines", async (_label, codePoint) => {
     const char = String.fromCodePoint(codePoint);
-    expect(await lint("MTL705", "[content:max-lines:1]", `Line one.\n${char}`)).toEqual(["Section 'Body': [content:max-lines:1] 2 non-blank line(s)"]);
+    expect(await lint("MTL-C0003", "[content:max-lines:1]", `Line one.\n${char}`)).toEqual(["Section 'Body': [content:max-lines:1] 2 non-blank line(s)"]);
   });
 });

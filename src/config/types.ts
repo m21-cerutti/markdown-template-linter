@@ -1,6 +1,6 @@
 /**
  * Types of the loaded config (docs/spec.md 6) and of run diagnostics
- * (`MTL9xx`, spec 4.3).
+ * (`MTL-E`, spec 4.3).
  */
 import type { RuleCode, Severity } from "../engine/model.js";
 import type { TocSettings } from "../engine/toc.js";
@@ -12,7 +12,7 @@ export const ON_EMPTY_VALUES = ["warn", "error", "ignore"] as const;
 export type OnEmpty = (typeof ON_EMPTY_VALUES)[number];
 
 /**
- * A run-level finding (`MTL9xx`): a config error, a missing root, template or
+ * A run-level finding (`MTL-E`): a config error, a missing root, template or
  * file, an empty target set. Config errors carry `file`, `line`, `column` and
  * `key` (spec 6.6); the others carry `pair` and/or `root` when known (spec 8.5).
  */

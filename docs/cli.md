@@ -44,7 +44,7 @@ only checks the syntax of templates.
 | Flag              | Meaning                                                                                                                  |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `--config <path>` | Config file (also `--config=<path>`). Default: `md-template-lint.yml`, searched in the working directory, then upward.   |
-| `--format <name>` | `text` (default), `plain` or `json` (also `--format=<name>`). Any other value is `MTL922`.                               |
+| `--format <name>` | `text` (default), `plain` or `json` (also `--format=<name>`). Any other value is `MTL-E0202`.                            |
 | `--quiet`         | Text formats only: print only failing files, broken templates, template errors and run errors. JSON is always complete.  |
 | `--verify`        | Check the template syntax only. No target is read, and the network is not used.                                          |
 | `--fix-toc`       | Rewrite the list of each `[toc]` section of the targets, then lint (see [`--fix-toc`](#--fix-toc)). Not with `--verify`. |
@@ -56,7 +56,7 @@ only checks the syntax of templates.
 - `--help` and `--version` win over every other argument (`--help` wins over `--version`).
 - `--` ends the options; what follows are files.
 - A flag that needs a value (`--config`, `--format`) and gets none (nothing follows, the next argument
-  starts with `--`, or the value is empty) is `MTL921`. An unknown option is `MTL920`. Both exit 2 and print
+  starts with `--`, or the value is empty) is `MTL-E0201`. An unknown option is `MTL-E0200`. Both exit 2 and print
   a hint. The legacy flags `--pattern`, `--dir`, `--ignore` and `--base-dir` do not exist (see
   [ADR 0014](adr/0014-legacy-behaviour-catalogue.md)).
 - `--help` and the text-format `--verify` report end with the line `Template syntax reference: <URL>`, a
@@ -64,11 +64,11 @@ only checks the syntax of templates.
 
 ## Exit codes
 
-| Code | Meaning                                                                                                                                          |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `0`  | No file with errors, no broken template, no template error, no run error. Warnings may exist. Also `--help` and `--version`.                     |
-| `1`  | A target has an error, a template is broken, or a template has a template error (`MTL017`, `MTL018`, `MTL019`, `MTL030`). There is no run error. |
-| `2`  | A run error occurred: usage, config, missing root, template or target file, or an unexpected failure of the program. It outranks `1`.            |
+| Code | Meaning                                                                                                                                                      |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `0`  | No file with errors, no broken template, no template error, no run error. Warnings may exist. Also `--help` and `--version`.                                 |
+| `1`  | A target has an error, a template is broken, or a template has a template error (`MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300`). There is no run error. |
+| `2`  | A run error occurred: usage, config, missing root, template or target file, or an unexpected failure of the program. It outranks `1`.                        |
 
 Warnings never change the exit code. A diagnostic that a
 [disable directive](syntax-reference.md#disable-directives-target-files-only) suppresses is removed
@@ -82,7 +82,7 @@ reused: a script may rely on a code (a change needs a PR discussion and a breaki
 - **File arguments** (lint-staged mode): each argument is a path relative to the working directory, or
   absolute. A file is a target of a pair when its path relative to the root matches an `include` glob and
   no `exclude` glob. A file that matches no pair is skipped silently. A file that matches a pair but does
-  not exist is `MTL912` (the other files are still linted). The output order does not follow the argument
+  not exist is `MTL-E0102` (the other files are still linted). The output order does not follow the argument
   order.
 
 ```bash
@@ -102,13 +102,13 @@ and the template errors). No target is read.
 
 - `mdtl --verify` checks every distinct template of the config.
 - `mdtl --verify path/to/a.md` checks those files and needs no config.
-- With neither a config nor a template path the run fails with `MTL923` (exit 2).
-- A broken template (`MTL001` to `MTL004` on the template) exits 1, and so does a template with a template
+- With neither a config nor a template path the run fails with `MTL-E0203` (exit 2).
+- A broken template (`MTL-S0001` to `MTL-S0004` on the template) exits 1, and so does a template with a template
   error. A missing template path exits 2.
-- The template warnings `MTL010` to `MTL016` and `MTL031` are shown by `--verify` only and never change the exit code.
+- The template warnings `MTL-S0100` to `MTL-S0106` and `MTL-S0301` are shown by `--verify` only and never change the exit code.
 - A template that carries `# [frontmatter:optional]` (spec [2.12](spec.md#212-optional-frontmatter-frontmatteroptional))
   prints the line `Frontmatter: [frontmatter:optional]` before its table; the JSON template object then has
-  `frontmatterOptional: true` (`false` without the tag). A copy of the tag that has no effect is `MTL031`, listed
+  `frontmatterOptional: true` (`false` without the tag). A copy of the tag that has no effect is `MTL-S0301`, listed
   in the section `Conflicting frontmatter tags:`.
 - A template that carries `# [numbering:decimal]` (spec [2.15](spec.md#215-heading-numbering-numberingdecimal))
   prints the line `Numbering: [numbering:decimal]` (the tag rebuilt from its settings: lower case, and the
@@ -117,9 +117,9 @@ and the template errors). No target is read.
   `Numbering: [numbering:decimal:start:0]`) after `Frontmatter:` and before its table. The JSON template
   object has the member `numbering`, always present, right after `frontmatterOptional`: a string (the same
   rebuilt tag body after `numbering:`, for example `"decimal:dot:from:3"` or `"decimal:start:0"`) or `null` without the tag. Wrong
-  numbers written in the template headings are the template error `MTL624`, listed in the section
-  `Template heading numbers:`; the template then fails (exit 1) and its targets are still linted. `MTL624`
-  cannot be suppressed (a directive naming it gives `MTL022`).
+  numbers written in the template headings are the template error `MTL-H0204`, listed in the section
+  `Template heading numbers:`; the template then fails (exit 1) and its targets are still linted. `MTL-H0204`
+  cannot be suppressed (a directive naming it gives `MTL-S0202`).
 
 ```bash
 mdtl --verify
@@ -141,15 +141,15 @@ forms are `[numbering:decimal]`, `:dot` (every number ends with a dot), `:nodot`
 (first numbered level, a digit 1 to 6; default 2) and `:start:N` (first number of every sibling run, 0 to 99,
 default 1; a `0` part only with `start:0`), for example `[numbering:decimal:dot:from:3:start:0]`. The heading tag
 `[numbering:skip]` on a template heading leaves it and its subtree out of the checks (spec 2.15, change C17).
-The messages `MTL618` and `MTL619` (and `MTL624`) end with a short `; hint: ...` for `1)`, a `0` part without
+The messages `MTL-H0108` and `MTL-H0109` (and `MTL-H0204`) end with a short `; hint: ...` for `1)`, a `0` part without
 `start:0`, non-ASCII digits and inline markup before the number. The
-errors are `MTL618` to `MTL623` (missing, malformed, depth, parent, sequence, final dot), one per heading, on
-the target; `MTL624` is the template error, and it cannot be suppressed (a directive naming it gives `MTL022`).
+errors are `MTL-H0108` to `MTL-H0203` (missing, malformed, depth, parent, sequence, final dot), one per heading, on
+the target; `MTL-H0204` is the template error, and it cannot be suppressed (a directive naming it gives `MTL-S0202`).
 The tool only reports: there is no `--fix-numbering`, so renumber by hand and then run `mdtl --fix-toc` when a
 `[toc]` list links the renumbered headings. Known limitations (spec
 [2.15](spec.md#215-heading-numbering-numberingdecimal), "Numbering known gaps"): a heading without a number
 takes a sibling slot, by decision (`disable-line` removes only that heading's finding, not the follow-on one); an absent
-optional numbered section gives one `MTL622` on the next heading; every template heading at level `from` or
+optional numbered section gives one `MTL-H0202` on the next heading; every template heading at level `from` or
 deeper that is not skipped (`[numbering:skip]`) needs a number or a pattern.
 
 ## `--fix-toc`
@@ -162,18 +162,18 @@ writes nothing. The list is the one the `toc:` block of the config describes (se
 alone on the line above them are left out.
 
 - A section with no list, a list with an item that is not a link, or nothing to list is not rewritten:
-  the lint reports it (`MTL630`, `MTL631`). The tool never inserts a list.
+  the lint reports it (`MTL-H0300`, `MTL-H0301`). The tool never inserts a list.
 - The exit code is the one of the lint: a file that is fixed and now passes gives `0`. A file that cannot
-  be written is the run error `MTL914` (exit 2); the other files still run.
+  be written is the run error `MTL-E0104` (exit 2); the other files still run.
 - The write is atomic: a temp file in the same directory is renamed over the target, so an interrupted
   run never leaves a half-written file. A symlink is resolved first (the link is kept) and the permission
   bits stay; a hard link is not kept. The replacement is a new file, so owner and ACL are not kept
-  (permission bits are). A writable file inside a read-only directory is refused with `MTL914` (the temp
+  (permission bits are). A writable file inside a read-only directory is refused with `MTL-E0104` (the temp
   file cannot be created), where an in-place write would have succeeded. The temp file is removed on
   failure.
 - A blank line followed by another item with the same list marker continues the TOC block. A user list
   right after the TOC with the same marker is part of it: its link items are overwritten and any other
-  item makes the fix refuse (`MTL631`). Use another marker, or put a line of text between the lists.
+  item makes the fix refuse (`MTL-H0301`). Use another marker, or put a line of text between the lists.
 - The check is lenient (marker, indentation unit, ordinals), the fix is canonical: a list the extension
   wrote under other settings is rewritten once to the `toc:` settings. A loose list becomes tight, and the
   replaced range includes the blank lines inside the block.
@@ -188,7 +188,7 @@ alone on the line above them are left out.
   "TOC known differences and gaps"), and `--fix-toc` writes these anchors.
 - Text output prints `fixed [toc] lines {start}-{end}` under each rewritten file (not with `--quiet`).
   JSON adds `tocFixed: [{ "startLine": n, "endLine": n }]` to the file object, after `warnings`.
-- `--fix-toc` with `--verify` is `MTL923` (exit 2).
+- `--fix-toc` with `--verify` is `MTL-E0203` (exit 2).
 
 ```bash
 mdtl --fix-toc                        # every target of the config
@@ -224,9 +224,9 @@ Template: templates/note.template.md
 Target:   docs/*.md (1 file(s))
 
   ✗ docs/note.md
-      error MTL701 Section 'Details': [content:non-empty] section body is empty
+      error MTL-C0001 Section 'Details': [content:non-empty] section body is empty
         23 | ## Details
-      warn  MTL202 Unknown key 'extra' not present in template
+      warn  MTL-P0002 Unknown key 'extra' not present in template
         14 | extra: x
 
 ========================
@@ -268,7 +268,7 @@ globs are case-sensitive on every OS. Paths inside the config file follow the ru
 
 ## Disable directives
 
-A target file silences codes locally with comments such as `<!-- md-template-lint disable-line MTL202 -->`.
+A target file silences codes locally with comments such as `<!-- md-template-lint disable-line MTL-P0002 -->`.
 The directive keyword is always `md-template-lint`, whichever command name runs the tool. Verbs, scope, the
 list of codes that can be disabled and a complete example are in the
 [syntax reference](syntax-reference.md#disable-directives-target-files-only). There is no flag and no config

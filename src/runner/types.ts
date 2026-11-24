@@ -4,11 +4,11 @@
  * is relative to its root (or to the config directory for templates) and uses `/`
  * (D08, D15).
  *
- * A template is `ok`, `broken` (MTL001 to MTL004: its files are not linted) or, when it
- * parses but has template errors (MTL017, MTL018, MTL019, MTL030, MTL624, spec 2.7, 2.15), failed: not
+ * A template is `ok`, `broken` (MTL-S0001 to MTL-S0004: its files are not linted) or, when it
+ * parses but has template errors (MTL-S0107, MTL-S0108, MTL-S0109, MTL-S0300, MTL-H0204, spec 2.7, 2.15), failed: not
  * broken, and the run exits 1. In a lint run its report has status `fail` and its files are
  * still linted; in `--verify` the errors are in `VerifyTemplate.errors` (JSON status `fail`).
- * Template warnings (MTL010 to MTL016, MTL031) never fail and are printed by `--verify` only.
+ * Template warnings (MTL-S0100 to MTL-S0106, MTL-S0301) never fail and are printed by `--verify` only.
  */
 import type { Diagnostic, HeadingLevel } from "../engine/model.js";
 import type { RunDiagnostic } from "../config/types.js";
@@ -70,7 +70,7 @@ export type TemplateReport =
       readonly path: string;
       /**
        * Lint run only (spec 7.5, 8.2, 8.5, owner decision 2 of A72l): the template parses but
-       * has template errors (`MTL017`, `MTL018`, `MTL019`, `MTL030`, `MTL624`). Not broken: the files
+       * has template errors (`MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300`, `MTL-H0204`). Not broken: the files
        * of the pair are linted.
        */
       readonly status: "fail";
@@ -92,7 +92,7 @@ export interface PairBlock {
   readonly files: readonly FileResult[];
 }
 
-/** A stdout note in the place where a pair would have been (`MTL913` with `warn`). */
+/** A stdout note in the place where a pair would have been (`MTL-E0103` with `warn`). */
 export interface NoteBlock {
   readonly kind: "note";
   readonly diagnostic: RunDiagnostic;
@@ -139,9 +139,9 @@ export interface RunResult {
    * order of appearance (spec 8.2 `Failed templates:`). Not a summary key (spec 8.5).
    */
   readonly failedTemplates: readonly string[];
-  /** Error-severity `MTL9xx`. */
+  /** Error-severity `MTL-E`. */
   readonly runErrors: readonly RunDiagnostic[];
-  /** Warning-severity `MTL9xx` (`MTL913` with `onEmpty: warn`). */
+  /** Warning-severity `MTL-E` (`MTL-E0103` with `onEmpty: warn`). */
   readonly runWarnings: readonly RunDiagnostic[];
   /** File-list arguments that matched no pair (always empty in a full run). */
   readonly unmatched: readonly string[];
@@ -188,12 +188,12 @@ export interface TemplateSchema {
 export interface VerifyTemplate {
   readonly template: TemplateReport;
   /**
-   * Tag warnings `MTL010` to `MTL016` and `MTL031` of an ok template, in source order, each with its
+   * Tag warnings `MTL-S0100` to `MTL-S0106` and `MTL-S0301` of an ok template, in source order, each with its
    * template line (spec 8.3, C09); empty when broken.
    */
   readonly warnings: readonly ReportedDiagnostic[];
   /**
-   * Template ERRORS (`MTL017`, `MTL018`, `MTL019`, `MTL030`, `MTL624`, spec 2.7, 2.15) of an ok template, in
+   * Template ERRORS (`MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300`, `MTL-H0204`, spec 2.7, 2.15) of an ok template, in
    * source order, each with its template line; empty when broken. At least one makes the
    * template FAIL (spec 7.3, 8.3, 8.5) without making it broken.
    */
@@ -220,7 +220,7 @@ export interface VerifyResult {
   readonly config: string | null;
   /** Templates in pair order (or argument order), deduplicated by resolved path. */
   readonly templates: readonly VerifyTemplate[];
-  /** Config errors, `MTL910` and `MTL911`. */
+  /** Config errors, `MTL-E0100` and `MTL-E0101`. */
   readonly runErrors: readonly RunDiagnostic[];
   readonly summary: VerifySummary;
 }

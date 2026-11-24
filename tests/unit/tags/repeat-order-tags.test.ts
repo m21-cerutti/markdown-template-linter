@@ -2,8 +2,8 @@
  * The heading tags of docs/spec.md 2.10 (`[pattern:"..."]`, `[repeat-rules:...]`,
  * `[order:...]`) and `[content:subheadings:no-extra]`, through `parseDocument`
  * (section 9 "P1 grammar and tags"): every heading level, case-insensitive
- * keywords, malformed forms (MTL012, spec 2.7), the frontmatter misplacement
- * (MTL013, spec 2.7, 2.10) and the unknown dashed brackets (MTL010, MTL011).
+ * keywords, malformed forms (MTL-S0102, spec 2.7), the frontmatter misplacement
+ * (MTL-S0103, spec 2.7, 2.10) and the unknown dashed brackets (MTL-S0100, MTL-S0101).
  * Columns are 1-based and count code points.
  */
 import { describe, expect, it } from "vitest";
@@ -118,7 +118,7 @@ describe("2.10 heading tags parse on every level, case-insensitive", () => {
   });
 });
 
-describe("2.10 malformed forms are MTL012 (spec 2.7), the bracket stays in the text", { tags: ["MTL012", "syntax"] }, () => {
+describe("2.10 malformed forms are MTL-S0102 (spec 2.7), the bracket stays in the text", { tags: ["MTL-S0102", "syntax"] }, () => {
   // Tag (after `## R `, so the `[` is at column 6) -> column of the offending token.
   it.each([
     ["no quotes", "[pattern:Release]", 15],
@@ -157,7 +157,7 @@ describe("2.10 malformed forms are MTL012 (spec 2.7), the bracket stays in the t
   });
 });
 
-describe("2.10 heading tags in a frontmatter comment are MTL013 (spec 2.7)", { tags: ["MTL013", "syntax"] }, () => {
+describe("2.10 heading tags in a frontmatter comment are MTL-S0103 (spec 2.7)", { tags: ["MTL-S0103", "syntax"] }, () => {
   it.each([
     '[pattern:"{semver}"]',
     '[pattern:"a]b"]',
@@ -187,7 +187,7 @@ describe("2.10 heading tags in a frontmatter comment are MTL013 (spec 2.7)", { t
     ]);
   });
 
-  it("keeps `[order:ascending]` a field tag in frontmatter (MTL407, spec 2.3)", () => {
+  it("keeps `[order:ascending]` a field tag in frontmatter (MTL-B0007, spec 2.3)", () => {
     const result = parseDocument(["---", "n: x # [order:ascending]", "---", "# T"].join("\n"));
     expect(result.findings).toEqual([]);
     const key = result.frontmatter?.lines.find((line) => line.kind === "key");

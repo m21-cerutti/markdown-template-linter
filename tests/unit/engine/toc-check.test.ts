@@ -1,6 +1,6 @@
 /**
- * The TOC check as a whole (docs/spec.md 2.14 "TOC check and findings", `MTL630` to `MTL637`),
- * phase T4f: what the pair fixtures of `tests/target/heading/MTL63x-*.test.ts` cannot carry (a
+ * The TOC check as a whole (docs/spec.md 2.14 "TOC check and findings", `MTL-H0300` to `MTL-H0307`),
+ * phase T4f: what the pair fixtures of `tests/target/heading/MTL-H03xx-*.test.ts` cannot carry (a
  * pair folder holds a template and a target and no config), and the checks across the eight codes.
  * 1. CRLF: every pair fixture of the eight codes, as CRLF text, gives the result of its LF text.
  * 2. Reverse direction (engine level): the list `formatToc` writes from `buildTocRows`, put after
@@ -10,7 +10,7 @@
  *    arguments of `[toc:from:N]` and `[toc:depth:N]`; the check is lenient on marker, ordinals and
  *    indentation unit.
  * 4. Interplay: the eight findings on one file in the emission order of the spec, each
- *    suppressible alone, a template without `[toc]`, and `[content:list]` (`MTL703`) on the TOC section.
+ *    suppressible alone, a template without `[toc]`, and `[content:list]` (`MTL-C0301`) on the TOC section.
  * Expected values come from the spec text and examples, never from the code under test.
  */
 import { describe, expect, it } from "vitest";
@@ -30,7 +30,7 @@ const template = (...blocks: string[]): string => `${FRONT_TEMPLATE}${blocks.joi
 /** A target text: the blocks (a block may be a list of several lines). */
 const target = (...blocks: string[]): string => `${FRONT_TARGET}${blocks.join("\n\n")}\n`;
 
-const TOC_CODE_FIXTURES = ["MTL630", "MTL631", "MTL632", "MTL633", "MTL634", "MTL635", "MTL636", "MTL637"] as const;
+const TOC_CODE_FIXTURES = ["MTL-H0300", "MTL-H0301", "MTL-H0302", "MTL-H0303", "MTL-H0304", "MTL-H0305", "MTL-H0306", "MTL-H0307"] as const;
 
 describe("TOC check: CRLF input gives the result of LF input (spec 1.1, 2.13, 2.14)", () => {
   for (const code of TOC_CODE_FIXTURES) {
@@ -115,7 +115,7 @@ describe("TOC check: reverse direction, the generated list passes the check (eng
     expect(codesOf(await lintTexts(templateText, targetText))).toEqual([]);
     const broken = targetText.replace("- [Setup](#setup)", "- [Set up](#setup)");
     expect(broken).not.toBe(targetText);
-    expect(tocRows(await lintTexts(templateText, broken)).map((row) => row.code)).toEqual(["MTL634"]);
+    expect(tocRows(await lintTexts(templateText, broken)).map((row) => row.code)).toEqual(["MTL-H0304"]);
   });
 });
 
@@ -139,7 +139,7 @@ describe('TOC check: lenient on what the extension makes configurable (spec 2.14
 
   it("a top-level marker change is two blocks: only the first is the TOC, the rest is unlisted", async () => {
     const result = await lintTexts(tpl, guide("- [Setup](#setup)\n  - [Install](#install)\n* [Usage](#usage)"));
-    expect(tocRows(result)).toEqual([finding("MTL632", 8, "1 heading(s) not listed: ['Usage']")]);
+    expect(tocRows(result)).toEqual([finding("MTL-H0302", 8, "1 heading(s) not listed: ['Usage']")]);
   });
 
   it("the ordered example of the research (levels 1..6, orderedList): `1. [A](#a)`, three-space child indent", async () => {
@@ -177,7 +177,7 @@ describe("TOC check: slug mode of the toc: block (spec 2.14 entry text and slugs
         expect({ mode, other, rows: tocRows(result) }).toEqual({
           mode,
           other,
-          rows: [finding("MTL632", 6, "1 heading(s) not listed: ['Foo  Bar']"), finding("MTL633", 8, `entry 'Foo  Bar' links to '#${otherAnchor}', no listed heading has this anchor`)],
+          rows: [finding("MTL-H0302", 6, "1 heading(s) not listed: ['Foo  Bar']"), finding("MTL-H0303", 8, `entry 'Foo  Bar' links to '#${otherAnchor}', no listed heading has this anchor`)],
         });
       }
     });
@@ -194,8 +194,8 @@ describe('TOC check: levels and the arguments of the TOC heading (spec 2.14 "TOC
     expect(codesOf(await lintTexts(tpl, doc, createEnv({ toc: settings(1, 6) })))).toEqual([]);
     const byDefault = await lintTexts(tpl, doc);
     expect(tocRows(byDefault).map((row) => [row.code, row.line])).toEqual([
-      ["MTL633", 10],
-      ["MTL636", 11],
+      ["MTL-H0303", 10],
+      ["MTL-H0306", 11],
     ]);
   });
 
@@ -233,7 +233,7 @@ describe('TOC check: levels and the arguments of the TOC heading (spec 2.14 "TOC
   it("an empty effective range with a list: every entry is dead, no row is unlisted", async () => {
     const tpl = template("## Summary [toc:from:5]", ...headings);
     const result = await lintTexts(tpl, target(SUMMARY, "- [Setup](#setup)\n- [Install](#install)", ...headings));
-    expect(tocRows(result)).toEqual([finding("MTL633", 8, "entry 'Setup' links to '#setup', no listed heading has this anchor"), finding("MTL633", 9, "entry 'Install' links to '#install', no listed heading has this anchor")]);
+    expect(tocRows(result)).toEqual([finding("MTL-H0303", 8, "entry 'Setup' links to '#setup', no listed heading has this anchor"), finding("MTL-H0303", 9, "entry 'Install' links to '#install', no listed heading has this anchor")]);
   });
 });
 
@@ -251,22 +251,22 @@ const COMBINED_LIST = [
 const COMBINED_TARGET = target("# Guide", SUMMARY, COMBINED_LIST, "## A", "### B", "## C", "## D", "## E", "<!-- omit in toc -->\n## Index");
 
 /** The emission of the spec: TOC findings by TOC, in a TOC by anchor line then code, after the other heading findings. */
-const COMBINED_CODES = ["MTL601", "MTL632", "MTL634", "MTL635", "MTL636", "MTL631", "MTL633", "MTL637", "MTL630"];
+const COMBINED_CODES = ["MTL-H0001", "MTL-H0302", "MTL-H0304", "MTL-H0305", "MTL-H0306", "MTL-H0301", "MTL-H0303", "MTL-H0307", "MTL-H0300"];
 
 describe('TOC check: the eight findings together (spec 2.14 "Emission order", "Interplay")', () => {
   it("come after the other heading findings, ordered by TOC, then anchor line, then code", async () => {
     const result = await lintTexts(COMBINED_TEMPLATE, COMBINED_TARGET);
     expect(codesOf(result)).toEqual(COMBINED_CODES);
-    expect(otherCodes(result)).toEqual(["MTL601"]);
+    expect(otherCodes(result)).toEqual(["MTL-H0001"]);
     expect(tocRows(result)).toEqual([
-      finding("MTL632", 8, "1 heading(s) not listed: ['D']"),
-      finding("MTL634", 13, "entry 'Cee' differs from heading 'C'"),
-      finding("MTL635", 13, "entry 'Cee' is not in document order after 'E', 1 pair(s)"),
-      finding("MTL636", 13, "entry 'Cee' is nested at depth 1, heading is at depth 0"),
-      finding("MTL631", 14, "list item is not a link to a heading"),
-      finding("MTL633", 15, "entry 'Gone' links to '#gone', no listed heading has this anchor"),
-      finding("MTL637", 16, "heading 'A' is listed twice"),
-      finding("MTL630", 29, "no table of contents entries found", "Index"),
+      finding("MTL-H0302", 8, "1 heading(s) not listed: ['D']"),
+      finding("MTL-H0304", 13, "entry 'Cee' differs from heading 'C'"),
+      finding("MTL-H0305", 13, "entry 'Cee' is not in document order after 'E', 1 pair(s)"),
+      finding("MTL-H0306", 13, "entry 'Cee' is nested at depth 1, heading is at depth 0"),
+      finding("MTL-H0301", 14, "list item is not a link to a heading"),
+      finding("MTL-H0303", 15, "entry 'Gone' links to '#gone', no listed heading has this anchor"),
+      finding("MTL-H0307", 16, "heading 'A' is listed twice"),
+      finding("MTL-H0300", 29, "no table of contents entries found", "Index"),
     ]);
   });
 
@@ -281,36 +281,36 @@ describe('TOC check: the eight findings together (spec 2.14 "Emission order", "I
 
   it("a disable directive filters the output only: the rows and the pairing do not depend on it", async () => {
     // The dead entry stays dead and the repeat stays a repeat when the finding of the entry before is hidden.
-    const disabled = COMBINED_TARGET.replace("# Guide", "<!-- md-template-lint disable-file MTL631, MTL633 -->\n\n# Guide");
+    const disabled = COMBINED_TARGET.replace("# Guide", "<!-- md-template-lint disable-file MTL-H0301, MTL-H0303 -->\n\n# Guide");
     const result = await lintTexts(COMBINED_TEMPLATE, disabled);
-    expect(codesOf(result)).toEqual(COMBINED_CODES.filter((entry) => entry !== "MTL631" && entry !== "MTL633"));
-    expect(tocRows(result).find((row) => row.code === "MTL637")?.message).toBe("Heading: Section 'Summary': [toc] heading 'A' is listed twice");
+    expect(codesOf(result)).toEqual(COMBINED_CODES.filter((entry) => entry !== "MTL-H0301" && entry !== "MTL-H0303"));
+    expect(tocRows(result).find((row) => row.code === "MTL-H0307")?.message).toBe("Heading: Section 'Summary': [toc] heading 'A' is listed twice");
   });
 
   it("a template without [toc] gives no TOC finding, whatever the list", async () => {
     const plain = template("# Guide", "## Summary", "## A", "### B", "## C", "## D", "## E", "## Index", "## F");
     const result = await lintTexts(plain, COMBINED_TARGET);
     expect(tocRows(result)).toEqual([]);
-    expect(codesOf(result)).toEqual(["MTL601"]);
+    expect(codesOf(result)).toEqual(["MTL-H0001"]);
   });
 });
 
-describe("TOC check: [content:list] (MTL703) on the TOC section keeps its own definition (spec 2.13 last paragraph, 2.14 Interplay)", () => {
+describe("TOC check: [content:list] (MTL-C0301) on the TOC section keeps its own definition (spec 2.13 last paragraph, 2.14 Interplay)", () => {
   const tpl = template("# Guide", "## Summary [toc] [content:list]", "## Setup");
 
   it("a TOC section with its list passes both", async () => {
     expect(codesOf(await lintTexts(tpl, target("# Guide", SUMMARY, "- [Setup](#setup)", "## Setup")))).toEqual([]);
   });
 
-  it("no list: MTL630 (headings step) then MTL703 (content step)", async () => {
+  it("no list: MTL-H0300 (headings step) then MTL-C0301 (content step)", async () => {
     const result = await lintTexts(tpl, target("# Guide", SUMMARY, "## Setup"));
-    expect(codesOf(result)).toEqual(["MTL630", "MTL703"]);
+    expect(codesOf(result)).toEqual(["MTL-H0300", "MTL-C0301"]);
     expect(result.diagnostics[1]?.message).toContain("[content:list] no markdown list item found");
   });
 
-  it("a list of prose items is a list for MTL703 but not a TOC: MTL632 and MTL631 only", async () => {
+  it("a list of prose items is a list for MTL-C0301 but not a TOC: MTL-H0302 and MTL-H0301 only", async () => {
     const result = await lintTexts(tpl, target("# Guide", SUMMARY, "- Setup", "## Setup"));
-    expect(tocRows(result)).toEqual([finding("MTL632", 8, "1 heading(s) not listed: ['Setup']"), finding("MTL631", 10, "list item is not a link to a heading")]);
+    expect(tocRows(result)).toEqual([finding("MTL-H0302", 8, "1 heading(s) not listed: ['Setup']"), finding("MTL-H0301", 10, "list item is not a link to a heading")]);
     expect(otherCodes(result)).toEqual([]);
   });
 });

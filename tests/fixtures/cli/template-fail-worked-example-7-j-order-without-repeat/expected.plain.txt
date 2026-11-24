@@ -6,11 +6,11 @@ Template: templates/epics.template.md
 Target:   notes/*.md (1 file(s))
 
   FAIL templates/epics.template.md (template)
-      error MTL030 Heading 'Epic A - Title': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading)
+      error MTL-S0300 Heading 'Epic A - Title': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading)
         5 | ## Epic A - Title [pattern:"Epic {char} - {text}"] [order:ascending] [content:table]
           |                                                    ^
   PASS notes/a.md
-      warn  MTL616 Heading: 1 extra heading(s) at level H2 after the template headings: ['Epic B - Release']
+      warn  MTL-H0106 Heading: 1 extra heading(s) at level H2 after the template headings: ['Epic B - Release']
         9 | ## Epic B - Release
 
 ========================

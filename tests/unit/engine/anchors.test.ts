@@ -45,56 +45,56 @@ describe("anchor lines of target diagnostics (spec 4.4 DIR5)", () => {
     const target = ["---", "title:", "status: final", "---", "", "# Notes", ""].join("\n");
     expect(await anchors(target, "Bad-Name.md")).toEqual(
       expect.arrayContaining([
-        ["MTL101", null],
-        ["MTL201", 2],
-        ["MTL301", 3],
-        ["MTL201", null],
+        ["MTL-N0001", null],
+        ["MTL-P0001", 2],
+        ["MTL-F0001", 3],
+        ["MTL-P0001", null],
       ]),
     );
   });
 
-  it("MTL202 anchors on the key line; a duplicate key on its last occurrence", async () => {
+  it("MTL-P0002 anchors on the key line; a duplicate key on its last occurrence", async () => {
     const target = ["---", "title: Notes", "status: draft", "owner: a", "extra: 1", "extra: 2", "other: y", "---", "", "# Notes", "", "## Overview", "", "Text.", "", "## Context", ""].join("\n");
     const found = await anchors(target);
-    expect(found.filter(([code]) => code === "MTL202")).toEqual([
-      ["MTL202", 6],
-      ["MTL202", 7],
+    expect(found.filter(([code]) => code === "MTL-P0002")).toEqual([
+      ["MTL-P0002", 6],
+      ["MTL-P0002", 7],
     ]);
   });
 
-  it("MTL601, MTL605 and MTL604 have none; MTL603 the first target heading with its level and text", async () => {
-    // Levels match exactly (spec 2.6, change C10): a target without H2 gives MTL605 for the
-    // required `{text}` pattern heading (spec 2.10 step 3c), while MTL603 needs an H2 `Draft`,
+  it("MTL-H0001, MTL-H0005 and MTL-H0004 have none; MTL-H0003 the first target heading with its level and text", async () => {
+    // Levels match exactly (spec 2.6, change C10): a target without H2 gives MTL-H0005 for the
+    // required `{text}` pattern heading (spec 2.10 step 3c), while MTL-H0003 needs an H2 `Draft`,
     // so the codes come from two targets.
     const head = ["---", "title: Notes", "status: draft", "owner: a", "---", ""];
     const noH2 = [...head, "# Notes", ""].join("\n");
     expect(await anchors(noH2)).toEqual([
-      ["MTL601", null],
-      ["MTL605", null],
-      ["MTL601", null],
+      ["MTL-H0001", null],
+      ["MTL-H0005", null],
+      ["MTL-H0001", null],
     ]);
-    // Positional run (spec 2.10), level 2: both `## Draft` are set aside (step 1, MTL603 on the
+    // Positional run (spec 2.10), level 2: both `## Draft` are set aside (step 1, MTL-H0003 on the
     // first, line 11); the free sibling is `Context` (line 7). `Overview` looks at it: missing
-    // (MTL601). `Details` (`{text}` pattern) takes it. `Context` has no sibling left: missing
-    // (MTL601). `Details` (an H2) is then matched before `# Notes` (line 9) which precedes it
-    // in the template: an order across levels, MTL604, listed after the heading findings.
+    // (MTL-H0001). `Details` (`{text}` pattern) takes it. `Context` has no sibling left: missing
+    // (MTL-H0001). `Details` (an H2) is then matched before `# Notes` (line 9) which precedes it
+    // in the template: an order across levels, MTL-H0004, listed after the heading findings.
     const target = [...head, "## Context", "", "# Notes", "", "## Draft", "", "## Draft", ""].join("\n");
     expect(await anchors(target)).toEqual([
-      ["MTL601", null],
-      ["MTL603", 11],
-      ["MTL601", null],
-      ["MTL604", null],
+      ["MTL-H0001", null],
+      ["MTL-H0003", 11],
+      ["MTL-H0001", null],
+      ["MTL-H0004", null],
     ]);
   });
 
-  it("MTL701 to MTL705 anchor on the first target heading of the checked section", async () => {
+  it("MTL-C0001 to MTL-C0003 anchor on the first target heading of the checked section", async () => {
     const target = ["---", "title: Notes", "status: draft", "owner: a", "---", "", "# Notes", "", "## Overview", "", "## Details", "", "## Context", "", "## Overview", "", "Text.", ""].join("\n");
     // The run takes line 9 (`Overview`, empty body), 11 (`Details`), 13 (`Context`); the second
     // `## Overview` (line 15, with text) is in the tail: not the match, so line 9 is checked.
-    // The tail heading is the warning MTL616, anchored on it (docs/grammar.md "Extra", DIR5).
+    // The tail heading is the warning MTL-H0106, anchored on it (docs/grammar.md "Extra", DIR5).
     expect(await anchors(target)).toEqual([
-      ["MTL701", 9],
-      ["MTL616", 15],
+      ["MTL-C0001", 9],
+      ["MTL-H0106", 15],
     ]);
   });
 
@@ -115,17 +115,17 @@ describe("anchor lines of target diagnostics (spec 4.4 DIR5)", () => {
       "## Details",
       "",
       "## Context",
-      "<!-- md-template-lint end disable MTL202 -->",
+      "<!-- md-template-lint end disable MTL-P0002 -->",
       "",
     ].join("\n");
     expect(await anchors(target)).toEqual([
-      ["MTL021", 3],
-      ["MTL023", 16],
+      ["MTL-S0201", 3],
+      ["MTL-S0203", 16],
     ]);
   });
 
   it("a target parse failure has no anchor", async () => {
-    expect(await anchors("no frontmatter\n")).toEqual([["MTL001", null]]);
+    expect(await anchors("no frontmatter\n")).toEqual([["MTL-S0001", null]]);
   });
 
   it("the anchor is not a field of the diagnostic, and checkTarget keeps it", async () => {
@@ -133,16 +133,16 @@ describe("anchor lines of target diagnostics (spec 4.4 DIR5)", () => {
     if (status.status !== "ok") throw new Error("template is broken");
     const target = "---\ntitle: Notes\nstatus: draft\nowner: a\nextra: x\n---\n\n# Notes\n";
     const found = await checkTarget(registry, status.model, target, "notes.md", createEnv());
-    const extra = found.find((diagnostic) => diagnostic.code === "MTL202");
+    const extra = found.find((diagnostic) => diagnostic.code === "MTL-P0002");
     expect(extra).toEqual({
-      code: "MTL202",
+      code: "MTL-P0002",
       severity: "warning",
       message: "Unknown key 'extra' not present in template",
       position: null,
     });
     expect(extra === undefined ? null : exported(extra)).toBe(5);
     // A diagnostic the pipeline did not return has none.
-    expect(anchorLineOf({ code: "MTL202", severity: "warning", message: "", position: null })).toBe(null);
+    expect(anchorLineOf({ code: "MTL-P0002", severity: "warning", message: "", position: null })).toBe(null);
   });
 
   it("template diagnostics have none", async () => {

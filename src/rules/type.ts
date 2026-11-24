@@ -1,5 +1,5 @@
 /**
- * Category `type` (docs/spec.md 4.3, codes MTL500-MTL599): type validation
+ * Category `type` (docs/spec.md 4.3, codes MTL-T0000-MTL-T9999): type validation
  * and enum membership. Type inference lives in src/engine/infer.ts. All codes
  * of the category are ported.
  */
@@ -28,7 +28,7 @@ function typeMessage(context: FieldContext, detail: string): string {
  * field has type `enum` and never reaches a type rule).
  */
 const typeString = defineRule({
-  code: "MTL501",
+  code: "MTL-T0001",
   name: "type-string",
   severity: "error",
   category: "type",
@@ -44,7 +44,7 @@ const typeString = defineRule({
 
 /** `list` (spec 3.4): a YAML list, items unchecked. */
 const typeList = defineRule({
-  code: "MTL502",
+  code: "MTL-T0002",
   name: "type-list",
   severity: "error",
   category: "type",
@@ -59,7 +59,7 @@ const typeList = defineRule({
 
 /** `nested-map` (spec 3.4): a mapping. Sub-keys are never checked. */
 const typeNestedMap = defineRule({
-  code: "MTL503",
+  code: "MTL-T0003",
   name: "type-nested-map",
   severity: "error",
   category: "type",
@@ -79,7 +79,7 @@ const typeNestedMap = defineRule({
  * shape mismatch. A decimal gets its own detail, with the raw value.
  */
 const typeInt = defineRule({
-  code: "MTL508",
+  code: "MTL-T0008",
   name: "type-int",
   severity: "error",
   category: "type",
@@ -99,7 +99,7 @@ const typeInt = defineRule({
 
 /** `float` (spec 3.4): trimmed value matches `^-?\d+(\.\d+)?$`, no exponent. */
 const typeFloat = defineRule({
-  code: "MTL509",
+  code: "MTL-T0009",
   name: "type-float",
   severity: "error",
   category: "type",
@@ -118,7 +118,7 @@ const typeFloat = defineRule({
 
 /** `bool` (spec 3.4): trimmed value is `true` or `false`, case-insensitive. */
 const typeBool = defineRule({
-  code: "MTL510",
+  code: "MTL-T0100",
   name: "type-bool",
   severity: "error",
   category: "type",
@@ -142,7 +142,7 @@ const typeBool = defineRule({
  * mismatch.
  */
 const typeDate = defineRule({
-  code: "MTL504",
+  code: "MTL-T0004",
   name: "type-date",
   severity: "error",
   category: "type",
@@ -161,12 +161,12 @@ const typeDate = defineRule({
 
 /**
  * `url` (spec 3.4 "Url predicate"): `isValidUrlValue` without an allow-list.
- * The `[format:scheme:...]` allow-list is MTL304 and MTL305 only, so a valid
+ * The `[format:scheme:...]` allow-list is MTL-F0004 and MTL-F0005 only, so a valid
  * URL with a disallowed scheme is never reported here. A list or mapping is a
  * shape mismatch.
  */
 const typeUrl = defineRule({
-  code: "MTL505",
+  code: "MTL-T0005",
   name: "type-url",
   severity: "error",
   category: "type",
@@ -189,7 +189,7 @@ const typeUrl = defineRule({
  * the no-whitespace shape. A list or mapping is a shape mismatch.
  */
 const typePath = defineRule({
-  code: "MTL506",
+  code: "MTL-T0006",
   name: "type-path",
   severity: "error",
   category: "type",
@@ -211,7 +211,7 @@ const typePath = defineRule({
  * A list or mapping is a shape mismatch.
  */
 const typePathAlias = defineRule({
-  code: "MTL507",
+  code: "MTL-T0007",
   name: "type-path-alias",
   severity: "error",
   category: "type",
@@ -255,7 +255,7 @@ function listOfDetail(value: YamlValue, things: string, entries: string, isValid
  * by their text.
  */
 const typeListOfString = defineRule({
-  code: "MTL511",
+  code: "MTL-T0101",
   name: "type-list-of-string",
   severity: "error",
   category: "type",
@@ -275,7 +275,7 @@ const typeListOfString = defineRule({
 
 /** `list-of-int` (spec 3.4): a list, every item a valid `int`. */
 const typeListOfInt = defineRule({
-  code: "MTL512",
+  code: "MTL-T0102",
   name: "type-list-of-int",
   severity: "error",
   category: "type",
@@ -291,7 +291,7 @@ const typeListOfInt = defineRule({
 
 /** `list-of-date` (spec 3.4): a list, every item a valid `date` (`isValidDateValue`). */
 const typeListOfDate = defineRule({
-  code: "MTL513",
+  code: "MTL-T0103",
   name: "type-list-of-date",
   severity: "error",
   category: "type",
@@ -307,7 +307,7 @@ const typeListOfDate = defineRule({
 
 /** `list-of-path` (spec 3.4): a list, every item a valid `path` (`isPathLike`, items not trimmed). */
 const typeListOfPath = defineRule({
-  code: "MTL514",
+  code: "MTL-T0104",
   name: "type-list-of-path",
   severity: "error",
   category: "type",
@@ -322,12 +322,12 @@ const typeListOfPath = defineRule({
 });
 
 /**
- * `list-of-url` (spec 3.4): a list, every item a valid `url`. As for MTL505
+ * `list-of-url` (spec 3.4): a list, every item a valid `url`. As for MTL-T0005
  * the `[format:scheme:...]` allow-list is not part of the predicate: a valid
- * URL with a disallowed scheme is MTL305 only.
+ * URL with a disallowed scheme is MTL-F0005 only.
  */
 const typeListOfUrl = defineRule({
-  code: "MTL515",
+  code: "MTL-T0105",
   name: "type-list-of-url",
   severity: "error",
   category: "type",
@@ -343,7 +343,7 @@ const typeListOfUrl = defineRule({
 
 /** `list-of-path-alias` (spec 3.4): a list, every item a valid `path-alias`. */
 const typeListOfPathAlias = defineRule({
-  code: "MTL516",
+  code: "MTL-T0106",
   name: "type-list-of-path-alias",
   severity: "error",
   category: "type",
@@ -381,7 +381,7 @@ export function enumOptions(value: YamlValue): string[] {
  * error for a required field and warning for an optional or conditional one.
  */
 const typeEnum = defineRule({
-  code: "MTL517",
+  code: "MTL-T0107",
   name: "enum-option",
   severity: "error",
   category: "type",

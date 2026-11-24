@@ -10,8 +10,8 @@ deciders: [owner]
 
 One opt-in tag, `[toc]` (with `[toc:depth:N]`, `[toc:from:N]` and `[toc:omit]`), written on a
 template heading, makes the matching target section a table of contents (TOC). The linter checks the
-first list of that section against the headings of the file (eight findings, `MTL630` to
-`MTL637`), and `--fix-toc` rewrites that list. Revised on 2026-11-11 (phase U1, docs only): the
+first list of that section against the headings of the file (eight findings, `MTL-H0300` to
+`MTL-H0307`), and `--fix-toc` rewrites that list. Revised on 2026-11-11 (phase U1, docs only): the
 omit comments act only alone on the line above the heading, and `[toc:omit]` omits the target
 heading that a template heading matches (decision 6 and 10 below). Both read one list builder whose output is the
 output of the VS Code extension Markdown All in One 3.6.3 ("the extension"), so a list written
@@ -55,7 +55,7 @@ contract is spec 2.14.
      spaces and tabs removed, is exactly one of the two comments, from column 0; a blank line
      breaks it). The trailing form (`## Summary <!-- omit in toc -->`) no longer omits;
   7. all eight findings are errors, each suppressible on its anchor line;
-  8. codes `MTL630` to `MTL649`, the template side reuses `MTL012`, `MTL013`, `MTL015`;
+  8. codes `MTL-H0300` to `MTL-H0399`, the template side reuses `MTL-S0102`, `MTL-S0103`, `MTL-S0105`;
   9. the reader is consumed as a lenient syntactic reader (below);
   10. NEW 2026-11-11: the template heading tag `[toc:omit]` omits the target heading the template
       heading matches (every instance of a repeat or pattern run) from every TOC of the file; it
@@ -66,20 +66,20 @@ contract is spec 2.14.
 ## Decision
 
 - **Tag and placement.** `[toc]`, `[toc:depth:N]` and `[toc:from:N]` (`N` is one digit, 1 to 6)
-  and `[toc:omit]` (no argument; `[toc:omit:x]` and `[toc:omit:3]` are malformed, `MTL012`) as heading suffix tags on a template heading of any level. After a frontmatter key
-  the tag is a misplaced body-only tag (`MTL013`, `Field '{key}'` form, as `[pattern:...]`, one
+  and `[toc:omit]` (no argument; `[toc:omit:x]` and `[toc:omit:3]` are malformed, `MTL-S0102`) as heading suffix tags on a template heading of any level. After a frontmatter key
+  the tag is a misplaced body-only tag (`MTL-S0103`, `Field '{key}'` form, as `[pattern:...]`, one
   per tag); on a standalone frontmatter comment line it is inert and unreported (spec 2.1), also
-  when its argument is malformed (`MTL012` is for key lines and headings only). A bad argument on
-  a heading or after a key is malformed (`MTL012`), a copy that cannot act is a conflict
-  (`MTL015`: a second copy `already set by [toc:omit]`, and any toc tag on a
+  when its argument is malformed (`MTL-S0102` is for key lines and headings only). A bad argument on
+  a heading or after a key is malformed (`MTL-S0102`), a copy that cannot act is a conflict
+  (`MTL-S0105`: a second copy `already set by [toc:omit]`, and any toc tag on a
   `[presence:template-only]` heading). Lexer keywords `TOC`, `DEPTH`, `FROM`, `OMIT`; parser rule
   `bodyTocTag` (with the alternative `TOC COLON OMIT`); `fmTagBody` is
   unchanged. `[toc:omit]` takes the `family()` path of `[toc:depth:N]` after a key, so it needs no
   change in the two bare-tag paths. The `NUMBER` token exists; the digit check (one digit, 1 to 6) is a grammar
-  semantic predicate like `repeatCount`, so `[toc:depth:0]` is `MTL012` even after a key. Today the bare `[toc]` is not known to the frontmatter
-  classification (`MTL010` after a key and on a standalone line), so T2 changes two paths in
+  semantic predicate like `repeatCount`, so `[toc:depth:0]` is `MTL-S0102` even after a key. Today the bare `[toc]` is not known to the frontmatter
+  classification (`MTL-S0100` after a key and on a standalone line), so T2 changes two paths in
   `src/tags/parser.ts`: the bare branch of `classifyFrontmatter` (returns the `wrong-region`
-  finding of `[toc]`, which gives `MTL013` on a key line) and the standalone-line path
+  finding of `[toc]`, which gives `MTL-S0103` on a key line) and the standalone-line path
   (`FmUniqueNamesLineContext` in `buildFrontmatter`, whose `reportUnknown` drops that finding).
 - **Arguments.** `from:N` and `depth:N` replace the first and the last bound of the config
   `levels` range for that TOC. They are not new filters on top of it.
@@ -93,7 +93,7 @@ contract is spec 2.14.
   takes part in the slug map. Two ways, usable together: the omit comment alone on the line
   directly before the heading, and the tag `[toc:omit]` on the matching template heading. The
   trailing form omits nothing: like every trailing HTML comment it is dropped from the stored
-  heading text (so the heading still matches its template heading, no `MTL601`) and kept in the
+  heading text (so the heading still matches its template heading, no `MTL-H0001`) and kept in the
   raw content that entry text and slug are built from (`## Foo <!-- omit in toc -->` has the
   base slug `foo-`); the heading is listed like any other. The builder never reads the template: it receives the omitted-by-tag lines from the
   caller, and the check and `--fix-toc` compute them with one shared helper from the same match.
@@ -118,20 +118,20 @@ contract is spec 2.14.
   template has an effective `[toc]`. Entries are compared by text, anchor and relative
   nesting; the reader's `depth` is compared with a depth computed by the same stack algorithm
   over the expected rows, never with a heading level. A NOT-LINK item in the block is the
-  finding `MTL631` and makes `--fix-toc` refuse the block.
+  finding `MTL-H0301` and makes `--fix-toc` refuse the block.
 - **`--fix-toc`.** Before linting, for each effective TOC of each target: replace only the
   lines `startLine..endLine` of the one selected block by the formatted rows, keep every other
   byte (BOM, line endings, final newline), write only when the text changes, then lint the new
   text. Refused, nothing written, when no list follows the heading or the block holds a
   NOT-LINK item; the lint step of the same run reports why. A second run is a no-op. The flag
-  is incompatible with `--verify` (`MTL923`). Works in file-list mode (lint-staged).
-- **Config.** `toc:` block, global, every key optional, strict validation (`MTL903`,
-  `MTL904`). `.vscode/settings.json` is never read: the project config is the one source and
+  is incompatible with `--verify` (`MTL-E0203`). Works in file-list mode (lint-staged).
+- **Config.** `toc:` block, global, every key optional, strict validation (`MTL-E0003`,
+  `MTL-E0004`). `.vscode/settings.json` is never read: the project config is the one source and
   a lint result must not depend on an editor setting file that CI does not have.
-- **Codes.** `MTL630` toc-empty, `MTL631` toc-entry-not-link, `MTL632` toc-heading-unlisted,
-  `MTL633` toc-entry-dead, `MTL634` toc-entry-text, `MTL635` toc-entry-order, `MTL636`
-  toc-entry-depth, `MTL637` toc-entry-duplicate. Category `heading`, phase `target`, step
-  `headings`, emitted after `MTL613`. `MTL638` to `MTL649` stay free.
+- **Codes.** `MTL-H0300` toc-empty, `MTL-H0301` toc-entry-not-link, `MTL-H0302` toc-heading-unlisted,
+  `MTL-H0303` toc-entry-dead, `MTL-H0304` toc-entry-text, `MTL-H0305` toc-entry-order, `MTL-H0306`
+  toc-entry-depth, `MTL-H0307` toc-entry-duplicate. Category `heading`, phase `target`, step
+  `headings`, emitted after `MTL-H0103`. `MTL-H0308` to `MTL-H0399` stay free.
 - **`--verify`.** Heading rule tokens `toc`, `toc:from:N`, `toc:depth:N`, `toc:omit`; no new JSON member
   in verify (the tag has no template-wide form). Lint JSON gains the optional file member
   `tocFixed` when `--fix-toc` rewrote the file. `schemaVersion` stays 1.
@@ -164,7 +164,7 @@ contract is spec 2.14.
 - Negative: the omit comment is narrower than the extension's. The extension also accepts the
   trailing form; this tool does not, so such a heading is listed like any other (its stored
   text is still `Summary`, the comment stays in the raw content and the slug). A file that the
-  extension updates with a trailing omit comment gives `MTL632` when its list lacks the heading
+  extension updates with a trailing omit comment gives `MTL-H0302` when its list lacks the heading
   (named by its raw content), and needs the comment moved to its own line above the heading, or
   `[toc:omit]` on the template heading (spec 2.14 "Known differences and gaps").
 - Positive: the heading line stays free of an omit comment; the end of a heading line is where
@@ -206,9 +206,9 @@ contract is spec 2.14.
 - Owner decisions of 2026-11-11, recorded above.
 - Contract: `docs/spec.md` 2.6, 2.10, 2.11, 2.12, 2.13, 4.1 to 4.4, 6.3, 7.1, 8.3, 8.5; ADR 0013
   (a per-heading switch on a matched section), ADR 0015 (format), ADR 0017 (the reader).
-- Code collision check: `MTL630` to `MTL637` appear only in this ADR and in spec 2.13 and
-  ADR 0017 as reserved prose; no rule, test or fixture uses them. `MTL012`, `MTL013` and
-  `MTL015` exist as template diagnostics.
+- Code collision check: `MTL-H0300` to `MTL-H0307` appear only in this ADR and in spec 2.13 and
+  ADR 0017 as reserved prose; no rule, test or fixture uses them. `MTL-S0102`, `MTL-S0103` and
+  `MTL-S0105` exist as template diagnostics.
 
 ## Notes
 
@@ -222,7 +222,7 @@ contract is spec 2.14.
   list and the `gitlab` product suffix were first written from memory; phase V1 replaced them
   by the extension source (Markdown All in One master 066996a) after a run against the real
   function on markdown-it 13.0.2 (see spec 2.14 "TOC known differences and gaps").
-- The write-failure run code for `--fix-toc` is `MTL914` (exit 2), allocated by T5 and listed
+- The write-failure run code for `--fix-toc` is `MTL-E0104` (exit 2), allocated by T5 and listed
   in the 4.3 tables.
 - Review point after T5: run the extension on a file written by `--fix-toc` and the reverse,
   in a sandbox, to confirm the round trip on a real editor (the research was not executed).

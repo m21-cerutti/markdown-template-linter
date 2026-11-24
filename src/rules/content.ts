@@ -1,5 +1,5 @@
 /**
- * Category `content` (docs/spec.md 4.3, codes MTL700-MTL799): section body
+ * Category `content` (docs/spec.md 4.3, codes MTL-C0000-MTL-C9999): section body
  * rules (spec 2.6, 4.1 step 6). All codes of the category are ported.
  *
  * Order: one section after the other, the five
@@ -26,7 +26,7 @@ interface CheckedSection {
  * (2.10 "Positional match"), for every presence mode (ADR 0012);
  * for a pattern heading, the sibling its pattern matched
  * (2.10 MATCH), and for a repeat heading each instance (one `matchHeadings`
- * entry per instance, anchored on it). A sibling taken as a mismatch (MTL606)
+ * entry per instance, anchored on it). A sibling taken as a mismatch (MTL-H0006)
  * is no match and is never read. Skipped otherwise: a missing heading is reported once
  * by the heading rules, not here; a template-only heading is not a position.
  * The label is `matchLabel` (`src/engine/model.ts`).
@@ -59,7 +59,7 @@ function hasContentTag(section: Section, check: "non-empty" | "table" | "list"):
 /**
  * Value of the FIRST `[content:<bound>-lines:N]` tag of the template section
  * (the leftmost one wins; tags are in source order), or
- * null. A malformed N is not a tag: the parser reports it as MTL012 only.
+ * null. A malformed N is not a tag: the parser reports it as MTL-S0102 only.
  */
 function lineBound(section: Section, bound: "min" | "max"): number | null {
   for (const tag of section.tags) {
@@ -102,7 +102,7 @@ function isListItem(line: string): boolean {
 }
 
 const contentNonEmpty = defineRule({
-  code: "MTL701",
+  code: "MTL-C0001",
   name: "content-non-empty",
   severity: "error",
   category: "content",
@@ -117,7 +117,7 @@ const contentNonEmpty = defineRule({
 });
 
 const contentTable = defineRule({
-  code: "MTL702",
+  code: "MTL-C0201",
   name: "content-table",
   severity: "error",
   category: "content",
@@ -132,7 +132,7 @@ const contentTable = defineRule({
 });
 
 const contentList = defineRule({
-  code: "MTL703",
+  code: "MTL-C0301",
   name: "content-list",
   severity: "error",
   category: "content",
@@ -147,7 +147,7 @@ const contentList = defineRule({
 });
 
 const contentMinLines = defineRule({
-  code: "MTL704",
+  code: "MTL-C0002",
   name: "content-min-lines",
   severity: "error",
   category: "content",
@@ -164,7 +164,7 @@ const contentMinLines = defineRule({
 });
 
 const contentMaxLines = defineRule({
-  code: "MTL705",
+  code: "MTL-C0003",
   name: "content-max-lines",
   severity: "error",
   category: "content",

@@ -21,7 +21,7 @@
     ],
     "diagnostics": [
       {
-        "code": "MTL030",
+        "code": "MTL-S0300",
         "severity": "error",
         "message": "Heading 'Epic A - Title': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading)",
         "line": 5,

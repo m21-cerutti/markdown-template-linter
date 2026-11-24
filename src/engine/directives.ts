@@ -2,7 +2,7 @@
  * Disable directives of a target (docs/spec.md 4.4): validation of the parsed
  * directives (DIR2, DIR6), the range bookkeeping (DIR8) and the coverage rule
  * (DIR7). Pure data, no messages: src/rules/syntax.ts turns the problems into
- * MTL020 to MTL025, and src/engine/pipeline.ts applies the suppression plan
+ * MTL-S0200 to MTL-S0205, and src/engine/pipeline.ts applies the suppression plan
  * after every rule ran (spec 4.1 step 8).
  *
  * The directives come from `DocumentModel.directives` of the TARGET only; a
@@ -14,20 +14,39 @@ import { reportSequenced, setAnchorLine, type AnyRule, type TargetContext } from
 
 /**
  * Run diagnostics of the spec 4.3 "run errors" table. They are codes of the
- * 4.3 tables (a directive naming one gives MTL022, not MTL021), but no rule.
+ * 4.3 tables (a directive naming one gives MTL-S0202, not MTL-S0201), but no rule.
  */
-export const RUN_CODES: readonly RuleCode[] = ["MTL901", "MTL902", "MTL903", "MTL904", "MTL905", "MTL906", "MTL907", "MTL908", "MTL909", "MTL910", "MTL911", "MTL912", "MTL913", "MTL914", "MTL920", "MTL921", "MTL922", "MTL923"];
+export const RUN_CODES: readonly RuleCode[] = [
+  "MTL-E0001",
+  "MTL-E0002",
+  "MTL-E0003",
+  "MTL-E0004",
+  "MTL-E0005",
+  "MTL-E0006",
+  "MTL-E0007",
+  "MTL-E0008",
+  "MTL-E0009",
+  "MTL-E0100",
+  "MTL-E0101",
+  "MTL-E0102",
+  "MTL-E0103",
+  "MTL-E0104",
+  "MTL-E0200",
+  "MTL-E0201",
+  "MTL-E0202",
+  "MTL-E0203",
+];
 
 /**
- * DIR6: the file diagnostics of a parsed target, MTL101 to MTL899, except `MTL624` (heading-number-template):
- * it lies in the range but is a template error, printed on the template file, which carries no directives.
+ * DIR6: the file diagnostics of a parsed target, categories P, T, N, F, B, I, H, C (no syntax S, no engine E),
+ * except `MTL-H0204` (heading-number-template): it lies in category H but is a template error, printed on
+ * the template file, which carries no directives.
  */
 export function isSuppressible(code: string): boolean {
-  const number = codeNumber(code);
-  return number !== null && number >= 101 && number <= 899 && number !== 624;
+  return codeNumber(code) !== null && "PTNFBIHC".includes(code.charAt(4)) && code !== "MTL-H0204";
 }
 
-/** One directive diagnostic before it gets its code and message (MTL020 to MTL025). */
+/** One directive diagnostic before it gets its code and message (MTL-S0200 to MTL-S0205). */
 export type DirectiveProblem =
   | { readonly kind: "unknown-verb"; readonly directive: Directive; readonly word: string }
   | { readonly kind: "no-code"; readonly directive: Directive; readonly verb: DirectiveVerb }
@@ -62,7 +81,7 @@ export interface SuppressionPlan {
 }
 
 export interface DirectiveAnalysis {
-  /** Spec 4.1 step 7 order: directive source order, item order, MTL024 last (DIR8). */
+  /** Spec 4.1 step 7 order: directive source order, item order, MTL-S0204 last (DIR8). */
   readonly problems: readonly DirectiveProblem[];
   readonly plan: SuppressionPlan;
 }
@@ -70,11 +89,11 @@ export interface DirectiveAnalysis {
 interface OpenRange {
   readonly start: number;
   readonly directive: Directive;
-  /** Index of the code among the valid codes of its directive (MTL024 order). */
+  /** Index of the code among the valid codes of its directive (MTL-S0204 order). */
   readonly item: number;
 }
 
-/** True when `text` is `MTL` and three digits, case-insensitive. */
+/** True when `text` is `MTL-`, a category letter and four digits, case-insensitive. */
 function isCodeShape(text: string): boolean {
   return codeNumber(text.toUpperCase()) !== null;
 }
@@ -171,7 +190,7 @@ export function analyzeDirectives(directives: readonly Directive[], knownCodes: 
     }
   }
 
-  // DIR8: still open at the end of the file; MTL024 for `begin disable` only, ordered by
+  // DIR8: still open at the end of the file; MTL-S0204 for `begin disable` only, ordered by
   // the position of the `begin disable`, then by the code order in that directive.
   const unclosed = [...open].sort(([, a], [, b]) => a.directive.position.line - b.directive.position.line || a.directive.position.column - b.directive.position.column || a.item - b.item);
   for (const [code, range] of unclosed) {

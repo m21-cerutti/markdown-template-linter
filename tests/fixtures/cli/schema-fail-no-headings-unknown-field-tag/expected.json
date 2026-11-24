@@ -10,7 +10,7 @@
     "headings": [],
     "diagnostics": [
       {
-        "code": "MTL010",
+        "code": "MTL-S0100",
         "severity": "warning",
         "message": "Field 'owner': unknown tag [optionl]",
         "line": 2,

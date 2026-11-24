@@ -13,7 +13,7 @@
         "status": "fail",
         "diagnostics": [
           {
-            "code": "MTL030",
+            "code": "MTL-S0300",
             "severity": "error",
             "message": "Heading 'Epic': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading)",
             "line": 5,
@@ -21,7 +21,7 @@
             "sourceLine": "## Epic [pattern:\"E{digits}\"] [order:ascending]"
           },
           {
-            "code": "MTL019",
+            "code": "MTL-S0109",
             "severity": "error",
             "message": "Heading 'Steps' (H3): comes after the deeper child 'Details' (H4, line 9) under 'Setup'",
             "line": 11,
@@ -29,7 +29,7 @@
             "sourceLine": "### Steps"
           },
           {
-            "code": "MTL017",
+            "code": "MTL-S0107",
             "severity": "error",
             "message": "Heading 'Notes': matches the same headings as the previous heading 'Notes' (line 13)",
             "line": 15,
@@ -37,7 +37,7 @@
             "sourceLine": "## Notes"
           },
           {
-            "code": "MTL018",
+            "code": "MTL-S0108",
             "severity": "error",
             "message": "Heading 'Rel': tag [repeat-rules:same-level:min:2] contradicts [presence:optional] (a minimum of 2 requires the heading)",
             "line": 17,

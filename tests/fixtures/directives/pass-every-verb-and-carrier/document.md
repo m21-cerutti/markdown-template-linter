@@ -1,14 +1,14 @@
 ---
-title: Notes # md-template-lint disable-line MTL202
-# md-template-lint disable-next-line MTL202, MTL301
+title: Notes # md-template-lint disable-line MTL-P0002
+# md-template-lint disable-next-line MTL-P0002, MTL-F0001
 owner: alice
-  # md-template-lint disable MTL202
+  # md-template-lint disable MTL-P0002
 ---
 
-<!-- md-template-lint disable MTL701 -->
-## Overview <!-- md-template-lint disable-line MTL701 -->
-<!-- md-template-lint disable-next-line MTL201 MTL202 -->
-Text <!-- md-template-lint begin disable MTL703,MTL704 --> and <!--md-template-lint end	disable MTL703	MTL704-->
-<!-- MD-Template-Lint Disable-File mtl601, , mtl602 -- filled in later -->
-- item <!-- md-template-lint disable-line MTL702 -->
-| a | <!-- md-template-lint disable-line MTL702 --> |
+<!-- md-template-lint disable MTL-C0001 -->
+## Overview <!-- md-template-lint disable-line MTL-C0001 -->
+<!-- md-template-lint disable-next-line MTL-P0001 MTL-P0002 -->
+Text <!-- md-template-lint begin disable MTL-C0301,MTL-C0002 --> and <!--md-template-lint end	disable MTL-C0301	MTL-C0002-->
+<!-- MD-Template-Lint Disable-File mtl-h0001, , mtl-h0002 -- filled in later -->
+- item <!-- md-template-lint disable-line MTL-C0201 -->
+| a | <!-- md-template-lint disable-line MTL-C0201 --> |

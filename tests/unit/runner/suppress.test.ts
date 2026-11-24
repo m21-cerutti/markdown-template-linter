@@ -86,7 +86,7 @@ const CASES: readonly Case[] = [
     suppressed: 5,
     exitCode: 0,
   },
-  // Blocks over several findings. A: two MTL202 + two MTL701 (same codes, repeated).
+  // Blocks over several findings. A: two MTL-P0002 + two MTL-C0001 (same codes, repeated).
   {
     name: "fail-block-same-code-no-comment",
     target: "notes/block.md",
@@ -105,7 +105,7 @@ const CASES: readonly Case[] = [
     suppressed: 4,
     exitCode: 0,
   },
-  // B: MTL302 + MTL508 side by side: one block for both codes; a block for one code only.
+  // B: MTL-F0002 + MTL-T0008 side by side: one block for both codes; a block for one code only.
   { name: "fail-block-two-codes-no-comment", target: "notes/block.md", suppressed: 0, exitCode: 1 },
   { name: "pass-block-two-codes-begin-end", target: "notes/block.md", suppressed: 2, exitCode: 0 },
   {
@@ -114,7 +114,7 @@ const CASES: readonly Case[] = [
     suppressed: 1,
     exitCode: 1,
   },
-  // C: MTL202, MTL508, MTL202 on consecutive lines; the block lists MTL202 only.
+  // C: MTL-P0002, MTL-T0008, MTL-P0002 on consecutive lines; the block lists MTL-P0002 only.
   { name: "fail-block-three-no-comment", target: "notes/block.md", suppressed: 0, exitCode: 1 },
   {
     name: "fail-block-lists-one-code-of-two",
@@ -141,11 +141,11 @@ function withLine(text: string, line: number, by: string | null): string {
 }
 
 const shown = (diagnostic: Diagnostic): string => `${diagnostic.code} ${diagnostic.message}`;
-const unknown = (key: string) => `MTL202 Unknown key '${key}' not present in template`;
-const missingHeading = (text: string) => `MTL601 Heading: Missing required heading: '${text}'`;
-const STATUS_MISSING = "MTL201 Field 'status': required but empty or missing";
-const DETAILS_EMPTY = "MTL701 Section 'Details': [content:non-empty] section body is empty";
-const unclosed = (code: string) => `MTL024 Directive on line 4: 'begin disable ${code}' is never closed, it runs to the end of the file`;
+const unknown = (key: string) => `MTL-P0002 Unknown key '${key}' not present in template`;
+const missingHeading = (text: string) => `MTL-H0001 Heading: Missing required heading: '${text}'`;
+const STATUS_MISSING = "MTL-P0001 Field 'status': required but empty or missing";
+const DETAILS_EMPTY = "MTL-C0001 Section 'Details': [content:non-empty] section body is empty";
+const unclosed = (code: string) => `MTL-S0204 Directive on line 4: 'begin disable ${code}' is never closed, it runs to the end of the file`;
 
 describe("runner with disable directives: layout", () => {
   it("has at least 1 pass- case, at least 1 fail- case, one directory each", () => {
@@ -203,17 +203,17 @@ describe("runner with disable directives: counts (DIR9)", () => {
 
 describe("runner with disable directives: variants of the worked examples (engine)", () => {
   it("example 1, negative: disable-line on line 5 covers line 5 only, reviewer is reported", async () => {
-    const text = withLine(textOf("fail-line-directives", "notes/notes.md"), 5, "# md-template-lint disable-line MTL202");
+    const text = withLine(textOf("fail-line-directives", "notes/notes.md"), 5, "# md-template-lint disable-line MTL-P0002");
     const result = await variant("fail-line-directives", text);
     // `reviewer` is a template field here: its two real findings come back, as errors.
-    expect(result.diagnostics.map(shown)).toEqual(["MTL301 Field 'reviewer': expected constant value 'alice', got 'Bob'", "MTL302 Field 'reviewer': value 'Bob' does not match required format [snake_case]", DETAILS_EMPTY, unknown("draft")]);
+    expect(result.diagnostics.map(shown)).toEqual(["MTL-F0001 Field 'reviewer': expected constant value 'alice', got 'Bob'", "MTL-F0002 Field 'reviewer': value 'Bob' does not match required format [snake_case]", DETAILS_EMPTY, unknown("draft")]);
     expect(result.suppressed).toBe(2);
   });
 
-  it("example 2, without line 7: both ranges run to the end, extra is suppressed, two MTL024 last", async () => {
+  it("example 2, without line 7: both ranges run to the end, extra is suppressed, two MTL-S0204 last", async () => {
     const text = withLine(textOf("fail-begin-end-block", "notes/legacy.md"), 7, null);
     const result = await variant("fail-begin-end-block", text);
-    expect(result.diagnostics.map(shown)).toEqual([DETAILS_EMPTY, unclosed("MTL202"), unclosed("MTL301")]);
+    expect(result.diagnostics.map(shown)).toEqual([DETAILS_EMPTY, unclosed("MTL-P0002"), unclosed("MTL-F0001")]);
     expect(result.suppressed).toBe(4);
   });
 
@@ -224,8 +224,8 @@ describe("runner with disable directives: variants of the worked examples (engin
     expect(result.suppressed).toBe(0);
   });
 
-  it("example 3, negative: disable-file MTL201 only, the two MTL601 are reported", async () => {
-    const text = textOf("pass-document-covers-unanchored", "notes/draft.md").replace("MTL201, MTL601", "MTL201");
+  it("example 3, negative: disable-file MTL-P0001 only, the two MTL-H0001 are reported", async () => {
+    const text = textOf("pass-document-covers-unanchored", "notes/draft.md").replace("MTL-P0001, MTL-H0001", "MTL-P0001");
     const result = await variant("pass-document-covers-unanchored", text);
     expect(result.diagnostics.map(shown)).toEqual([missingHeading("Details"), missingHeading("Context")]);
     expect(result.suppressed).toBe(1);
@@ -234,8 +234,8 @@ describe("runner with disable directives: variants of the worked examples (engin
   it("example 3: the same result with the directive in the frontmatter or at the end", async () => {
     const original = textOf("pass-document-covers-unanchored", "notes/draft.md");
     const withoutBody = withLine(original, 5, null);
-    const inFrontmatter = withLine(withoutBody, 2, "# md-template-lint disable-file MTL201, MTL601\ntitle: Draft");
-    const atEnd = `${withoutBody}<!-- md-template-lint disable-file MTL201, MTL601 -->\n`;
+    const inFrontmatter = withLine(withoutBody, 2, "# md-template-lint disable-file MTL-P0001, MTL-H0001\ntitle: Draft");
+    const atEnd = `${withoutBody}<!-- md-template-lint disable-file MTL-P0001, MTL-H0001 -->\n`;
     for (const text of [inFrontmatter, atEnd]) {
       const result = await variant("pass-document-covers-unanchored", text);
       expect(result.diagnostics).toEqual([]);
@@ -244,16 +244,16 @@ describe("runner with disable directives: variants of the worked examples (engin
   });
 
   it("example 4, negative: disable on line 20 starts after both key lines, both are reported", async () => {
-    const text = textOf("pass-document-covers-anchored", "notes/imported.md").replace("disable-file MTL202", "disable MTL202");
+    const text = textOf("pass-document-covers-anchored", "notes/imported.md").replace("disable-file MTL-P0002", "disable MTL-P0002");
     const result = await variant("pass-document-covers-anchored", text);
     expect(result.diagnostics.map(shown)).toEqual([unknown("legacy_id"), unknown("legacy_owner")]);
     expect(result.suppressed).toBe(0);
   });
 
-  it("example 5, variant: disable-file with no code on line 16 is MTL020", async () => {
+  it("example 5, variant: disable-file with no code on line 16 is MTL-S0200", async () => {
     const text = `${textOf("fail-ignored-places-and-warnings", "notes/ignored.md")}<!-- md-template-lint disable-file -->\n`;
     const result = await variant("fail-ignored-places-and-warnings", text);
-    expect(result.diagnostics.map(shown).at(-1)).toBe("MTL020 Directive on line 16: 'disable-file' needs at least one rule code");
+    expect(result.diagnostics.map(shown).at(-1)).toBe("MTL-S0200 Directive on line 16: 'disable-file' needs at least one rule code");
     expect(result.suppressed).toBe(0);
   });
 });

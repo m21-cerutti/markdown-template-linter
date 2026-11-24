@@ -8,10 +8,10 @@
  * sorted by position (6.6). Anchors and aliases are not supported (a type error),
  * so a config cannot expand.
  *
- * Codes: MTL901 (not found), MTL902 (not YAML / empty / not a mapping),
- * MTL903 (unknown key), MTL904 (wrong type, missing key, bad value),
- * MTL905 (bad, reserved or duplicate name), MTL906 (undeclared root),
- * MTL907 (bad glob), MTL908 (bad version).
+ * Codes: MTL-E0001 (not found), MTL-E0002 (not YAML / empty / not a mapping),
+ * MTL-E0003 (unknown key), MTL-E0004 (wrong type, missing key, bad value),
+ * MTL-E0005 (bad, reserved or duplicate name), MTL-E0006 (undeclared root),
+ * MTL-E0007 (bad glob), MTL-E0008 (bad version).
  */
 import { readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -147,7 +147,7 @@ function entriesOf(errors: Errors, map: YAMLMap, path: string): Entry[] {
   for (const pair of map.items as Pair<unknown, unknown>[]) {
     if (!isScalar(pair.key) || typeof pair.key.value !== "string") {
       const where = path === "" ? "(root)" : path;
-      errors.add("MTL904", pair.key, where, `${where}: expected a string key, got ${describe(pair.key)}`);
+      errors.add("MTL-E0004", pair.key, where, `${where}: expected a string key, got ${describe(pair.key)}`);
       continue;
     }
     out.push({ name: String(pair.key.value), key: pair.key, value: pair.value });
@@ -159,17 +159,17 @@ function checkKnown(errors: Errors, entries: readonly Entry[], allowed: readonly
   for (const entry of entries) {
     if (allowed.includes(entry.name)) continue;
     const key = join(path, entry.name);
-    errors.add("MTL903", entry.key, key, `${key}: unknown key '${entry.name}'`);
+    errors.add("MTL-E0003", entry.key, key, `${key}: unknown key '${entry.name}'`);
   }
 }
 
 const find = (entries: readonly Entry[], name: string): Entry | undefined => entries.find((entry) => entry.name === name);
 
-/** A string value (non-empty unless `allowEmpty`), else MTL904. */
+/** A string value (non-empty unless `allowEmpty`), else MTL-E0004. */
 function readText(errors: Errors, entry: Entry, key: string, allowEmpty = false): string | null {
   const text = stringOf(entry.value);
   if (text !== null && (allowEmpty || text.trim() !== "")) return text;
-  errors.add("MTL904", entry.key, key, `${key}: expected ${allowEmpty ? "string" : "non-empty string"}, got ${describe(entry.value)}`);
+  errors.add("MTL-E0004", entry.key, key, `${key}: expected ${allowEmpty ? "string" : "non-empty string"}, got ${describe(entry.value)}`);
   return null;
 }
 
@@ -178,7 +178,7 @@ function readEnum<T extends string>(errors: Errors, entry: Entry, key: string, v
   const hit = values.find((value) => value === text);
   if (hit !== undefined) return hit;
   const actual = text === null ? describe(entry.value) : `'${text}'`;
-  errors.add("MTL904", entry.key, key, `${key}: expected one of ${values.join(", ")}, got ${actual}`);
+  errors.add("MTL-E0004", entry.key, key, `${key}: expected one of ${values.join(", ")}, got ${actual}`);
   return null;
 }
 
@@ -195,17 +195,17 @@ function readNameMap(errors: Errors, entry: Entry | undefined, path: string, res
   };
   if (entry === undefined) return out;
   if (!isMap(entry.value)) {
-    errors.add("MTL904", entry.key, path, `${path}: expected a mapping, got ${describe(entry.value)}`);
+    errors.add("MTL-E0004", entry.key, path, `${path}: expected a mapping, got ${describe(entry.value)}`);
     return out;
   }
   for (const item of entriesOf(errors, entry.value, path)) {
     const key = join(path, item.name);
     if (!ROOT_OR_ALIAS_NAME.test(item.name)) {
       out.rejected.add(item.name);
-      errors.add("MTL905", item.key, key, `${key}: invalid name '${item.name}'`);
+      errors.add("MTL-E0005", item.key, key, `${key}: invalid name '${item.name}'`);
     } else if (item.name === reserved) {
       out.rejected.add(item.name);
-      errors.add("MTL905", item.key, key, `${key}: invalid name '${item.name}' (reserved)`);
+      errors.add("MTL-E0005", item.key, key, `${key}: invalid name '${item.name}' (reserved)`);
     } else {
       out.names.add(item.name);
       const text = readText(errors, item, key);
@@ -215,14 +215,14 @@ function readNameMap(errors: Errors, entry: Entry | undefined, path: string, res
   return out;
 }
 
-/** One glob or a list of globs; each is compiled (MTL907). */
+/** One glob or a list of globs; each is compiled (MTL-E0007). */
 function readGlobs(errors: Errors, entry: Entry, key: string, allowEmptyList: boolean): { sources: string[]; compiled: CompiledGlob[] } {
   const sources: string[] = [];
   const compiled: CompiledGlob[] = [];
   const take = (node: unknown, itemKey: string, anchor: unknown): void => {
     const text = stringOf(node);
     if (text === null) {
-      errors.add("MTL904", anchor, itemKey, `${itemKey}: expected string, got ${describe(node)}`);
+      errors.add("MTL-E0004", anchor, itemKey, `${itemKey}: expected string, got ${describe(node)}`);
       return;
     }
     const result = compileGlob(text);
@@ -230,18 +230,18 @@ function readGlobs(errors: Errors, entry: Entry, key: string, allowEmptyList: bo
       sources.push(text);
       compiled.push(result.glob);
     } else {
-      errors.add("MTL907", anchor, itemKey, `${itemKey}: invalid glob '${text}': ${result.detail}`);
+      errors.add("MTL-E0007", anchor, itemKey, `${itemKey}: invalid glob '${text}': ${result.detail}`);
     }
   };
   if (isSeq(entry.value)) {
     if (entry.value.items.length === 0 && !allowEmptyList) {
-      errors.add("MTL904", entry.key, key, `${key}: expected a non-empty list, got an empty list`);
+      errors.add("MTL-E0004", entry.key, key, `${key}: expected a non-empty list, got an empty list`);
     }
     entry.value.items.forEach((item, index) => take(item, `${key}[${index}]`, item));
   } else if (stringOf(entry.value) !== null) {
     take(entry.value, key, entry.key);
   } else {
-    errors.add("MTL904", entry.key, key, `${key}: expected string or list of strings, got ${describe(entry.value)}`);
+    errors.add("MTL-E0004", entry.key, key, `${key}: expected string or list of strings, got ${describe(entry.value)}`);
   }
   return { sources, compiled };
 }
@@ -256,7 +256,7 @@ function readLevels(errors: Errors, entry: Entry): TocRange | null {
     if (digit(start) && digit(end) && start <= end) return { start, end };
   }
   const actual = text === null ? describe(entry.value) : `'${text}'`;
-  errors.add("MTL904", entry.key, "toc.levels", `toc.levels: expected a range 'A..B' with 1 <= A <= B <= 6, got ${actual}`);
+  errors.add("MTL-E0004", entry.key, "toc.levels", `toc.levels: expected a range 'A..B' with 1 <= A <= B <= 6, got ${actual}`);
   return null;
 }
 
@@ -267,7 +267,7 @@ function readLevels(errors: Errors, entry: Entry): TocRange | null {
 function readToc(errors: Errors, entry: Entry | undefined): TocSettings {
   if (entry === undefined) return TOC_DEFAULTS;
   if (!isMap(entry.value)) {
-    errors.add("MTL904", entry.key, "toc", `toc: expected a mapping, got ${describe(entry.value)}`);
+    errors.add("MTL-E0004", entry.key, "toc", `toc: expected a mapping, got ${describe(entry.value)}`);
     return TOC_DEFAULTS;
   }
   const entries = entriesOf(errors, entry.value, "toc");
@@ -283,14 +283,14 @@ function readToc(errors: Errors, entry: Entry | undefined): TocSettings {
   if (orderedEntry !== undefined) {
     const value: unknown = isScalar(orderedEntry.value) ? orderedEntry.value.value : undefined;
     if (typeof value === "boolean") orderedList = value;
-    else errors.add("MTL904", orderedEntry.key, "toc.orderedList", "toc.orderedList: expected a boolean");
+    else errors.add("MTL-E0004", orderedEntry.key, "toc.orderedList", "toc.orderedList: expected a boolean");
   }
   let indentSize = orderedList ? 3 : 2;
   const indentEntry = find(entries, "indentSize");
   if (indentEntry !== undefined) {
     const value: unknown = isScalar(indentEntry.value) ? indentEntry.value.value : undefined;
     if (typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 8) indentSize = value;
-    else errors.add("MTL904", indentEntry.key, "toc.indentSize", "toc.indentSize: expected an integer from 1 to 8");
+    else errors.add("MTL-E0004", indentEntry.key, "toc.indentSize", "toc.indentSize: expected an integer from 1 to 8");
   }
   return { levels, slugifyMode, marker, indentSize, orderedList };
 }
@@ -298,7 +298,7 @@ function readToc(errors: Errors, entry: Entry | undefined): TocSettings {
 interface Context {
   readonly errors: Errors;
   readonly declared: ReadonlySet<string>;
-  /** Root names that were declared but rejected (MTL905): one error per cause, no MTL906 cascade. */
+  /** Root names that were declared but rejected (MTL-E0005): one error per cause, no MTL-E0006 cascade. */
   readonly rejected: ReadonlySet<string>;
   readonly rootDirs: ReadonlyMap<string, string>;
   readonly dir: string;
@@ -314,7 +314,7 @@ function readPairRoots(context: Context, entry: Entry, key: string): string[] | 
   const { errors, declared } = context;
   const check = (name: string, anchor: unknown, itemKey: string): boolean => {
     if (isKnownRoot(context, name)) return true;
-    errors.add("MTL906", anchor, itemKey, `${itemKey}: root '${name}' is not declared`);
+    errors.add("MTL-E0006", anchor, itemKey, `${itemKey}: root '${name}' is not declared`);
     return false;
   };
   const value = entry.value;
@@ -322,7 +322,7 @@ function readPairRoots(context: Context, entry: Entry, key: string): string[] | 
   if (text === "*") {
     if (declared.size === 0) {
       if (context.rejected.size > 0) return null;
-      errors.add("MTL904", entry.key, key, `${key}: expected at least one declared root for "*", got none`);
+      errors.add("MTL-E0004", entry.key, key, `${key}: expected at least one declared root for "*", got none`);
       return null;
     }
     return [...declared];
@@ -330,7 +330,7 @@ function readPairRoots(context: Context, entry: Entry, key: string): string[] | 
   if (text !== null) return check(text, entry.key, key) ? [text] : null;
   if (isSeq(value)) {
     if (value.items.length === 0) {
-      errors.add("MTL904", entry.key, key, `${key}: expected at least one root name, got an empty list`);
+      errors.add("MTL-E0004", entry.key, key, `${key}: expected at least one root name, got an empty list`);
       return null;
     }
     const names: string[] = [];
@@ -339,14 +339,14 @@ function readPairRoots(context: Context, entry: Entry, key: string): string[] | 
       const itemKey = `${key}[${index}]`;
       const name = stringOf(item);
       if (name === null) {
-        errors.add("MTL904", item, itemKey, `${itemKey}: expected root name, got ${describe(item)}`);
+        errors.add("MTL-E0004", item, itemKey, `${itemKey}: expected root name, got ${describe(item)}`);
         valid = false;
       } else if (!check(name, item, itemKey)) valid = false;
       else if (!names.includes(name)) names.push(name);
     });
     return valid ? names : null;
   }
-  errors.add("MTL904", entry.key, key, `${key}: expected root name, list of root names or "*", got ${describe(value)}`);
+  errors.add("MTL-E0004", entry.key, key, `${key}: expected root name, list of root names or "*", got ${describe(value)}`);
   return null;
 }
 
@@ -368,7 +368,7 @@ function readPair(context: Context, node: unknown, index: number, explicitNames:
   const { errors } = context;
   const path = `pairs[${index}]`;
   if (!isMap(node)) {
-    errors.add("MTL904", node, path, `${path}: expected a mapping, got ${describe(node)}`);
+    errors.add("MTL-E0004", node, path, `${path}: expected a mapping, got ${describe(node)}`);
     return null;
   }
   const entries = entriesOf(errors, node, path);
@@ -381,11 +381,11 @@ function readPair(context: Context, node: unknown, index: number, explicitNames:
     const key = `${path}.name`;
     const text = readText(errors, nameEntry, key, true);
     if (text === null) {
-      // Not a string: MTL904 was reported by readText (spec 6.6), not a name error.
+      // Not a string: MTL-E0004 was reported by readText (spec 6.6), not a name error.
     } else if (!PAIR_NAME.test(text)) {
-      errors.add("MTL905", nameEntry.key, key, `${key}: invalid name '${text}'`);
+      errors.add("MTL-E0005", nameEntry.key, key, `${key}: invalid name '${text}'`);
     } else if (explicitNames.has(text)) {
-      errors.add("MTL905", nameEntry.key, key, `${key}: invalid name '${text}' (duplicate)`);
+      errors.add("MTL-E0005", nameEntry.key, key, `${key}: invalid name '${text}' (duplicate)`);
     } else {
       explicitNames.set(text, index);
       name = text;
@@ -395,7 +395,7 @@ function readPair(context: Context, node: unknown, index: number, explicitNames:
   const templateEntry = find(entries, "template");
   let template = "";
   if (templateEntry === undefined) {
-    errors.add("MTL904", node, `${path}.template`, `${path}.template: required key is missing`);
+    errors.add("MTL-E0004", node, `${path}.template`, `${path}.template: required key is missing`);
   } else template = readText(errors, templateEntry, `${path}.template`) ?? "";
 
   let templateRoot = RESERVED_ROOT;
@@ -405,7 +405,7 @@ function readPair(context: Context, node: unknown, index: number, explicitNames:
     const text = readText(errors, templateRootEntry, key);
     if (text !== null) {
       if (isKnownRoot(context, text)) templateRoot = text;
-      else errors.add("MTL906", templateRootEntry.key, key, `${key}: root '${text}' is not declared`);
+      else errors.add("MTL-E0006", templateRootEntry.key, key, `${key}: root '${text}' is not declared`);
     }
   }
 
@@ -416,7 +416,7 @@ function readPair(context: Context, node: unknown, index: number, explicitNames:
   let include: ReturnType<typeof readGlobs> = { sources: [], compiled: [] };
   const includeEntry = find(entries, "include");
   if (includeEntry === undefined) {
-    errors.add("MTL904", node, `${path}.include`, `${path}.include: required key is missing`);
+    errors.add("MTL-E0004", node, `${path}.include`, `${path}.include: required key is missing`);
   } else include = readGlobs(errors, includeEntry, `${path}.include`, false);
 
   let exclude: ReturnType<typeof readGlobs> = { sources: [], compiled: [] };
@@ -482,9 +482,9 @@ function validate(errors: Errors, root: YAMLMap, file: string, display: string, 
   if (versionEntry !== undefined) {
     const value: unknown = isScalar(versionEntry.value) ? versionEntry.value.value : undefined;
     if (typeof value !== "number" || !Number.isInteger(value)) {
-      errors.add("MTL904", versionEntry.key, "version", `version: expected integer, got ${describe(versionEntry.value)}`);
+      errors.add("MTL-E0004", versionEntry.key, "version", `version: expected integer, got ${describe(versionEntry.value)}`);
     } else if (value !== 1) {
-      errors.add("MTL908", versionEntry.key, "version", `unsupported config version ${value}`);
+      errors.add("MTL-E0008", versionEntry.key, "version", `unsupported config version ${value}`);
     }
   }
 
@@ -507,13 +507,13 @@ function validate(errors: Errors, root: YAMLMap, file: string, display: string, 
   const approvedEntry = find(entries, "approvedPaths");
   if (approvedEntry !== undefined) {
     if (!isSeq(approvedEntry.value)) {
-      errors.add("MTL904", approvedEntry.key, "approvedPaths", `approvedPaths: expected list of strings, got ${describe(approvedEntry.value)}`);
+      errors.add("MTL-E0004", approvedEntry.key, "approvedPaths", `approvedPaths: expected list of strings, got ${describe(approvedEntry.value)}`);
     } else {
       approvedEntry.value.items.forEach((item, index) => {
         const key = `approvedPaths[${index}]`;
         const text = stringOf(item);
         if (text === null || text.trim() === "") {
-          errors.add("MTL904", item, key, `${key}: expected non-empty string, got ${describe(item)}`);
+          errors.add("MTL-E0004", item, key, `${key}: expected non-empty string, got ${describe(item)}`);
         } else approvedPaths.push(resolvePath(text, dir, home));
       });
     }
@@ -525,7 +525,7 @@ function validate(errors: Errors, root: YAMLMap, file: string, display: string, 
     const value: unknown = isScalar(allowEntry.value) ? allowEntry.value.value : undefined;
     if (typeof value === "boolean") allowPrivateNetworks = value;
     else {
-      errors.add("MTL904", allowEntry.key, "allowPrivateNetworks", `allowPrivateNetworks: expected boolean, got ${describe(allowEntry.value)}`);
+      errors.add("MTL-E0004", allowEntry.key, "allowPrivateNetworks", `allowPrivateNetworks: expected boolean, got ${describe(allowEntry.value)}`);
     }
   }
 
@@ -543,9 +543,9 @@ function validate(errors: Errors, root: YAMLMap, file: string, display: string, 
   const drafts: PairDraft[] = [];
   const pairsEntry = find(entries, "pairs");
   if (pairsEntry === undefined) {
-    errors.add("MTL904", root, "pairs", "pairs: required key is missing");
+    errors.add("MTL-E0004", root, "pairs", "pairs: required key is missing");
   } else if (!isSeq(pairsEntry.value) || pairsEntry.value.items.length === 0) {
-    errors.add("MTL904", pairsEntry.key, "pairs", `pairs: expected a non-empty list, got ${describe(pairsEntry.value)}`);
+    errors.add("MTL-E0004", pairsEntry.key, "pairs", `pairs: expected a non-empty list, got ${describe(pairsEntry.value)}`);
   } else {
     const explicitNames = new Map<string, number>();
     pairsEntry.value.items.forEach((item, index) => {
@@ -582,12 +582,12 @@ export async function loadConfig(options: LoadConfigOptions): Promise<ConfigResu
     file = resolvePath(options.configPath, cwd, home);
     if (!(await isFile(file))) {
       const shown = displayPath(file, cwd);
-      return failure(shown, "MTL901", `config file not found: ${shown}`);
+      return failure(shown, "MTL-E0001", `config file not found: ${shown}`);
     }
   } else {
     const found = await discover(cwd, options.boundary);
     if (found === null) {
-      return failure(null, "MTL901", `no ${CONFIG_FILE_NAME} found from ${cwd} upward`);
+      return failure(null, "MTL-E0001", `no ${CONFIG_FILE_NAME} found from ${cwd} upward`);
     }
     file = found;
   }
@@ -597,7 +597,7 @@ export async function loadConfig(options: LoadConfigOptions): Promise<ConfigResu
   try {
     text = new TextDecoder("utf-8", { fatal: true }).decode(await readFile(file));
   } catch (error) {
-    return failure(display, "MTL902", `cannot parse ${display}: ${readDetail(error)}`, {
+    return failure(display, "MTL-E0002", `cannot parse ${display}: ${readDetail(error)}`, {
       file: display,
     });
   }
@@ -609,7 +609,7 @@ export async function loadConfig(options: LoadConfigOptions): Promise<ConfigResu
   if (syntax !== undefined) {
     const { line, col } = lines.linePos(syntax.pos[0]);
     const detail = syntax.message.split("\n")[0] ?? "invalid YAML";
-    return failure(display, "MTL902", `cannot parse ${display}: ${detail}`, {
+    return failure(display, "MTL-E0002", `cannot parse ${display}: ${detail}`, {
       file: display,
       line,
       column: col,
@@ -617,10 +617,10 @@ export async function loadConfig(options: LoadConfigOptions): Promise<ConfigResu
   }
   const contents = document.contents;
   if (contents === null) {
-    return failure(display, "MTL902", `cannot parse ${display}: file is empty`, { file: display });
+    return failure(display, "MTL-E0002", `cannot parse ${display}: file is empty`, { file: display });
   }
   if (!isMap(contents)) {
-    return failure(display, "MTL902", `cannot parse ${display}: expected a mapping at the top level, got ${describe(contents)}`, { file: display, line: 1, column: 1 });
+    return failure(display, "MTL-E0002", `cannot parse ${display}: expected a mapping at the top level, got ${describe(contents)}`, { file: display, line: 1, column: 1 });
   }
   const config = validate(errors, contents, file, display, home);
   if (config === null) return { ok: false, display, errors: errors.sorted() };

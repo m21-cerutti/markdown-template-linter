@@ -13,7 +13,7 @@
         "status": "fail",
         "diagnostics": [
           {
-            "code": "MTL017",
+            "code": "MTL-S0107",
             "severity": "error",
             "message": "Heading 'Notes': matches the same headings as the previous heading 'Notes' (line 5)",
             "line": 7,
@@ -27,7 +27,7 @@
   ],
   "runErrors": [
     {
-      "code": "MTL910",
+      "code": "MTL-E0100",
       "severity": "error",
       "message": "template not found: templates/missing.template.md (pair 'ghost')",
       "pair": "ghost"

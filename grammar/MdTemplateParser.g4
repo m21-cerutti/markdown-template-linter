@@ -75,7 +75,7 @@ frontmatter
     : FM_OPEN fmLine* FM_CLOSE
     ;
 
-// `---` on the first line but no closing delimiter: no frontmatter (MTL001).
+// `---` on the first line but no closing delimiter: no frontmatter (MTL-S0001).
 fmUnclosed
     : FM_OPEN fmLine*
     ;
@@ -433,7 +433,7 @@ fmUniqueNamesTag
     ;
 
 // spec 2.15 (ADR 0019). Effective only on a standalone comment line of a template frontmatter;
-// inert after a key. On a heading the switch is the wrong region (MTL013); the only heading form is
+// inert after a key. On a heading the switch is the wrong region (MTL-S0103); the only heading form is
 // `bodyNumberingTag`. The parts come in this order only; `dot` / `nodot` is the FORM, omitted means
 // it is not checked.
 fmNumberingTag
@@ -580,14 +580,14 @@ directiveEntry
     ;
 
 // DIR2: keyword WS+ verb (SEP item)* (SEP reason)? SEP?. A missing or unknown
-// verb still parses (MTL020 in src/rules/syntax.ts, A60); items are validated
+// verb still parses (MTL-S0200 in src/rules/syntax.ts, A60); items are validated
 // as codes afterwards, never here.
 directive
     : DIR_KEYWORD (WS directiveHead? directiveArgs)?
     ;
 
-// A head after a comma (`md-template-lint ,MTL201`) is never a verb (DIR2 wants
-// WS+ before it); its first word is still the MTL020 word.
+// A head after a comma (`md-template-lint ,MTL-P0001`) is never a verb (DIR2 wants
+// WS+ before it); its first word is still the MTL-S0200 word.
 directiveHead
     : directiveVerb
     | directiveUnknown

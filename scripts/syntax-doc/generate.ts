@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { FORMAT_NAMES } from "../../src/cli/args.js";
 import { ON_EMPTY_VALUES } from "../../src/config/types.js";
 import { RUN_CODES } from "../../src/engine/directives.js";
+import { compareCodes } from "../../src/engine/model.js";
 import { createRegistry } from "../../src/engine/registry.js";
 import { CATEGORIES, type AnyRule } from "../../src/engine/rule.js";
 import { MdTemplateLexer } from "../../src/generated/MdTemplateLexer.js";
@@ -55,8 +56,8 @@ export interface ErrorSources {
   readonly runCodes: readonly string[];
 }
 
-/** Run errors are errors, except these (docs/spec.md 4.2: `MTL913` may be a warning). */
-const RUN_SEVERITY: Readonly<Record<string, string>> = { MTL913: "error or warning" };
+/** Run errors are errors, except these (docs/spec.md 4.2: `MTL-E0103` may be a warning). */
+const RUN_SEVERITY: Readonly<Record<string, string>> = { "MTL-E0103": "error or warning" };
 
 /**
  * The leading backtick-quoted message(s) of a spec message cell: `a`, `a` or
@@ -84,7 +85,7 @@ export function errorRows(sources: ErrorSources): ErrorRow[] {
   const ruleByCode = new Map<string, AnyRule>(sources.registered.map((rule) => [rule.code, rule]));
   const all = new Set<string>([...specByCode.keys(), ...runByCode.keys(), ...ruleByCode.keys(), ...sources.runCodes]);
   const rows: ErrorRow[] = [];
-  for (const entry of [...all].sort()) {
+  for (const entry of [...all].sort(compareCodes)) {
     const run = runByCode.get(entry);
     if (run !== undefined || sources.runCodes.includes(entry)) {
       rows.push({
@@ -285,7 +286,7 @@ export function fixtureLink(entry: TagForm, fixtures: Readonly<Record<string, st
     throw new Error(`syntax-doc: TAG_FIXTURES['${key}'] does not exist: ${path}`);
   }
   if (!documentTagFamilies(text)[entry.region].has(entry.family)) throw new Error(`syntax-doc: TAG_FIXTURES['${key}'] has no [${entry.family}] tag in its ${entry.region}: ${path}`);
-  const id = /MTL\d{3}/.exec(path)?.[0] ?? "fixture";
+  const id = /MTL-[SEPTNFBIHC]\d{4}/.exec(path)?.[0] ?? "fixture";
   return `[${id} pass](../${path})`;
 }
 

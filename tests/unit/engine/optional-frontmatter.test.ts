@@ -32,8 +32,8 @@ interface Case {
 }
 
 /** Case -> file name given to the engine, the exact target diagnostics and the suppressed count (default 0). */
-const MISSING_FRONTMATTER: Expected = { code: "MTL001", message: "File must have YAML frontmatter (---...---)", line: undefined };
-const missingHeading = (name: string): Expected => ({ code: "MTL601", message: `Heading: Missing required heading: '${name}'`, line: undefined });
+const MISSING_FRONTMATTER: Expected = { code: "MTL-S0001", message: "File must have YAML frontmatter (---...---)", line: undefined };
+const missingHeading = (name: string): Expected => ({ code: "MTL-H0001", message: `Heading: Missing required heading: '${name}'`, line: undefined });
 
 const CASES: readonly Case[] = [
   { name: "pass-target-without-frontmatter", targetPath: "guide.md", diagnostics: [] },
@@ -41,56 +41,56 @@ const CASES: readonly Case[] = [
   {
     name: "fail-target-with-frontmatter-missing-required-field",
     targetPath: "guide.md",
-    diagnostics: [{ code: "MTL201", message: "Field 'title': required but empty or missing", line: undefined }],
+    diagnostics: [{ code: "MTL-P0001", message: "Field 'title': required but empty or missing", line: undefined }],
   },
   {
     name: "fail-target-with-invalid-frontmatter-value",
     targetPath: "guide.md",
-    diagnostics: [{ code: "MTL508", message: "Field 'rating' (type=int): value is not a valid integer", line: undefined }],
+    diagnostics: [{ code: "MTL-T0008", message: "Field 'rating' (type=int): value is not a valid integer", line: undefined }],
   },
   { name: "fail-target-without-frontmatter-heading-missing", targetPath: "guide.md", diagnostics: [missingHeading("Context")] },
   {
     name: "fail-target-without-frontmatter-content-rule",
     targetPath: "guide.md",
-    diagnostics: [{ code: "MTL701", message: "Section 'Overview': [content:non-empty] section body is empty", line: undefined }],
+    diagnostics: [{ code: "MTL-C0001", message: "Section 'Overview': [content:non-empty] section body is empty", line: undefined }],
   },
-  // The file-wide directive suppresses the MTL601 of the missing `Context`.
+  // The file-wide directive suppresses the MTL-H0001 of the missing `Context`.
   { name: "pass-body-directive-without-frontmatter", targetPath: "guide.md", diagnostics: [], suppressed: 1 },
   // The engine takes the file name as an argument, so the case controls it here.
   {
     name: "fail-target-without-frontmatter-filename-case",
     targetPath: "Not_Kebab_Case.md",
-    diagnostics: [{ code: "MTL101", message: "Filename 'Not_Kebab_Case' does not match required case [filename:case:PascalCase]", line: undefined }],
+    diagnostics: [{ code: "MTL-N0001", message: "Filename 'Not_Kebab_Case' does not match required case [filename:case:PascalCase]", line: undefined }],
   },
   { name: "fail-unclosed-frontmatter", targetPath: "guide.md", diagnostics: [MISSING_FRONTMATTER] },
   {
     name: "fail-invalid-yaml-frontmatter",
     targetPath: "guide.md",
-    // `{detail}` is the `yaml` package message (spec 4.3, MTL002).
+    // `{detail}` is the `yaml` package message (spec 4.3, MTL-S0002).
     diagnostics: [
       {
-        code: "MTL002",
+        code: "MTL-S0002",
         message: "YAML parse error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\ntitle: [Release, notes\n\n^\n",
         line: undefined,
       },
     ],
   },
   { name: "fail-untagged-template-target-without-frontmatter", targetPath: "guide.md", diagnostics: [MISSING_FRONTMATTER] },
-  // One MTL601 per required heading, in template order.
+  // One MTL-H0001 per required heading, in template order.
   { name: "fail-empty-target", targetPath: "guide.md", diagnostics: [missingHeading("Summary"), missingHeading("Details")] },
   {
     name: "fail-frontmatter-not-a-mapping",
     targetPath: "guide.md",
-    diagnostics: [{ code: "MTL003", message: "YAML frontmatter must be a mapping of 'key: value' pairs", line: undefined }],
+    diagnostics: [{ code: "MTL-S0003", message: "YAML frontmatter must be a mapping of 'key: value' pairs", line: undefined }],
   },
-  // `[value:filename]` is a field rule: no MTL102 without a frontmatter block.
+  // `[value:filename]` is a field rule: no MTL-N0002 without a frontmatter block.
   { name: "pass-target-without-frontmatter-value-filename", targetPath: "guide.md", diagnostics: [] },
   // Tags in a target are inert; the pair is checked against its tag-free variant below.
   { name: "pass-target-carries-optional-tag", targetPath: "guide.md", diagnostics: [] },
   {
     name: "fail-body-directive-unknown-code-without-frontmatter",
     targetPath: "guide.md",
-    diagnostics: [{ code: "MTL021", message: "Directive on line 1: unknown rule code 'MTL999'", line: 1 }],
+    diagnostics: [{ code: "MTL-S0201", message: "Directive on line 1: unknown rule code 'MTL-E9999'", line: 1 }],
   },
 ];
 
@@ -139,14 +139,14 @@ describe("optional frontmatter: [frontmatter:optional] template/target pairs", (
     });
   }
 
-  it("pass-target-carries-optional-tag: the tag in a target is inert (same list as without it, no MTL031/MTL013)", async () => {
+  it("pass-target-carries-optional-tag: the tag in a target is inert (same list as without it, no MTL-S0301/MTL-S0103)", async () => {
     const fixture = `${DIR}/pass-target-carries-optional-tag`;
     const withTag = read(`${fixture}/target.md`);
     const withoutTag = withTag.replace("# [frontmatter:optional]\n", "").replace(" [frontmatter:optional]", "");
     expect(withoutTag).not.toContain("[frontmatter:optional]");
     const found = shape((await lintPair(fixture, withTag, "guide.md")).diagnostics);
     expect(found).toEqual(shape((await lintPair(fixture, withoutTag, "guide.md")).diagnostics));
-    expect(found.map((diagnostic) => diagnostic.code)).not.toContain("MTL031");
-    expect(found.map((diagnostic) => diagnostic.code)).not.toContain("MTL013");
+    expect(found.map((diagnostic) => diagnostic.code)).not.toContain("MTL-S0301");
+    expect(found.map((diagnostic) => diagnostic.code)).not.toContain("MTL-S0103");
   });
 });

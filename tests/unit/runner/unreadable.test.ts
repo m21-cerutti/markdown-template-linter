@@ -1,5 +1,5 @@
 /**
- * Runner: files whose bytes are not valid UTF-8 (docs/spec.md 4.3 MTL004, 7.5). A target
+ * Runner: files whose bytes are not valid UTF-8 (docs/spec.md 4.3 MTL-S0004, 7.5). A target
  * is a file failure printed `Parse error: <message>`; a TEMPLATE is a broken template
  * (exit 1, the files of its pair are not linted). Invalid UTF-8 cannot be a text fixture:
  * the test copies tests/fixtures/runner/unreadable-project/ to a temporary folder, adds
@@ -46,8 +46,8 @@ describe("runner: bytes that are not UTF-8", () => {
       ["docs/b-no-frontmatter.md", "fail"],
       ["docs/c-fine.md", "pass"],
     ]);
-    expect(block.files[0]?.errors.map((error) => [error.code, error.message])).toEqual([["MTL004", "Parse error: file is not valid UTF-8"]]);
-    expect(block.files[1]?.errors.map((error) => [error.code, error.message])).toEqual([["MTL001", "Parse error: File must have YAML frontmatter (---...---)"]]);
+    expect(block.files[0]?.errors.map((error) => [error.code, error.message])).toEqual([["MTL-S0004", "Parse error: file is not valid UTF-8"]]);
+    expect(block.files[1]?.errors.map((error) => [error.code, error.message])).toEqual([["MTL-S0001", "Parse error: File must have YAML frontmatter (---...---)"]]);
     expect(result.summary).toMatchObject({ files: 3, passed: 1, failed: 2, exitCode: 1 });
   });
 
@@ -60,7 +60,7 @@ describe("runner: bytes that are not UTF-8", () => {
     expect(block.template).toMatchObject({
       path: "note.template.md",
       status: "broken",
-      error: { code: "MTL004", severity: "error", message: "file is not valid UTF-8" },
+      error: { code: "MTL-S0004", severity: "error", message: "file is not valid UTF-8" },
     });
     // The two target files are counted for the Target: line but not linted (C02).
     expect(block).toMatchObject({ fileCount: 2, files: [] });

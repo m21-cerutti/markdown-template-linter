@@ -10,7 +10,7 @@
     "headings": [{ "level": 2, "text": "Body [value:filename]", "rules": ["presence:required"] }],
     "diagnostics": [
       {
-        "code": "MTL013",
+        "code": "MTL-S0103",
         "severity": "warning",
         "message": "Field 'title': tag [content:non-empty] is not valid in frontmatter",
         "line": 2,
@@ -18,7 +18,7 @@
         "sourceLine": "title: \"string\" # [content:non-empty]"
       },
       {
-        "code": "MTL013",
+        "code": "MTL-S0103",
         "severity": "warning",
         "message": "Heading 'Body [value:filename]': tag [value:filename] is not valid in a heading",
         "line": 5,

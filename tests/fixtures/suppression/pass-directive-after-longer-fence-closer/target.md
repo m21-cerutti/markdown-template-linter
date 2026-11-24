@@ -11,4 +11,4 @@ extra: x
 ````
 text
 `````
-<!-- md-template-lint disable-file MTL202 -->
+<!-- md-template-lint disable-file MTL-P0002 -->

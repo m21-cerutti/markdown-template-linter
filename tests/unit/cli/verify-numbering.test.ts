@@ -2,7 +2,7 @@
  * CLI `--verify` of a template with the numbering switch (docs/spec.md 2.15 "Numbering output",
  * 2.11 option `compare-numbering`, 8.3, 8.5; ADR 0019): the `Numbering:` line and its position, the
  * `Unique heading names:` line and heading token with the option, the JSON member `numbering`, and
- * the template error `MTL624` in the section `Template heading numbers:`. The fixtures of the
+ * the template error `MTL-H0204` in the section `Template heading numbers:`. The fixtures of the
  * `schema-*` group (tests/unit/cli/schema.test.ts) pin whole outputs; this file pins the forms and
  * the placement cases. Each template is written to a temporary directory.
  */
@@ -122,7 +122,7 @@ describe("--verify `Numbering:` line (spec 2.15, 8.3)", () => {
     expect(entry?.diagnostics).toEqual([]);
   });
 
-  it("a malformed standalone line is MTL012 in `Malformed tags:` (the `Filename comment:` message) and no switch (2.15 placement cases)", async () => {
+  it("a malformed standalone line is MTL-S0102 in `Malformed tags:` (the `Filename comment:` message) and no switch (2.15 placement cases)", async () => {
     const source = template(["# [numbering:roman]"]);
     const result = await verify(source);
     expect(result.exitCode).toBe(0);
@@ -131,10 +131,10 @@ describe("--verify `Numbering:` line (spec 2.15, 8.3)", () => {
     expect(result.stdout).toContain("Warnings:     1");
     const entry = (await verifyJson(source)).templates?.[0];
     expect(entry?.numbering).toBeNull();
-    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL012"]);
+    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL-S0102"]);
   });
 
-  it("the tag on a body heading is MTL013 in `Misplaced tags:` and no switch (2.15 placement cases)", async () => {
+  it("the tag on a body heading is MTL-S0103 in `Misplaced tags:` and no switch (2.15 placement cases)", async () => {
     const source = template([], ["## Setup [numbering:decimal]"]);
     const result = await verify(source);
     expect(result.exitCode).toBe(0);
@@ -242,7 +242,7 @@ describe("--verify heading token `numbering:skip` (spec 2.15 'Numbering output',
     ]);
   });
 
-  it("prints once however often it is written; the later copy is MTL015 (a warning, exit 0)", async () => {
+  it("prints once however often it is written; the later copy is MTL-S0105 (a warning, exit 0)", async () => {
     const source = template([], ["## Doubled [numbering:skip] [numbering:skip]"]);
     const result = await verify(source);
     expect(result.exitCode).toBe(0);
@@ -251,7 +251,7 @@ describe("--verify heading token `numbering:skip` (spec 2.15 'Numbering output',
     expect(result.stdout).toContain("Warnings:     1");
     const entry = (await verifyJson(source)).templates?.[0];
     expect(entry?.headings[0]?.rules).toEqual(["presence:required", "numbering:skip"]);
-    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL015"]);
+    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL-S0105"]);
   });
 
   it("is printed without a switch line too (the tag has no effect then, and no `Numbering:` line, no diagnostic)", async () => {
@@ -276,7 +276,7 @@ describe("--verify heading token `numbering:skip` (spec 2.15 'Numbering output',
     expect(result.stdout).not.toContain("Template heading numbers:");
   });
 
-  it("worked example 16: on a `[presence:template-only]` heading it is MTL015 and the token is printed as written", async () => {
+  it("worked example 16: on a `[presence:template-only]` heading it is MTL-S0105 and the token is printed as written", async () => {
     const source = template(["# [numbering:decimal]"], ["## Draft notes [presence:template-only] [numbering:skip]"]);
     const result = await verify(source);
     expect(result.exitCode).toBe(0);
@@ -284,22 +284,22 @@ describe("--verify heading token `numbering:skip` (spec 2.15 'Numbering output',
     expect(result.stdout).toContain("  ## Draft notes (presence:template-only, numbering:skip)\n");
   });
 
-  it("the malformed forms print no token: `[numbering:skip:x]` is MTL012, `[numbering:decimal]` on a heading is MTL013", async () => {
+  it("the malformed forms print no token: `[numbering:skip:x]` is MTL-S0102, `[numbering:decimal]` on a heading is MTL-S0103", async () => {
     const source = template([], ["## A [numbering:skip:x]", "", "## B [numbering:decimal]"]);
     const entry = (await verifyJson(source)).templates?.[0];
-    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL012", "MTL013"]);
+    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL-S0102", "MTL-S0103"]);
     expect(entry?.headings.flatMap((heading) => heading.rules)).not.toContain("numbering:skip");
   });
 
-  it("a tag in a target is inert: only the template prints tokens (a skip on a frontmatter key line is MTL013, no token)", async () => {
+  it("a tag in a target is inert: only the template prints tokens (a skip on a frontmatter key line is MTL-S0103, no token)", async () => {
     const source = ["---", 'title: "string" # [numbering:skip]', "---", "", "# Guide", ""].join("\n");
     const entry = (await verifyJson(source)).templates?.[0];
-    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL013"]);
+    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL-S0103"]);
     expect(entry?.headings.flatMap((heading) => heading.rules)).not.toContain("numbering:skip");
   });
 });
 
-describe("--verify canonical tag with `start` in the MTL624 message and section (spec 2.15, change C17)", () => {
+describe("--verify canonical tag with `start` in the MTL-H0204 message and section (spec 2.15, change C17)", () => {
   it("the written tag is rebuilt: `from:2` and `start:1` are dropped from `Numbering:` and from `{tag}`", async () => {
     const source = template(["# [numbering:decimal:dot:from:2:start:0]"], ["## 01. Setup"]);
     const result = await verify(source);
@@ -311,14 +311,14 @@ describe("--verify canonical tag with `start` in the MTL624 message and section 
     expect(entry?.status).toBe("fail");
   });
 
-  it("a malformed `start` writes no switch: no `Numbering:` line, JSON numbering null, MTL012 `Filename comment:`", async () => {
+  it("a malformed `start` writes no switch: no `Numbering:` line, JSON numbering null, MTL-S0102 `Filename comment:`", async () => {
     const source = template(["# [numbering:decimal:start:100]"]);
     const result = await verify(source);
     expect(result.stdout).not.toContain("Numbering:");
     expect(result.stdout).toContain("Malformed tags:\n  - Filename comment: malformed tag [numbering:decimal:start:100] (line 2, column 28)\n");
     const entry = (await verifyJson(source)).templates?.[0];
     expect(entry?.numbering).toBeNull();
-    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL012"]);
+    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL-S0102"]);
   });
 
   it("a later well-formed line becomes the switch when the first is malformed (m3)", async () => {
@@ -329,7 +329,7 @@ describe("--verify canonical tag with `start` in the MTL624 message and section 
   });
 });
 
-describe("--verify `Template heading numbers:` (MTL624, spec 2.15, 8.3, 8.5)", () => {
+describe("--verify `Template heading numbers:` (MTL-H0204, spec 2.15, 8.3, 8.5)", () => {
   /** [name, tag, body, [message after the prefix `Heading '<text>': template number: `...], line, column, sourceLine]. */
   const CASES: readonly (readonly [name: string, tag: string, body: readonly string[], message: string, line: number, column: number, sourceLine: string])[] = [
     ["missing number", "[numbering:decimal]", ["## Usage"], "Heading 'Usage': template number: no number (expected '1')", 6, 4, "## Usage"],
@@ -376,13 +376,13 @@ describe("--verify `Template heading numbers:` (MTL624, spec 2.15, 8.3, 8.5)", (
       expect(result.stdout).not.toContain("PASS");
     });
 
-    it(`${name}: JSON status fail, one MTL624 with message, line, column and sourceLine, exit 1`, async () => {
+    it(`${name}: JSON status fail, one MTL-H0204 with message, line, column and sourceLine, exit 1`, async () => {
       const result = await run(tempProject({ [PATH]: source }), ["--verify", "--format", "json", PATH]);
       expect(result.exitCode).toBe(1);
       const document = JSON.parse(result.stdout) as { schemaVersion: number; templates: { status: string; diagnostics: Record<string, unknown>[] }[]; summary: Record<string, unknown> };
       expect(document.schemaVersion).toBe(1);
       expect(document.templates[0]?.status).toBe("fail");
-      expect(document.templates[0]?.diagnostics).toEqual([{ code: "MTL624", severity: "error", message, line, column, sourceLine }]);
+      expect(document.templates[0]?.diagnostics).toEqual([{ code: "MTL-H0204", severity: "error", message, line, column, sourceLine }]);
       expect(document.summary).toMatchObject({ errors: 1, broken: 0, warnings: 0, exitCode: 1 });
     });
   }
@@ -408,7 +408,7 @@ describe("--verify `Template heading numbers:` (MTL624, spec 2.15, 8.3, 8.5)", (
     expect(result.stdout).toContain("Errors:       2\n");
   });
 
-  it("the section is last, after `Order tags without repeat:`, and `Errors:` counts MTL030 and MTL624 together", async () => {
+  it("the section is last, after `Order tags without repeat:`, and `Errors:` counts MTL-S0300 and MTL-H0204 together", async () => {
     const source = template(["# [numbering:decimal]"], ['## Epic A [pattern:"Epic {char}"] [order:ascending]', "", "## Usage"]);
     const result = await verify(source);
     expect(result.exitCode).toBe(1);
@@ -417,7 +417,7 @@ describe("--verify `Template heading numbers:` (MTL624, spec 2.15, 8.3, 8.5)", (
     expect(result.stdout.indexOf("Template heading numbers:")).toBeLessThan(result.stdout.indexOf("========================\nSummary"));
     expect(result.stdout).toContain("Errors:       2\n");
     const json = await verifyJson(source);
-    expect(json.templates?.[0]?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL030", "MTL624"]);
+    expect(json.templates?.[0]?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL-S0300", "MTL-H0204"]);
     expect(json.summary["errors"]).toBe(2);
   });
 

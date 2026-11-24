@@ -151,7 +151,7 @@ describe("document structure", () => {
   });
 
   it("reports an unclosed frontmatter block (rest stays in frontmatter mode)", () => {
-    // The lexer stays in frontmatter mode to the end: no frontmatter (MTL001), no body.
+    // The lexer stays in frontmatter mode to the end: no frontmatter (MTL-S0001), no body.
     const result = doc("---", "a: b", "## H");
     expect(result.frontmatter).toBeNull();
     expect(result.frontmatterUnclosed).toBe(true);
@@ -330,15 +330,15 @@ describe("DocumentModel.uniqueHeadingNames (spec 2.11)", () => {
     });
   });
 
-  it("an unknown comment-line tag is MTL010 `Comment line N`; a malformed switch stays MTL012", async () => {
+  it("an unknown comment-line tag is MTL-S0100 `Comment line N`; a malformed switch stays MTL-S0102", async () => {
     const registry = createRegistry();
     const template = ["---", "a: x", "# note [a] and [b]", "# [unique-headings-names:x]", "---"];
     const status = await checkTemplate(registry, template.join("\n"));
     if (status.status !== "ok") throw new Error("template broken");
     expect(status.warnings.map((d) => [d.code, d.message])).toEqual([
-      ["MTL010", "Comment line 3: unknown tag [a]"],
-      ["MTL010", "Comment line 3: unknown tag [b]"],
-      ["MTL012", "Filename comment: malformed tag [unique-headings-names:x]"],
+      ["MTL-S0100", "Comment line 3: unknown tag [a]"],
+      ["MTL-S0100", "Comment line 3: unknown tag [b]"],
+      ["MTL-S0102", "Filename comment: malformed tag [unique-headings-names:x]"],
     ]);
   });
 
@@ -351,7 +351,7 @@ describe("DocumentModel.uniqueHeadingNames (spec 2.11)", () => {
     expect(await checkTarget(registry, status.model, target, "t.md", env)).toEqual([]);
   });
 
-  it("is true with a valid line next to a malformed one, which gives one MTL012 finding", () => {
+  it("is true with a valid line next to a malformed one, which gives one MTL-S0102 finding", () => {
     const model = load("---", "# [unique-headings-names:x]", "# [unique-headings-names]", "a: x", "---");
     expect(model.uniqueHeadingNames).toBe(true);
     expect(model.findings).toMatchObject([{ reason: "malformed", tag: "[unique-headings-names:x]", position: { line: 2 } }]);
@@ -372,7 +372,7 @@ describe("DocumentModel.uniqueHeadingNames (spec 2.11)", () => {
 
   it("`# [unique-headings-names]` in the template BODY is an empty-text H1, not the switch", async () => {
     // Spec 2.11 placement table: an H1 with EMPTY text carrying the per-heading tag; a required
-    // exact-text heading no normal target has, so each lint run reports MTL601 for ''.
+    // exact-text heading no normal target has, so each lint run reports MTL-H0001 for ''.
     const template = ["---", "a: x", "---", "# [unique-headings-names]"].join("\n");
     const model = load(...template.split("\n"));
     expect(model.uniqueHeadingNames).toBe(false);
@@ -385,7 +385,7 @@ describe("DocumentModel.uniqueHeadingNames (spec 2.11)", () => {
     const env = createEnv({ io: createMemoryIo([]) });
     const target = ["---", "a: x", "---", "# Guide", "", "Text."].join("\n");
     const found = await checkTarget(registry, status.model, target, "t.md", env);
-    expect(found.filter((d) => d.code === "MTL601").map((d) => d.message)).toEqual(["Heading: Missing required heading: ''"]);
+    expect(found.filter((d) => d.code === "MTL-H0001").map((d) => d.message)).toEqual(["Heading: Missing required heading: ''"]);
   });
 });
 
@@ -433,13 +433,13 @@ describe("DocumentModel.frontmatterOptional (ADR 0015)", () => {
       { level: 1, text: "Guide", line: 1, parent: null },
       { level: 2, text: "Usage [presence:sometimes]", line: 5, parent: 0, body: "text" },
     ]);
-    // Body findings are kept: the malformed heading tag (MTL012) of line 5.
+    // Body findings are kept: the malformed heading tag (MTL-S0102) of line 5.
     expect(model.findings).toMatchObject([{ region: "body", reason: "malformed", tag: "[presence:sometimes]", position: { line: 5 } }]);
   });
 
   it("a body-only text with the option keeps its body directives", () => {
-    const model = loadOptional("<!-- md-template-lint disable MTL601 -- no usage here -->", "# Guide");
-    expect(model.directives).toMatchObject([{ region: "body", line: 1, verb: "disable", items: [{ text: "MTL601" }] }]);
+    const model = loadOptional("<!-- md-template-lint disable MTL-H0001 -- no usage here -->", "# Guide");
+    expect(model.directives).toMatchObject([{ region: "body", line: 1, verb: "disable", items: [{ text: "MTL-H0001" }] }]);
     expect(model.sections).toMatchObject([{ text: "Guide", line: 2 }]);
   });
 
@@ -473,8 +473,8 @@ describe("DocumentModel.frontmatterOptional (ADR 0015)", () => {
     expect(optional.model.uniqueHeadingNames).toBe(true);
   });
 
-  it("checkTemplate keeps MTL001 for a template with no frontmatter block", async () => {
+  it("checkTemplate keeps MTL-S0001 for a template with no frontmatter block", async () => {
     const status = await checkTemplate(createRegistry(), ["# [frontmatter:optional]", "# Guide"].join("\n"));
-    expect(status).toMatchObject({ status: "broken", diagnostics: [{ code: "MTL001" }] });
+    expect(status).toMatchObject({ status: "broken", diagnostics: [{ code: "MTL-S0001" }] });
   });
 });

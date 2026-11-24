@@ -73,7 +73,7 @@ describe("dist/cli.js as a process", () => {
     const run = spawn(["--bogus"]);
     expect(run.status).toBe(2);
     expect(run.stdout).toBe("");
-    expect(run.stderr).toBe("error MTL920: unknown option: --bogus\nTry 'mdtl --help' for usage.\n");
+    expect(run.stderr).toBe("error MTL-E0200: unknown option: --bogus\nTry 'mdtl --help' for usage.\n");
   });
 
   it.skipIf(!usable)("a failing file is exit 1, with the report on stdout", () => {

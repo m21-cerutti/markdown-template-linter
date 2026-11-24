@@ -67,7 +67,7 @@ describe("frontmatter value tags", () => {
         offending: "1e5",
         position: { line: 4, column: 47 },
       },
-      // Spec 2.10: `[order:descending]` is a heading tag, misplaced in frontmatter (MTL013).
+      // Spec 2.10: `[order:descending]` is a heading tag, misplaced in frontmatter (MTL-S0103).
       {
         reason: "wrong-region",
         tag: "[order:descending]",
@@ -103,7 +103,7 @@ describe("frontmatter value tags", () => {
     ]);
   });
 
-  it("reports the dropped exist presence mode in a comment as malformed (MTL012), not wrong region", () => {
+  it("reports the dropped exist presence mode in a comment as malformed (MTL-S0102), not wrong region", () => {
     const result = parseInlineComment("[content:table] [presence:exist]", { line: 2, column: 9 });
     expect(result.tags).toEqual([]);
     expect(result.findings).toMatchObject([
@@ -292,7 +292,7 @@ describe("heading suffix", () => {
 
 /**
  * `[unique-headings-names]` (spec 2.11, ADR 0013): one row of the 2.11 placement table per test,
- * at tag level. The rule MTL613 that reads the switches is phase A80c, not tested here.
+ * at tag level. The rule MTL-H0103 that reads the switches is phase A80c, not tested here.
  */
 describe("unique heading names tag (spec 2.11)", () => {
   const lines = (...text: string[]) => text.join("\n");
@@ -357,7 +357,7 @@ describe("unique heading names tag (spec 2.11)", () => {
       }
     });
 
-    it("with an argument is malformed (MTL012) and stays in the heading text", () => {
+    it("with an argument is malformed (MTL-S0102) and stays in the heading text", () => {
       for (const written of ["[unique-headings-names:x]", "[unique-headings-names:]"]) {
         const result = parseHeadingSuffix(`Notes ${written}`);
         expect(result.text).toBe(`Notes ${written}`);
@@ -373,7 +373,7 @@ describe("unique heading names tag (spec 2.11)", () => {
       }
     });
 
-    it("a typo is an unknown tag (MTL011) and stays in the heading text", () => {
+    it("a typo is an unknown tag (MTL-S0101) and stays in the heading text", () => {
       const result = parseHeadingSuffix("Notes [unique-heading-names]");
       expect(result.text).toBe("Notes [unique-heading-names]");
       expect(result.tags).toEqual([]);
@@ -427,7 +427,7 @@ describe("unique heading names tag (spec 2.11)", () => {
       }
     });
 
-    it("a standalone line with an argument is malformed (MTL012) and sets no switch", () => {
+    it("a standalone line with an argument is malformed (MTL-S0102) and sets no switch", () => {
       for (const written of ["[unique-headings-names:x]", "[unique-headings-names:]"]) {
         const text = lines("---", `# ${written}`, "a: x", "---");
         expect(parseDocument(text).frontmatter?.uniqueHeadingNames).toBe(false);
@@ -435,7 +435,7 @@ describe("unique heading names tag (spec 2.11)", () => {
       }
     });
 
-    it("a standalone `# [word]` line of another word is a comment line with an unknown tag (MTL010)", () => {
+    it("a standalone `# [word]` line of another word is a comment line with an unknown tag (MTL-S0100)", () => {
       // Spec 2.11: only the name `unique-headings-names` makes the line the switch; spec 2.1
       // reports an unknown tag on a standalone comment line, subject `Comment line N`.
       for (const written of ["# [unique-heading-names]", "# [todo]"]) {
@@ -456,12 +456,12 @@ describe("unique heading names tag (spec 2.11)", () => {
       }
     });
 
-    it("an argument after a key is malformed (MTL012)", () => {
+    it("an argument after a key is malformed (MTL-S0102)", () => {
       const text = lines("---", "n: x # [unique-headings-names:x]", "---");
       expect(loadedFindings(text)).toMatchObject([{ region: "frontmatter", reason: "malformed", subject: { field: "n" } }]);
     });
 
-    it("a typo after a key is an unknown tag (MTL010)", () => {
+    it("a typo after a key is an unknown tag (MTL-S0100)", () => {
       const text = lines("---", 'title: "x" # [unique-heading-names]', "---");
       expect(parseDocument(text).frontmatter?.uniqueHeadingNames).toBe(false);
       expect(loadedFindings(text)).toMatchObject([
@@ -478,7 +478,7 @@ describe("unique heading names tag (spec 2.11)", () => {
 
 /**
  * `[frontmatter:optional]` (ADR 0015): a standalone template-frontmatter comment line, at tag
- * level. The rule MTL031 (misplaced copies) and the target behaviour are tested elsewhere.
+ * level. The rule MTL-S0301 (misplaced copies) and the target behaviour are tested elsewhere.
  */
 describe("frontmatter optional tag (ADR 0015)", () => {
   const lines = (...text: string[]) => text.join("\n");
@@ -536,7 +536,7 @@ describe("frontmatter optional tag (ADR 0015)", () => {
     });
   });
 
-  it("a standalone line with an argument or another mode is malformed (MTL012) and sets no switch", () => {
+  it("a standalone line with an argument or another mode is malformed (MTL-S0102) and sets no switch", () => {
     for (const written of ["[frontmatter:optional:x]", "[frontmatter:required]"]) {
       const text = lines("---", `# ${written}`, "a: x", "---");
       expect(parseDocument(text).frontmatter?.frontmatterOptional).toBe(false);
@@ -545,21 +545,21 @@ describe("frontmatter optional tag (ADR 0015)", () => {
     }
   });
 
-  it("on a heading it is a wrong-region tag (MTL013) and stays in the heading text", () => {
+  it("on a heading it is a wrong-region tag (MTL-S0103) and stays in the heading text", () => {
     const result = parseHeadingSuffix("Notes [frontmatter:optional]", { line: 5, column: 4 });
     expect(result.text).toBe("Notes [frontmatter:optional]");
     expect(result.tags).toEqual([]);
     expect(result.findings).toMatchObject([{ region: "body", reason: "wrong-region", tag: "[frontmatter:optional]", position: { line: 5, column: 10 } }]);
   });
 
-  it("a family typo on a standalone line stays an unknown tag (MTL010)", () => {
+  it("a family typo on a standalone line stays an unknown tag (MTL-S0100)", () => {
     const text = lines("---", "# [frontmater:optional]", "a: x", "---");
     expect(parseDocument(text).frontmatter?.frontmatterOptional).toBe(false);
     expect(loadedFindings(text)).toMatchObject([{ region: "frontmatter", reason: "unknown", tag: "[frontmater:optional]", subject: { commentLine: 2 } }]);
   });
 });
 
-/** Unknown tags on standalone template-frontmatter comment lines (spec 2.1, MTL010). */
+/** Unknown tags on standalone template-frontmatter comment lines (spec 2.1, MTL-S0100). */
 describe("unknown tags on frontmatter comment lines (spec 2.1)", () => {
   const lines = (...text: string[]) => text.join("\n");
   const loadedFindings = (text: string) => {
@@ -606,7 +606,7 @@ describe("unknown tags on frontmatter comment lines (spec 2.1)", () => {
     ["a known tag with text", "# note [presence:optional]"],
     ["the filename tag", "# [filename:case:snake_case]"],
     ["a note tag", "# [note: see the docs]"],
-    ["a directive comment", "# md-template-lint disable-line MTL010 -- see [todo]"],
+    ["a directive comment", "# md-template-lint disable-line MTL-S0100 -- see [todo]"],
   ])("reports nothing for %s", (_label, written) => {
     expect(loadedFindings(lines("---", written, "a: x", "---"))).toEqual([]);
   });
@@ -617,7 +617,7 @@ describe("unknown tags on frontmatter comment lines (spec 2.1)", () => {
     expect(loadedFindings(text)).toEqual([]);
   });
 
-  it("keeps `# [frontmatter:optional]` as the switch, not an unknown tag (no MTL010)", () => {
+  it("keeps `# [frontmatter:optional]` as the switch, not an unknown tag (no MTL-S0100)", () => {
     const text = lines("---", "# [frontmatter:optional]", "a: x", "---");
     expect(parseDocument(text).frontmatter?.frontmatterOptional).toBe(true);
     expect(loadedFindings(text)).toEqual([]);

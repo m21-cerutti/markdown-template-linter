@@ -6,7 +6,7 @@
  * `expected.plain.txt` (the whole plain output) and `expected.json` (the `templates` array),
  * written from the spec rules, not generated.
  * Fixtures: tests/fixtures/cli/schema-<case>/. "fail-" here means the schema reports tag
- * problems; they are warnings, so every case is exit 0, except a template ERROR (MTL017,
+ * problems; they are warnings, so every case is exit 0, except a template ERROR (MTL-S0107,
  * spec 2.7), which is exit 1 (`exitCode` of the case). The templates with no heading or no
  * field carry such a problem on purpose, so they are fail- cases and the group keeps its
  * split (at least one pass- and one fail- case).
@@ -109,10 +109,10 @@ const CASES: readonly Case[] = [
     lacks: ["Invalid patterns", "min:9", "Other {text}", "Filename:"],
   },
   {
-    // Worked example 2 of spec 2.10: the order tag ignored by MTL015 still prints as written
+    // Worked example 2 of spec 2.10: the order tag ignored by MTL-S0105 still prints as written
     // (`order:ascending`), the invalid pattern prints as written in the heading rules (spec 8.3)
-    // and its warning in `Invalid patterns:` (MTL014, column 23), then `Conflicting tags:` with
-    // the MTL015 of line 7, column 35 (the order tag on a heading without pattern, phase P7).
+    // and its warning in `Invalid patterns:` (MTL-S0104, column 23), then `Conflicting tags:` with
+    // the MTL-S0105 of line 7, column 35 (the order tag on a heading without pattern, phase P7).
     name: "fail-invalid-pattern-worked-example",
     shows: [
       "  ## Unreleased (presence:optional, order:ascending)",
@@ -125,7 +125,7 @@ const CASES: readonly Case[] = [
     lacks: ["Filename:", "Unknown tags", "Malformed tags", "Misplaced tags"],
   },
   {
-    // Worked example 3 of spec 2.10: the template error MTL017 (same pattern `{semver}` on
+    // Worked example 3 of spec 2.10: the template error MTL-S0107 (same pattern `{semver}` on
     // two adjacent H2) makes the template FAIL (fail header, `Duplicate patterns:`, `Errors:`,
     // no `All templates passed!`), exit 1, JSON status `fail` (spec 8.3, 8.5, phase P7c).
     name: "fail-duplicate-pattern-worked-example",
@@ -140,7 +140,7 @@ const CASES: readonly Case[] = [
     exitCode: 1,
   },
   {
-    // Worked example 5 of spec 2.10: the template errors MTL017 and MTL018, each in its own
+    // Worked example 5 of spec 2.10: the template errors MTL-S0107 and MTL-S0108, each in its own
     // section, `Optional headings with a minimum:` right after `Duplicate patterns:` (phase
     // P7e), `Errors:       2`, exit 1, JSON status `fail`.
     name: "fail-worked-example-5-both-errors",
@@ -157,7 +157,7 @@ const CASES: readonly Case[] = [
     exitCode: 1,
   },
   {
-    // Worked example 3 of spec 2.6: the template error MTL019 (`#### Details` before
+    // Worked example 3 of spec 2.6: the template error MTL-S0109 (`#### Details` before
     // `### Steps` under `## Setup`) in `Child headings out of level order:` (phase P7i),
     // `Errors:       1`, exit 1, JSON status `fail`.
     name: "fail-worked-example-3-child-order",
@@ -172,8 +172,8 @@ const CASES: readonly Case[] = [
     exitCode: 1,
   },
   {
-    // The MTL030 variant of worked example 7 J of spec 2.10: the order tag on a pattern
-    // heading without repeat tag in `Order tags without repeat:` (phase P7j), no MTL015,
+    // The MTL-S0300 variant of worked example 7 J of spec 2.10: the order tag on a pattern
+    // heading without repeat tag in `Order tags without repeat:` (phase P7j), no MTL-S0105,
     // `Errors:       1`, exit 1, JSON status `fail`.
     name: "fail-worked-example-7-j-order-without-repeat",
     shows: [
@@ -266,7 +266,7 @@ const CASES: readonly Case[] = [
   },
   {
     // Worked example 5 of spec 2.15: `## 3. Usage` follows `1`, expected `2`: the template error
-    // MTL624 on template line 10, column 4, in the section `Template heading numbers:` with its
+    // MTL-H0204 on template line 10, column 4, in the section `Template heading numbers:` with its
     // excerpt (a two-digit line number, the caret under the `3`), `Errors:       1`, exit 1,
     // JSON status `fail`.
     name: "fail-numbering-template-number",
@@ -282,7 +282,7 @@ const CASES: readonly Case[] = [
   {
     // Spec 8.3: `Template heading numbers:` is the LAST error section, after `Order tags without
     // repeat:`; its items are in template line order, each with its own excerpt (the gutter is as wide
-    // as the line number of the item); `Errors:` counts the MTL030 and both MTL624 (3).
+    // as the line number of the item); `Errors:` counts the MTL-S0300 and both MTL-H0204 (3).
     name: "fail-numbering-with-other-template-errors",
     shows: [
       "  FAIL template.md\nNumbering: [numbering:decimal]",
@@ -436,7 +436,7 @@ describe("cli --verify schema: details", () => {
     expect(run.stdout).not.toContain("Numbering:");
   });
 
-  it("--quiet keeps both error sections, MTL030 first and MTL624 last, and no `Numbering:` line", async () => {
+  it("--quiet keeps both error sections, MTL-S0300 first and MTL-H0204 last, and no `Numbering:` line", async () => {
     const name = "fail-numbering-with-other-template-errors";
     const run = await runCliIn(`${GROUP}${name}`, ["--verify", "--format", "plain", "--quiet", "template.md"]);
     expect(run.exitCode).toBe(1);
@@ -494,7 +494,7 @@ describe("cli --verify schema: details", () => {
     });
   });
 
-  it("JSON: MTL624 is an error diagnostic with code, severity, message, line, column and sourceLine, in this key order, and fails the template and the run", async () => {
+  it("JSON: MTL-H0204 is an error diagnostic with code, severity, message, line, column and sourceLine, in this key order, and fails the template and the run", async () => {
     const run = await runCliIn(`${GROUP}fail-numbering-template-number`, ["--verify", "--format", "json", "template.md"]);
     expect(run.exitCode).toBe(1);
     const document = JSON.parse(run.stdout) as { templates: { status: string; diagnostics: Record<string, unknown>[] }[]; summary: Record<string, unknown> };
@@ -503,7 +503,7 @@ describe("cli --verify schema: details", () => {
     const [diagnostic] = document.templates[0]?.diagnostics ?? [];
     expect(Object.keys(diagnostic ?? {})).toEqual(["code", "severity", "message", "line", "column", "sourceLine"]);
     expect(diagnostic).toEqual({
-      code: "MTL624",
+      code: "MTL-H0204",
       severity: "error",
       message: "Heading '3. Usage': template number: number '3' follows '1', expected '2'",
       line: 10,
@@ -513,15 +513,15 @@ describe("cli --verify schema: details", () => {
     expect(document.summary).toEqual({ templates: 1, broken: 0, errors: 1, warnings: 0, suppressed: 0, runErrors: 0, exitCode: 1 });
   });
 
-  it("JSON: the diagnostics list the template errors in emission order, MTL030 before the two MTL624 (line order), summary.errors 3", async () => {
+  it("JSON: the diagnostics list the template errors in emission order, MTL-S0300 before the two MTL-H0204 (line order), summary.errors 3", async () => {
     const run = await runCliIn(`${GROUP}fail-numbering-with-other-template-errors`, ["--verify", "--format", "json", "template.md"]);
     expect(run.exitCode).toBe(1);
     const parsed = parseJson(run.stdout);
     const diagnostics = parsed.templates?.[0]?.diagnostics ?? [];
     expect(diagnostics.map((diagnostic) => [diagnostic.code, diagnostic.line])).toEqual([
-      ["MTL030", 6],
-      ["MTL624", 10],
-      ["MTL624", 12],
+      ["MTL-S0300", 6],
+      ["MTL-H0204", 10],
+      ["MTL-H0204", 12],
     ]);
     expect(parsed.summary["errors"]).toBe(3);
     expect(parsed.summary["warnings"]).toBe(0);
@@ -535,7 +535,7 @@ describe("cli --verify schema: details", () => {
     expect(entry?.diagnostics).toEqual([]);
   });
 
-  it("--fix-toc with --verify stays MTL923 for a numbering template, exit 2 (spec 7.1)", async () => {
+  it("--fix-toc with --verify stays MTL-E0203 for a numbering template, exit 2 (spec 7.1)", async () => {
     for (const args of [
       ["--fix-toc", "--verify", "template.md"],
       ["--verify", "--fix-toc", "--format", "json", "template.md"],
@@ -543,7 +543,7 @@ describe("cli --verify schema: details", () => {
       const run = await runCliIn(`${GROUP}fail-numbering-template-number`, args);
       expect(run.exitCode).toBe(2);
       expect(run.stdout).toBe("");
-      expect(run.stderr).toBe("error MTL923: --fix-toc cannot be used with --verify\nTry 'mdtl --help' for usage.\n");
+      expect(run.stderr).toBe("error MTL-E0203: --fix-toc cannot be used with --verify\nTry 'mdtl --help' for usage.\n");
     }
   });
 
@@ -552,11 +552,11 @@ describe("cli --verify schema: details", () => {
     expect(run).toMatchObject({ stdout: "", stderr: "", exitCode: 0 });
   });
 
-  it("a template with no tag problem has no tag warning; its one warning is MTL016", async () => {
+  it("a template with no tag problem has no tag warning; its one warning is MTL-S0106", async () => {
     // Spec 2.9: `milestones` (list-of-date) has no [format:elements:date].
     const run = await runCliIn(PASS, ["--verify", "--format", "json", "template.md"]);
     const [entry] = parseJson(run.stdout).templates ?? [];
-    expect((entry?.diagnostics ?? []).map((diagnostic) => diagnostic.code)).toEqual(["MTL016"]);
+    expect((entry?.diagnostics ?? []).map((diagnostic) => diagnostic.code)).toEqual(["MTL-S0106"]);
     expect(parseJson(run.stdout).summary["warnings"]).toBe(1);
   });
 

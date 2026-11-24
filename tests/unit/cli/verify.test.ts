@@ -1,9 +1,9 @@
 /**
  * CLI `--verify` (docs/spec.md 7.3, 8.3): every distinct template is parsed and its schema
  * printed (the table itself is pinned in schema.test.ts); no target is read, no io is built.
- * A template that does not parse is `TEMPLATE ERROR` (exit 1); a missing one is MTL910 and a
- * directory MTL911 (exit 2), and a run error outranks a broken template.
- * Fixtures: tests/fixtures/cli/verify-<case>/. Sharing: the MTL923 and `--config` tests run
+ * A template that does not parse is `TEMPLATE ERROR` (exit 1); a missing one is MTL-E0100 and a
+ * directory MTL-E0101 (exit 2), and a run error outranks a broken template.
+ * Fixtures: tests/fixtures/cli/verify-<case>/. Sharing: the MTL-E0203 and `--config` tests run
  * from the neutral working directory `usage-no-config` (owned by the usage group, it only has
  * to hold no config); everything else is read from verify- fixtures.
  */
@@ -82,7 +82,7 @@ const CASES: readonly Case[] = [
     args: ["--verify"],
     exitCode: 2,
     stdout: ["✓ templates/note.template.md", "Templates:    1 checked, 0 broken", "Run errors:   1"],
-    stderr: ["error MTL910: template not found: templates/missing.template.md (pair 'ghost')"],
+    stderr: ["error MTL-E0100: template not found: templates/missing.template.md (pair 'ghost')"],
     absent: ["All templates passed!"],
     summary: {
       templates: 1,
@@ -101,7 +101,7 @@ const CASES: readonly Case[] = [
     args: ["--verify"],
     exitCode: 2,
     stdout: [`TEMPLATE ERROR: templates/broken.template.md - ${NO_FRONTMATTER}`, "Templates:    1 checked, 1 broken", "Run errors:   1"],
-    stderr: ["error MTL910: template not found: templates/missing.template.md (pair 'ghost')"],
+    stderr: ["error MTL-E0100: template not found: templates/missing.template.md (pair 'ghost')"],
     absent: ["All templates passed!"],
     summary: {
       templates: 1,
@@ -118,7 +118,7 @@ const CASES: readonly Case[] = [
     args: ["--verify"],
     exitCode: 2,
     stdout: ["Templates:    0 checked, 0 broken", "Run errors:   1"],
-    stderr: ["error MTL911: template path is not a regular file (for example a directory): templates/dir.template.md (pair 'dir')"],
+    stderr: ["error MTL-E0101: template path is not a regular file (for example a directory): templates/dir.template.md (pair 'dir')"],
     absent: ["No templates checked."],
     summary: {
       templates: 0,
@@ -136,7 +136,7 @@ const CASES: readonly Case[] = [
     args: ["--verify"],
     exitCode: 2,
     stdout: ["Templates:    0 checked, 0 broken", "Run errors:   2"],
-    stderr: ["error MTL903: pairs[0].inlcude: unknown key 'inlcude'", "error MTL904:"],
+    stderr: ["error MTL-E0003: pairs[0].inlcude: unknown key 'inlcude'", "error MTL-E0004:"],
     absent: ["✓", "TEMPLATE ERROR"],
     summary: {
       templates: 0,
@@ -237,7 +237,7 @@ describe("cli --verify: details", () => {
         headings,
         diagnostics: [
           {
-            code: "MTL010",
+            code: "MTL-S0100",
             severity: "warning",
             message: "Field 'title': unknown tag [optionl]",
             line: 2,
@@ -256,7 +256,7 @@ describe("cli --verify: details", () => {
     expect(broken).toEqual({
       path: "templates/broken.template.md",
       status: "broken",
-      error: { code: "MTL001", severity: "error", message: NO_FRONTMATTER },
+      error: { code: "MTL-S0001", severity: "error", message: NO_FRONTMATTER },
       filenameCase: null,
       uniqueHeadingNames: false,
       frontmatterOptional: false,
@@ -306,14 +306,14 @@ describe("cli --verify: details", () => {
     const run = await runCliIn(`${GROUP}fail-template-missing`, ["--verify", "--quiet"]);
     expect(run.exitCode).toBe(2);
     expect(run.stdout).toBe("");
-    expect(run.stderr).toBe("error MTL910: template not found: templates/missing.template.md (pair 'ghost')\n");
+    expect(run.stderr).toBe("error MTL-E0100: template not found: templates/missing.template.md (pair 'ghost')\n");
   });
 
   it("--quiet with a broken and a missing template prints both, exit 2", async () => {
     const run = await runCliIn(`${GROUP}fail-broken-and-missing-template`, ["--verify", "--quiet"]);
     expect(run.exitCode).toBe(2);
     expect(run.stdout).toBe(`  TEMPLATE ERROR: templates/broken.template.md - ${NO_FRONTMATTER}\n`);
-    expect(run.stderr).toContain("error MTL910:");
+    expect(run.stderr).toContain("error MTL-E0100:");
   });
 
   it("template arguments need no config, and win over --config", async () => {
@@ -331,10 +331,10 @@ describe("cli --verify: details", () => {
     }
   });
 
-  it("a template path that does not exist is MTL910 without a pair, exit 2", async () => {
+  it("a template path that does not exist is MTL-E0100 without a pair, exit 2", async () => {
     const run = await runCliIn(PASS, ["--verify", "templates/nope.md"]);
     expect(run.exitCode).toBe(2);
-    expect(run.stderr).toBe("error MTL910: template not found: templates/nope.md\n");
+    expect(run.stderr).toBe("error MTL-E0100: template not found: templates/nope.md\n");
   });
 
   it("the same template given twice is checked once", async () => {
@@ -342,17 +342,17 @@ describe("cli --verify: details", () => {
     expect(run.stdout).toContain("Templates:    1 checked, 0 broken");
   });
 
-  it("without a config and without template paths it is a usage conflict (MTL923), exit 2", async () => {
+  it("without a config and without template paths it is a usage conflict (MTL-E0203), exit 2", async () => {
     const run = await runCliIn("usage-no-config", ["--verify"]);
     expect(run.exitCode).toBe(2);
-    expect(run.stderr).toContain("error MTL923: --verify needs a config or at least one template path");
+    expect(run.stderr).toContain("error MTL-E0203: --verify needs a config or at least one template path");
   });
 
-  it("an explicit --config that is missing is MTL901, not a usage conflict", async () => {
+  it("an explicit --config that is missing is MTL-E0001, not a usage conflict", async () => {
     const run = await runCliIn("usage-no-config", ["--verify", "--config", "nope.yml"]);
     expect(run.exitCode).toBe(2);
-    expect(run.stderr).toContain("error MTL901: config file not found: nope.yml");
-    expect(run.stderr).not.toContain("MTL923");
+    expect(run.stderr).toContain("error MTL-E0001: config file not found: nope.yml");
+    expect(run.stderr).not.toContain("MTL-E0203");
   });
 });
 
@@ -371,7 +371,7 @@ describe("cli --verify: a template that is not UTF-8", () => {
 
   const run = (args: readonly string[]) => runCliIn("usage-no-config", args, { cwd: foldPath(folder), boundary: foldPath(folder) });
 
-  it("is broken (MTL004), exit 1, with a path-free reason", async () => {
+  it("is broken (MTL-S0004), exit 1, with a path-free reason", async () => {
     const result = await run(["--verify", "bytes.template.md"]);
     expect(result.exitCode).toBe(1);
     expect(result.stdout).toContain("  TEMPLATE ERROR: bytes.template.md - file is not valid UTF-8\n");
@@ -379,13 +379,13 @@ describe("cli --verify: a template that is not UTF-8", () => {
     expect(result.stdout).not.toContain(folder);
   });
 
-  it("JSON carries MTL004 and an empty schema", async () => {
+  it("JSON carries MTL-S0004 and an empty schema", async () => {
     const result = await run(["--verify", "--format", "json", "bytes.template.md"]);
     expect(parseJson(result.stdout).templates).toEqual([
       {
         path: "bytes.template.md",
         status: "broken",
-        error: { code: "MTL004", severity: "error", message: "file is not valid UTF-8" },
+        error: { code: "MTL-S0004", severity: "error", message: "file is not valid UTF-8" },
         filenameCase: null,
         uniqueHeadingNames: false,
         frontmatterOptional: false,
@@ -474,7 +474,7 @@ describe("cli --verify: [frontmatter:optional] (ADR 0015, spec 8.3, 8.5)", () =>
   beforeAll(() => {
     folder = mkdtempSync(join(tmpdir(), "mtl-cli-verify-optional-"));
     // Built here, not stored as a fixture: the three template-wide switches, a list-of-date
-    // field (MTL016) and a second standalone line of the tag (MTL031, the first stays effective).
+    // field (MTL-S0106) and a second standalone line of the tag (MTL-S0301, the first stays effective).
     writeFileSync(
       join(folder, "switches.template.md"),
       ["---", "# [filename:case:kebab-case]", "# [unique-headings-names]", "# [frontmatter:optional]", 'title: "string"', 'when: ["2026-01"]', "# [frontmatter:optional]", "---", "", "## Summary", ""].join("\n"),
@@ -500,7 +500,7 @@ describe("cli --verify: [frontmatter:optional] (ADR 0015, spec 8.3, 8.5)", () =>
     expect(result.stdout).toContain("  PASS plain.template.md\nField  Type    Rules");
   });
 
-  it("MTL031 is in `Conflicting frontmatter tags:` with its excerpt, after the MTL016 section", async () => {
+  it("MTL-S0301 is in `Conflicting frontmatter tags:` with its excerpt, after the MTL-S0106 section", async () => {
     const result = await run(["--verify", "--format", "plain", "switches.template.md"]);
     const section = ["Conflicting frontmatter tags:", `  - ${DUPLICATE} (line 7, column 3)`, "      7 | # [frontmatter:optional]", "        |   ^", "", ""].join("\n");
     expect(result.stdout).toContain(section);
@@ -514,7 +514,7 @@ describe("cli --verify: [frontmatter:optional] (ADR 0015, spec 8.3, 8.5)", () =>
     const entry = tagged.templates?.[0];
     expect(entry?.frontmatterOptional).toBe(true);
     expect(Object.keys(entry ?? {})).toEqual(["path", "status", "filenameCase", "uniqueHeadingNames", "frontmatterOptional", "numbering", "fields", "headings", "diagnostics"]);
-    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL016", "MTL031"]);
+    expect(entry?.diagnostics.map((diagnostic) => diagnostic.code)).toEqual(["MTL-S0106", "MTL-S0301"]);
     const plain = parseJson((await run(["--verify", "--format", "json", "plain.template.md"])).stdout);
     expect(plain.templates?.[0]?.frontmatterOptional).toBe(false);
   });

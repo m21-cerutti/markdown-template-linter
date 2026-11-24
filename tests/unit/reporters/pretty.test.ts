@@ -56,7 +56,7 @@ describe("pretty reporter: the spec 8.2 sample", () => {
     const result = await runFixture("inputs-fail-template-missing");
     const { stdout, stderr } = report(result, { format: "pretty", version: VERSION, quiet: true });
     expect(stdout).toBe("");
-    expect(stderr).toBe("error MTL910: template not found: templates/missing.template.md (pair 'ghost')\n");
+    expect(stderr).toBe("error MTL-E0100: template not found: templates/missing.template.md (pair 'ghost')\n");
   });
 
   it("zero files with a broken template: the failure summary shows, not No files linted.", async () => {
@@ -95,9 +95,9 @@ describe("pretty reporter: the spec 8.2 sample", () => {
   it("a run error goes to stderr as error MTLnnn: message and is counted in the summary", async () => {
     const result = await runFixture("inputs-fail-template-missing");
     const { stdout, stderr } = report(result, { format: "pretty", version: VERSION });
-    expect(stderr).toBe("error MTL910: template not found: templates/missing.template.md (pair 'ghost')\n");
+    expect(stderr).toBe("error MTL-E0100: template not found: templates/missing.template.md (pair 'ghost')\n");
     expect(stdout).toContain("Run errors:   1\n");
-    expect(stdout).not.toContain("MTL910");
+    expect(stdout).not.toContain("MTL-E0100");
     expect(stdout).not.toContain("All files passed!");
   });
 });

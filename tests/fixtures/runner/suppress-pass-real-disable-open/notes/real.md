@@ -1,5 +1,5 @@
 ---
-# md-template-lint disable MTL201, MTL202, MTL301, MTL302, MTL401, MTL404, MTL407, MTL508, MTL517
+# md-template-lint disable MTL-P0001, MTL-P0002, MTL-F0001, MTL-F0002, MTL-B0001, MTL-B0004, MTL-B0007, MTL-T0008, MTL-T0107
 title:
 slug: Not_Kebab
 port: abc
@@ -13,5 +13,5 @@ extra: x
 
 # Notes
 
-<!-- md-template-lint disable MTL701 -->
+<!-- md-template-lint disable MTL-C0001 -->
 ## Overview

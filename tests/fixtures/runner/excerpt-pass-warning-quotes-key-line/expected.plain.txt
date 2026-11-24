@@ -6,7 +6,7 @@ Template: templates/note.template.md
 Target:   docs/*.md (1 file(s))
 
   PASS docs/a.md
-      warn  MTL202 Unknown key 'reviewer' not present in template
+      warn  MTL-P0002 Unknown key 'reviewer' not present in template
         3 | reviewer: alice
 
 ========================

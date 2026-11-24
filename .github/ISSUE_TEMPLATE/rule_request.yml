@@ -14,16 +14,16 @@ body:
       label: Code family
       description: The family the diagnostic belongs to.
       options:
-        - syntax (MTL001-MTL099)
-        - filename (MTL100-MTL199)
-        - presence (MTL200-MTL299)
-        - format (MTL300-MTL399)
-        - bounds (MTL400-MTL499)
-        - type (MTL500-MTL599)
-        - heading (MTL600-MTL699)
-        - content (MTL700-MTL799)
-        - io (MTL800-MTL899)
-        - run diagnostics (MTL900-MTL999)
+        - syntax (MTL-Sxxxx)
+        - run diagnostics (MTL-Exxxx)
+        - presence (MTL-Pxxxx)
+        - type (MTL-Txxxx)
+        - filename (MTL-Nxxxx)
+        - format (MTL-Fxxxx)
+        - bounds (MTL-Bxxxx)
+        - io (MTL-Ixxxx)
+        - heading (MTL-Hxxxx)
+        - content (MTL-Cxxxx)
         - not sure
     validations:
       required: true
@@ -41,7 +41,7 @@ body:
     attributes:
       label: Existing code
       description: Only if you chose an existing code.
-      placeholder: MTL601
+      placeholder: MTL-H0001
     validations:
       required: false
   - type: textarea

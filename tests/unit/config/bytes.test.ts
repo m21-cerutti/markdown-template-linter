@@ -32,13 +32,13 @@ afterAll(() => {
 const load = (name: string) => loadConfig({ cwd: dir, configPath: name, home: "/home/test", boundary: dir });
 
 describe("config bytes", () => {
-  it("fails: invalid UTF-8 is MTL902 with a path free detail", async () => {
+  it("fails: invalid UTF-8 is MTL-E0002 with a path free detail", async () => {
     const result = await load("invalid-utf8.yml");
     expect(result).toMatchObject({
       ok: false,
       errors: [
         {
-          code: "MTL902",
+          code: "MTL-E0002",
           severity: "error",
           message: "cannot parse invalid-utf8.yml: file is not valid UTF-8",
           file: "invalid-utf8.yml",
@@ -47,25 +47,25 @@ describe("config bytes", () => {
     });
   });
 
-  it("fails: a zero-byte file is MTL902 (empty file)", async () => {
+  it("fails: a zero-byte file is MTL-E0002 (empty file)", async () => {
     const result = await load("empty.yml");
     expect(result).toMatchObject({
       ok: false,
-      errors: [{ code: "MTL902", message: "cannot parse empty.yml: file is empty" }],
+      errors: [{ code: "MTL-E0002", message: "cannot parse empty.yml: file is empty" }],
     });
   });
 
   it("fails: with a BOM and CRLF the error line is right and the column is not shifted", async () => {
     const result = await load("bom-crlf-nested.yml");
     if (result.ok) throw new Error("expected errors");
-    const unknown = result.errors.find((error) => error.code === "MTL903");
+    const unknown = result.errors.find((error) => error.code === "MTL-E0003");
     expect(unknown).toMatchObject({ line: 3, column: 5, key: "pairs[0].inlcude" });
   });
 
   it("fails: BOM and CRLF, a top-level key on line 3 is found on line 3, column 1", async () => {
     const result = await load("bom-crlf.yml");
     if (result.ok) throw new Error("expected errors");
-    const unknown = result.errors.find((error) => error.code === "MTL903");
+    const unknown = result.errors.find((error) => error.code === "MTL-E0003");
     expect(unknown).toMatchObject({ line: 3, column: 1, key: "colour" });
   });
 });

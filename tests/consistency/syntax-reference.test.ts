@@ -73,7 +73,7 @@ describe("check:rules syntax reference", () => {
   });
 
   it("fails: a stale generated block, with the command to run", () => {
-    const stale = doc.replace("| `MTL001` |", "| `MTL001` | renamed-by-hand |");
+    const stale = doc.replace("| `MTL-S0001` |", "| `MTL-S0001` | renamed-by-hand |");
     const problems = checkFresh(stale, generateBlocks());
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain("block 'errors' is stale");
@@ -82,9 +82,12 @@ describe("check:rules syntax reference", () => {
 
   it("fails: a code or a tag family without a note, and orphan notes", () => {
     const without = <T>(notes: Readonly<Record<string, T>>, key: string) => Object.fromEntries(Object.entries(notes).filter(([name]) => name !== key));
-    expect(checkNotes(rows, forms, without(FIX_NOTES, "MTL001"), without(TAG_NOTES, "heading:pattern"))).toEqual(["MTL001: no FIX_NOTES entry in scripts/syntax-doc/notes.ts", "heading:pattern: no TAG_NOTES entry in scripts/syntax-doc/notes.ts"]);
+    expect(checkNotes(rows, forms, without(FIX_NOTES, "MTL-S0001"), without(TAG_NOTES, "heading:pattern"))).toEqual([
+      "MTL-S0001: no FIX_NOTES entry in scripts/syntax-doc/notes.ts",
+      "heading:pattern: no TAG_NOTES entry in scripts/syntax-doc/notes.ts",
+    ]);
     const note = { description: "x", example: "y" };
-    expect(checkNotes(rows, forms, { ...FIX_NOTES, MTL999: "x" }, { ...TAG_NOTES, "heading:ghost": note })).toEqual(["FIX_NOTES.MTL999: orphan note, no such code", "TAG_NOTES['heading:ghost']: orphan note, no such tag family"]);
+    expect(checkNotes(rows, forms, { ...FIX_NOTES, "MTL-E9999": "x" }, { ...TAG_NOTES, "heading:ghost": note })).toEqual(["FIX_NOTES.MTL-E9999: orphan note, no such code", "TAG_NOTES['heading:ghost']: orphan note, no such tag family"]);
   });
 
   it("fails: a family count that differs from the registry, a missing or an extra family", () => {
@@ -102,7 +105,7 @@ describe("check:rules syntax reference", () => {
         RUN_CODES,
       ),
     ).toEqual(["io: in the families block but not in the source"]);
-    expect(checkFamilies(doc, registered, [...RUN_CODES, "MTL999"])).toEqual([`run: the doc counts ${RUN_CODES.length} code(s), the source has ${RUN_CODES.length + 1}`]);
+    expect(checkFamilies(doc, registered, [...RUN_CODES, "MTL-E9999"])).toEqual([`run: the doc counts ${RUN_CODES.length} code(s), the source has ${RUN_CODES.length + 1}`]);
     expect(checkFamilies(doc.replace(/^\| `io` \|/m, "| `ghost` |"), registered, RUN_CODES)).toEqual(["io: family missing in the families block", "ghost: in the families block but not in the source"]);
   });
 
@@ -123,10 +126,10 @@ describe("check:rules syntax reference", () => {
     if (count === undefined) throw new Error("no tag form");
     const link = (path?: string) => fixtureLink(count, path === undefined ? {} : { "frontmatter:count": path });
     expect(() => link()).toThrow("no TAG_FIXTURES entry for 'frontmatter:count'");
-    expect(() => link("tests/fixtures/pairs/MTL401")).toThrow("is not a pass fixture");
-    expect(() => link("tests/fixtures/pairs/MTL401/pass-gone/template.md")).toThrow("does not exist");
+    expect(() => link("tests/fixtures/pairs/MTL-B0001")).toThrow("is not a pass fixture");
+    expect(() => link("tests/fixtures/pairs/MTL-B0001/pass-gone/template.md")).toThrow("does not exist");
     expect(() => link(TAG_FIXTURES["frontmatter:presence"])).toThrow("has no [count] tag in its frontmatter");
-    expect(link(TAG_FIXTURES["frontmatter:count"])).toMatch(/^\[MTL401 pass\]\(\.\.\/tests\/fixtures\/pairs\/MTL401\/pass-/);
+    expect(link(TAG_FIXTURES["frontmatter:count"])).toMatch(/^\[MTL-B0001 pass\]\(\.\.\/tests\/fixtures\/pairs\/MTL-B0001\/pass-/);
   });
 
   it("fails: the generator needs a real tag of the family in the right region, not text that looks like one", () => {

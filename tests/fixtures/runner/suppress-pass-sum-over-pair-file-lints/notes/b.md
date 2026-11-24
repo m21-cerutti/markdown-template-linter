@@ -1,6 +1,6 @@
 ---
 title: Notes
-# md-template-lint disable-file MTL202
+# md-template-lint disable-file MTL-P0002
 other: y
 more: z
 ---

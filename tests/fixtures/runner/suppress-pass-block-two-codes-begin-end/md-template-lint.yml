@@ -1,4 +1,4 @@
-# Baseline B with one block `begin disable MTL302, MTL508`: two different codes at once.
+# Baseline B with one block `begin disable MTL-F0002, MTL-T0008`: two different codes at once.
 pairs:
   - name: notes
     template: templates/notes.template.md

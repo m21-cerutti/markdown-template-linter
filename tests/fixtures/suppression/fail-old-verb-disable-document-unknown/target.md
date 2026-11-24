@@ -6,4 +6,4 @@ title: Notes
 
 Text.
 
-<!-- md-template-lint disable-document MTL201 -->
+<!-- md-template-lint disable-document MTL-P0001 -->

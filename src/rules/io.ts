@@ -1,8 +1,8 @@
 /**
- * Category `io` (docs/spec.md 2.8, 4.3, codes MTL800-MTL899): `[io:exists]`
+ * Category `io` (docs/spec.md 2.8, 4.3, codes MTL-I0000-MTL-I9999): `[io:exists]`
  * warnings. The only rules that touch the file system or the network, and
  * only through `env.io` (src/engine/rule.ts), so tests inject an in-memory io.
- * EVERY finding is a warning. Codes: MTL801 to MTL805.
+ * EVERY finding is a warning. Codes: MTL-I0001 to MTL-I0005.
  *
  * Order: one finding per item, in item order across
  * the five codes. Each rule tags its findings with the item index (`reportItem`)
@@ -12,7 +12,7 @@ import { defineRule, reportItem, URL_PROBE_TIMEOUT_MS, type AnyRule, type FieldC
 import type { Diagnostic } from "../engine/model.js";
 import { ALIAS_LIKE } from "../engine/values.js";
 
-/** Longest reason text of MTL805 (spec 2.8). */
+/** Longest reason text of MTL-I0005 (spec 2.8). */
 const REASON_MAX_LENGTH = 60;
 
 /** Absolute value: a drive letter, or a leading `/` or `\` (spec 2.8 step 2). */
@@ -70,7 +70,7 @@ function fold(parts: Parts): Parts {
  * True when `path` is `directory` or lies below it. Both are folded first, so
  * `/srv/notes/../x` is outside `/srv/notes`. Only the root prefix (drive letter)
  * ignores case; segments are compared case-sensitively, which fails closed (a
- * differently-cased folder counts as outside and is skipped, MTL803).
+ * differently-cased folder counts as outside and is skipped, MTL-I0003).
  */
 function isInside(path: string, directory: string): boolean {
   const below = fold(split(path));
@@ -160,7 +160,7 @@ function plans(context: FieldContext): Plan[] {
  * config `aliases` (spec 2.8 step 1). Not checked; aliases are never guessed.
  */
 const aliasUnapproved = defineRule({
-  code: "MTL801",
+  code: "MTL-I0001",
   name: "alias-unapproved",
   severity: "warning",
   category: "io",
@@ -175,7 +175,7 @@ const aliasUnapproved = defineRule({
  * path does not exist (spec 2.8 step 1).
  */
 const aliasPathMissing = defineRule({
-  code: "MTL802",
+  code: "MTL-I0002",
   name: "alias-path-missing",
   severity: "warning",
   category: "io",
@@ -196,7 +196,7 @@ const aliasPathMissing = defineRule({
  * folder (spec 2.8 step 2). Never probed.
  */
 const absoluteSkipped = defineRule({
-  code: "MTL803",
+  code: "MTL-I0003",
   name: "absolute-skipped",
   severity: "warning",
   category: "io",
@@ -213,7 +213,7 @@ const absoluteSkipped = defineRule({
  * absolute one inside an approved folder: it does not exist (spec 2.8 steps 2, 3).
  */
 const pathMissing = defineRule({
-  code: "MTL804",
+  code: "MTL-I0004",
   name: "path-missing",
   severity: "warning",
   category: "io",
@@ -237,7 +237,7 @@ const shortReason = (reason: string): string => (reason.length > REASON_MAX_LENG
  * done by `env.io.probeUrl`) says it is not reachable (spec 2.8 step 4).
  */
 const urlUnreachable = defineRule({
-  code: "MTL805",
+  code: "MTL-I0005",
   name: "url-unreachable",
   severity: "warning",
   category: "io",

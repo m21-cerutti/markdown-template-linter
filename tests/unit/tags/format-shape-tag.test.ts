@@ -2,7 +2,7 @@
  * Field format shape tags parse contract (spec 2.1, 2.7, 2.9, section 9 F1, ADR 0010):
  * `[format:semver]`, `[format:date]`, `[format:elements:semver]` and
  * `[format:elements:date]` on a top-level frontmatter key comment, case-insensitive; a bad
- * shape is malformed (MTL012); on a heading the tag is misplaced (MTL013).
+ * shape is malformed (MTL-S0102); on a heading the tag is misplaced (MTL-S0103).
  */
 import { describe, expect, it } from "vitest";
 import { parseDocument, type BodyHeading } from "../../../src/index.js";
@@ -61,7 +61,7 @@ describe("format shape tags on a frontmatter key comment", () => {
   });
 });
 
-describe("format shape tags with a bad shape are malformed (MTL012)", { tags: ["MTL012", "syntax"] }, () => {
+describe("format shape tags with a bad shape are malformed (MTL-S0102)", { tags: ["MTL-S0102", "syntax"] }, () => {
   // The tag opens at column 8; the finding points at the first token that does not fit
   // (spec 2.7): the bad shape after `[format:` (16) or `[format:elements:` (25), the `]`
   // where a shape or `:` is due, the `:` after a complete shape (8 + 23 = 31).
@@ -120,7 +120,7 @@ describe("format shape tags with a bad shape are malformed (MTL012)", { tags: ["
   });
 });
 
-describe("format shape tags on a heading are misplaced (MTL013)", { tags: ["MTL013", "syntax"] }, () => {
+describe("format shape tags on a heading are misplaced (MTL-S0103)", { tags: ["MTL-S0103", "syntax"] }, () => {
   it.each([
     ["#", "[format:semver]"],
     ["##", "[format:date]"],

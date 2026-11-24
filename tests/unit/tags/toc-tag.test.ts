@@ -2,7 +2,7 @@
  * `[toc]`, `[toc:from:N]`, `[toc:depth:N]` parse contract (docs/spec.md 2.14 "TOC tag forms and
  * placement" and "TOC grammar at spec level and engine contract", ADR 0018): the visitor data
  * (`kind`, `form`, `level`, `raw`, position), the level predicate (exactly one digit from 1 to 6),
- * the placement table at tag level, and LF/CRLF equality. The MTL015 reasons and the
+ * the placement table at tag level, and LF/CRLF equality. The MTL-S0105 reasons and the
  * template-fixture cases are tested in `tests/syntax/syntax/`.
  */
 import { describe, expect, it } from "vitest";
@@ -91,7 +91,7 @@ describe("[toc] forms (spec 2.14)", () => {
     expect(withPattern.tags.map((t) => t.kind)).toEqual(["pattern", "repeat", "toc"]);
   });
 
-  it("keeps every copy as a tag with no parse finding (the MTL015 reasons belong to the rule)", () => {
+  it("keeps every copy as a tag with no parse finding (the MTL-S0105 reasons belong to the rule)", () => {
     const result = parseHeadingSuffix("Notes [toc] [toc] [toc:depth:2] [toc:depth:3] [toc:from:4]");
     expect(result.findings).toEqual([]);
     expect(result.text).toBe("Notes");
@@ -131,7 +131,7 @@ describe("[toc:omit] form (spec 2.14, change C15)", () => {
     expect(before.tags.map((tag) => (tag.kind === "toc" ? tag.form : tag.kind))).toEqual(["omit", "depth"]);
   });
 
-  it("keeps a second copy as a tag with no parse finding (the MTL015 reason belongs to the rule)", () => {
+  it("keeps a second copy as a tag with no parse finding (the MTL-S0105 reason belongs to the rule)", () => {
     const result = parseHeadingSuffix("Setup [toc:omit] [toc:omit]");
     expect(result.findings).toEqual([]);
     expect(result.text).toBe("Setup");
@@ -217,7 +217,7 @@ describe("[toc] level predicate (spec 2.14)", () => {
     expect(before.findings).toMatchObject([{ reason: "malformed", tag: "[toc:depth:0]" }]);
   });
 
-  it("a typo is an unknown tag (MTL011), not a toc tag", () => {
+  it("a typo is an unknown tag (MTL-S0101), not a toc tag", () => {
     for (const written of ["[tocs]", "[table-of-contents]"]) {
       const result = parseHeadingSuffix(`Notes ${written}`);
       expect(result.text).toBe(`Notes ${written}`);
@@ -241,7 +241,7 @@ describe("[toc] in the template frontmatter (spec 2.14 placement table)", () => 
     for (const line of fm?.lines ?? []) expect(line).toMatchObject({ kind: "key", comment: { tags: [] } });
   });
 
-  it("after a key, a level that fails the predicate is malformed (MTL012), not misplaced (MTL013)", () => {
+  it("after a key, a level that fails the predicate is malformed (MTL-S0102), not misplaced (MTL-S0103)", () => {
     const written = ["[toc:depth:0]", "[toc:from:7]", "[toc:depth:12]", "[toc:x]", "[toc:depth]", "[toc:depth:7]", "[toc:from:03]", "[toc:levels:2]"];
     const text = lines("---", ...written.map((tag, index) => `k${index}: x # ${tag}`), "---");
     expect(loadedFindings(text).map((f) => [f.reason, f.tag])).toEqual(written.map((tag) => ["malformed", tag]));
@@ -269,7 +269,7 @@ describe("[toc] in the template frontmatter (spec 2.14 placement table)", () => 
     }
   });
 
-  it("a typo is an unknown tag (MTL010) on a key line, a standalone line and a mixed line", () => {
+  it("a typo is an unknown tag (MTL-S0100) on a key line, a standalone line and a mixed line", () => {
     const text = lines("---", "# [tocs]", 'title: "x" # [table-of-contents]', "# note [tocs]", "---");
     expect(loadedFindings(text)).toMatchObject([
       { reason: "unknown", tag: "[tocs]", subject: { commentLine: 2 }, position: { line: 2, column: 3 } },

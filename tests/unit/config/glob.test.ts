@@ -1,6 +1,6 @@
 /**
  * Globs of the config (docs/spec.md 6.4): matching semantics and the invalid forms
- * behind MTL907. Table driven, single-line strings.
+ * behind MTL-E0007. Table driven, single-line strings.
  */
 import { describe, expect, it } from "vitest";
 import { compileGlob, matchesGlob } from "../../../src/config/glob.js";
@@ -61,7 +61,7 @@ describe("compileGlob: base directory of the walk", () => {
   }
 });
 
-describe("compileGlob: invalid globs (MTL907)", { tags: ["MTL907", "run"] }, () => {
+describe("compileGlob: invalid globs (MTL-E0007)", { tags: ["MTL-E0007", "run"] }, () => {
   const cases: readonly (readonly [string, string])[] = [
     ["", "empty glob"],
     ["   ", "empty glob"],

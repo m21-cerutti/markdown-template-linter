@@ -25,7 +25,7 @@ async function run(name: string): Promise<RunResult> {
 const pairs = (result: RunResult): PairBlock[] => result.blocks.flatMap((block) => (block.kind === "pair" ? [block] : []));
 
 describe("runner template errors (spec 7.5, 8.2)", () => {
-  it("fail-duplicate-pattern-worked-example: fail entry with the MTL017 excerpt, target linted, exit 1", async () => {
+  it("fail-duplicate-pattern-worked-example: fail entry with the MTL-S0107 excerpt, target linted, exit 1", async () => {
     const result = await run("fail-duplicate-pattern-worked-example");
     const [block] = pairs(result);
     expect(block?.template.status === "fail" ? block.template.errors : []).toHaveLength(1);
@@ -34,7 +34,7 @@ describe("runner template errors (spec 7.5, 8.2)", () => {
       status: "fail",
       errors: [
         {
-          code: "MTL017",
+          code: "MTL-S0107",
           severity: "error",
           message: "Heading 'Notes': matches the same headings as the previous heading 'Notes' (line 5)",
           position: { line: 7, column: 4 },
@@ -80,7 +80,7 @@ describe("runner template errors (spec 7.5, 8.2)", () => {
     const result = await run("fail-failing-target");
     const [block] = pairs(result);
     expect(block?.template.status).toBe("fail");
-    expect(block?.files[0]?.errors.map((error) => error.code)).toEqual(["MTL607"]);
+    expect(block?.files[0]?.errors.map((error) => error.code)).toEqual(["MTL-H0007"]);
     expect(result.summary).toMatchObject({ files: 1, passed: 0, failed: 1, exitCode: 1 });
   });
 

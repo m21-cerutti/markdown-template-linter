@@ -6,7 +6,7 @@ Template: templates/versions.template.md
 Target:   notes/*.md (1 file(s))
 
   FAIL templates/versions.template.md (template)
-      error MTL017 Heading 'Notes': matches the same headings as the previous heading 'Notes' (line 5)
+      error MTL-S0107 Heading 'Notes': matches the same headings as the previous heading 'Notes' (line 5)
         7 | ## Notes [presence:optional]
           |    ^
   PASS notes/a.md

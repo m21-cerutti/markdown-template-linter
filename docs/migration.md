@@ -15,41 +15,41 @@ legacy linter and the breaking changes of 0.2.0 are in
 - **A template that uses `[numbering:...]` activates the rule.** A standalone comment line of the template
   frontmatter such as `# [numbering:decimal]`, `# [numbering:decimal:dot]` or
   `# [numbering:decimal:dot:from:3]` makes every target heading of level `from` (default 2) or deeper carry a
-  decimal number by nesting depth, checked with the new errors `MTL618` to `MTL623` (spec 2.15,
+  decimal number by nesting depth, checked with the new errors `MTL-H0108` to `MTL-H0203` (spec 2.15,
   [ADR 0019](adr/0019-numbering-tag.md)). A template that already wrote the tag (a comment line such as
-  `# [numbering:decimal]`, or a literal `[numbering]`; before, an unknown tag `MTL010` or `MTL011`) now
+  `# [numbering:decimal]`, or a literal `[numbering]`; before, an unknown tag `MTL-S0100` or `MTL-S0101`) now
   activates the rule and fails targets whose headings are not numbered; a malformed form (`[numbering]`,
-  `[numbering:roman]`) is `MTL012`. Number the headings, or remove the tag. Templates without the tag are unchanged.
+  `[numbering:roman]`) is `MTL-S0102`. Number the headings, or remove the tag. Templates without the tag are unchanged.
 - **The template headings carry their numbers.** Matching is still on the exact heading text, so write
-  `## 1. Setup` in the template. A wrong or missing number there is the template error `MTL624` (`--verify`
-  lists it under `Template heading numbers:`, the run exits 1). `MTL624` cannot be suppressed: a directive
-  naming it gives `MTL022`. The tool never writes numbers: there is no fixer, renumber by hand and run
+  `## 1. Setup` in the template. A wrong or missing number there is the template error `MTL-H0204` (`--verify`
+  lists it under `Template heading numbers:`, the run exits 1). `MTL-H0204` cannot be suppressed: a directive
+  naming it gives `MTL-S0202`. The tool never writes numbers: there is no fixer, renumber by hand and run
   `mdtl --fix-toc` for the `[toc]` lists.
 - **A heading omitted from the TOC is still numbered.** Numbering reads the headings of the file, never the
   list, so `<!-- omit in toc -->` or `[toc:omit]` does not skip a number.
 - **Decided behaviour** (owner decision of 2026-11-12, spec 2.15 "Numbering known gaps"): a heading without a
-  number takes a sibling slot, so `## Overview` followed by `## 1. Intro` gives `MTL618` on `Overview` and
-  `MTL622` on `1. Intro`, and `disable-line` removes only that heading's finding, not the follow-on one (put it
+  number takes a sibling slot, so `## Overview` followed by `## 1. Intro` gives `MTL-H0108` on `Overview` and
+  `MTL-H0202` on `1. Intro`, and `disable-line` removes only that heading's finding, not the follow-on one (put it
   on both). A suppressed finding still moves the reference; the idea of a "no slot" suppression is not adopted.
   The printed tag is rebuilt from its settings (lower case, `:from:2` and `:start:1` not echoed).
-- **Known limitation that stays:** an absent optional numbered section gives one `MTL622` on the next heading:
+- **Known limitation that stays:** an absent optional numbered section gives one `MTL-H0202` on the next heading:
   numbering and optional sections combine badly, use patterns (`[pattern:"{digits}. {text}"]`) or
   `disable-line`.
 - **`:start:N`, `[numbering:skip]` and message hints (change C17).**
   `[numbering:decimal:start:0]` (N 0 to 99) makes every sibling run start at N and is the only form where a
   `0` number part (`0.`, `1.0`) is valid; without it nothing changes. `[numbering:skip]` on a template
   heading leaves that heading and its subtree out of the numbering checks, so a heading such as `Appendix`
-  needs no number and takes no slot (the TOC still lists it). `MTL618` and `MTL619` messages gain a short
+  needs no number and takes no slot (the TOC still lists it). `MTL-H0108` and `MTL-H0109` messages gain a short
   `; hint: ...` for `1)`, `0.`, non-ASCII digits and inline markup before the number; codes and exit status
   do not change. A template without the new forms keeps its findings.
 - **Before change C17, the new forms were unknown or malformed tags.** A template that wrote
-  `[numbering:skip]` on a heading got the unknown tag warning `MTL011` and one that wrote
-  `[numbering:decimal:start:N]` the malformed tag warning `MTL012`; both now take effect, so such a template
-  starts to change its numbering checks. The messages `MTL618`, `MTL619` and `MTL624` gain `; hint: ...` for
+  `[numbering:skip]` on a heading got the unknown tag warning `MTL-S0101` and one that wrote
+  `[numbering:decimal:start:N]` the malformed tag warning `MTL-S0102`; both now take effect, so such a template
+  starts to change its numbering checks. The messages `MTL-H0108`, `MTL-H0109` and `MTL-H0204` gain `; hint: ...` for
   the four shapes, which matters only to a script that matches the whole message text.
 - **A target heading `## X [numbering:skip]` loses the tag from its stored text.** The tag is peeled like any
   recognized tag and stays inert in a target (it skips nothing); the stored text, and so the matching and the
-  `MTL613` names, read `X`, while the TOC entry keeps the raw content.
+  `MTL-H0103` names, read `X`, while the TOC entry keeps the raw content.
 - **The number prefix is raw text** for the TOC (`## 1. Scope` is listed as `[1. Scope](#1-scope)`) and for
   `[unique-headings-names]` (`1. Notes` and `2. Notes` are different names).
 - **`[unique-headings-names:compare-numbering]`** (on the template-wide line or on a heading) compares the
@@ -64,8 +64,8 @@ legacy linter and the breaking changes of 0.2.0 are in
 
 - **A template that uses `[toc]` activates the rule.** Any heading with `[toc]`, `[toc:from:N]` or
   `[toc:depth:N]` makes the first list under the matching target heading a table of contents, checked
-  with the new errors `MTL630` to `MTL637` (spec 2.14, [ADR 0018](adr/0018-toc-tag.md)). A template that
-  already wrote `[toc]` (before, an unknown tag `MTL011`) now fails targets whose list is stale. Fix the
+  with the new errors `MTL-H0300` to `MTL-H0307` (spec 2.14, [ADR 0018](adr/0018-toc-tag.md)). A template that
+  already wrote `[toc]` (before, an unknown tag `MTL-S0101`) now fails targets whose list is stale. Fix the
   lists with `mdtl --fix-toc`, or remove the tag. Templates without the tag are unchanged.
 - **The omit comment goes on the line above the heading.** `<!-- omit in toc -->` (or
   `<!-- omit from toc -->`) leaves a heading out only when it is alone on the line directly before the

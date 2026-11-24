@@ -45,7 +45,7 @@ const CASES: readonly Case[] = [
   { name: "pass-warning-quotes-key-line", exitCode: 0 },
   { name: "fail-whole-file-findings", exitCode: 1 },
   { name: "fail-anchor-and-position", exitCode: 1, quiet: true },
-  // Worked example 1 of spec 2.11: two MTL613 anchored on their own heading lines.
+  // Worked example 1 of spec 2.11: two MTL-H0103 anchored on their own heading lines.
   { name: "fail-unique-heading-names-worked-example", exitCode: 1 },
 ];
 
@@ -120,7 +120,7 @@ describe("excerpt: expected outputs of the fixtures", () => {
     ]);
   });
 
-  it("fail-unique-heading-names-worked-example: MTL613 quotes its heading line, JSON has no sourceLine (2.11)", async () => {
+  it("fail-unique-heading-names-worked-example: MTL-H0103 quotes its heading line, JSON has no sourceLine (2.11)", async () => {
     const result = await runFixture(`${GROUP}fail-unique-heading-names-worked-example`);
     expect(result.summary.exitCode).toBe(1);
     const plain = report(result, { format: "plain", version: VERSION }).stdout;
@@ -151,7 +151,7 @@ describe("excerpt: expected outputs of the fixtures", () => {
 });
 
 describe("withExcerpts: which line a diagnostic quotes (spec 8.1)", () => {
-  const base = { code: "MTL202", severity: "warning", message: "m", position: null } as const;
+  const base = { code: "MTL-P0002", severity: "warning", message: "m", position: null } as const;
   const text = "one\ntwo\nthree";
 
   it("pass: the line of the position wins over the anchor, and carries the column", () => {
@@ -342,7 +342,7 @@ describe("excerpt: bytes a text fixture cannot keep", () => {
   it("pass: CRLF line ends and a BOM give the same excerpt as LF, with no \\r", async () => {
     const target = "\uFEFF---\r\ntitle: Fine\r\nreviewer: alice\r\n---\r\n\r\n# Notes\r\n";
     const { plain, json } = await lint(project(TITLE_TEMPLATE, target));
-    expect(plain).toContain(block("  PASS docs/a.md", "      warn  MTL202 Unknown key 'reviewer' not present in template", "        3 | reviewer: alice"));
+    expect(plain).toContain(block("  PASS docs/a.md", "      warn  MTL-P0002 Unknown key 'reviewer' not present in template", "        3 | reviewer: alice"));
     expect(plain).not.toContain("\r");
     expect(json).not.toContain("sourceLine");
   });
@@ -350,18 +350,18 @@ describe("excerpt: bytes a text fixture cannot keep", () => {
   it("fail: a tab is one space, two tabs two spaces (not collapsed)", async () => {
     const target = '---\ntitle: Fine\nextra: "a\t\tb"\n---\n';
     const { plain } = await lint(project(TITLE_TEMPLATE, target));
-    expect(plain).toContain(block("      warn  MTL202 Unknown key 'extra' not present in template", '        3 | extra: "a  b"'));
+    expect(plain).toContain(block("      warn  MTL-P0002 Unknown key 'extra' not present in template", '        3 | extra: "a  b"'));
     expect(plain).not.toContain("\t");
   });
 
   it("fail: control characters of the line are escaped in text and in JSON", async () => {
-    const comment = `<!-- md-template-lint disabel MTL601 ${ESC}[2J\u202e -->`;
+    const comment = `<!-- md-template-lint disabel MTL-H0001 ${ESC}[2J\u202e -->`;
     const target = `---\ntitle: Fine\n---\n\n${comment}\n`;
     const { plain, json } = await lint(project(TITLE_TEMPLATE, target));
-    const shown = "<!-- md-template-lint disabel MTL601 \\x1b[2J\\u202e -->";
+    const shown = "<!-- md-template-lint disabel MTL-H0001 \\x1b[2J\\u202e -->";
     expect(plain).toContain(`        5 | ${shown}\n          | ^\n`);
     const warning = (JSON.parse(json) as { results: { files: { warnings: Record<string, unknown>[] }[] }[] }).results[0]?.files[0]?.warnings[0];
-    expect(warning).toMatchObject({ code: "MTL020", line: 5, column: 1, sourceLine: shown });
+    expect(warning).toMatchObject({ code: "MTL-S0200", line: 5, column: 1, sourceLine: shown });
     for (const output of [plain, json]) {
       expect(output.includes(ESC)).toBe(false);
       expect(output.includes("\u202e")).toBe(false);
@@ -372,14 +372,14 @@ describe("excerpt: bytes a text fixture cannot keep", () => {
     const value = `extra: ${"b".repeat(150)}`;
     const target = `---\ntitle: Fine\n${value}\n---\n`;
     const { plain, json } = await lint(project(TITLE_TEMPLATE, target));
-    expect(plain).toContain(block("      warn  MTL202 Unknown key 'extra' not present in template", `        3 | ${value.slice(0, 100)}...`));
+    expect(plain).toContain(block("      warn  MTL-P0002 Unknown key 'extra' not present in template", `        3 | ${value.slice(0, 100)}...`));
     expect(plain).not.toMatch(/^ +\| /m);
     expect(json).not.toContain("sourceLine");
   });
 
   it("fail: a directive far into a long line gets a window around the caret and a cut JSON line", async () => {
     // `# ` + 118 letters + a space = 121 characters, then the comment: column 122.
-    const comment = "<!-- md-template-lint disabel MTL601 -->";
+    const comment = "<!-- md-template-lint disabel MTL-H0001 -->";
     const heading = `# ${"a".repeat(118)} ${comment}`;
     const target = `---\ntitle: Fine\n---\n\n${heading}\n`;
     const { plain, json } = await lint(project(TITLE_TEMPLATE, target));
@@ -433,7 +433,7 @@ describe("excerpt: --verify quotes the template line", () => {
     const [item] = (JSON.parse(out) as { templates: { diagnostics: object[] }[] }).templates;
     expect(item?.diagnostics).toEqual([
       {
-        code: "MTL010",
+        code: "MTL-S0100",
         severity: "warning",
         message: "Field 'owner': unknown tag [optionl]",
         line: 2,
@@ -464,7 +464,7 @@ describe("excerpt: --verify quotes the template line", () => {
 
   it("fail: an item whose line does not exist in the template has no excerpt", () => {
     const tag: Diagnostic = {
-      code: "MTL012",
+      code: "MTL-S0102",
       severity: "warning",
       message: "Field 'n': malformed tag [count:min:abc]",
       position: { line: 99, column: 1 },
@@ -490,10 +490,10 @@ describe("excerpt: --verify quotes the template line", () => {
     expect(json).not.toContain("sourceLine");
   });
 
-  it("fail: MTL031 prints under `Conflicting frontmatter tags:` with its excerpt (ADR 0015)", () => {
+  it("fail: MTL-S0301 prints under `Conflicting frontmatter tags:` with its excerpt (ADR 0015)", () => {
     const text = "---\n# [frontmatter:optional]\n# [frontmatter:optional]\nn: x\n---\n";
     const tag: Diagnostic = {
-      code: "MTL031",
+      code: "MTL-S0301",
       severity: "warning",
       message: "Comment line 3: tag [frontmatter:optional] has no effect (already set on line 2)",
       position: { line: 3, column: 3 },
@@ -519,7 +519,7 @@ describe("excerpt: --verify quotes the template line", () => {
     expect(json.templates[0]?.["frontmatterOptional"]).toBe(true);
     expect(json.templates[0]?.["diagnostics"]).toEqual([
       {
-        code: "MTL031",
+        code: "MTL-S0301",
         severity: "warning",
         message: "Comment line 3: tag [frontmatter:optional] has no effect (already set on line 2)",
         line: 3,
@@ -550,7 +550,7 @@ describe("excerpt: --quiet does not shrink JSON", () => {
     const result = await runFixture(`${GROUP}fail-anchor-and-position`);
     const quiet = report(result, { format: "json", version: VERSION, quiet: true }).stdout;
     expect(JSON.parse(quiet)).toEqual(JSON.parse(readFixture("runner", `${GROUP}fail-anchor-and-position`, "expected.json")));
-    expect(quiet).toContain('"sourceLine": "<!-- md-template-lint disable-line MTL999 -->"');
+    expect(quiet).toContain('"sourceLine": "<!-- md-template-lint disable-line MTL-E9999 -->"');
   });
 });
 
@@ -560,7 +560,7 @@ describe("excerpt: bounded cost and memory on very long lines", () => {
   const REASON = 1_000_000;
   const codes = Array.from({ length: TOKENS }, (_, index) => `ZZ${String(index).padStart(4, "0")}`);
   const prefix = `<!-- md-template-lint disable ${codes.join(", ")} -- `;
-  /** One line of more than 1 MB holding one directive with 2000 unknown rule codes (2000 MTL021). */
+  /** One line of more than 1 MB holding one directive with 2000 unknown rule codes (2000 MTL-S0201). */
   const line = `${prefix}${"x".repeat(REASON)} -->`;
   const target = `---\ntitle: Fine\n---\n\n${line}\n`;
 
@@ -578,10 +578,10 @@ describe("excerpt: bounded cost and memory on very long lines", () => {
     // about 2000 x 1 MB, ten seconds or more.
     expect(elapsed).toBeLessThan(5_000);
     const shown = `${line.slice(0, 100)}...`;
-    const rows = (code: string): string => block(`      warn  MTL021 Directive on line 5: unknown rule code '${code}'`, `        5 | ${shown}`, "          | ^");
+    const rows = (code: string): string => block(`      warn  MTL-S0201 Directive on line 5: unknown rule code '${code}'`, `        5 | ${shown}`, "          | ^");
     expect(plain).toContain(rows(codes[0] ?? ""));
     expect(plain).toContain(rows(codes[TOKENS - 1] ?? ""));
-    expect(plain.split("MTL021").length - 1).toBe(TOKENS);
+    expect(plain.split("MTL-S0201").length - 1).toBe(TOKENS);
     expect(result.summary.warnings).toBe(TOKENS);
   }, 60_000);
 
@@ -610,7 +610,7 @@ describe("excerpt: bounded cost and memory on very long lines", () => {
 
   it("pass: a column deep in a long line slides the window, with the same bounds", async () => {
     // 300000 emoji (600000 UTF-16 units) then the directive: column 300001.
-    const wide = `${"\u{1f600}".repeat(300_000)}<!-- md-template-lint disabel MTL601 -->`;
+    const wide = `${"\u{1f600}".repeat(300_000)}<!-- md-template-lint disabel MTL-H0001 -->`;
     const { plain, result } = await lint(project(TITLE_TEMPLATE, `---\ntitle: Fine\n---\n\n# ${wide}\n`));
     const [first] = result.blocks;
     if (first?.kind !== "pair") throw new Error("expected a pair block");
@@ -618,7 +618,7 @@ describe("excerpt: bounded cost and memory on very long lines", () => {
     // `# ` is 2 characters: the comment starts at index 300002; the window is [299962, 300062).
     expect(excerpt).toMatchObject({ line: 5, column: 300_003, before: 299_962, caret: 40 });
     expect(Array.from(excerpt?.text ?? "").length).toBeLessThanOrEqual(100);
-    const comment = "<!-- md-template-lint disabel MTL601 -->";
+    const comment = "<!-- md-template-lint disabel MTL-H0001 -->";
     const shown = `...${"\u{1f600}".repeat(40)}${comment}`;
     expect(plain).toContain(`        5 | ${shown}\n          | ${" ".repeat(3 + 40)}^\n`);
   }, 60_000);

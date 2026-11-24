@@ -15,7 +15,7 @@
     ],
     "diagnostics": [
       {
-        "code": "MTL030",
+        "code": "MTL-S0300",
         "severity": "error",
         "message": "Heading 'Epic A': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading)",
         "line": 6,
@@ -23,7 +23,7 @@
         "sourceLine": "## Epic A [pattern:\"Epic {char}\"] [order:ascending]"
       },
       {
-        "code": "MTL624",
+        "code": "MTL-H0204",
         "severity": "error",
         "message": "Heading 'Usage': template number: no number (expected '2')",
         "line": 10,
@@ -31,7 +31,7 @@
         "sourceLine": "## Usage"
       },
       {
-        "code": "MTL624",
+        "code": "MTL-H0204",
         "severity": "error",
         "message": "Heading '1.1 Install': template number: number '1.1' does not extend the number '2' of its parent 'Usage'",
         "line": 12,

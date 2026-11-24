@@ -5,8 +5,8 @@
  *   before any other flag is read, so `--help --bogus` prints the usage.
  * - `--config <path>` and `--format <name>` also take `--flag=value`. A missing value
  *   (nothing follows, the next argument starts with `--`, or the value is empty) is
- *   `MTL921`; a format other than `text`, `plain` or `json` is `MTL922`.
- * - An unknown option (any other argument starting with `-`) is `MTL920`.
+ *   `MTL-E0201`; a format other than `text`, `plain` or `json` is `MTL-E0202`.
+ * - An unknown option (any other argument starting with `-`) is `MTL-E0200`.
  * - `--` ends the options; what follows are files.
  */
 import { cleanText } from "../reporters/sanitize.js";
@@ -14,7 +14,7 @@ import { cleanText } from "../reporters/sanitize.js";
 export const FORMAT_NAMES = ["text", "plain", "json"] as const;
 export type FormatName = (typeof FORMAT_NAMES)[number];
 
-export type UsageCode = "MTL920" | "MTL921" | "MTL922" | "MTL923";
+export type UsageCode = "MTL-E0200" | "MTL-E0201" | "MTL-E0202" | "MTL-E0203";
 
 export const SYNTAX_DOC_URL = "https://github.com/m21-cerutti/md-template-lint/blob/main/docs/syntax-reference.md";
 export const SYNTAX_DOC_REMINDER = `Template syntax reference: ${SYNTAX_DOC_URL}`;
@@ -99,16 +99,16 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
           index += 1;
         }
       }
-      if (value === undefined || value === "") return error("MTL921", `${name} requires an argument`);
+      if (value === undefined || value === "") return error("MTL-E0201", `${name} requires an argument`);
       if (name === "--config") configPath = value;
       else if (isFormat(value)) format = value;
       else {
-        return error("MTL922", `invalid value '${cleanText(value)}' for --format (expected text, plain or json)`);
+        return error("MTL-E0202", `invalid value '${cleanText(value)}' for --format (expected text, plain or json)`);
       }
     } else if (arg.startsWith("-") && arg !== "-") {
-      return error("MTL920", `unknown option: ${cleanText(arg)}`);
+      return error("MTL-E0200", `unknown option: ${cleanText(arg)}`);
     } else files.push(arg);
   }
-  if (fixToc && verify) return error("MTL923", "--fix-toc cannot be used with --verify");
+  if (fixToc && verify) return error("MTL-E0203", "--fix-toc cannot be used with --verify");
   return { kind: "run", options: { configPath, format, quiet, verify, fixToc, files } };
 }

@@ -72,13 +72,13 @@ describe("runner broken templates (spec 8.2)", () => {
       template: {
         path: "templates/broken.template.md",
         status: "broken",
-        error: { code: "MTL001", severity: "error", message: NO_FRONTMATTER },
+        error: { code: "MTL-S0001", severity: "error", message: NO_FRONTMATTER },
       },
     });
     expect(good).toMatchObject({ kind: "pair", pair: "good", fileCount: 2 });
     const failing = good?.kind === "pair" ? good.files.find((file) => file.status === "fail") : null;
     expect(failing?.path).toBe("docs/b.md");
-    expect(failing?.errors.map((error) => error.code)).toEqual(["MTL201"]);
+    expect(failing?.errors.map((error) => error.code)).toEqual(["MTL-P0001"]);
   });
 
   it("fail-skips-only-its-pair: the text summary lists Broken templates: and the failed file", async () => {

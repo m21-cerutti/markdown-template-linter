@@ -18,7 +18,7 @@ const NUMBERING = "[numbering:decimal]";
 const START0 = "[numbering:decimal:start:0]";
 const SKIP = "[numbering:skip]";
 
-/** The lint of `target` against `source`: the numbering rows, every code, the suppressed count, the MTL624 messages and the template warning codes. */
+/** The lint of `target` against `source`: the numbering rows, every code, the suppressed count, the MTL-H0204 messages and the template warning codes. */
 async function run(source: string, target: string) {
   const status = await checkTemplate(registry, source);
   if (status.status !== "ok") throw new Error("template is broken");
@@ -27,9 +27,9 @@ async function run(source: string, target: string) {
     rows: numberingRows(result),
     codes: codesOf(result),
     suppressed: result.suppressed,
-    templateErrors: status.errors.filter((diagnostic) => diagnostic.code === "MTL624").map((diagnostic) => diagnostic.message),
+    templateErrors: status.errors.filter((diagnostic) => diagnostic.code === "MTL-H0204").map((diagnostic) => diagnostic.message),
     templateWarnings: status.warnings.map((diagnostic) => diagnostic.code),
-    duplicates: result.diagnostics.filter((diagnostic) => diagnostic.code === "MTL613").map((diagnostic) => diagnostic.message),
+    duplicates: result.diagnostics.filter((diagnostic) => diagnostic.code === "MTL-H0103").map((diagnostic) => diagnostic.message),
   };
 }
 
@@ -46,7 +46,7 @@ describe("worked example 12: an unnumbered heading skipped", () => {
 
   it("variant, no `[numbering:skip]`: the complete list, three target findings and two template errors", async () => {
     const found = await run(PLAIN, TARGET);
-    expect(found.rows).toEqual([numbered("MTL618", 9, "Appendix", "no number (expected '2')"), numbered("MTL618", 11, "Notes", "no number (expected '2.1')"), numbered("MTL622", 13, "2. Usage", "number '2' follows '2', expected '3'")]);
+    expect(found.rows).toEqual([numbered("MTL-H0108", 9, "Appendix", "no number (expected '2')"), numbered("MTL-H0108", 11, "Notes", "no number (expected '2.1')"), numbered("MTL-H0202", 13, "2. Usage", "number '2' follows '2', expected '3'")]);
     expect(found.templateErrors).toEqual(["Heading 'Appendix': template number: no number (expected '2')", "Heading '2. Usage': template number: number '2' follows '2', expected '3'"]);
   });
 
@@ -57,7 +57,7 @@ describe("worked example 12: an unnumbered heading skipped", () => {
 
   it("a heading after the section is judged again: a sibling that no skip heading covers is numbered, and the skipped one takes no slot", async () => {
     const target = doc("# Guide", "", "## 1. Setup", "", "## Appendix", "", "## Extra", "", "## 2. Usage");
-    expect((await run(SKIPPED, target)).rows).toEqual([numbered("MTL618", 11, "Extra", "no number (expected '2')"), numbered("MTL622", 13, "2. Usage", "number '2' follows '2', expected '3'")]);
+    expect((await run(SKIPPED, target)).rows).toEqual([numbered("MTL-H0108", 11, "Extra", "no number (expected '2')"), numbered("MTL-H0202", 13, "2. Usage", "number '2' follows '2', expected '3'")]);
   });
 
   it("an absent optional skip heading skips nothing in the target, and the template walk still leaves it out", async () => {
@@ -69,7 +69,7 @@ describe("worked example 12: an unnumbered heading skipped", () => {
 
   it("a target never declares a skip: `[numbering:skip]` on a target heading is peeled and has no effect", async () => {
     const found = await run(PLAIN, doc("# Guide", "", "## 1. Setup", "", `## Appendix ${SKIP}`, "", "## 2. Usage"));
-    expect(found.rows).toEqual([numbered("MTL618", 9, "Appendix", "no number (expected '2')"), numbered("MTL622", 11, "2. Usage", "number '2' follows '2', expected '3'")]);
+    expect(found.rows).toEqual([numbered("MTL-H0108", 9, "Appendix", "no number (expected '2')"), numbered("MTL-H0202", 11, "2. Usage", "number '2' follows '2', expected '3'")]);
   });
 
   it("a template without a switch line: the tag has no effect and no diagnostic", async () => {
@@ -96,17 +96,17 @@ describe("worked example 13: `skip` with `start:0`, a heading that starts with a
   it("variant, no skip tag: three target findings and two template errors", async () => {
     const found = await run(PLAIN, TARGET);
     expect(found.rows).toEqual([
-      numbered("MTL618", 9, "Changelog", "no number (expected '1')"),
-      numbered("MTL620", 11, "2026 plans", "number '2026' has 1 part(s), expected 2"),
-      numbered("MTL622", 13, "1. Usage", "number '1' follows '1', expected '2'"),
+      numbered("MTL-H0108", 9, "Changelog", "no number (expected '1')"),
+      numbered("MTL-H0200", 11, "2026 plans", "number '2026' has 1 part(s), expected 2"),
+      numbered("MTL-H0202", 13, "1. Usage", "number '1' follows '1', expected '2'"),
     ]);
     expect(found.templateErrors).toEqual(TEMPLATE_ERRORS);
   });
 
-  it("variant, `disable-line MTL622` on `1. Usage`: only that finding goes, the other two stay, and the template errors are not suppressible", async () => {
-    const target = doc("# Guide", "", "## 0. Intro", "", "## Changelog", "", "### 2026 plans", "", "## 1. Usage <!-- md-template-lint disable-line MTL622 -->");
+  it("variant, `disable-line MTL-H0202` on `1. Usage`: only that finding goes, the other two stay, and the template errors are not suppressible", async () => {
+    const target = doc("# Guide", "", "## 0. Intro", "", "## Changelog", "", "### 2026 plans", "", "## 1. Usage <!-- md-template-lint disable-line MTL-H0202 -->");
     const found = await run(PLAIN, target);
-    expect(found.rows).toEqual([numbered("MTL618", 9, "Changelog", "no number (expected '1')"), numbered("MTL620", 11, "2026 plans", "number '2026' has 1 part(s), expected 2")]);
+    expect(found.rows).toEqual([numbered("MTL-H0108", 9, "Changelog", "no number (expected '1')"), numbered("MTL-H0200", 11, "2026 plans", "number '2026' has 1 part(s), expected 2")]);
     expect(found.suppressed).toBe(1);
     expect(found.templateErrors).toEqual(TEMPLATE_ERRORS);
   });
@@ -138,13 +138,13 @@ describe("worked example 14: `skip` on a pattern and repeat heading, per instanc
   it("variant, no skip tag: four target findings (the instances take slots 2 and 3), and the pattern is matched as before", async () => {
     const found = await run(template(NUMBERING, "# Guide", "", "## 1. Setup", "", RELEASE, "", "## 2. Usage"), TARGET);
     expect(found.rows).toEqual([
-      numbered("MTL618", 9, "Release 1.2.0", "no number (expected '2')"),
-      numbered("MTL618", 11, "Added", "no number (expected '2.1')"),
-      numbered("MTL618", 13, "Release 1.1.0", "no number (expected '3')"),
-      numbered("MTL622", 15, "2. Usage", "number '2' follows '3', expected '4'"),
+      numbered("MTL-H0108", 9, "Release 1.2.0", "no number (expected '2')"),
+      numbered("MTL-H0108", 11, "Added", "no number (expected '2.1')"),
+      numbered("MTL-H0108", 13, "Release 1.1.0", "no number (expected '3')"),
+      numbered("MTL-H0202", 15, "2. Usage", "number '2' follows '3', expected '4'"),
     ]);
     expect(found.templateErrors).toEqual([]);
-    expect(found.codes.filter((code) => !/^MTL6(1[89]|2[0-3])$/.test(code))).toEqual([]);
+    expect(found.codes.filter((code) => !/^MTL-H0(10[89]|20[0-3])$/.test(code))).toEqual([]);
   });
 });
 
@@ -161,18 +161,18 @@ describe("worked example 15: `skip` above `from`", () => {
 
   it("variant, no skip tag: `# Credits` restarts the scope and `Thanks` is `no number (expected '1')` in the target and in the template (2 findings)", async () => {
     const found = await run(PLAIN, TARGET);
-    expect(found.rows).toEqual([numbered("MTL618", 11, "Thanks", "no number (expected '1')")]);
+    expect(found.rows).toEqual([numbered("MTL-H0108", 11, "Thanks", "no number (expected '1')")]);
     expect(found.templateErrors).toEqual(["Heading 'Thanks': template number: no number (expected '1')"]);
   });
 });
 
 describe("worked example 16: `skip` where it has no effect", () => {
-  it("a `[presence:template-only]` heading skips nothing in the target: the set-aside text is numbered like any other (MTL603 as before)", async () => {
+  it("a `[presence:template-only]` heading skips nothing in the target: the set-aside text is numbered like any other (MTL-H0003 as before)", async () => {
     const source = template(NUMBERING, "# Guide", "", "## 1. Setup", "", `## Draft notes [presence:template-only] ${SKIP}`, "", "## 2. Usage");
     const found = await run(source, doc("# Guide", "", "## 1. Setup", "", "## Draft notes", "", "## 2. Usage"));
-    expect(found.rows).toEqual([numbered("MTL618", 9, "Draft notes", "no number (expected '2')"), numbered("MTL622", 11, "2. Usage", "number '2' follows '2', expected '3'")]);
-    expect(found.codes.filter((code) => code === "MTL603")).toEqual(["MTL603"]);
-    expect(found.templateWarnings).toEqual(["MTL015"]);
+    expect(found.rows).toEqual([numbered("MTL-H0108", 9, "Draft notes", "no number (expected '2')"), numbered("MTL-H0202", 11, "2. Usage", "number '2' follows '2', expected '3'")]);
+    expect(found.codes.filter((code) => code === "MTL-H0003")).toEqual(["MTL-H0003"]);
+    expect(found.templateWarnings).toEqual(["MTL-S0105"]);
     expect(found.templateErrors).toEqual([]);
   });
 });
@@ -189,24 +189,24 @@ describe('a skip heading without a match skips nothing (spec 2.15 "Numbering ski
       "D renamed (`Annex`): nothing is skipped, the unmatched heading and its subtree are walked and take the slot",
       SKIPPED,
       doc("# Guide", "", "## 1. Setup", "", "## Annex", "", "### Notes", "", "## 2. Usage"),
-      [numbered("MTL618", 9, "Annex", "no number (expected '2')"), numbered("MTL618", 11, "Notes", "no number (expected '2.1')"), numbered("MTL622", 13, "2. Usage", "number '2' follows '2', expected '3'")],
+      [numbered("MTL-H0108", 9, "Annex", "no number (expected '2')"), numbered("MTL-H0108", 11, "Notes", "no number (expected '2.1')"), numbered("MTL-H0202", 13, "2. Usage", "number '2' follows '2', expected '3'")],
       // `Appendix` is missing, `2. Usage` is found later and out of order, the tail `Annex`, `2. Usage` is extra
-      ["MTL601", "MTL601", "MTL616"],
+      ["MTL-H0001", "MTL-H0001", "MTL-H0106"],
     ],
     [
-      "a pattern heading D whose sibling is a mismatch (MTL606): the mismatch is walked, the next sibling gets MTL622",
+      "a pattern heading D whose sibling is a mismatch (MTL-H0006): the mismatch is walked, the next sibling gets MTL-H0202",
       RELEASE,
       doc("# Guide", "", "## 1. Setup", "", "## Release latest", "", "### Added", "", "## 2. Usage"),
-      [numbered("MTL618", 9, "Release latest", "no number (expected '2')"), numbered("MTL618", 11, "Added", "no number (expected '2.1')"), numbered("MTL622", 13, "2. Usage", "number '2' follows '2', expected '3'")],
-      ["MTL606"],
+      [numbered("MTL-H0108", 9, "Release latest", "no number (expected '2')"), numbered("MTL-H0108", 11, "Added", "no number (expected '2.1')"), numbered("MTL-H0202", 13, "2. Usage", "number '2' follows '2', expected '3'")],
+      ["MTL-H0006"],
     ],
     [
       "D under an unmatched parent (`2. References` for `2. Reference`): D is unchecked, so `Appendix` and `Deep` are walked",
       NESTED,
       doc("# Guide", "", "## 1. Setup", "", "## 2. References", "", "### Appendix", "", "#### Deep"),
-      [numbered("MTL618", 11, "Appendix", "no number (expected '2.1')"), numbered("MTL618", 13, "Deep", "no number (expected '2.1.1')")],
+      [numbered("MTL-H0108", 11, "Appendix", "no number (expected '2.1')"), numbered("MTL-H0108", 13, "Deep", "no number (expected '2.1.1')")],
       // `2. Reference` is missing and the unmatched `2. References` is an extra H2
-      ["MTL601", "MTL616"],
+      ["MTL-H0001", "MTL-H0106"],
     ],
   ];
 
@@ -214,7 +214,7 @@ describe('a skip heading without a match skips nothing (spec 2.15 "Numbering ski
     it(name, async () => {
       const found = await run(source, target);
       expect(found.rows).toEqual(rows);
-      expect(found.codes.filter((code) => !/^MTL6(1[89]|2[0-3])$/.test(code))).toEqual(others);
+      expect(found.codes.filter((code) => !/^MTL-H0(10[89]|20[0-3])$/.test(code))).toEqual(others);
       expect(found.templateErrors).toEqual([]);
     });
   }
@@ -229,7 +229,7 @@ describe("a skip heading with zero instances skips nothing and raises nothing", 
   const RELEASE = `## Release [pattern:"Release {semver}"] [repeat-rules:same-level] [presence:optional] ${SKIP}`;
   const SOURCE = template(NUMBERING, "# Guide", "", "## 1. Setup", "", RELEASE, "", "## 2. Usage");
 
-  it("no instance in the target: no MTL624 (the template test is textual), no MTL015, no finding in a clean target", async () => {
+  it("no instance in the target: no MTL-H0204 (the template test is textual), no MTL-S0105, no finding in a clean target", async () => {
     const found = await run(SOURCE, doc("# Guide", "", "## 1. Setup", "", "## 2. Usage"));
     expect(found.codes).toEqual([]);
     expect(found.templateErrors).toEqual([]);
@@ -238,7 +238,7 @@ describe("a skip heading with zero instances skips nothing and raises nothing", 
 
   it("no instance: a neighbour is numbered as before, the absent skip heading takes no slot and skips no extra heading", async () => {
     const found = await run(SOURCE, doc("# Guide", "", "## 1. Setup", "", "## Extra", "", "### Detail", "", "## 2. Usage"));
-    expect(found.rows).toEqual([numbered("MTL618", 9, "Extra", "no number (expected '2')"), numbered("MTL618", 11, "Detail", "no number (expected '2.1')"), numbered("MTL622", 13, "2. Usage", "number '2' follows '2', expected '3'")]);
+    expect(found.rows).toEqual([numbered("MTL-H0108", 9, "Extra", "no number (expected '2')"), numbered("MTL-H0108", 11, "Detail", "no number (expected '2.1')"), numbered("MTL-H0202", 13, "2. Usage", "number '2' follows '2', expected '3'")]);
   });
 });
 
@@ -250,11 +250,11 @@ describe("`[numbering:skip]` on the H1 title covers the whole file (spec known g
   it("target: the title, its section and everything inside are skipped, so no numbering finding whatever the headings say", async () => {
     const found = await run(SKIPPED, TARGET);
     expect(found.rows).toEqual([]);
-    // `7. Weird` is an extra H2 after the template headings (MTL616): not a numbering code, and the only finding
-    expect(found.codes).toEqual(["MTL616"]);
+    // `7. Weird` is an extra H2 after the template headings (MTL-H0106): not a numbering code, and the only finding
+    expect(found.codes).toEqual(["MTL-H0106"]);
   });
 
-  it("template: the descendants of the title are left out too, so unnumbered `Setup` and `Detail` raise no MTL624, without a warning", async () => {
+  it("template: the descendants of the title are left out too, so unnumbered `Setup` and `Detail` raise no MTL-H0204, without a warning", async () => {
     const found = await run(SKIPPED, TARGET);
     expect(found.templateErrors).toEqual([]);
     expect(found.templateWarnings).toEqual([]);
@@ -263,10 +263,10 @@ describe("`[numbering:skip]` on the H1 title covers the whole file (spec known g
   it("variant, no skip tag: the same template and target give the numbering findings and the template errors", async () => {
     const found = await run(PLAIN, TARGET);
     expect(found.rows).toEqual([
-      numbered("MTL618", 7, "Setup", "no number (expected '1')"),
-      numbered("MTL618", 9, "Detail", "no number (expected '1.1')"),
-      numbered("MTL622", 11, "7. Weird", "number '7' follows '1', expected '2'"),
-      numbered("MTL620", 13, "9.9.9 Deep", "number '9.9.9' has 3 part(s), expected 2"),
+      numbered("MTL-H0108", 7, "Setup", "no number (expected '1')"),
+      numbered("MTL-H0108", 9, "Detail", "no number (expected '1.1')"),
+      numbered("MTL-H0202", 11, "7. Weird", "number '7' follows '1', expected '2'"),
+      numbered("MTL-H0200", 13, "9.9.9 Deep", "number '9.9.9' has 3 part(s), expected 2"),
     ]);
     expect(found.templateErrors).toEqual(["Heading 'Setup': template number: no number (expected '1')", "Heading 'Detail': template number: no number (expected '1.1')"]);
   });
@@ -274,14 +274,14 @@ describe("`[numbering:skip]` on the H1 title covers the whole file (spec known g
   it("a second title is outside the section (it ends at the next heading of level 1 or lower): it is walked and restarts the numbering", async () => {
     const target = doc("# Guide", "", "## Setup", "", "# Other", "", "## Plain");
     const found = await run(SKIPPED, target);
-    expect(found.rows).toEqual([numbered("MTL618", 11, "Plain", "no number (expected '1')")]);
+    expect(found.rows).toEqual([numbered("MTL-H0108", 11, "Plain", "no number (expected '1')")]);
   });
 });
 
 describe("a skipped heading is still compared by `compare-numbering` (spec 2.11 and the known gap)", () => {
   const SOURCE = lines("---", "# [numbering:decimal]", "# [unique-headings-names:compare-numbering]", 'title: "string"', "---", "", "# Guide", "", "## 1. Setup", "", `## 2026 plans ${SKIP}`);
 
-  it("`2026 plans` (skipped) and `plans` inside its section are the same name: one MTL613 on `plans`, naming the line of `2026 plans`, and no numbering finding", async () => {
+  it("`2026 plans` (skipped) and `plans` inside its section are the same name: one MTL-H0103 on `plans`, naming the line of `2026 plans`, and no numbering finding", async () => {
     // target lines: 5 `# Guide`, 7 `1. Setup`, 9 `2026 plans`, 11 `plans`
     const found = await run(SOURCE, doc("# Guide", "", "## 1. Setup", "", "## 2026 plans", "", "### plans"));
     expect(found.rows).toEqual([]);
@@ -295,11 +295,11 @@ describe("a skipped heading is still compared by `compare-numbering` (spec 2.11 
 });
 
 describe("a suppressed finding still moves the reference (spec 2.15, 4.4)", () => {
-  it("`disable-line MTL618` on an unnumbered heading removes only that finding: the follow-on sequence finding on the next heading stays", async () => {
+  it("`disable-line MTL-H0108` on an unnumbered heading removes only that finding: the follow-on sequence finding on the next heading stays", async () => {
     const source = template(NUMBERING, "# Guide");
-    const target = doc("# Guide", "", "## 1. A", "", "## B <!-- md-template-lint disable-line MTL618 -->", "", "## 2. C");
+    const target = doc("# Guide", "", "## 1. A", "", "## B <!-- md-template-lint disable-line MTL-H0108 -->", "", "## 2. C");
     const found = await run(source, target);
-    expect(found.rows).toEqual([numbered("MTL622", 11, "2. C", "number '2' follows '2', expected '3'")]);
+    expect(found.rows).toEqual([numbered("MTL-H0202", 11, "2. C", "number '2' follows '2', expected '3'")]);
     expect(found.suppressed).toBe(1);
   });
 });

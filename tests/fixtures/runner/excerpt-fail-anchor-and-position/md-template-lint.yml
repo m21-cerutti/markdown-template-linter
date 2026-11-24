@@ -1,5 +1,5 @@
-# fail-: errors and warnings quote their source line. An anchored finding (MTL201 on an empty
-# key, MTL202, MTL701) quotes its anchor line; a directive warning (MTL021) has a position, so
+# fail-: errors and warnings quote their source line. An anchored finding (MTL-P0001 on an empty
+# key, MTL-P0002, MTL-C0001) quotes its anchor line; a directive warning (MTL-S0201) has a position, so
 # it also gets a caret and a JSON `sourceLine` (spec 8.1, 8.2, 8.5).
 pairs:
   - name: notes

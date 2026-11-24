@@ -1,7 +1,7 @@
 /**
  * CLI file-list mode, the lint-staged mode (docs/spec.md 7.2): each argument is matched
  * against the pairs by path, a file that matches no pair is skipped (and reported in
- * `unmatched`), a matching file that does not exist is MTL912 and the others are
+ * `unmatched`), a matching file that does not exist is MTL-E0102 and the others are
  * still linted. Fixtures: tests/fixtures/cli/list-<case>/ (read through `--format json`).
  * The cases of this group use only their own fixtures; the group reads no other one.
  */
@@ -23,7 +23,7 @@ interface Case {
   readonly runErrors: readonly { code: string; message: string }[];
 }
 
-const MISSING_GONE = { code: "MTL912", message: "target not found: docs/gone.md" };
+const MISSING_GONE = { code: "MTL-E0102", message: "target not found: docs/gone.md" };
 
 /** At least 1 passing case and 1 failing case; one fixture directory per case. */
 const CASES: readonly Case[] = [
@@ -46,7 +46,7 @@ const CASES: readonly Case[] = [
     runErrors: [],
   },
   {
-    // The missing file is MTL912 (exit 2), the other file is still linted (change C01).
+    // The missing file is MTL-E0102 (exit 2), the other file is still linted (change C01).
     name: "fail-missing-target-file",
     args: ["docs/gone.md", "docs/a.md"],
     exitCode: 2,
@@ -73,13 +73,13 @@ const CASES: readonly Case[] = [
     runErrors: [MISSING_GONE],
   },
   {
-    // A directory named like a target is not a regular file: MTL912, not a crash.
+    // A directory named like a target is not a regular file: MTL-E0102, not a crash.
     name: "fail-directory-as-file",
     args: ["docs/folder.md", "docs/a.md"],
     exitCode: 2,
     linted: ["project:notes:docs/a.md"],
     unmatched: [],
-    runErrors: [{ code: "MTL912", message: "target not found: docs/folder.md" }],
+    runErrors: [{ code: "MTL-E0102", message: "target not found: docs/folder.md" }],
   },
   {
     // A config error stops before any lint, also with file arguments.
@@ -89,12 +89,12 @@ const CASES: readonly Case[] = [
     linted: [],
     unmatched: [],
     runErrors: [
-      { code: "MTL904", message: "pairs[0].include: required key is missing" },
-      { code: "MTL903", message: "pairs[0].inlcude: unknown key 'inlcude'" },
+      { code: "MTL-E0004", message: "pairs[0].include: required key is missing" },
+      { code: "MTL-E0003", message: "pairs[0].inlcude: unknown key 'inlcude'" },
     ],
   },
   {
-    // The template of the pair of a listed file is missing: MTL910 (exit 2).
+    // The template of the pair of a listed file is missing: MTL-E0100 (exit 2).
     name: "fail-template-missing",
     args: ["docs/a.md"],
     exitCode: 2,
@@ -102,7 +102,7 @@ const CASES: readonly Case[] = [
     unmatched: [],
     runErrors: [
       {
-        code: "MTL910",
+        code: "MTL-E0100",
         message: "template not found: templates/missing.template.md (pair 'ghost')",
       },
     ],
@@ -212,7 +212,7 @@ describe("cli file-list mode: path forms", () => {
     expect(run.stderr).toBe("");
   });
 
-  it("a missing file that matches no pair is skipped, not MTL912", async () => {
+  it("a missing file that matches no pair is skipped, not MTL-E0102", async () => {
     const run = await lint(PASS, ["gone.txt"]);
     expect(run.exitCode).toBe(0);
     expect(parseJson(run.stdout)).toMatchObject({ unmatched: ["gone.txt"], runErrors: [] });
@@ -247,7 +247,7 @@ describe("cli file-list mode: path forms", () => {
 });
 
 describe("cli file-list mode: other modes of failure", () => {
-  it("no MTL913 in file-list mode: a pair no argument falls into is silent", async () => {
+  it("no MTL-E0103 in file-list mode: a pair no argument falls into is silent", async () => {
     const run = await lint(`${GROUP}fail-external-root`, ["docs/a.md"]);
     const json = parseJson(run.stdout);
     expect(run.exitCode).toBe(0);

@@ -3,7 +3,7 @@
  * read the file as strict UTF-8, parse it, and turn a broken one into the report
  * entry the reporters print as `TEMPLATE ERROR`.
  */
-import type { Diagnostic, DocumentModel } from "../engine/model.js";
+import { compareCodes, type Diagnostic, type DocumentModel } from "../engine/model.js";
 import { checkTemplate, type TemplateStatus } from "../engine/pipeline.js";
 import { runPhase, type RuleRegistry } from "../engine/registry.js";
 import { withExcerpts } from "./excerpt.js";
@@ -14,7 +14,7 @@ import type { ReportedDiagnostic, TemplateReport } from "./types.js";
 export type LoadedTemplate = TemplateStatus & { readonly text: string };
 
 /**
- * Read and parse a template. An unreadable file is a broken template (`MTL004`). The text
+ * Read and parse a template. An unreadable file is a broken template (`MTL-S0004`). The text
  * is kept so `--verify` can quote the template line of a tag warning (spec 8.3).
  */
 export async function loadTemplate(registry: RuleRegistry, path: string): Promise<LoadedTemplate> {
@@ -36,10 +36,10 @@ export type LintTemplate =
     }
   | { readonly status: "broken"; readonly diagnostics: Diagnostic[] };
 
-/** Template line, then code (spec 8.4 item 4); stable, so equal keys keep source order. */
+/** Template line, then code in category order S, E, P, T, N, F, B, I, H, C (spec 8.4 item 4); stable, so equal keys keep source order. */
 function byLineThenCode(diagnostics: readonly Diagnostic[]): Diagnostic[] {
   const line = (diagnostic: Diagnostic) => diagnostic.position?.line ?? 0;
-  return [...diagnostics].sort((a, b) => line(a) - line(b) || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
+  return [...diagnostics].sort((a, b) => line(a) - line(b) || compareCodes(a.code, b.code));
 }
 
 /**
@@ -66,7 +66,7 @@ export function brokenReport(shown: string, diagnostics: readonly Diagnostic[]):
     path: shown,
     status: "broken",
     error: error ?? {
-      code: "MTL004",
+      code: "MTL-S0004",
       severity: "error",
       message: "template could not be parsed",
       position: null,

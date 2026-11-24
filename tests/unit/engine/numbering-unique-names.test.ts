@@ -1,5 +1,5 @@
 /**
- * `[unique-headings-names:compare-numbering]` on MTL613 (docs/spec.md 2.11 "OPTION
+ * `[unique-headings-names:compare-numbering]` on MTL-H0103 (docs/spec.md 2.11 "OPTION
  * compare-numbering" and "DUPLICATE", 2.15 "Numbering and the other rules"; ADR 0019). The
  * option compares the folded text WITHOUT its decimal number prefix, in both placements
  * (template-wide line, heading suffix), the FIRST copy of the tag decides, and each scope compares
@@ -24,12 +24,12 @@ interface Duplicate {
 /** Spec 2.11: `Heading: duplicate heading name '{text}' (first at line {line})`, `heading` the later text as written. */
 const duplicate = (text: string, first: number, line: number): Duplicate => ({ message: `Heading: duplicate heading name '${text}' (first at line ${first})`, line, heading: text });
 
-/** The MTL613 findings of `target` linted against `source` (template text), as [message, anchor line, heading]. */
+/** The MTL-H0103 findings of `target` linted against `source` (template text), as [message, anchor line, heading]. */
 async function duplicates(source: string, target: string): Promise<Duplicate[]> {
   const status = await checkTemplate(registry, source);
   if (status.status !== "ok") throw new Error("template is broken");
   const result = await lintTarget(registry, status.model, target, "target.md", createEnv());
-  return result.diagnostics.filter((diagnostic) => diagnostic.code === "MTL613").map((diagnostic) => ({ message: diagnostic.message, line: anchorLineOf(diagnostic), heading: diagnostic.heading }));
+  return result.diagnostics.filter((diagnostic) => diagnostic.code === "MTL-H0103").map((diagnostic) => ({ message: diagnostic.message, line: anchorLineOf(diagnostic), heading: diagnostic.heading }));
 }
 
 /** A template with the given standalone frontmatter lines and a single `# Guide`. */
@@ -64,12 +64,12 @@ describe("template-wide `# [unique-headings-names:compare-numbering]`", () => {
   });
 
   it("a heading with a trailing directive comment keeps its number and is compared on the stored text", async () => {
-    const target = doc("# Guide", "", "## 1. Notes", "", "## 2. Notes <!-- md-template-lint disable-line MTL613 -->");
+    const target = doc("# Guide", "", "## 1. Notes", "", "## 2. Notes <!-- md-template-lint disable-line MTL-H0103 -->");
     const status = await checkTemplate(registry, wide(COMPARE));
     if (status.status !== "ok") throw new Error("template is broken");
     const result = await lintTarget(registry, status.model, target, "target.md", createEnv());
     // The finding exists and is suppressed by the directive (spec 4.4): it is counted, not reported.
-    expect(result.diagnostics.filter((diagnostic) => diagnostic.code === "MTL613")).toEqual([]);
+    expect(result.diagnostics.filter((diagnostic) => diagnostic.code === "MTL-H0103")).toEqual([]);
     expect(result.suppressed).toBe(1);
   });
 });

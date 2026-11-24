@@ -142,7 +142,7 @@ describe("HeadingRun: one run per level and scope (docs/grammar.md 'Sequence', s
   });
 });
 
-describe("HeadingRun.setAside: template-only siblings (spec 2.10 step 1, MTL603)", { tags: ["MTL603", "heading"] }, () => {
+describe("HeadingRun.setAside: template-only siblings (spec 2.10 step 1, MTL-H0003)", { tags: ["MTL-H0003", "heading"] }, () => {
   const TEMPLATE = ["## A", "## T [presence:template-only]", "## B"];
 
   it("every sibling with the text is set aside, in file order, and no position takes it", () => {
@@ -324,7 +324,7 @@ describe("HeadingPosition.repeatMisses: tail siblings of a repeat heading (2.10 
   });
 
   it("a set-aside sibling is not in the tail, so it is never listed", () => {
-    // L7 `v9.9.9` is set aside by the template-only heading (MTL603's), although it matches `R`.
+    // L7 `v9.9.9` is set aside by the template-only heading (MTL-H0003's), although it matches `R`.
     const items = run([RELEASE, "## v9.9.9 [presence:template-only]"], ["## v1.0.0", "## Stray", "## v9.9.9"]);
     const found = must(items[0]).run;
     expect(lines(found?.setAside ?? [])).toEqual([7]);
@@ -343,7 +343,7 @@ describe("HeadingPosition.repeatMisses: tail siblings of a repeat heading (2.10 
   });
 });
 
-describe("HeadingPosition.foundLater: the MTL601 'found later' hint (spec 2.10 step 3b)", { tags: ["MTL601", "heading"] }, () => {
+describe("HeadingPosition.foundLater: the MTL-H0001 'found later' hint (spec 2.10 step 3b)", { tags: ["MTL-H0001", "heading"] }, () => {
   it("owner example I: a missing heading names its later sibling, which stays in the tail", () => {
     // `Alpha` looks at `Beta` (L5): nothing taken. L6, from the cursor onward, has its text.
     const items = run(["## Alpha", "## Beta"], ["## Beta", "## Alpha"]);
@@ -390,9 +390,9 @@ describe("HeadingPosition.foundLater: the MTL601 'found later' hint (spec 2.10 s
     expect(positionOf(items, 2).foundLater).toBeNull();
   });
 
-  it("a pattern heading keeps MTL605: the hint belongs to exact-text headings only", () => {
+  it("a pattern heading keeps MTL-H0005: the hint belongs to exact-text headings only", () => {
     // `Alpha` is the literal pattern of its text: it takes nothing at L5 and the target has
-    // `Alpha` at L6, yet the message stays the MTL605 one (spec 2.10 step 3b, last sentence).
+    // `Alpha` at L6, yet the message stays the MTL-H0005 one (spec 2.10 step 3b, last sentence).
     const items = run(['## Alpha [pattern:"Alpha"]', "## Beta"], ["## Beta", "## Alpha"]);
     expect(positionOf(items, 0).match).toBeNull();
     expect(positionOf(items, 0).foundLater).toBeNull();

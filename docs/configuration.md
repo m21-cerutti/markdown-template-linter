@@ -27,10 +27,10 @@ template syntax in [syntax-reference.md](syntax-reference.md).
 ## Overview
 
 One `md-template-lint.yml` per project. It is YAML, validated strictly: an unknown key is an error
-(`MTL903`), and every config error is reported together before any linting (exit 2). YAML anchors and
+(`MTL-E0003`), and every config error is reported together before any linting (exit 2). YAML anchors and
 aliases are not supported.
 
-Discovery: `--config <path>` uses that file (missing: `MTL901`). Otherwise the tool looks for
+Discovery: `--config <path>` uses that file (missing: `MTL-E0001`). Otherwise the tool looks for
 `md-template-lint.yml` in the working directory, then in each parent up to the file system root; the first
 match wins. The folder that holds the file is the implicit root `project`. `mdtl --verify` with explicit
 template paths needs no config.
@@ -80,34 +80,34 @@ pairs:
 
 ## Top-level keys
 
-| Key                    | Type                      | Required | Default | Notes                                                                                                                                                                                                                                                                                                                                            |
-| ---------------------- | ------------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `version`              | integer                   | no       | `1`     | Must be `1`, else `MTL908`.                                                                                                                                                                                                                                                                                                                      |
-| `onEmpty`              | `warn`, `error`, `ignore` | no       | `warn`  | Policy when a pair matches no file (full run only), see [`onEmpty`](#onempty).                                                                                                                                                                                                                                                                   |
-| `roots`                | map name to path          | no       | empty   | Names match `^[A-Za-z0-9_-]+$`; `project` is reserved (`MTL905`). The declaration order fixes the output order.                                                                                                                                                                                                                                  |
-| `aliases`              | map name to path          | no       | empty   | The name is written without `@`, same name rule. Used by `@name/...` values with `[io:exists]`.                                                                                                                                                                                                                                                  |
-| `approvedPaths`        | list of path              | no       | empty   | An absolute path value is probed by `[io:exists]` only inside one of these folders.                                                                                                                                                                                                                                                              |
-| `allowPrivateNetworks` | boolean                   | no       | `false` | Lets `[io:exists]` URL probes reach RFC 1918, 100.64.0.0/10 and fc00::/7. Loopback, link-local, cloud metadata and IPv4-mapped IPv6 stay blocked.                                                                                                                                                                                                |
-| `toc`                  | map                       | no       | none    | Settings of the `[toc]` check and of `--fix-toc` (spec 2.14, ADR 0018), global: `levels` (`2..4`), `slugifyMode` (`github`; see [`toc`](#toc) for the known differences of `vscode` and `gitlab`), `marker` (`-`), `indentSize` (2, or 3 ordered), `orderedList` (`false`). Validated (`MTL903`, `MTL904`). `.vscode/settings.json` is not read. |
-| `pairs`                | list of pair              | yes      | none    | Non-empty list of template and target pairs.                                                                                                                                                                                                                                                                                                     |
+| Key                    | Type                      | Required | Default | Notes                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------- | ------------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `version`              | integer                   | no       | `1`     | Must be `1`, else `MTL-E0008`.                                                                                                                                                                                                                                                                                                                         |
+| `onEmpty`              | `warn`, `error`, `ignore` | no       | `warn`  | Policy when a pair matches no file (full run only), see [`onEmpty`](#onempty).                                                                                                                                                                                                                                                                         |
+| `roots`                | map name to path          | no       | empty   | Names match `^[A-Za-z0-9_-]+$`; `project` is reserved (`MTL-E0005`). The declaration order fixes the output order.                                                                                                                                                                                                                                     |
+| `aliases`              | map name to path          | no       | empty   | The name is written without `@`, same name rule. Used by `@name/...` values with `[io:exists]`.                                                                                                                                                                                                                                                        |
+| `approvedPaths`        | list of path              | no       | empty   | An absolute path value is probed by `[io:exists]` only inside one of these folders.                                                                                                                                                                                                                                                                    |
+| `allowPrivateNetworks` | boolean                   | no       | `false` | Lets `[io:exists]` URL probes reach RFC 1918, 100.64.0.0/10 and fc00::/7. Loopback, link-local, cloud metadata and IPv4-mapped IPv6 stay blocked.                                                                                                                                                                                                      |
+| `toc`                  | map                       | no       | none    | Settings of the `[toc]` check and of `--fix-toc` (spec 2.14, ADR 0018), global: `levels` (`2..4`), `slugifyMode` (`github`; see [`toc`](#toc) for the known differences of `vscode` and `gitlab`), `marker` (`-`), `indentSize` (2, or 3 ordered), `orderedList` (`false`). Validated (`MTL-E0003`, `MTL-E0004`). `.vscode/settings.json` is not read. |
+| `pairs`                | list of pair              | yes      | none    | Non-empty list of template and target pairs.                                                                                                                                                                                                                                                                                                           |
 
 ## Pair keys
 
 Each item of `pairs`:
 
-| Key            | Type                      | Required | Default   | Notes                                                                                                                                                       |
-| -------------- | ------------------------- | -------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`         | string                    | no       | generated | Explicit names match `^[A-Za-z0-9_.-]+$` and are unique. Generated: file name of the template without its last extension, made unique with `-2`, `-3`, ...  |
-| `template`     | path                      | yes      | none      | A relative path is relative to `templateRoot`.                                                                                                              |
-| `templateRoot` | root name                 | no       | `project` | `project` or a declared root.                                                                                                                               |
-| `roots`        | root name, list or `"*"`  | no       | `project` | Each name is `project` or declared (`MTL906` otherwise). `"*"` means every root declared under `roots` (not `project`). The pair runs once per listed root. |
-| `include`      | glob or list of globs     | yes      | none      | Non-empty. A file is a target when it matches an include and no exclude.                                                                                    |
-| `exclude`      | glob or list of globs     | no       | empty     | Same glob rules.                                                                                                                                            |
-| `description`  | string                    | no       | none      | Shown in the `Target:` line of the output.                                                                                                                  |
-| `onEmpty`      | `warn`, `error`, `ignore` | no       | global    | Overrides the global value for this pair.                                                                                                                   |
+| Key            | Type                      | Required | Default   | Notes                                                                                                                                                          |
+| -------------- | ------------------------- | -------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`         | string                    | no       | generated | Explicit names match `^[A-Za-z0-9_.-]+$` and are unique. Generated: file name of the template without its last extension, made unique with `-2`, `-3`, ...     |
+| `template`     | path                      | yes      | none      | A relative path is relative to `templateRoot`.                                                                                                                 |
+| `templateRoot` | root name                 | no       | `project` | `project` or a declared root.                                                                                                                                  |
+| `roots`        | root name, list or `"*"`  | no       | `project` | Each name is `project` or declared (`MTL-E0006` otherwise). `"*"` means every root declared under `roots` (not `project`). The pair runs once per listed root. |
+| `include`      | glob or list of globs     | yes      | none      | Non-empty. A file is a target when it matches an include and no exclude.                                                                                       |
+| `exclude`      | glob or list of globs     | no       | empty     | Same glob rules.                                                                                                                                               |
+| `description`  | string                    | no       | none      | Shown in the `Target:` line of the output.                                                                                                                     |
+| `onEmpty`      | `warn`, `error`, `ignore` | no       | global    | Overrides the global value for this pair.                                                                                                                      |
 
-Another key at the top level or in a pair is `MTL903`; a wrong type, a missing required key or a bad value is
-`MTL904`.
+Another key at the top level or in a pair is `MTL-E0003`; a wrong type, a missing required key or a bad value is
+`MTL-E0004`.
 
 ## Path values
 
@@ -118,8 +118,8 @@ Another key at the top level or in a pair is `MTL903`; a wrong type, a missing r
 - Anything else is relative to the folder of the config file (a pair `template` is relative to its
   `templateRoot`).
 - `\` is read as `/`, and printed paths always use `/`.
-- A path need not exist when the config is validated. A missing root is `MTL909`, a missing template
-  `MTL910`, a template that is not a regular file `MTL911`. These skip only the affected pair or root, the
+- A path need not exist when the config is validated. A missing root is `MTL-E0009`, a missing template
+  `MTL-E0100`, a template that is not a regular file `MTL-E0101`. These skip only the affected pair or root, the
   others still run, and the exit code is 2.
 
 The config file is trusted. On Windows a UNC path (`\\server\share`) in any path value makes the operating
@@ -134,33 +134,33 @@ are case-sensitive on every OS.
 - `**` as a whole segment matches zero or more segments (`a/**/*.md` matches `a/x.md`).
 - `[abc]` is a character class; `{a,b}` is an alternation.
 - Dot files and folders are matched like any other. Symlinked directories are not traversed.
-- An invalid glob is `MTL907`: empty, absolute, containing `..`, starting with `!` (use `exclude` instead),
+- An invalid glob is `MTL-E0007`: empty, absolute, containing `..`, starting with `!` (use `exclude` instead),
   unbalanced `[`, `{` or `}`, or a reversed class range.
 
 ## `onEmpty`
 
-A pair and root combination that matches no file (full run only) raises `MTL913`:
+A pair and root combination that matches no file (full run only) raises `MTL-E0103`:
 
-| `onEmpty` | Text output                           | Exit |
-| --------- | ------------------------------------- | ---- |
-| `warn`    | stdout line `ℹ MTL913 <message>`      | 0    |
-| `error`   | stderr line `error MTL913: <message>` | 2    |
-| `ignore`  | nothing                               | 0    |
+| `onEmpty` | Text output                              | Exit |
+| --------- | ---------------------------------------- | ---- |
+| `warn`    | stdout line `ℹ MTL-E0103 <message>`      | 0    |
+| `error`   | stderr line `error MTL-E0103: <message>` | 2    |
+| `ignore`  | nothing                                  | 0    |
 
 The pair value, when set, wins over the top-level value. A file argument that matches no pair is skipped
-silently and never raises `MTL913`.
+silently and never raises `MTL-E0103`.
 
 ## `io` options: `approvedPaths`, `aliases`, `allowPrivateNetworks`
 
 The `[io:exists]` template tag checks that a path or URL value of a target exists or answers. It applies to
 the field types `path`, `list-of-path`, `url` and `list-of-url`. It is the only tag that reads the file
-system or the network, and every finding is a warning (`MTL801` to `MTL805`). Three config keys bound it:
+system or the network, and every finding is a warning (`MTL-I0001` to `MTL-I0005`). Three config keys bound it:
 
 - `approvedPaths`: an absolute path value is checked only when it lies inside one of these folders. The
-  list is empty by default, so an absolute path is skipped with `MTL803` (add the folder to the list to
+  list is empty by default, so an absolute path is skipped with `MTL-I0003` (add the folder to the list to
   check it). A relative value is checked against the root of the pair.
 - `aliases`: a value written `@name/...` is checked under the folder of alias `name`. An alias that is not
-  declared is skipped with `MTL801`; aliases are never guessed.
+  declared is skipped with `MTL-I0001`; aliases are never guessed.
 - `allowPrivateNetworks`: URL probes refuse private address ranges unless this is `true`. Loopback,
   link-local and cloud metadata addresses, and `localhost`, are always refused.
 

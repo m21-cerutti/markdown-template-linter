@@ -37,11 +37,11 @@ describe("runner io wiring", () => {
     expect(blocks.map((block) => block.root)).toEqual(["project", "other"]);
     const warnings = blocks.map((block) => (block.files[0]?.warnings ?? []).map((warning) => [warning.code, warning.message]));
     const expected = (root: string) => [
-      ["MTL804", `Field 'local': path 'img/a.png' does not exist (resolved: ${root}/img/a.png)`],
-      ["MTL802", `Field 'aliased': aliased path '@assets/logo.png' resolved to ${project}/assets/logo.png — does not exist`],
-      ["MTL801", "Field 'unlisted': alias '@nope/...' has no entry in config aliases, not checked"],
-      ["MTL804", "Field 'approved': path '/srv/approved/x.png' does not exist (resolved: /srv/approved/x.png)"],
-      ["MTL803", "Field 'elsewhere': absolute path '/srv/other/y.png' skipped by [io:exists] (not checked); add it under approvedPaths in the config"],
+      ["MTL-I0004", `Field 'local': path 'img/a.png' does not exist (resolved: ${root}/img/a.png)`],
+      ["MTL-I0002", `Field 'aliased': aliased path '@assets/logo.png' resolved to ${project}/assets/logo.png — does not exist`],
+      ["MTL-I0001", "Field 'unlisted': alias '@nope/...' has no entry in config aliases, not checked"],
+      ["MTL-I0004", "Field 'approved': path '/srv/approved/x.png' does not exist (resolved: /srv/approved/x.png)"],
+      ["MTL-I0003", "Field 'elsewhere': absolute path '/srv/other/y.png' skipped by [io:exists] (not checked); add it under approvedPaths in the config"],
     ];
     expect(warnings).toEqual([expected(project), expected(other)]);
     // Every finding of [io:exists] is a warning: the run stays clean (spec 2.8).

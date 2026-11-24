@@ -10,15 +10,15 @@ deciders: [owner]
 
 One opt-in tag, `[frontmatter:optional]`, written as a standalone comment line
 `# [frontmatter:optional]` in the template frontmatter, lets a target omit its frontmatter
-block. Such a target gets no `MTL001` and no frontmatter field rules; filename, heading,
+block. Such a target gets no `MTL-S0001` and no frontmatter field rules; filename, heading,
 content rules and directives still run. A target with frontmatter is checked as today. A new
-template-side warning `MTL031` frontmatter-tag-conflict reports misplaced copies of the tag.
+template-side warning `MTL-S0301` frontmatter-tag-conflict reports misplaced copies of the tag.
 Additive change in 0.2.0: no existing template or target changes behaviour.
 
 ## Context
 
 - Today every target must start with a frontmatter block: `loadDocument(text)` fails with
-  `frontmatter-missing` (`MTL001`) when `frontmatter === null`, for templates and targets
+  `frontmatter-missing` (`MTL-S0001`) when `frontmatter === null`, for templates and targets
   alike (`src/engine/load.ts`, `src/engine/pipeline.ts`).
 - GitHub renders the frontmatter of a `README.md` as a table above the text, so a README
   usually has none. `TODO.md` has none either. Both cannot be linted today (see the
@@ -35,8 +35,8 @@ Additive change in 0.2.0: no existing template or target changes behaviour.
 - Owner decisions (2026-11-11):
   1. tag `[frontmatter:optional]` on a standalone comment line anywhere in the template
      frontmatter block;
-  2. the behaviour matrix below; an unclosed `---` keeps `MTL001`;
-  3. code `MTL031`, severity warning, for a duplicate, a key-line or a mixed-line tag;
+  2. the behaviour matrix below; an unclosed `---` keeps `MTL-S0001`;
+  3. code `MTL-S0301`, severity warning, for a duplicate, a key-line or a mixed-line tag;
   4. an optional parameter on `loadDocument`, and a new guard in `runTargetRules` that
      reads the existing `target.document.frontmatter === null`;
   5. `--verify` text and JSON output as below.
@@ -49,19 +49,19 @@ Additive change in 0.2.0: no existing template or target changes behaviour.
   `fmFrontmatterTag : FRONTMATTER COLON OPTIONAL`. The comment on the opening delimiter
   (`--- # [frontmatter:optional]`) is not accepted: it would change what opens frontmatter.
 - **Behaviour matrix (summary).**
-  - Template has the tag, target has no frontmatter: no `MTL001`, no field rules (no
-    `MTL201`, `MTL202`, `MTL102` and so on). Filename (`MTL101`), heading and content rules
+  - Template has the tag, target has no frontmatter: no `MTL-S0001`, no field rules (no
+    `MTL-P0001`, `MTL-P0002`, `MTL-N0002` and so on). Filename (`MTL-N0001`), heading and content rules
     and body directives run.
   - Template has the tag, target has frontmatter: checked exactly as today.
-  - Target `---` never closed: `MTL001`. Invalid YAML or not a mapping: `MTL002` or `MTL003`.
-  - Template without the tag: nothing changes; a target without frontmatter gets `MTL001`.
-  - Template without a frontmatter block: still broken (`MTL001`); the tag cannot be written.
-  - Tag in a heading: `MTL013`. Malformed (`[frontmatter:optional:x]`,
-    `[frontmatter:required]`): `MTL012`. Tag in a target: inert.
-- **`MTL031` frontmatter-tag-conflict.** Category `syntax`, phase `template`, severity
+  - Target `---` never closed: `MTL-S0001`. Invalid YAML or not a mapping: `MTL-S0002` or `MTL-S0003`.
+  - Template without the tag: nothing changes; a target without frontmatter gets `MTL-S0001`.
+  - Template without a frontmatter block: still broken (`MTL-S0001`); the tag cannot be written.
+  - Tag in a heading: `MTL-S0103`. Malformed (`[frontmatter:optional:x]`,
+    `[frontmatter:required]`): `MTL-S0102`. Tag in a target: inert.
+- **`MTL-S0301` frontmatter-tag-conflict.** Category `syntax`, phase `template`, severity
   warning. One finding per offending tag, on the tag's `[`: a duplicate standalone line (the
   tag stays effective), the tag after a key, or the tag in mixed comment text (both inert).
-  In the `MTL001`-`099` range, so not suppressible. Retired `MTL602` is untouched.
+  In the `MTL-S` (syntax) range, so not suppressible. Retired `MTL-H0002` is untouched.
 - **Engine.** The shared loader gets an optional parameter:
   `loadDocument(text, options?: { frontmatterOptional?: boolean })`. Only `lintTarget` passes
   it (from the template flag); `checkTemplate` and `loadFile` keep `loadDocument(text)`. With
@@ -78,7 +78,7 @@ Additive change in 0.2.0: no existing template or target changes behaviour.
 - **`--verify`.** Text line `Frontmatter: [frontmatter:optional]` after
   `Unique heading names:`; JSON verify key `frontmatterOptional` after `uniqueHeadingNames`
   (additive, `schemaVersion` stays 1). Warning section `Conflicting frontmatter tags:` for
-  `MTL031`.
+  `MTL-S0301`.
 
 ## Consequences
 
@@ -90,9 +90,9 @@ Additive change in 0.2.0: no existing template or target changes behaviour.
 - Negative: the new guard reads `target.document.frontmatter === null`, not an explicit
   model flag; a later reader must know it is reachable only under the loader option.
 - Negative: the JSON key touches every `schema-*` expected file of the CLI tests.
-- Negative: an empty or body-only target reports every required heading as `MTL601`
+- Negative: an empty or body-only target reports every required heading as `MTL-H0001`
   (intended, documented in the spec example).
-- Follow-up: grammar, tags, engine, rule `MTL031`, spec section, syntax reference, CHANGELOG
+- Follow-up: grammar, tags, engine, rule `MTL-S0301`, spec section, syntax reference, CHANGELOG
   entry and tests.
 
 ## Alternatives considered
@@ -100,7 +100,7 @@ Additive change in 0.2.0: no existing template or target changes behaviour.
 | Option                                                         | Pros                                     | Cons                                                                               | Verdict                 |
 | -------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------- |
 | Standalone comment line `# [frontmatter:optional]`             | Additive; same mechanism as two switches | One more tag family in the grammar                                                 | **Chosen** (decision 1) |
-| (a) Template without frontmatter means the target is unchecked | No new tag                               | The template itself is `MTL001` broken; changes a current rule                     | Rejected                |
+| (a) Template without frontmatter means the target is unchecked | No new tag                               | The template itself is `MTL-S0001` broken; changes a current rule                  | Rejected                |
 | (b) Always require frontmatter (status quo)                    | No change                                | `README.md` and `TODO.md` stay unlintable                                          | Rejected                |
 | (c) Comment on the delimiter `--- # [frontmatter:optional]`    | Visible on the first line                | `FM_OPEN` must change; a target `--- # x` would open frontmatter too; not additive | Rejected (decision 1)   |
 | (d) Config-level switch per pair                               | No grammar change                        | Splits the schema between template and config; the template is the schema          | Rejected                |
@@ -117,7 +117,7 @@ Additive change in 0.2.0: no existing template or target changes behaviour.
   `src/tags/ast.ts` (`MarkdownDocument.frontmatter`), `src/index.ts` (public exports).
 - Contract: `docs/spec.md` 1.1, 2.5, 2.7, 2.11, 4.2, 4.3, 8.3 and 8.5; ADR 0013 (the
   standalone-line precedent).
-- Code collision check: `MTL031` appears only as free range prose in spec 4.2.
+- Code collision check: `MTL-S0301` appears only as free range prose in spec 4.2.
 
 ## Notes
 

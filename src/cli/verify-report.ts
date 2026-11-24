@@ -10,10 +10,10 @@
  * `# [numbering:decimal...]` (spec 2.15), the `Field  Type  Rules` table, the `Headings:` list and the sections `Unknown tags found`,
  * `Malformed tags:`, `Misplaced tags:`, `Invalid patterns:`, `Conflicting tags:`, `Date fields
  * without format:` and, last, `Conflicting frontmatter tags:` (from the template warnings
- * `MTL010` to `MTL016` and `MTL031`, each item followed by the excerpt of its template line, spec
- * 8.3), then the template error sections `Duplicate patterns:` (`MTL017`), `Optional headings
- * with a minimum:` (`MTL018`), `Child headings out of level order:` (`MTL019`), `Order tags
- * without repeat:` (`MTL030`) and `Template heading numbers:` (`MTL624`). A template with a template error has the fail header
+ * `MTL-S0100` to `MTL-S0106` and `MTL-S0301`, each item followed by the excerpt of its template line, spec
+ * 8.3), then the template error sections `Duplicate patterns:` (`MTL-S0107`), `Optional headings
+ * with a minimum:` (`MTL-S0108`), `Child headings out of level order:` (`MTL-S0109`), `Order tags
+ * without repeat:` (`MTL-S0300`) and `Template heading numbers:` (`MTL-H0204`). A template with a template error has the fail header
  * (`✗ <path>`, `FAIL` in plain), the summary gains `Errors:` and loses `All templates
  * passed!`. A broken template prints `TEMPLATE ERROR: <path> - <message>` instead. `--quiet`
  * hides the schema and shows only broken templates, the fail header and error sections of a
@@ -187,9 +187,9 @@ function itemsOf(diagnostics: readonly ReportedDiagnostic[], code: string, withP
 
 /**
  * The sections of the template errors (spec 8.3), after the warning sections:
- * `Duplicate patterns:` (`MTL017`), then `Optional headings with a minimum:` (`MTL018`), then
- * `Child headings out of level order:` (`MTL019`), then `Order tags without repeat:`
- * (`MTL030`), last `Template heading numbers:` (`MTL624`). Items red, excerpts gray; each section ends with a blank line. Also printed
+ * `Duplicate patterns:` (`MTL-S0107`), then `Optional headings with a minimum:` (`MTL-S0108`), then
+ * `Child headings out of level order:` (`MTL-S0109`), then `Order tags without repeat:`
+ * (`MTL-S0300`), last `Template heading numbers:` (`MTL-H0204`). Items red, excerpts gray; each section ends with a blank line. Also printed
  * under `--quiet` (an error is never hidden).
  */
 function errorLines(errors: readonly ReportedDiagnostic[]): Entry[] {
@@ -204,11 +204,11 @@ function errorLines(errors: readonly ReportedDiagnostic[]): Entry[] {
     }
     out.push(["none", ""]);
   };
-  section("Duplicate patterns:", "MTL017");
-  section("Optional headings with a minimum:", "MTL018");
-  section("Child headings out of level order:", "MTL019");
-  section("Order tags without repeat:", "MTL030");
-  section("Template heading numbers:", "MTL624");
+  section("Duplicate patterns:", "MTL-S0107");
+  section("Optional headings with a minimum:", "MTL-S0108");
+  section("Child headings out of level order:", "MTL-S0109");
+  section("Order tags without repeat:", "MTL-S0300");
+  section("Template heading numbers:", "MTL-H0204");
   return out;
 }
 
@@ -248,13 +248,13 @@ function schemaLines(schema: TemplateSchema, warnings: readonly ReportedDiagnost
     warn.push(["none", ""]);
   };
   const of = (code: string, withPosition: boolean): Item[] => itemsOf(warnings, code, withPosition);
-  section("Unknown tags found (typo or unimplemented feature):", [...of("MTL010", false), ...of("MTL011", false)]);
-  section("Malformed tags:", of("MTL012", true));
-  section("Misplaced tags:", of("MTL013", true));
-  section("Invalid patterns:", of("MTL014", true));
-  section("Conflicting tags:", of("MTL015", true));
-  section("Date fields without format:", of("MTL016", true));
-  section("Conflicting frontmatter tags:", of("MTL031", true));
+  section("Unknown tags found (typo or unimplemented feature):", [...of("MTL-S0100", false), ...of("MTL-S0101", false)]);
+  section("Malformed tags:", of("MTL-S0102", true));
+  section("Misplaced tags:", of("MTL-S0103", true));
+  section("Invalid patterns:", of("MTL-S0104", true));
+  section("Conflicting tags:", of("MTL-S0105", true));
+  section("Date fields without format:", of("MTL-S0106", true));
+  section("Conflicting frontmatter tags:", of("MTL-S0301", true));
   return { text, warn };
 }
 

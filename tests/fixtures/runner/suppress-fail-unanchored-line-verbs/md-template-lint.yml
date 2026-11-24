@@ -1,5 +1,5 @@
 # Same project as suppress-fail-unanchored-no-directive with every line and range verb: only the
-# anchored MTL603 is suppressed; the four findings without anchor (MTL101, MTL201 and MTL601
+# anchored MTL-H0003 is suppressed; the four findings without anchor (MTL-N0001, MTL-P0001 and MTL-H0001
 # twice) are still reported.
 pairs:
   - name: notes

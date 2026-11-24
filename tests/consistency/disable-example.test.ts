@@ -63,18 +63,18 @@ const key = (found: Found) => `${found.code} ${found.message}`;
 /** The suppressed diagnostics each verb must give back when it is removed, by code and a part of the message (doc bullets under the example). */
 const SUPPRESSES: Record<DirectiveVerb, readonly (readonly [code: string, part: string])[]> = {
   "disable-line": [
-    ["MTL202", "'owner'"],
-    ["MTL701", "'Overview'"],
+    ["MTL-P0002", "'owner'"],
+    ["MTL-C0001", "'Overview'"],
   ],
-  "disable-next-line": [["MTL202", "'reviewer'"]],
+  "disable-next-line": [["MTL-P0002", "'reviewer'"]],
   "begin disable": [
-    ["MTL202", "'legacy_id'"],
-    ["MTL202", "'legacy_owner'"],
+    ["MTL-P0002", "'legacy_id'"],
+    ["MTL-P0002", "'legacy_owner'"],
   ],
-  // Without `end disable`, the range of `begin disable` is left open: MTL024.
-  "end disable": [["MTL024", ""]],
-  disable: [["MTL306", "version"]],
-  "disable-file": [["MTL601", "Summary"]],
+  // Without `end disable`, the range of `begin disable` is left open: MTL-S0204.
+  "end disable": [["MTL-S0204", ""]],
+  disable: [["MTL-F0006", "version"]],
+  "disable-file": [["MTL-H0001", "Summary"]],
 };
 
 afterAll(() => {
@@ -100,7 +100,7 @@ describe("check:rules disable directives example", () => {
   it("passes: exactly the documented diagnostics remain, in order, with line, severity and message", () => {
     expect(baseline).toEqual(example.remaining.map((entry) => ({ code: entry.code, severity: entry.severity, line: entry.line, message: entry.message })));
     expect(
-      baseline.some((entry) => /^MTL02[0-5]$/.test(entry.code)),
+      baseline.some((entry) => /^MTL-S020[0-5]$/.test(entry.code)),
       "a directive warning is printed",
     ).toBe(false);
   });
@@ -144,7 +144,7 @@ describe("check:rules disable directives example", () => {
     expect(() => extractExample(doc.replace("File: `docs/note.md`", "File: `note.md`"))).toThrow("config, a template and a target");
     expect(() => extractExample(doc.replace("The expected remaining diagnostics, in this order, are:", "Nothing remains:"))).toThrow("list of expected remaining diagnostics was not found");
     expect(() => extractExample(doc.replace("`Suppressed:   7`", "`Suppressed: n`"))).toThrow("'Suppressed:' count was not found");
-    expect(() => extractExample(doc.replace(/^- `MTL202` \(warning\)/m, "- `MTL202` warning"))).toThrow("cannot parse the remaining diagnostic");
+    expect(() => extractExample(doc.replace(/^- `MTL-P0002` \(warning\)/m, "- `MTL-P0002` warning"))).toThrow("cannot parse the remaining diagnostic");
   });
 
   it("fails: a verb removed from the doc example is caught", async () => {

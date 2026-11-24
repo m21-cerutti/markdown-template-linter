@@ -6,7 +6,7 @@ Template: templates/notes.template.md
 Target:   notes/*.md (1 file(s))
 
   ✓ notes/Bad_Name.md
-      warn  MTL616 Heading: 1 extra heading(s) at level H2 after the template headings: ['Overview']
+      warn  MTL-H0106 Heading: 1 extra heading(s) at level H2 after the template headings: ['Overview']
         11 | ## Overview
 
 ========================

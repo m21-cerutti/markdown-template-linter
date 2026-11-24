@@ -10,7 +10,7 @@ import { runFixture } from "../../helpers/run.js";
 
 const GROUP = "empty-";
 const MESSAGE = "no files matched pair 'bugs' in root 'project'";
-const DIAGNOSTIC = { code: "MTL913", message: MESSAGE, pair: "bugs", root: "project" };
+const DIAGNOSTIC = { code: "MTL-E0103", message: MESSAGE, pair: "bugs", root: "project" };
 
 interface Case {
   readonly name: string;
@@ -59,8 +59,8 @@ describe("runner empty target sets: onEmpty (spec 7.4)", () => {
       // "No files linted." replaces "All files passed!" unless a run error shows.
       expect(stdout.includes("No files linted.")).toBe(testCase.severity !== "error");
       expect(stdout.includes("All files passed!")).toBe(false);
-      expect(stdout.includes(`INFO MTL913 ${MESSAGE}`)).toBe(testCase.severity === "warning");
-      expect(stderr).toBe(testCase.severity === "error" ? `error MTL913: ${MESSAGE}\n` : "");
+      expect(stdout.includes(`INFO MTL-E0103 ${MESSAGE}`)).toBe(testCase.severity === "warning");
+      expect(stderr).toBe(testCase.severity === "error" ? `error MTL-E0103: ${MESSAGE}\n` : "");
     });
   }
 });

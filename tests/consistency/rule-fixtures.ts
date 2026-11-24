@@ -56,6 +56,9 @@ const FAMILIES = [SYNTAX, TARGET] as const;
 const PAIR_FILES = ["target.md", "template.md"];
 export const CONTROLS = "tests/fixtures/rule-controls";
 
+/** The code that starts a `<code>-<name>` file or folder name: `MTL-S0102-name` gives `MTL-S0102`. */
+export const codeOfName = (name: string): string => name.split("-").slice(0, 2).join("-");
+
 const familyOf = (phase: Phase): Family => (phase === "parse" || phase === "template" ? SYNTAX : TARGET);
 
 const isWord = (part: string): boolean => part.length > 0 && [...part].every((c) => (c >= "a" && c <= "z") || (c >= "0" && c <= "9"));
@@ -187,7 +190,7 @@ function controlProblems(byCode: ReadonlyMap<string, RuleRef>, tree: Tree): stri
   const out: string[] = [];
   for (const entry of tree.list(CONTROLS) ?? []) {
     const dir = `${CONTROLS}/${entry}`;
-    const rule = byCode.get(entry.split("-")[0] ?? "");
+    const rule = byCode.get(codeOfName(entry));
     if (rule === undefined || tree.list(dir) === null) {
       out.push(`${dir}: orphan control, expected a folder <registered code>-<name>`);
       continue;
@@ -213,7 +216,7 @@ export function fixtureProblems(rules: readonly RuleRef[], tree: Tree): string[]
       const files = tree.list(`${family.tests}/${category}`);
       if (files === null) out.push(`${family.tests}/${category}: expected a category folder`);
       for (const file of files ?? []) {
-        const rule = byCode.get(file.split("-")[0] ?? "");
+        const rule = byCode.get(codeOfName(file));
         if (rule === undefined || rule.category !== category || familyOf(rule.phase) !== family) {
           out.push(`${family.tests}/${category}/${file}: no ${category} rule of this family`);
         }

@@ -36,7 +36,7 @@ C10, [ADR 0009](adr/0009-all-heading-levels.md)).
 - **Tag peeling.** Tags are removed from the right end of the text, one at a time, as long as the
   text still ends in a recognized heading tag. Peeling stops at the first bracket that is not a
   recognized heading tag, and that bracket stays in the heading text. So a typo in a tag does not
-  turn into a missing-heading error. Peeling, and the tag warnings `MTL011` to `MTL015` (spec
+  turn into a missing-heading error. Peeling, and the tag warnings `MTL-S0101` to `MTL-S0105` (spec
   [2.7](spec.md#27-inert-unknown-and-malformed-tags) and
   [2.10](spec.md#210-heading-patterns-repeat-rules-and-order)), apply at every level.
 - **Stored text.** The stored heading text has every recognized tag removed, so the template
@@ -49,7 +49,7 @@ C10, [ADR 0009](adr/0009-all-heading-levels.md)).
   target `# Context` satisfied a template `## Context`. It no longer does.
 - **Section body.** The body of a section is the raw text between its heading and the next
   extracted heading of the same or a higher level, or the end of the file. Deeper headings and
-  their text stay in the body, so the line counts of `MTL701` to `MTL705` are the same as before
+  their text stay in the body, so the line counts of `MTL-C0001` to `MTL-C0003` are the same as before
   change C10. Fenced code is part of the body.
 
 ## Levels, parents and scope
@@ -88,7 +88,7 @@ template headings of T's level that share T's scope:
 - otherwise: every template heading of that level whose template parent is T's template parent.
 
 `[presence:template-only]` headings and headings that are not checked (see "Checked" below,
-including a heading with an invalid pattern, `MTL014`) are left out of the sequence. Each member
+including a heading with an invalid pattern, `MTL-S0104`) are left out of the sequence. Each member
 of a sequence is a **position**.
 
 **Match of T.** Matching is positional ([ADR 0012](adr/0012-positional-heading-matching.md)); it
@@ -107,7 +107,7 @@ replaced an earlier rule where a template heading took the first target heading 
 
 The steps, with every case and code, are in spec 2.10 "Positional match". The match of T is the
 sibling its position took. For a repeat heading each instance is a match, and the first instance
-is "the match" where a rule needs only one. A sibling taken as a mismatch (`MTL606`, spec 2.10)
+is "the match" where a rule needs only one. A sibling taken as a mismatch (`MTL-H0006`, spec 2.10)
 is not a match. A template heading without a match is "missing"; its presence tag decides whether
 that is an error. Every rule that reads "the match" reads each instance.
 
@@ -115,23 +115,23 @@ that is an error. Every rule that reads "the match" reads each instance.
 are extra headings.
 
 - An extra never fails the target by itself, but it is always reported: every run with extras
-  gives one warning `MTL616` (heading-extra) that lists them, anchored on the first one listed.
+  gives one warning `MTL-H0106` (heading-extra) that lists them, anchored on the first one listed.
 - A tail sibling that an error already names is left out of that list, because the error
   replaces the warning for that heading. These errors are:
-  - `MTL614`: the sibling matches a repeat pattern (spec 2.10 step 4);
-  - `MTL612`: `[content:subheadings:disallow]` (spec
+  - `MTL-H0104`: the sibling matches a repeat pattern (spec 2.10 step 4);
+  - `MTL-H0102`: `[content:subheadings:disallow]` (spec
     [2.6](spec.md#26-heading-suffix-tags-body-sections)), including a heading inside a stray
-    block whose topmost unlisted heading gets `MTL612`;
-  - `MTL615`: `[content:subheadings:no-extra]` (spec 2.6).
-- The error `MTL613` (`[unique-headings-names]`, spec
+    block whose topmost unlisted heading gets `MTL-H0102`;
+  - `MTL-H0105`: `[content:subheadings:no-extra]` (spec 2.6).
+- The error `MTL-H0103` (`[unique-headings-names]`, spec
   [2.11](spec.md#211-unique-heading-names-unique-headings-names)) is not one of them. A duplicate
-  extra stays in the list and also gets `MTL613` (spec 2.11 "Interplay", `MTL616` overlap).
+  extra stays in the list and also gets `MTL-H0103` (spec 2.11 "Interplay", `MTL-H0106` overlap).
 - A sibling before the last taken one is never extra: the run has no gaps. The only siblings
-  outside the run are the ones a `[presence:template-only]` heading sets aside (`MTL603`, spec
+  outside the run are the ones a `[presence:template-only]` heading sets aside (`MTL-H0003`, spec
   2.10 step 1).
 - A level and scope with no position has no run, so it has no tail. This happens when there is no
   template heading of that level there, or only template-only or unchecked ones. Its target
-  headings are free detail, not extras, and give no `MTL616`. Example: the H3 headings of a
+  headings are free detail, not extras, and give no `MTL-H0106`. Example: the H3 headings of a
   document whose template has only H1 and H2 headings.
 
 **Checked.** Every file-scope template heading is checked. A section-scope template heading is
@@ -140,14 +140,14 @@ match. A heading that is not checked gives no finding of any code (presence, ord
 sub-headings), and neither do its section-scope descendants. For section-scope headings this
 means (H1 and H2 stay checked whatever their parent):
 
-- The children of a missing required parent are not reported again. The parent's `MTL601`,
-  `MTL605`, `MTL606`, `MTL607` or `MTL610` covers them.
+- The children of a missing required parent are not reported again. The parent's `MTL-H0001`,
+  `MTL-H0005`, `MTL-H0006`, `MTL-H0007` or `MTL-H0100` covers them.
 - The children of an absent `[presence:optional]` or `[presence:conditional:...]` parent are not
   required.
 - The section-scope descendants of a `[presence:template-only]` heading are template guidance and
   are never checked.
 
-A heading whose pattern is invalid (`MTL014`, spec 2.10) is not checked, at any level, and
+A heading whose pattern is invalid (`MTL-S0104`, spec 2.10) is not checked, at any level, and
 neither are its section-scope descendants. It is not a position, so the siblings it would have
 taken go to the next position.
 
@@ -155,7 +155,7 @@ taken go to the next position.
 
 - **File scope for H1 and H2.** A template with no H3 to H6 headings and without the new tag
   gives the same errors as before, except where exact-level and positional matching change them
-  (spec 2.6 and change C10). Extras now add `MTL616` warnings, which never change the exit code.
+  (spec 2.6 and change C10). Extras now add `MTL-H0106` warnings, which never change the exit code.
 - **Section scope for deeper headings.** A deeper heading only makes sense inside its parent: a
   changelog has an `Added` group under every release, so it matches inside the parent's section.
 - **Children of a missing or optional parent are not checked.** One cause is reported once.

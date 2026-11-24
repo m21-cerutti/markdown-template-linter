@@ -28,61 +28,61 @@ const CASES: readonly Case[] = [
     name: "fail-unknown-flag",
     args: ["--bogus"],
     exitCode: 2,
-    error: "MTL920: unknown option: --bogus",
+    error: "MTL-E0200: unknown option: --bogus",
   },
   {
     name: "fail-unknown-short-flag",
     args: ["-x"],
     exitCode: 2,
-    error: "MTL920: unknown option: -x",
+    error: "MTL-E0200: unknown option: -x",
   },
   {
     name: "fail-boolean-flag-given-a-value",
     args: ["--quiet=1"],
     exitCode: 2,
-    error: "MTL920: unknown option: --quiet=1",
+    error: "MTL-E0200: unknown option: --quiet=1",
   },
   {
     name: "fail-config-without-value",
     args: ["--config"],
     exitCode: 2,
-    error: "MTL921: --config requires an argument",
+    error: "MTL-E0201: --config requires an argument",
   },
   {
     name: "fail-config-followed-by-flag",
     args: ["--config", "--quiet"],
     exitCode: 2,
-    error: "MTL921: --config requires an argument",
+    error: "MTL-E0201: --config requires an argument",
   },
   {
     name: "fail-config-empty-inline-value",
     args: ["--config="],
     exitCode: 2,
-    error: "MTL921: --config requires an argument",
+    error: "MTL-E0201: --config requires an argument",
   },
   {
     name: "fail-format-without-value",
     args: ["--format"],
     exitCode: 2,
-    error: "MTL921: --format requires an argument",
+    error: "MTL-E0201: --format requires an argument",
   },
   {
     name: "fail-format-bad-value",
     args: ["--format", "xml"],
     exitCode: 2,
-    error: "MTL922: invalid value 'xml' for --format (expected text, plain or json)",
+    error: "MTL-E0202: invalid value 'xml' for --format (expected text, plain or json)",
   },
   {
     name: "fail-format-bad-inline-value-is-case-sensitive",
     args: ["--format=Text"],
     exitCode: 2,
-    error: "MTL922: invalid value 'Text' for --format (expected text, plain or json)",
+    error: "MTL-E0202: invalid value 'Text' for --format (expected text, plain or json)",
   },
   {
     name: "fail-verify-without-config-or-templates",
     args: ["--verify"],
     exitCode: 2,
-    error: "MTL923: --verify needs a config or at least one template path",
+    error: "MTL-E0203: --verify needs a config or at least one template path",
   },
 ];
 
@@ -130,18 +130,18 @@ describe("cli usage: --help, --version and --", () => {
 
   it("-- ends the options: a later flag-like argument is a file", async () => {
     const run = await runCliIn(FIXTURE, ["--", "--bogus"]);
-    // Not a usage error: the run starts and finds no config (MTL901, exit 2).
-    expect(run.stderr).toContain("error MTL901:");
-    expect(run.stderr).not.toContain("MTL920");
+    // Not a usage error: the run starts and finds no config (MTL-E0001, exit 2).
+    expect(run.stderr).toContain("error MTL-E0001:");
+    expect(run.stderr).not.toContain("MTL-E0200");
   });
 
   it("after --, --help, -h and --version are files and reach the run path", async () => {
     for (const word of ["--help", "-h", "--version"]) {
       const run = await runCliIn(FIXTURE, ["--", word]);
-      // Not the usage and not the version: the run starts and finds no config (MTL901).
+      // Not the usage and not the version: the run starts and finds no config (MTL-E0001).
       expect(run.stdout, word).not.toBe(USAGE);
       expect(run.stdout, word).not.toBe(`${VERSION}\n`);
-      expect(run.stderr, word).toContain("error MTL901:");
+      expect(run.stderr, word).toContain("error MTL-E0001:");
       expect(run.exitCode, word).toBe(2);
       expect(parseArgs(["--", word])).toMatchObject({ kind: "run", options: { files: [word] } });
     }
@@ -149,7 +149,7 @@ describe("cli usage: --help, --version and --", () => {
 
   it("before --, --help still wins; the arguments after -- are not read", async () => {
     expect((await runCliIn(FIXTURE, ["--help", "--", "--bogus"])).stdout).toBe(USAGE);
-    expect((await runCliIn(FIXTURE, ["--", "--bogus", "--format", "xml"])).stderr).not.toContain("MTL92");
+    expect((await runCliIn(FIXTURE, ["--", "--bogus", "--format", "xml"])).stderr).not.toContain("MTL-E02");
   });
 
   it("-- alone is a run with no files", () => {
@@ -161,7 +161,7 @@ describe("cli usage: --help, --version and --", () => {
 
   it("echoes a flag with control characters as visible escapes", async () => {
     const run = await runCliIn(FIXTURE, ["--bad\u001b[2J"]);
-    expect(run.stderr).toBe(`error MTL920: unknown option: --bad\\x1b[2J\n${HINT}\n`);
+    expect(run.stderr).toBe(`error MTL-E0200: unknown option: --bad\\x1b[2J\n${HINT}\n`);
   });
 });
 

@@ -69,7 +69,7 @@ findings: [ 'malformed [io:readable]' ]
 ```
 
 The family `io` is known, so the bracket is a tag attempt. Its argument is not, so the finding is
-`malformed` (the rule `malformed-tag`, `MTL012`). When you are done the tag list holds one tag.
+`malformed` (the rule `malformed-tag`, `MTL-S0102`). When you are done the tag list holds one tag.
 
 ## 1. Write the tests first and see them fail
 
@@ -252,8 +252,8 @@ changed by one. A new argument of an existing family, as in the example, changes
   `tests/consistency/syntax-reference.ts`). A new tag ARGUMENT to an existing family, as in the
   example, needs no new `TAG_NOTES` entry; the `FIX_NOTES` entry of the rule is in
   [Adding a rule](adding-a-rule.md).
-- Parser tests: the two tests of section 1. A tag problem of a template (the warnings `MTL010` to
-  `MTL016`, `MTL031` and the template errors `MTL017`, `MTL018`, `MTL019` and `MTL030`) is tested through
+- Parser tests: the two tests of section 1. A tag problem of a template (the warnings `MTL-S0100` to
+  `MTL-S0106`, `MTL-S0301` and the template errors `MTL-S0107`, `MTL-S0108`, `MTL-S0109` and `MTL-S0300`) is tested through
   `--verify` in `tests/syntax/syntax/` ([Testing](testing.md)).
 - Gates, in this order, one at a time: `pnpm run check:parser`, `pnpm run check:rules`,
   `pnpm run check:syntax-doc`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run format:check`, `pnpm run build`, `pnpm test`.

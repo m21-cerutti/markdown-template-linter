@@ -14,7 +14,7 @@
     ],
     "diagnostics": [
       {
-        "code": "MTL624",
+        "code": "MTL-H0204",
         "severity": "error",
         "message": "Heading '3. Usage': template number: number '3' follows '1', expected '2'",
         "line": 10,

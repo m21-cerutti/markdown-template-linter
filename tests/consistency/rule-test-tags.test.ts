@@ -1,6 +1,6 @@
 /**
- * `pnpm run check:rules`: every `tests/**` file named `MTL<nnn>-*.test.ts` tags its tests with its own
- * code and its family (the category of the code in the registry), so `vitest --tags-filter MTL101`
+ * `pnpm run check:rules`: every `tests/**` file named `MTL-<CTTRR>-*.test.ts` tags its tests with its own
+ * code and its family (the category of the code in the registry), so `vitest --tags-filter MTL-N0001`
  * and `--tags-filter heading` select them. The tag list itself is `ruleTags()` (vitest.config.ts).
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -11,7 +11,7 @@ import { familyOf, ruleTags } from "../helpers/rule-tags.js";
 import { ROOT } from "./consistency.js";
 
 const TESTS = join(ROOT, "tests");
-const RULE_TEST = /^(MTL\d{3})-.+\.test\.ts$/;
+const RULE_TEST = /^(MTL-[SEPTNFBIHC]\d{4})-.+\.test\.ts$/;
 
 /** Every quoted name inside a `tags: [...]` option of `text`. */
 function declaredTags(text: string): Set<string> {
@@ -57,7 +57,7 @@ describe("check:rules test tags", () => {
   it("reads non-empty inputs (a layout change cannot make the check pass on nothing)", () => {
     expect(ruleTestFiles().size).toBeGreaterThanOrEqual(80);
     const names = ruleTags().map((tag) => tag.name);
-    expect(names).toContain("MTL101");
+    expect(names).toContain("MTL-N0001");
     expect(names).toContain("heading");
     expect(new Set(names).size).toBe(names.length);
   });
@@ -66,30 +66,30 @@ describe("check:rules test tags", () => {
     const names = ruleTags().map((tag) => tag.name);
     expect(names).toContain("run");
     for (const code of RUN_CODES) expect(names).toContain(code);
-    expect(names).toContain("MTL907");
+    expect(names).toContain("MTL-E0007");
   });
 
   it("derives the family of a code from the registry, `run` for a run code", () => {
-    expect(familyOf("MTL101")).toBe("filename");
-    expect(familyOf("MTL604")).toBe("heading");
-    expect(familyOf("MTL907")).toBe("run");
-    expect(familyOf("MTL999")).toBeUndefined();
+    expect(familyOf("MTL-N0001")).toBe("filename");
+    expect(familyOf("MTL-H0004")).toBe("heading");
+    expect(familyOf("MTL-E0007")).toBe("run");
+    expect(familyOf("MTL-B0999")).toBeUndefined();
   });
 
   it("fails: a file without tags, one tag missing, an unknown code; passes a tagged file", () => {
-    const tagged = 'describe("MTL101 x", { tags: ["MTL101", "filename"] }, () => {});';
+    const tagged = 'describe("MTL-N0001 x", { tags: ["MTL-N0001", "filename"] }, () => {});';
     const files = new Map([
-      ["tests/target/filename/MTL101-a.test.ts", tagged],
-      ["tests/target/filename/MTL102-b.test.ts", 'describe("MTL102 x", () => {});'],
-      ["tests/target/bounds/MTL401-c.test.ts", 'describe("MTL401 x", { tags: ["MTL401"] }, () => {});'],
-      ["tests/target/bounds/MTL999-d.test.ts", tagged],
+      ["tests/target/filename/MTL-N0001-a.test.ts", tagged],
+      ["tests/target/filename/MTL-N0002-b.test.ts", 'describe("MTL-N0002 x", () => {});'],
+      ["tests/target/bounds/MTL-B0001-c.test.ts", 'describe("MTL-B0001 x", { tags: ["MTL-B0001"] }, () => {});'],
+      ["tests/target/bounds/MTL-B0999-d.test.ts", tagged],
       ["tests/unit/engine/engine.test.ts", "describe('no code in the name', () => {});"],
     ]);
     expect(checkRuleTestTags(files)).toEqual([
-      "tests/target/filename/MTL102-b.test.ts: missing tag 'MTL102' (add it to the `tags: [...]` option of its describe)",
-      "tests/target/filename/MTL102-b.test.ts: missing tag 'filename' (add it to the `tags: [...]` option of its describe)",
-      "tests/target/bounds/MTL401-c.test.ts: missing tag 'bounds' (add it to the `tags: [...]` option of its describe)",
-      "tests/target/bounds/MTL999-d.test.ts: MTL999 is not in the registry",
+      "tests/target/filename/MTL-N0002-b.test.ts: missing tag 'MTL-N0002' (add it to the `tags: [...]` option of its describe)",
+      "tests/target/filename/MTL-N0002-b.test.ts: missing tag 'filename' (add it to the `tags: [...]` option of its describe)",
+      "tests/target/bounds/MTL-B0001-c.test.ts: missing tag 'bounds' (add it to the `tags: [...]` option of its describe)",
+      "tests/target/bounds/MTL-B0999-d.test.ts: MTL-B0999 is not in the registry",
     ]);
   });
 });

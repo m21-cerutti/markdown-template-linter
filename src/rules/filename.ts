@@ -1,5 +1,5 @@
 /**
- * Category `filename` (docs/spec.md 4.3, codes MTL100-MTL199): rules on the
+ * Category `filename` (docs/spec.md 4.3, codes MTL-N0000-MTL-N9999): rules on the
  * target file name. All codes of the category are ported.
  */
 import { defineRule, report, type AnyRule, type FieldContext, type TargetContext } from "../engine/rule.js";
@@ -26,7 +26,7 @@ function targetFileStem(path: string): string {
  * among the whole-target steps (spec 4.1 step 2), before the fields.
  */
 const filenameCase = defineRule({
-  code: "MTL101",
+  code: "MTL-N0001",
   name: "filename-case",
   severity: "error",
   category: "filename",
@@ -48,7 +48,7 @@ const filenameCase = defineRule({
  * step 3).
  */
 const valueFilename = defineRule({
-  code: "MTL102",
+  code: "MTL-N0002",
   name: "value-filename",
   severity: "error",
   category: "filename",

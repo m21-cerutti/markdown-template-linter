@@ -1,7 +1,7 @@
 ---
 title: Notes
 status: draft
-note: > # md-template-lint disable-line MTL202
+note: > # md-template-lint disable-line MTL-P0002
   first
   second
 ---

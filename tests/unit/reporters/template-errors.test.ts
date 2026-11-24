@@ -17,7 +17,7 @@ const VERSION = "1.0.0";
 const ESC = String.fromCharCode(27);
 
 const templateError = (line: number, column: number, text: string): ReportedDiagnostic => ({
-  code: "MTL017",
+  code: "MTL-S0107",
   severity: "error",
   message: `Heading 'X': duplicate on line ${line}`,
   position: { line, column },
@@ -34,7 +34,7 @@ const passing: FileResult = { path: "docs/a.md", status: "pass", errors: [], war
 const failing: FileResult = {
   path: "docs/b.md",
   status: "fail",
-  errors: [{ code: "MTL201", severity: "error", message: "Field 'title': empty", position: null }],
+  errors: [{ code: "MTL-P0001", severity: "error", message: "Field 'title': empty", position: null }],
   warnings: [],
 };
 
@@ -78,7 +78,8 @@ function result(blocks: readonly PairBlock[], extra: Partial<Pick<RunResult, "br
   };
 }
 
-const ENTRY = "      error MTL017 Heading 'X': duplicate on line 7\n" + "        7 | ## Notes [presence:optional]\n" + "          |    ^\n" + "      error MTL017 Heading 'X': duplicate on line 9\n" + "        9 | ## Notes\n" + "          |    ^\n";
+const ENTRY =
+  "      error MTL-S0107 Heading 'X': duplicate on line 7\n" + "        7 | ## Notes [presence:optional]\n" + "          |    ^\n" + "      error MTL-S0107 Heading 'X': duplicate on line 9\n" + "        9 | ## Notes\n" + "          |    ^\n";
 
 describe("text reporters: template entry (spec 8.2)", () => {
   it("plain: FAIL entry with its errors and excerpts before the files, Failed templates:, no All files passed!", () => {
@@ -133,7 +134,7 @@ describe("text reporters: template entry (spec 8.2)", () => {
     const broken: TemplateReport = {
       path: "templates/x.md",
       status: "broken",
-      error: { code: "MTL002", severity: "error", message: "YAML parse error", position: null },
+      error: { code: "MTL-S0002", severity: "error", message: "YAML parse error", position: null },
     };
     const { stdout } = report(
       result([block(FAILED, [failing]), block(broken, [])], {
@@ -168,7 +169,7 @@ describe("json reporter: template entry (spec 8.5)", () => {
       status: "fail",
       diagnostics: [
         {
-          code: "MTL017",
+          code: "MTL-S0107",
           severity: "error",
           message: "Heading 'X': duplicate on line 7",
           line: 7,
@@ -176,7 +177,7 @@ describe("json reporter: template entry (spec 8.5)", () => {
           sourceLine: "## Notes [presence:optional]",
         },
         {
-          code: "MTL017",
+          code: "MTL-S0107",
           severity: "error",
           message: "Heading 'X': duplicate on line 9",
           line: 9,

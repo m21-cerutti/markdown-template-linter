@@ -6,23 +6,23 @@ Template: templates/notes.template.md
 Target:   notes/*.md (1 file(s))
 
   ✗ notes/ignored.md
-      error MTL601 Heading: Missing required heading: 'Notes'
-      error MTL601 Heading: Missing required heading: 'Overview'
-      error MTL601 Heading: Missing required heading: 'Details'
-      error MTL601 Heading: Missing required heading: 'Context'
-      warn  MTL020 Directive on line 12: unknown directive 'disabel' (expected disable, disable-line, disable-next-line, disable-file, begin disable or end disable)
-        12 | <!-- md-template-lint disabel MTL601 -->
+      error MTL-H0001 Heading: Missing required heading: 'Notes'
+      error MTL-H0001 Heading: Missing required heading: 'Overview'
+      error MTL-H0001 Heading: Missing required heading: 'Details'
+      error MTL-H0001 Heading: Missing required heading: 'Context'
+      warn  MTL-S0200 Directive on line 12: unknown directive 'disabel' (expected disable, disable-line, disable-next-line, disable-file, begin disable or end disable)
+        12 | <!-- md-template-lint disabel MTL-H0001 -->
            | ^
-      warn  MTL021 Directive on line 13: unknown rule code 'MTL2O1'
-        13 | <!-- md-template-lint disable MTL2O1, MTL910 -->
+      warn  MTL-S0201 Directive on line 13: unknown rule code 'MTL2O1'
+        13 | <!-- md-template-lint disable MTL2O1, MTL-E0100 -->
            | ^
-      warn  MTL022 Directive on line 13: rule code MTL910 cannot be disabled
-        13 | <!-- md-template-lint disable MTL2O1, MTL910 -->
+      warn  MTL-S0202 Directive on line 13: rule code MTL-E0100 cannot be disabled
+        13 | <!-- md-template-lint disable MTL2O1, MTL-E0100 -->
            | ^
-      warn  MTL023 Directive on line 14: 'end disable MTL202' has no open 'disable' or 'begin disable' for MTL202
-        14 | <!-- md-template-lint end disable MTL202 -->
+      warn  MTL-S0203 Directive on line 14: 'end disable MTL-P0002' has no open 'disable' or 'begin disable' for MTL-P0002
+        14 | <!-- md-template-lint end disable MTL-P0002 -->
            | ^
-      warn  MTL020 Directive on line 15: 'begin disable' needs at least one rule code
+      warn  MTL-S0200 Directive on line 15: 'begin disable' needs at least one rule code
         15 | <!-- md-template-lint begin disable -->
            | ^
 

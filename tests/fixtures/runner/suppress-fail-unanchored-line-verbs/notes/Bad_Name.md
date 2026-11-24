@@ -1,15 +1,15 @@
 ---
-# md-template-lint disable MTL101, MTL201
+# md-template-lint disable MTL-N0001, MTL-P0001
 title: Notes
-# md-template-lint disable-next-line MTL601
-# md-template-lint disable-line MTL601
+# md-template-lint disable-next-line MTL-H0001
+# md-template-lint disable-line MTL-H0001
 ---
 
 # Notes
 
-<!-- md-template-lint begin disable MTL601 -->
+<!-- md-template-lint begin disable MTL-H0001 -->
 ## Details
 
 ## Overview
 
-## Guidance <!-- md-template-lint disable-line MTL603 --> <!-- md-template-lint end disable MTL601 -->
+## Guidance <!-- md-template-lint disable-line MTL-H0003 --> <!-- md-template-lint end disable MTL-H0001 -->

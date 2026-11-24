@@ -11,28 +11,28 @@
  *    shared guard); otherwise the `field` rules of every other step, in
  *    FIELD_STEPS order; skipped for a target without frontmatter (ADR 0015);
  * 4. `target` rules of steps `unknown-keys`, `headings`, `content`;
- * 5. `target` rules of step `directives` (MTL020 to MTL025, spec 4.4);
+ * 5. `target` rules of step `directives` (MTL-S0200 to MTL-S0205, spec 4.4);
  * inside one step, registry order (category file order, then file order);
  * the `headings` step then orders its presence findings by template heading,
  * the `content` step orders its findings by template section, and the
- * `directives` step follows the directive analysis (MTL024 last).
+ * `directives` step follows the directive analysis (MTL-S0204 last).
  * 6. suppression (spec 4.1 step 8): the diagnostics a target directive covers
  *    (code and anchor line, DIR7) are removed and counted.
  * Errors are returned first, then warnings, each in emission order.
  *
  * Anchor lines (spec 4.4 DIR5) live in the side table of src/engine/rule.ts
- * (`anchorLineOf`): field findings take the target key line, MTL202 and the
- * heading and content findings (MTL603, MTL606 to MTL609, MTL610 to MTL612,
- * MTL614 to MTL617, MTL701 to MTL705; MTL607 only when the repeat set has an
+ * (`anchorLineOf`): field findings take the target key line, MTL-P0002 and the
+ * heading and content findings (MTL-H0003, MTL-H0006 to MTL-H0009, MTL-H0100 to MTL-H0102,
+ * MTL-H0104 to MTL-H0107, MTL-C0001 to MTL-C0003; MTL-H0007 only when the repeat set has an
  * instance) the target line their rule recorded, the directive warnings their
- * directive line; every other diagnostic has none (MTL101, MTL601, MTL604,
- * MTL605, parse failures, template diagnostics).
+ * directive line; every other diagnostic has none (MTL-N0001, MTL-H0001, MTL-H0004,
+ * MTL-H0005, parse failures, template diagnostics).
  * `env` is required: a caller states its io on purpose (`createEnv` builds an
  * in-memory one for tests; the production runner builds the real one).
  *
  * `checkTemplate` splits the template-phase diagnostics by severity: tag
- * WARNINGS (MTL010 to MTL016, MTL031) and template ERRORS (MTL017, MTL018, MTL019,
- * MTL030 and MTL624, spec 2.7, 2.15). A template with errors is still ok (not broken): the
+ * WARNINGS (MTL-S0100 to MTL-S0106, MTL-S0301) and template ERRORS (MTL-S0107, MTL-S0108, MTL-S0109,
+ * MTL-S0300 and MTL-H0204, spec 2.7, 2.15). A template with errors is still ok (not broken): the
  * runner fails it (exit 1) and still lints its targets. Both lists are sorted
  * by source position (line, then column) across rules, ties in registry order.
  *
@@ -50,10 +50,10 @@ export type TemplateStatus =
   | {
       readonly status: "ok";
       readonly model: DocumentModel;
-      /** Template WARNINGS (`MTL010` to `MTL016`, `MTL031`), source order. */
+      /** Template WARNINGS (`MTL-S0100` to `MTL-S0106`, `MTL-S0301`), source order. */
       readonly warnings: Diagnostic[];
       /**
-       * Template ERRORS (spec 2.7, 2.15: `MTL017`, `MTL018`, `MTL019`, `MTL030`, `MTL624`), source order.
+       * Template ERRORS (spec 2.7, 2.15: `MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300`, `MTL-H0204`), source order.
        * Counted apart from the warnings: they do not make the template broken, but fail it
        * (exit 1 in `--verify` and in a lint run, where the targets are still linted).
        */
@@ -72,8 +72,8 @@ function bySourcePosition(diagnostics: readonly Diagnostic[]): Diagnostic[] {
 }
 
 /**
- * Parse a template. Broken (MTL001 to MTL004) or ok with its tag warnings
- * (MTL010 to MTL016, MTL031) and its template errors (MTL017, MTL018, MTL019, MTL030, MTL624, spec 2.7, 2.15)
+ * Parse a template. Broken (MTL-S0001 to MTL-S0004) or ok with its tag warnings
+ * (MTL-S0100 to MTL-S0106, MTL-S0301) and its template errors (MTL-S0107, MTL-S0108, MTL-S0109, MTL-S0300, MTL-H0204, spec 2.7, 2.15)
  * apart, each sorted by source position across rules (spec 4.1, 8.4).
  */
 export async function checkTemplate(registry: RuleRegistry, text: string): Promise<TemplateStatus> {
@@ -98,25 +98,25 @@ function byStep<R extends FieldRule | TargetRule>(rules: readonly R[], steps: re
 
 /**
  * Order of the `headings` step (spec 4.1 step 5, 4.3 "heading"): the findings
- * about one template heading (MTL601, MTL603, MTL605 to MTL610, MTL614, MTL617;
- * MTL611 on its parent; MTL612 and MTL615 on the tagged heading; MTL616 on the
+ * about one template heading (MTL-H0001, MTL-H0003, MTL-H0005 to MTL-H0100, MTL-H0104, MTL-H0107;
+ * MTL-H0101 on its parent; MTL-H0102 and MTL-H0105 on the tagged heading; MTL-H0106 on the
  * last position of its run) in template heading order,
- * then the findings that concern no single heading (MTL604 and
- * MTL613, which carry no template anchor), then the TOC findings (MTL630 to MTL637, ordered by
+ * then the findings that concern no single heading (MTL-H0004 and
+ * MTL-H0103, which carry no template anchor), then the TOC findings (MTL-H0300 to MTL-H0307, ordered by
  * their sequence, spec 2.14). A heading rule anchors its finding
  * on the template heading line (`position`).
  * The sort is stable, so one heading keeps registry order. The anchor is only a
  * sort key (a line of the template, not of the target): it is cleared, and the
  * text of the heading found at that line becomes the `heading` of the
- * diagnostic (spec 8.1), unless the rule already set a `heading` (MTL611: the
- * target parent text; MTL606, MTL609, MTL612, MTL614 to MTL617: the text of the
+ * diagnostic (spec 8.1), unless the rule already set a `heading` (MTL-H0101: the
+ * target parent text; MTL-H0006, MTL-H0009, MTL-H0102, MTL-H0104 to MTL-H0107: the text of the
  * reported target heading). The target anchor line is kept apart (`anchorLineOf`),
  * not replaced by `heading`: two sections may share one text, a line is unique.
  */
 function byTemplateHeading(diagnostics: readonly Diagnostic[], template: DocumentModel): Diagnostic[] {
   const anchored = diagnostics.filter((diagnostic) => diagnostic.position !== null);
-  // The unanchored findings keep registry order, except the TOC findings (MTL630 to MTL637,
-  // spec 2.14): one sequence over their codes, after MTL604 and MTL613 (sequence 0, stable).
+  // The unanchored findings keep registry order, except the TOC findings (MTL-H0300 to MTL-H0307,
+  // spec 2.14): one sequence over their codes, after MTL-H0004 and MTL-H0103 (sequence 0, stable).
   const loose = diagnostics.filter((diagnostic) => diagnostic.position === null).sort((a, b) => sequenceOf(a) - sequenceOf(b));
   const line = (diagnostic: Diagnostic) => diagnostic.position?.line ?? 0;
   const sorted = [...anchored].sort((a, b) => line(a) - line(b));
@@ -134,7 +134,7 @@ function byTemplateHeading(diagnostics: readonly Diagnostic[], template: Documen
 
 /**
  * Order of the `io` step of one field (spec 2.8):
- * one finding per list item, in ITEM order across the codes MTL801 to MTL805,
+ * one finding per list item, in ITEM order across the codes MTL-I0001 to MTL-I0005,
  * not grouped by rule. The io rules tag each finding with its item index
  * (`reportItem`); the sort is stable, so one item keeps registry order. The
  * index lives in a side table, so nothing is left on the diagnostic.
@@ -145,8 +145,8 @@ function byItemIndex(diagnostics: readonly Diagnostic[]): Diagnostic[] {
 
 /**
  * Order of the `content` step (spec 4.1 step 6): one
- * finding per template section, in SECTION order across the codes MTL701 to
- * MTL705, not grouped by rule. The content rules tag each finding with its
+ * finding per template section, in SECTION order across the codes MTL-C0001 to
+ * MTL-C0003, not grouped by rule. The content rules tag each finding with its
  * template section index (`reportSection`); the sort is stable, so one section
  * keeps registry order. The index lives in a side table, so it is not left on
  * the diagnostic; the text of that section becomes its `heading` (spec 8.1).
@@ -165,7 +165,7 @@ function bySectionIndex(diagnostics: readonly Diagnostic[], template: DocumentMo
 /**
  * Order of the `directives` step (spec 4.1 step 7): the directive warnings of
  * the six rules in the order of the directive analysis (directive source
- * order, item order, MTL024 last, DIR8), recorded by `reportSequenced`.
+ * order, item order, MTL-S0204 last, DIR8), recorded by `reportSequenced`.
  */
 function bySequence(diagnostics: readonly Diagnostic[]): Diagnostic[] {
   return [...diagnostics].sort((a, b) => sequenceOf(a) - sequenceOf(b));

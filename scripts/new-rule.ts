@@ -1,5 +1,5 @@
 /**
- * Usage: pnpm run new:rule -- <category> <name> [--code MTLnnn] [--phase <phase>] [--step <step>]
+ * Usage: pnpm run new:rule -- <category> <name> [--code MTL-Xnnnn] [--phase <phase>] [--step <step>]
  *                              [--syntax] [--root <dir>]
  * Scaffolds a rule: adds a defineRule({...}) stub to src/rules/<category>.ts with
  * test stub and fixture folders. Code is --code, or the docs/spec.md 4.3 row, or the next free code.
@@ -72,13 +72,17 @@ function parseArgs(argv: readonly string[]): { positional: string[]; options: Op
 
 const isKebab = (name: string): boolean => name.length > 0 && !name.startsWith("-") && !name.endsWith("-") && [...name].every((c) => (c >= "a" && c <= "z") || (c >= "0" && c <= "9") || c === "-");
 
-const codeOf = (number: number): string => `MTL${String(number).padStart(3, "0")}`;
+/** Category letters in category order; same as CATEGORY_LETTERS of src/engine/model.ts. */
+const LETTERS = "SEPTNFBIHC";
+
+const codeOf = (number: number): string => `MTL-${LETTERS.charAt(Math.floor(number / 10000))}${String(number % 10000).padStart(4, "0")}`;
 
 function codeNumber(code: string): number | null {
-  const digits = code.slice(3);
-  if (!code.startsWith("MTL") || digits.length !== 3) return null;
-  if (![...digits].every((c) => c >= "0" && c <= "9")) return null;
-  return Number(digits);
+  if (code.length !== 9 || !code.startsWith("MTL-")) return null;
+  const index = LETTERS.indexOf(code.charAt(4));
+  const digits = code.slice(5);
+  if (index < 0 || ![...digits].every((c) => c >= "0" && c <= "9")) return null;
+  return index * 10000 + Number(digits);
 }
 
 /** Rows of docs/spec.md 4.3. Fails when the table is missing. */

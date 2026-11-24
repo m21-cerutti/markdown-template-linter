@@ -1,31 +1,31 @@
 /**
- * Category `heading` (docs/spec.md 4.3, codes MTL600-MTL699): heading
+ * Category `heading` (docs/spec.md 4.3, codes MTL-H0000-MTL-H9999): heading
  * presence and order. Heading suffix tags are spec 2.6; the evaluation order
  * is spec 4.1 step 5. Every message carries the prefix `Heading: `.
  *
  * Every rule reads the positional run of `matchHeadings` (docs/grammar.md "Match
  * of T", spec 2.10 "Positional match", ADR 0012): the template headings of one level
  * and scope take the siblings of that level and scope in order, at the exact
- * level (change C10). MTL601 and MTL604 look at file-scope template
- * headings only; MTL603 at the first sibling each checked template-only
- * heading sets aside (both scopes); MTL605 at checked required pattern
- * headings (spec 2.10, both scopes), which MTL601 and MTL610 skip;
- * MTL606 at the sibling a required placeholder position took as a mismatch;
- * MTL607 at repeat sets below an explicit `min` (replacing MTL605 at zero);
- * MTL608 at repeat sets above an explicit `max`;
- * MTL609 at repeat sets with a pair out of the order of their order tag;
- * MTL614 at repeat sets with matching siblings after the end of their run (the tail);
- * MTL617 at repeat sets with an instance without the key of their `first:` order tag;
- * MTL610 at checked section-scope template
- * headings only; MTL611 at the direct children of each checked, matched
- * parent; MTL612 at the target headings under a
- * `[content:subheadings:disallow]` heading; MTL615 at the direct children of a
- * `[content:subheadings:no-extra]` heading's match; MTL616 (the only warning) at the tail
- * headings of each run that no error names; MTL613 at the later duplicate names of the
- * `[unique-headings-names]` scopes (spec 2.11); MTL618 to MTL623 at the headings without a number,
+ * level (change C10). MTL-H0001 and MTL-H0004 look at file-scope template
+ * headings only; MTL-H0003 at the first sibling each checked template-only
+ * heading sets aside (both scopes); MTL-H0005 at checked required pattern
+ * headings (spec 2.10, both scopes), which MTL-H0001 and MTL-H0100 skip;
+ * MTL-H0006 at the sibling a required placeholder position took as a mismatch;
+ * MTL-H0007 at repeat sets below an explicit `min` (replacing MTL-H0005 at zero);
+ * MTL-H0008 at repeat sets above an explicit `max`;
+ * MTL-H0009 at repeat sets with a pair out of the order of their order tag;
+ * MTL-H0104 at repeat sets with matching siblings after the end of their run (the tail);
+ * MTL-H0107 at repeat sets with an instance without the key of their `first:` order tag;
+ * MTL-H0100 at checked section-scope template
+ * headings only; MTL-H0101 at the direct children of each checked, matched
+ * parent; MTL-H0102 at the target headings under a
+ * `[content:subheadings:disallow]` heading; MTL-H0105 at the direct children of a
+ * `[content:subheadings:no-extra]` heading's match; MTL-H0106 (the only warning) at the tail
+ * headings of each run that no error names; MTL-H0103 at the later duplicate names of the
+ * `[unique-headings-names]` scopes (spec 2.11); MTL-H0108 to MTL-H0203 at the headings without a number,
  * with a malformed one, of the wrong depth, parent, sequence or form under a template-wide `[numbering:decimal]` (spec 2.15: the numbering
- * walker of `src/engine/numbering.ts`, one cause per heading); MTL624 (template phase, template
- * error) at the wrong numbers written in the template headings (`numbering-template.ts`); MTL630 to MTL637 at the list of each effective
+ * walker of `src/engine/numbering.ts`, one cause per heading); MTL-H0204 (template phase, template
+ * error) at the wrong numbers written in the template headings (`numbering-template.ts`); MTL-H0300 to MTL-H0307 at the list of each effective
  * `[toc]` heading (spec 2.14: the findings of `src/engine/toc-check.ts`, ranked below). A repeat heading has one
  * `matchHeadings` entry per instance (spec 2.10 "Repeat rules"), so the
  * section-scope rules run once per instance; the order lists read entry 0.
@@ -40,8 +40,8 @@ import { reprValue } from "../engine/values.js";
 import type { PatternPiece, SourcePosition } from "../tags/ast.js";
 
 /**
- * Template anchor of a heading finding (MTL601 to MTL603, MTL610 to MTL612):
- * the line of the template heading it is about (MTL611: the parent, MTL612:
+ * Template anchor of a heading finding (MTL-H0001 to MTL-H0003, MTL-H0100 to MTL-H0102):
+ * the line of the template heading it is about (MTL-H0101: the parent, MTL-H0102:
  * the tagged heading). The pipeline stable-sorts the `headings` step
  * by it (interleaving in template heading order) and then clears it,
  * so it never reaches a reporter as a location in the target.
@@ -55,7 +55,7 @@ const scopePrefix = (item: HeadingMatch): string => (item.scope === "section" &&
  * `{min}` or `{max}` of spec 4.3: the `N` of the effective explicit bound of a REPEAT HEADING
  * (its first `[repeat-rules:same-level:min:N]` or `[repeat-rules:same-level:max:N]` tag, one
  * kind each, 2.10 "Repeat rules"); null without one, and for a heading that is no repeat
- * heading (invalid pattern MTL014, repeat tags ignored by MTL015).
+ * heading (invalid pattern MTL-S0104, repeat tags ignored by MTL-S0105).
  */
 function explicitBound(section: Section, bound: "min" | "max"): number | null {
   if (!isRepeatHeading(section)) return null;
@@ -70,14 +70,14 @@ const pieceText = (piece: PatternPiece): string => (piece.kind === "placeholder"
 
 /**
  * Checked required file-scope template headings without a match. A file-scope heading is
- * unchecked only when its pattern is invalid (MTL014, docs/grammar.md "Checked"). A pattern heading
- * is never MTL601: MTL605 replaces it (spec 2.10 "Presence").
+ * unchecked only when its pattern is invalid (MTL-S0104, docs/grammar.md "Checked"). A pattern heading
+ * is never MTL-H0001: MTL-H0005 replaces it (spec 2.10 "Presence").
  */
 function missingInFile(matches: readonly HeadingMatch[]): HeadingMatch[] {
   return matches.filter((item) => item.scope === "file" && item.checked && item.match === null && headingPresence(item.section) === "required" && headingPattern(item.section) === null);
 }
 
-/** `MTL601` message (spec 4.3): second form when a same-text sibling comes later (2.10 3b). */
+/** `MTL-H0001` message (spec 4.3): second form when a same-text sibling comes later (2.10 3b). */
 function missingMessage(item: HeadingMatch): string {
   const position = item.run?.positions.find((entry) => entry.index === item.index);
   const later = position?.foundLater ?? null;
@@ -94,7 +94,7 @@ function missingMessage(item: HeadingMatch): string {
  * decision 6 of A72l); the finding keeps no anchor.
  */
 const headingMissing = defineRule({
-  code: "MTL601",
+  code: "MTL-H0001",
   name: "heading-missing",
   severity: "error",
   category: "heading",
@@ -111,7 +111,7 @@ const headingMissing = defineRule({
  * (spec 2.6, 4.3). Findings follow the template heading order.
  */
 const headingTemplateOnly = defineRule({
-  code: "MTL603",
+  code: "MTL-H0003",
   name: "heading-template-only",
   severity: "error",
   category: "heading",
@@ -141,7 +141,7 @@ const headingTemplateOnly = defineRule({
  * It has no template anchor: it comes after the presence findings.
  */
 const headingOrder = defineRule({
-  code: "MTL604",
+  code: "MTL-H0004",
   name: "heading-order",
   severity: "error",
   category: "heading",
@@ -149,7 +149,7 @@ const headingOrder = defineRule({
   step: "headings",
   check: (context): Diagnostic[] => {
     const targets = context.target.sections;
-    // A heading with an invalid pattern (MTL014) is not checked and not listed (spec 2.6). A
+    // A heading with an invalid pattern (MTL-S0104) is not checked and not listed (spec 2.6). A
     // repeat heading is listed once: its first instance is its match (spec 2.10).
     const fileScope = matchHeadings(context.template, context.target).filter((item) => item.scope === "file" && item.checked && item.instance === 0);
     const indices = fileScope.flatMap((item) => (item.match === null ? [] : [targets.indexOf(item.match)]));
@@ -165,14 +165,14 @@ const headingOrder = defineRule({
  * A checked, required PATTERN HEADING T (spec 2.10 "Presence", steps 3b, 3c, 3d3) whose
  * position took nothing: a literal pattern (no placeholder) whose next sibling differs or
  * is absent, or a placeholder pattern with no sibling left (a placeholder position with a
- * sibling left that does not match is MTL606); for a repeat heading, zero instances when
+ * sibling left that does not match is MTL-H0006); for a repeat heading, zero instances when
  * step 3d1 took no mismatch. Both scopes; `{in}` is
  * `Section '{parent}': ` in section scope, `{parent}` the target parent match. No anchor
- * (spec 4.4 DIR5), even in section scope, so only `disable-file MTL605` silences it. The
+ * (spec 4.4 DIR5), even in section scope, so only `disable-file MTL-H0005` silences it. The
  * heading member is T's label (the pipeline names it from the template line).
  */
 const headingPatternMissing = defineRule({
-  code: "MTL605",
+  code: "MTL-H0005",
   name: "heading-pattern-missing",
   severity: "error",
   category: "heading",
@@ -184,7 +184,7 @@ const headingPatternMissing = defineRule({
       const pieces = headingPattern(section);
       if (!item.checked || match !== null || pieces === null) return [];
       if (headingPresence(section) !== "required") return [];
-      // An explicit `min` decides alone, also at zero instances: MTL607 replaces MTL605 (2.10).
+      // An explicit `min` decides alone, also at zero instances: MTL-H0007 replaces MTL-H0005 (2.10).
       if (explicitMin(section) !== null) return [];
       const position = item.run?.positions.find((entry) => entry.index === item.index);
       const placeholder = pieces.some((piece) => piece.kind === "placeholder");
@@ -196,13 +196,13 @@ const headingPatternMissing = defineRule({
 /**
  * A checked, required PLACEHOLDER position (spec 2.10 steps 3c and 3d1) whose next sibling
  * does not match its pattern took that sibling as a MISMATCH: one finding on it, `{piece}` the
- * FAILING PIECE (2.10), `{in}` as MTL605. Only when a sibling was left (with none, MTL605
+ * FAILING PIECE (2.10), `{in}` as MTL-H0005. Only when a sibling was left (with none, MTL-H0005
  * speaks). The mismatch is not a match (no content, sub-heading or section-scope check, not
- * in the order lists, never also MTL612). Anchor (spec 4.4 DIR5): the mismatched sibling's
+ * in the order lists, never also MTL-H0102). Anchor (spec 4.4 DIR5): the mismatched sibling's
  * line; the `heading` member is its text (spec 8.1).
  */
 const headingPatternMismatch = defineRule({
-  code: "MTL606",
+  code: "MTL-H0006",
   name: "heading-pattern-mismatch",
   severity: "error",
   category: "heading",
@@ -226,12 +226,12 @@ const headingPatternMismatch = defineRule({
  * "Defaults" and "Bounds"): fewer instances `n` than the `N` of its effective (first) `min`
  * tag, also at `n` 0, is one finding per repeat set (one per scope: per parent match or
  * instance in section scope). The default minimum (1 when required, 0 otherwise) is the
- * presence rule (MTL605), never this code. Anchor (spec 4.4 DIR5): the first instance; none
+ * presence rule (MTL-H0005), never this code. Anchor (spec 4.4 DIR5): the first instance; none
  * at zero instances (the pipeline then sorts it by template line, entries in parent order).
- * `{in}` as MTL605; the `heading` member is T's label (the pipeline names it, spec 8.1).
+ * `{in}` as MTL-H0005; the `heading` member is T's label (the pipeline names it, spec 8.1).
  */
 const headingRepeatMin = defineRule({
-  code: "MTL607",
+  code: "MTL-H0007",
   name: "heading-repeat-min",
   severity: "error",
   category: "heading",
@@ -257,11 +257,11 @@ const headingRepeatMin = defineRule({
  * "Bounds"): more instances `n` than the `N` of its effective (first) `max` tag is one finding
  * per repeat set (one per scope: per parent match or instance in section scope). The bound
  * never stops the run: every matching sibling is an instance. There is no default maximum. A
- * `min` tag plays no part (MTL607). Anchor (spec 4.4 DIR5): the instance number `max + 1`.
- * `{in}` as MTL605; the `heading` member is T's label (the pipeline names it, spec 8.1).
+ * `min` tag plays no part (MTL-H0007). Anchor (spec 4.4 DIR5): the instance number `max + 1`.
+ * `{in}` as MTL-H0005; the `heading` member is T's label (the pipeline names it, spec 8.1).
  */
 const headingRepeatMax = defineRule({
-  code: "MTL608",
+  code: "MTL-H0008",
   name: "heading-repeat-max",
   severity: "error",
   category: "heading",
@@ -285,7 +285,7 @@ const headingRepeatMax = defineRule({
 /**
  * The effective (first, spec 2.10 "First tag of a kind") `[order:...]` tag of a REPEAT HEADING;
  * null without one and for a heading that is no repeat heading (no or invalid pattern, no
- * repeat tag, template-only: `MTL015`, `MTL014` or `MTL030` speak instead).
+ * repeat tag, template-only: `MTL-S0105`, `MTL-S0104` or `MTL-S0300` speak instead).
  */
 function effectiveOrder(section: Section): OrderTag | null {
   if (!isRepeatHeading(section)) return null;
@@ -296,16 +296,16 @@ function effectiveOrder(section: Section): OrderTag | null {
 /**
  * A checked REPEAT HEADING with an effective order tag (spec 2.10 step 3d4, "Order"): the
  * adjacent pairs of its repeat set are the consecutive instances, in file order, among those
- * with an ORDER KEY (an instance without key, `first:` forms only, takes no part; MTL617
+ * with an ORDER KEY (an instance without key, `first:` forms only, takes no part; MTL-H0107
  * reports it). With `ascending` a pair is out of order when the later key is lower, with
  * `descending` when it is higher; equal keys pass. ONE finding per repeat set (one per scope:
  * per parent match or instance in section scope) with at least one pair out of order. Anchor
  * (spec 4.4 DIR5): the later instance of the FIRST pair out of order; `{text}` its text, `{prev}`
  * the earlier instance's text, `{count}` the pairs out of order, `{tag}` the order tag in its
- * canonical lowercase form, `{in}` as MTL605; the `heading` member is `{text}` (spec 8.1).
+ * canonical lowercase form, `{in}` as MTL-H0005; the `heading` member is `{text}` (spec 8.1).
  */
 const headingPatternOrder = defineRule({
-  code: "MTL609",
+  code: "MTL-H0009",
   name: "heading-pattern-order",
   severity: "error",
   category: "heading",
@@ -347,11 +347,11 @@ const headingPatternOrder = defineRule({
  * whole-text forms give every instance a key, so never this code. Anchor (spec 4.4 DIR5): the
  * first instance without key; `{count}` the number of such instances, `{pylist}` their texts in
  * file order, `{kind}` the keyword of the form, `{placeholder}` the literal `{number}`, `{date}`
- * or `{semver}`, `{tag}` the order tag in its canonical lowercase form, `{in}` as MTL605; the
+ * or `{semver}`, `{tag}` the order tag in its canonical lowercase form, `{in}` as MTL-H0005; the
  * `heading` member is the anchor's text (spec 8.1).
  */
 const headingOrderKeyMissing = defineRule({
-  code: "MTL617",
+  code: "MTL-H0107",
   name: "heading-order-key-missing",
   severity: "error",
   category: "heading",
@@ -383,10 +383,10 @@ const headingOrderKeyMissing = defineRule({
  * earlier repeat heading of the sequence lists (`repeatMisses` of its position) are ONE finding
  * per repeat set (one per scope: per parent match or instance in section scope). Anchor (spec
  * 4.4 DIR5): the first listed heading; `{count}` and `{pylist}` the listed headings in file
- * order, `{in}` as MTL605; the `heading` member is the anchor's text (spec 8.1).
+ * order, `{in}` as MTL-H0005; the `heading` member is the anchor's text (spec 8.1).
  */
 const headingRepeatMiss = defineRule({
-  code: "MTL614",
+  code: "MTL-H0104",
   name: "heading-repeat-miss",
   severity: "error",
   category: "heading",
@@ -416,11 +416,11 @@ const headingRepeatMiss = defineRule({
  * positional match in the run inside the target section of its parent's
  * match: required, the sibling at its position with the same text (spec 2.10
  * step 3b). Optional and conditional headings may be absent; a template-only
- * one is MTL603. An unchecked heading (missing or optional parent) is never
- * reported, so one cause gives one finding (the parent's MTL601 or MTL610).
+ * one is MTL-H0003. An unchecked heading (missing or optional parent) is never
+ * reported, so one cause gives one finding (the parent's MTL-H0001 or MTL-H0100).
  */
 const headingMissingInSection = defineRule({
-  code: "MTL610",
+  code: "MTL-H0100",
   name: "heading-missing-in-section",
   severity: "error",
   category: "heading",
@@ -433,7 +433,7 @@ const headingMissingInSection = defineRule({
       if (item.scope !== "section" || !item.checked || match !== null || parentMatch === null) {
         return [];
       }
-      // A pattern heading is MTL605, never MTL610 (spec 2.10 "Presence").
+      // A pattern heading is MTL-H0005, never MTL-H0100 (spec 2.10 "Presence").
       if (headingPresence(section) !== "required" || headingPattern(section) !== null) return [];
       const message = `Heading: Section '${parentMatch.text}': ` + `missing required heading '${section.text}' (H${section.level})`;
       const diagnostic = report(headingMissingInSection, message, anchor(section));
@@ -448,10 +448,10 @@ const headingMissingInSection = defineRule({
  * Every checked child counts, whatever its presence mode; a child without match is
  * skipped (presence covers it). One finding per P at most: it lists the
  * children's texts and the texts of the target headings inside P's match up
- * to the deepest child level. File scope order stays MTL604.
+ * to the deepest child level. File scope order stays MTL-H0004.
  */
 const headingOrderInSection = defineRule({
-  code: "MTL611",
+  code: "MTL-H0101",
   name: "heading-order-in-section",
   severity: "error",
   category: "heading",
@@ -461,7 +461,7 @@ const headingOrderInSection = defineRule({
   check: (context): Diagnostic[] => {
     const targets = context.target.sections;
     const matches = matchHeadings(context.template, context.target);
-    // A child with an invalid pattern (MTL014) is not checked and not listed (spec 2.6). The
+    // A child with an invalid pattern (MTL-S0104) is not checked and not listed (spec 2.6). The
     // children of each match or instance of P, each once: a repeat child by its first instance.
     // Indexed once by (template parent, parent match), in `matches` order.
     const childrenOf = new Map<number, Map<Section, HeadingMatch[]>>();
@@ -519,7 +519,7 @@ const inside = (heading: Section, section: Section): boolean => heading.line > s
 const usable = (item: HeadingMatch): boolean => item.checked && headingPresence(item.section) !== "template-only";
 
 /**
- * One MTL612 or MTL615 finding: the reported target heading, the tagged heading D and its
+ * One MTL-H0102 or MTL-H0105 finding: the reported target heading, the tagged heading D and its
  * match M.
  */
 interface Unlisted {
@@ -529,14 +529,14 @@ interface Unlisted {
 }
 
 /**
- * The MTL612 findings of a target (spec 2.6), before suppression and sorting: shared with
- * MTL615, which never reports a heading MTL612 reports (one heading, one finding).
+ * The MTL-H0102 findings of a target (spec 2.6), before suppression and sorting: shared with
+ * MTL-H0105, which never reports a heading MTL-H0102 reports (one heading, one finding).
  */
 function unlistedHeadings(template: DocumentModel, target: DocumentModel): Unlisted[] {
   const templates = template.sections;
   const targets = target.sections;
   const matches = matchHeadings(template, target);
-  // A sibling taken as a mismatch (MTL606) is never listed and never MTL612 (spec 2.10
+  // A sibling taken as a mismatch (MTL-H0006) is never listed and never MTL-H0102 (spec 2.10
   // "Interplay"); it still counts as unlisted for the topmost rule.
   const mismatches = new Set(matches.flatMap((item) => (item.mismatch === null ? [] : [item.mismatch])));
   /** Unlisted target heading -> innermost effective D (and its match M). */
@@ -585,10 +585,10 @@ function unlistedHeadings(template: DocumentModel, target: DocumentModel): Unlis
  * Only the topmost unlisted heading of a subtree is reported, once, under the
  * innermost D for which it is unlisted. Listing reads levels and texts, not
  * positions. The first sibling a checked template-only heading sets aside is
- * MTL603's: never reported here, still unlisted for the topmost rule.
+ * MTL-H0003's: never reported here, still unlisted for the topmost rule.
  */
 const headingUnlisted = defineRule({
-  code: "MTL612",
+  code: "MTL-H0102",
   name: "heading-unlisted",
   severity: "error",
   category: "heading",
@@ -614,8 +614,8 @@ const forbidsExtraSubheadings = (section: Section): boolean => section.tags.some
 const runsOf = (matches: readonly HeadingMatch[]): HeadingRun[] => [...new Set(matches.flatMap((item) => (item.run === null ? [] : [item.run])))];
 
 /**
- * The MTL615 findings of a target (spec 2.6 "Second sub-heading tag"), before suppression and
- * sorting: shared with MTL616, which never lists a heading MTL615 reports (one heading, one
+ * The MTL-H0105 findings of a target (spec 2.6 "Second sub-heading tag"), before suppression and
+ * sorting: shared with MTL-H0106, which never lists a heading MTL-H0105 reports (one heading, one
  * finding).
  */
 function undeclaredHeadings(template: DocumentModel, target: DocumentModel): Unlisted[] {
@@ -623,7 +623,7 @@ function undeclaredHeadings(template: DocumentModel, target: DocumentModel): Unl
   const matches = matchHeadings(template, target);
   const runs = runsOf(matches);
   const positions = runs.flatMap((run) => run.positions);
-  // One heading, one finding: MTL603 (and every set-aside sibling), MTL612, MTL614.
+  // One heading, one finding: MTL-H0003 (and every set-aside sibling), MTL-H0102, MTL-H0104.
   const named = new Set<Section>([...runs.flatMap((run) => run.setAside), ...positions.flatMap((position) => position.repeatMisses), ...unlistedHeadings(template, target).map((item) => item.heading)]);
   const reported = new Set<Section>();
   const found: Unlisted[] = [];
@@ -648,15 +648,15 @@ function undeclaredHeadings(template: DocumentModel, target: DocumentModel): Unl
  * `[content:subheadings:no-extra]` on a checked, matched, not template-only template heading D
  * (each instance of a repeat heading, spec 2.6 "Second sub-heading tag", A72k): every DIRECT
  * target child X of D's match M (target parent M, any level) must be DECLARED, taken by a
- * position of D's template children (template parent D), as a match or a mismatch (MTL606).
- * Each undeclared X is one finding, in file order, except a heading that gets MTL603, MTL612
- * or MTL614 (one heading, one finding). A set-aside sibling (2.10 step 1) is never reported
- * here: the first is MTL603's, a second is subject only to MTL612 (2.10 "Interplay"). A deeper
+ * position of D's template children (template parent D), as a match or a mismatch (MTL-H0006).
+ * Each undeclared X is one finding, in file order, except a heading that gets MTL-H0003, MTL-H0102
+ * or MTL-H0104 (one heading, one finding). A set-aside sibling (2.10 step 1) is never reported
+ * here: the first is MTL-H0003's, a second is subject only to MTL-H0102 (2.10 "Interplay"). A deeper
  * heading is never reported by D. Two tagged headings sharing one X: the first in template
  * order owns it.
  */
 const headingSubheadingsOnlyDeclared = defineRule({
-  code: "MTL615",
+  code: "MTL-H0105",
   name: "heading-subheadings-only-declared",
   severity: "error",
   category: "heading",
@@ -676,7 +676,7 @@ const headingSubheadingsOnlyDeclared = defineRule({
 });
 
 /**
- * True for a REQUIRED exact-text template heading with empty text: the one MTL601 or MTL610
+ * True for a REQUIRED exact-text template heading with empty text: the one MTL-H0001 or MTL-H0100
  * already reports. An optional, conditional or pattern heading is never one.
  */
 const isReportedEmpty = (section: Section | undefined): boolean => section !== undefined && headingPresence(section) === "required" && headingPattern(section) === null && section.text === "";
@@ -685,20 +685,20 @@ const isReportedEmpty = (section: Section | undefined): boolean => section !== u
  * The tail of each run (docs/grammar.md "Extra", spec 2.10 step 4, owner decision 4 of A72l): the extra
  * headings that no error names are ONE warning per run (one sequence in one scope: once per
  * level in file scope, once per level and per parent match or instance in section scope), in
- * file order. Left out, decided before suppression (4.1 step 8): the tail siblings MTL614 lists
- * (`repeatMisses`), MTL615 reports or MTL612 reports, every heading inside a stray block whose
- * topmost unlisted heading gets MTL612, and a heading an overlapping run of the same level sets
- * aside (MTL603) or takes (a match or a mismatch). A level and scope without position has no
+ * file order. Left out, decided before suppression (4.1 step 8): the tail siblings MTL-H0104 lists
+ * (`repeatMisses`), MTL-H0105 reports or MTL-H0102 reports, every heading inside a stray block whose
+ * topmost unlisted heading gets MTL-H0102, and a heading an overlapping run of the same level sets
+ * aside (MTL-H0003) or takes (a match or a mismatch). A level and scope without position has no
  * run and no tail: its headings are free detail. A run whose template headings are all
  * REQUIRED exact-text headings with empty text (the template-body `# [unique-headings-names]`
- * line, which MTL601 already reports) gives no MTL616; an optional, conditional or pattern
- * heading keeps its MTL616. Sorted by the
+ * line, which MTL-H0001 already reports) gives no MTL-H0106; an optional, conditional or pattern
+ * heading keeps its MTL-H0106. Sorted by the
  * template line of the LAST position of the sequence (4.3), then by target line. Anchor (spec 4.4
- * DIR5): the first listed heading; `{in}` as MTL605, `{n}` the level of the run; the `heading`
+ * DIR5): the first listed heading; `{in}` as MTL-H0005, `{n}` the level of the run; the `heading`
  * member is the anchor's text (spec 8.1).
  */
 const headingExtra = defineRule({
-  code: "MTL616",
+  code: "MTL-H0106",
   name: "heading-extra",
   severity: "warning",
   category: "heading",
@@ -709,9 +709,9 @@ const headingExtra = defineRule({
     const targets = context.target.sections;
     const unlisted = new Set(unlistedHeadings(context.template, context.target).map((item) => item.heading));
     const positions = runs.flatMap((run) => run.positions);
-    // One heading, one finding: the errors MTL612, MTL614 and MTL615 replace the warning. Runs of
+    // One heading, one finding: the errors MTL-H0102, MTL-H0104 and MTL-H0105 replace the warning. Runs of
     // one level can overlap (a file-scope run and a section-scope run, or two section scopes):
-    // a heading another run sets aside (MTL603) or takes (a match, or a mismatch, MTL606) is no
+    // a heading another run sets aside (MTL-H0003) or takes (a match, or a mismatch, MTL-H0006) is no
     // extra there either.
     const named = new Set<Section>([
       ...unlisted,
@@ -720,7 +720,7 @@ const headingExtra = defineRule({
       ...runs.flatMap((run) => run.setAside),
       ...positions.flatMap((position) => [...position.instances, ...(position.mismatch === null ? [] : [position.mismatch])]),
     ]);
-    // Inside a stray block: some target ancestor of the heading gets MTL612.
+    // Inside a stray block: some target ancestor of the heading gets MTL-H0102.
     const inStrayBlock = (heading: Section): boolean => {
       let parent = heading.parent;
       while (parent !== null) {
@@ -785,13 +785,13 @@ function uniqueNameScopes(template: DocumentModel, target: DocumentModel): Uniqu
  * some scope that contains X holds an earlier heading with the same key in that scope, and `{line}`
  * is the earliest such heading over all those scopes. Additive: it reads only the target headings
  * and the regions, and no other rule reads it. No template anchor, so the pipeline emits it
- * after every other step 5 finding (registered after MTL604), in target line order. Anchor
+ * after every other step 5 finding (registered after MTL-H0004), in target line order. Anchor
  * (spec 4.4 DIR5): the later heading's line; the `heading` member is its text (spec 8.1).
  * With `compare-numbering` a scope compares the folded text without its decimal number prefix
  * (`stripNumberPrefix`, spec 2.11 and 2.15); the printed text is never stripped.
  */
 const headingUniqueNames = defineRule({
-  code: "MTL613",
+  code: "MTL-H0103",
   name: "heading-unique-names",
   severity: "error",
   category: "heading",
@@ -868,7 +868,7 @@ function numberingFindings(context: TargetContext): readonly NumberingFinding[] 
  * The diagnostics of `rule` among the numbering findings (the findings of `cause`). The pipeline
  * appends the unanchored findings in registry order, so each one records its rank in the list of
  * ALL the numbering findings (sequence 1 and up) and the `headings` step sorts by it: target line
- * order across the codes, after `MTL613` (sequence 0) and before the TOC findings, whose ranks
+ * order across the codes, after `MTL-H0103` (sequence 0) and before the TOC findings, whose ranks
  * start after the last numbering one (spec 2.15 "Emission order"). The `heading` member is the
  * stored text of the heading; the target anchor line (DIR5) is the heading line.
  */
@@ -884,11 +884,11 @@ function reportNumbering(rule: TargetRule, cause: NumberingCause, context: Targe
 
 /**
  * A numbered heading (level `from` or deeper, spec 2.15) whose text has no number prefix: error
- * `MTL618`, anchored on the heading line, `{expected}` the canonical number (left out after an
+ * `MTL-H0108`, anchored on the heading line, `{expected}` the canonical number (left out after an
  * unknown pattern gap in the template walk only). Active only with a `[numbering:decimal]` line.
  */
 const headingNumberMissing = defineRule({
-  code: "MTL618",
+  code: "MTL-H0108",
   name: "heading-number-missing",
   severity: "error",
   category: "heading",
@@ -900,10 +900,10 @@ const headingNumberMissing = defineRule({
 /**
  * A numbered heading whose first word starts with a digit but is not a number followed by text
  * (`1)Setup`, `1.Setup`, `01. Setup`, `3D models`, a lone `1.`; spec 2.15 prefix parser): error
- * `MTL619`, anchored on the heading line, `{prefix}` the word.
+ * `MTL-H0109`, anchored on the heading line, `{prefix}` the word.
  */
 const headingNumberMalformed = defineRule({
-  code: "MTL619",
+  code: "MTL-H0109",
   name: "heading-number-malformed",
   severity: "error",
   category: "heading",
@@ -915,11 +915,11 @@ const headingNumberMalformed = defineRule({
 /**
  * A numbered heading whose number has not as many parts as its nesting depth (`1.1.1` for an H3
  * under an H2, a plain `3.` for an H3; spec 2.15, the depth counts the numbered ancestors, not
- * the level): error `MTL620`, anchored on the heading line, `{number}` the word without its final
+ * the level): error `MTL-H0200`, anchored on the heading line, `{number}` the word without its final
  * dot.
  */
 const headingNumberDepth = defineRule({
-  code: "MTL620",
+  code: "MTL-H0200",
   name: "heading-number-depth",
   severity: "error",
   category: "heading",
@@ -930,11 +930,11 @@ const headingNumberDepth = defineRule({
 
 /**
  * A numbered heading whose number has the right depth but whose leading parts are not the
- * reference number of its parent (`2.1` under `1. Install`; spec 2.15): error `MTL621`, anchored
+ * reference number of its parent (`2.1` under `1. Install`; spec 2.15): error `MTL-H0201`, anchored
  * on the heading line. Only under a numbered parent.
  */
 const headingNumberParent = defineRule({
-  code: "MTL621",
+  code: "MTL-H0201",
   name: "heading-number-parent",
   severity: "error",
   category: "heading",
@@ -945,11 +945,11 @@ const headingNumberParent = defineRule({
 
 /**
  * A numbered heading whose last part is not the previous sibling's plus one (1 for the first
- * sibling; spec 2.15): error `MTL622`, anchored on the heading line. The walk resyncs on the
+ * sibling; spec 2.15): error `MTL-H0202`, anchored on the heading line. The walk resyncs on the
  * written part, so one deleted section is ONE finding.
  */
 const headingNumberSequence = defineRule({
-  code: "MTL622",
+  code: "MTL-H0202",
   name: "heading-number-sequence",
   severity: "error",
   category: "heading",
@@ -960,13 +960,13 @@ const headingNumberSequence = defineRule({
 
 /**
  * A number whose final dot disagrees with the form the numbering tag asks for (`1.2` under `:dot`,
- * `1.2.` under `:nodot`; spec 2.15): error `MTL623`, anchored on the heading line, `{number}` the
+ * `1.2.` under `:nodot`; spec 2.15): error `MTL-H0203`, anchored on the heading line, `{number}` the
  * word as written. Only under `:dot` or `:nodot` (the walker never reports a form for a tag
  * without argument), and only when no earlier cause applies: a wrong number AND a wrong form
  * give the number finding alone.
  */
 const headingNumberForm = defineRule({
-  code: "MTL623",
+  code: "MTL-H0203",
   name: "heading-number-form",
   severity: "error",
   category: "heading",
@@ -978,12 +978,12 @@ const headingNumberForm = defineRule({
 /**
  * The numbers written in the TEMPLATE headings (spec 2.15 "Numbering template numbers"): the same
  * walker as a target, through `walkTemplateNumbering`, so the two checks cannot drift. A TEMPLATE
- * ERROR (2.7) like `MTL017`: error `MTL624`, one per template heading at most, at the template line
+ * ERROR (2.7) like `MTL-S0107`: error `MTL-H0204`, one per template heading at most, at the template line
  * and the column of the first character of the heading text; never suppressible (the template
  * carries no directives, DIR4 and DIR6). Nothing without a `[numbering:decimal]` line.
  */
 const headingNumberTemplate = defineRule({
-  code: "MTL624",
+  code: "MTL-H0204",
   name: "heading-number-template",
   severity: "error",
   category: "heading",
@@ -1016,11 +1016,11 @@ function reportToc(rule: TargetRule, context: TargetContext): Diagnostic[] {
 /**
  * `[toc]` (spec 2.14) on an effective template heading D: the first list block after the match M
  * and before the next heading of the file must exist when the file has headings to list. Error
- * `MTL630`, once per TOC, anchored on the line of M. A list only in a fence, before M or after a
+ * `MTL-H0300`, once per TOC, anchored on the line of M. A list only in a fence, before M or after a
  * later heading is no block. The check reads the rows of `src/engine/toc.ts`, never its own.
  */
 const tocEmpty = defineRule({
-  code: "MTL630",
+  code: "MTL-H0300",
   name: "toc-empty",
   severity: "error",
   category: "heading",
@@ -1031,11 +1031,11 @@ const tocEmpty = defineRule({
 
 /**
  * A NOT-LINK item of the selected block of a TOC (spec 2.13 "Item content": any reason) is not a
- * table of contents entry: error `MTL631` per item, anchored on its first line; it lists nothing,
- * so the heading it should list is also `MTL632`.
+ * table of contents entry: error `MTL-H0301` per item, anchored on its first line; it lists nothing,
+ * so the heading it should list is also `MTL-H0302`.
  */
 const tocEntryNotLink = defineRule({
-  code: "MTL631",
+  code: "MTL-H0301",
   name: "toc-entry-not-link",
   severity: "error",
   category: "heading",
@@ -1046,11 +1046,11 @@ const tocEntryNotLink = defineRule({
 
 /**
  * The rows of a TOC without a paired entry (spec 2.14 step 4: entries pair with rows by anchor,
- * then position): one error `MTL632` per TOC, `{count}` and `{pylist}` the raw contents of the
+ * then position): one error `MTL-H0302` per TOC, `{count}` and `{pylist}` the raw contents of the
  * unlisted headings in row order, anchored on the line of M.
  */
 const tocHeadingUnlisted = defineRule({
-  code: "MTL632",
+  code: "MTL-H0302",
   name: "toc-heading-unlisted",
   severity: "error",
   category: "heading",
@@ -1061,12 +1061,12 @@ const tocHeadingUnlisted = defineRule({
 
 /**
  * An ENTRY of the selected block whose anchor no row has (spec 2.14 step 4: a dead anchor, also a
- * heading renamed after the list was written, or an anchor of another slug mode): error `MTL633`
+ * heading renamed after the list was written, or an anchor of another slug mode): error `MTL-H0303`
  * per entry, anchored on its first line. `{text}` and `{anchor}` are as written; the entry pairs
- * with nothing, so its heading may also be `MTL632`.
+ * with nothing, so its heading may also be `MTL-H0302`.
  */
 const tocEntryDead = defineRule({
-  code: "MTL633",
+  code: "MTL-H0303",
   name: "toc-entry-dead",
   severity: "error",
   category: "heading",
@@ -1078,10 +1078,10 @@ const tocEntryDead = defineRule({
 /**
  * A paired ENTRY (same anchor, same position among the rows of that slug, spec 2.14 step 4) whose
  * text differs from the entry text of its row (string equality, escapes as written): error
- * `MTL634` per entry, anchored on its first line. `{heading}` is the raw content of the row heading.
+ * `MTL-H0304` per entry, anchored on its first line. `{heading}` is the raw content of the row heading.
  */
 const tocEntryText = defineRule({
-  code: "MTL634",
+  code: "MTL-H0304",
   name: "toc-entry-text",
   severity: "error",
   category: "heading",
@@ -1091,12 +1091,12 @@ const tocEntryText = defineRule({
 });
 
 /**
- * Paired ENTRIES in line order whose row index drops (spec 2.14 step 5, ORDER): one error `MTL635`
+ * Paired ENTRIES in line order whose row index drops (spec 2.14 step 5, ORDER): one error `MTL-H0305`
  * per TOC for the first such pair, anchored on the first line of the later entry; `{prev}` is the
  * earlier entry text and `{count}` the number of such pairs.
  */
 const tocEntryOrder = defineRule({
-  code: "MTL635",
+  code: "MTL-H0305",
   name: "toc-entry-order",
   severity: "error",
   category: "heading",
@@ -1108,10 +1108,10 @@ const tocEntryOrder = defineRule({
 /**
  * A paired ENTRY whose reader `depth` differs from the expected depth of its row (spec 2.14 step 5,
  * DEPTH: the nesting algorithm over the relative levels of the rows, never a heading level): error
- * `MTL636` per entry, anchored on its first line, `{k}` the entry depth and `{d}` the expected one.
+ * `MTL-H0306` per entry, anchored on its first line, `{k}` the entry depth and `{d}` the expected one.
  */
 const tocEntryDepth = defineRule({
-  code: "MTL636",
+  code: "MTL-H0306",
   name: "toc-entry-depth",
   severity: "error",
   category: "heading",
@@ -1122,11 +1122,11 @@ const tocEntryDepth = defineRule({
 
 /**
  * An ENTRY past the last row of its anchor (spec 2.14 step 4, REPEAT; the entries `a`, `a-1`, `a-1`
- * of quirk Q-T2 are not repeats): error `MTL637` per entry, anchored on its first line. `{heading}`
+ * of quirk Q-T2 are not repeats): error `MTL-H0307` per entry, anchored on its first line. `{heading}`
  * is the raw content of the heading of the last row of that anchor.
  */
 const tocEntryDuplicate = defineRule({
-  code: "MTL637",
+  code: "MTL-H0307",
   name: "toc-entry-duplicate",
   severity: "error",
   category: "heading",
@@ -1136,8 +1136,8 @@ const tocEntryDuplicate = defineRule({
 });
 
 // Registry order is code order: findings on one template line keep it (spec 4.3, stable sort).
-// MTL613 has no template anchor and comes after MTL604, so it is emitted last in step 5 (2.11);
-// the numbering findings (MTL618 and up, 2.15) follow it, then the TOC findings (MTL630 and up,
+// MTL-H0103 has no template anchor and comes after MTL-H0004, so it is emitted last in step 5 (2.11);
+// the numbering findings (MTL-H0108 and up, 2.15) follow it, then the TOC findings (MTL-H0300 and up,
 // 2.14), ordered by `setSequence`, not by registry order.
 export const rules: readonly AnyRule[] = [
   headingMissing,

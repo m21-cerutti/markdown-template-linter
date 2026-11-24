@@ -14,10 +14,10 @@ that the target headings from level `from` (default 2) carry decimal numbers by 
 (`1`, `1.1`, `1.1.2`, an optional final dot), every sibling run starting at `start` (default 1;
 a `0` part only with `start:0`). A heading tag, `[numbering:skip]` on a template heading, leaves
 that heading and its subtree out of the numbering checks. The linter checks the numbers (six
-findings, `MTL618` to `MTL623`) and checks the numbers written in the template (one template
-error, `MTL624`). It never writes a number. The matcher is unchanged: the template carries the
+findings, `MTL-H0108` to `MTL-H0203`) and checks the numbers written in the template (one template
+error, `MTL-H0204`). It never writes a number. The matcher is unchanged: the template carries the
 numbers and still matches on exact text. A new option `[unique-headings-names:compare-numbering]`
-makes `MTL613` compare heading names without the decimal prefix. Additive: a template without
+makes `MTL-H0103` compare heading names without the decimal prefix. Additive: a template without
 the tags behaves as before. History: specified by phase N1 (docs only); implemented by N2
 (grammar), N3 (engine), N4 (rules) and N5 (CLI and docs); `start`, `skip`, the message hints and
 the small decisions (change C17, owner decisions of 2026-11-12) were specified by phase F1
@@ -39,13 +39,13 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
   3. depth counts nesting (a level skip adds one part), resync on the written number;
   4. the matcher is UNCHANGED (option C): the template carries the numbers and matches on exact
      text; the template numbers are checked by the same rules and reported as errors;
-  5. `[unique-headings-names:compare-numbering]`, heading suffix and frontmatter line: `MTL613`
+  5. `[unique-headings-names:compare-numbering]`, heading suffix and frontmatter line: `MTL-H0103`
      compares the text without the decimal prefix; the default is unchanged;
-  6. all findings are errors, each suppressible per anchor line; codes `MTL618` to `MTL629`.
+  6. all findings are errors, each suppressible per anchor line; codes `MTL-H0108`, `MTL-H0109` and `MTL-H0200` to `MTL-H0299`.
   7. (7 to 10: change C17, also in spec 2.15) `:start:N` (N 0 to 99, no sign, no leading zero,
      default 1) is the first last part of every sibling run; a `0` number part is valid only
      with `start:0`; the printed tag keeps `from:2` and `start:1` out and prints other values;
-     a bad `N` is `MTL012`;
+     a bad `N` is `MTL-S0102`;
   8. `[numbering:skip]` on a template heading excludes that heading and its subtree from both
      walks (target and template), without a slot (the idea that a suppressed finding takes no
      slot is not adopted, owner decision: spec 2.15 keeps "a suppressed finding still moves the
@@ -55,7 +55,7 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
      `compare-numbering` scopes use the key of their own tag), `{number}` under `:dot` and the
      pattern gap after an unnumbered heading;
   10. four message hints (parenthesis, zero part, non-ASCII digits, inline markup) are appended
-      to `MTL618` and `MTL619`.
+      to `MTL-H0108` and `MTL-H0109`.
 
 - The E2 critical review left four interplay points open for this phase: the TOC entry text and
   slug of a numbered heading, a heading that the TOC omits, the order of fixers, and the
@@ -69,9 +69,9 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
   (the family of the filename comment and of `# [unique-headings-names]`), forms
   `decimal`, `decimal:dot`, `decimal:nodot`, each with an optional `:from:N` (one digit, 1 to
   6, a grammar predicate) and an optional `:start:N` (change C17, see "Start"), in this order only. After a key or in mixed comment text it is inert;
-  the first well-formed numbering line wins and later ones are ignored silently; on a template heading it is a misplaced tag (`MTL013`,
-  as `[frontmatter:optional]`); a bad argument is malformed (`MTL012`, standalone line
-  `Filename comment:` form); a typo is unknown (`MTL010`/`MTL011`). Lexer keywords
+  the first well-formed numbering line wins and later ones are ignored silently; on a template heading it is a misplaced tag (`MTL-S0103`,
+  as `[frontmatter:optional]`); a bad argument is malformed (`MTL-S0102`, standalone line
+  `Filename comment:` form); a typo is unknown (`MTL-S0100`/`MTL-S0101`). Lexer keywords
   `NUMBERING`, `DECIMAL`, `DOT_WORD` (`DOT` is the `.` token), `NODOT`; parser `fmNumberingTag` in `fmTagBody`, no body
   alternative for `decimal` (change C17 adds one for `skip`, see "Skip"), no new `fmLine` alternative (the line parses as `fmFilenameLine`).
 - **Prefix.** One parser reads the number from the stored heading text: a first character
@@ -82,15 +82,15 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
   sequence, form (the form only with `:dot` or `:nodot`). A stack of numbered ancestors gives
   the depth (nesting, as the TOC depth of 2.14), a heading above `from` empties the stack and
   restarts the numbering, and the walk resyncs on the written last part, so one deleted section
-  is one `MTL622` and a wrong heading does not cascade onto its subtree. Suppression filters
+  is one `MTL-H0202` and a wrong heading does not cascade onto its subtree. Suppression filters
   output only: a suppressed finding still moves the reference.
-- **Codes.** `MTL618` heading-number-missing, `MTL619` heading-number-malformed, `MTL620`
-  heading-number-depth, `MTL621` heading-number-parent, `MTL622` heading-number-sequence,
-  `MTL623` heading-number-form (category `heading`, phase `target`, step `headings`, emitted
-  after `MTL613` and before the TOC findings, target line order, anchored on the heading
-  line), and `MTL624` heading-number-template (category `heading`, phase `template`, a
-  template error like `MTL017`: printed on the template file in a lint run, `--verify` FAIL,
-  not suppressible, section `Template heading numbers:`). `MTL625` to `MTL629` stay free.
+- **Codes.** `MTL-H0108` heading-number-missing, `MTL-H0109` heading-number-malformed, `MTL-H0200`
+  heading-number-depth, `MTL-H0201` heading-number-parent, `MTL-H0202` heading-number-sequence,
+  `MTL-H0203` heading-number-form (category `heading`, phase `target`, step `headings`, emitted
+  after `MTL-H0103` and before the TOC findings, target line order, anchored on the heading
+  line), and `MTL-H0204` heading-number-template (category `heading`, phase `template`, a
+  template error like `MTL-S0107`: printed on the template file in a lint run, `--verify` FAIL,
+  not suppressible, section `Template heading numbers:`). `MTL-H0205` to `MTL-H0299` stay free.
 - **Template numbers.** The same walker runs over the template headings of level `from` or
   deeper (template-only headings and pattern headings with their descendants are skipped; a
   pattern heading is an unknown gap for the next sibling). Because the matcher is unchanged
@@ -120,23 +120,23 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
   templates are byte for byte as before. It combines with `dot`/`nodot` and `from` without any
   change to them. The printed tag is canonical: `from:2` and `start:1` are never printed, other
   values are, in the order `decimal`, form, `from`, `start` (messages, `--verify` text, JSON
-  `numbering`). A bad `N` (out of range, non-digit, empty, leading zero, sign) is `MTL012`
+  `numbering`). A bad `N` (out of range, non-digit, empty, leading zero, sign) is `MTL-S0102`
   like the other malformed numbering forms.
 - **Skip (change C17).** `[numbering:skip]` is a heading suffix tag (a new `bodyTagBody`
-  alternative); the other placements are `MTL013` (after a key, alone on a frontmatter line)
-  or inert (mixed comment text, a target), a bad argument is `MTL012`, a template-only heading
-  gets `MTL015`, a second copy `MTL015`. In the target it is effective like the per-heading
+  alternative); the other placements are `MTL-S0103` (after a key, alone on a frontmatter line)
+  or inert (mixed comment text, a target), a bad argument is `MTL-S0102`, a template-only heading
+  gets `MTL-S0105`, a second copy `MTL-S0105`. In the target it is effective like the per-heading
   `[unique-headings-names]` switch (checked, matched, not template-only): the match and every
   target heading in its target section are SKIPPED (not walked: no finding, no slot, not a
   parent, no restart, whatever the level); the rule layer marks them, the walker matches
   nothing. In the template walk the heading and its template descendants are left out like a
   template-only heading and, unlike a `[pattern:...]` heading, it is NO gap. The TOC still lists
-  a skipped heading (skip is not `[toc:omit]`), `MTL613` still compares it, the matcher is
+  a skipped heading (skip is not `[toc:omit]`), `MTL-H0103` still compares it, the matcher is
   unchanged, and there is one new `--verify` token `numbering:skip`.
-- **Hints and small decisions (change C17).** `MTL619` gains the hints `1)` (parenthesis) and
-  `0.` (zero part without `start:0`), `MTL618` the hints non-ASCII digits and inline markup
+- **Hints and small decisions (change C17).** `MTL-H0109` gains the hints `1)` (parenthesis) and
+  `0.` (zero part without `start:0`), `MTL-H0108` the hints non-ASCII digits and inline markup
   before the number, each a fixed sentence after `; hint: ` (spec 2.15 "Numbering messages and
-  hints"); the template error `MTL624` carries them as it shares the detail. m3, m5, m6,
+  hints"); the template error `MTL-H0204` carries them as it shares the detail. m3, m5, m6,
   `{number}` and the pattern gap are decided in spec 2.15 "Numbering small decisions"; they are
   no longer gaps.
 
@@ -148,10 +148,10 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
   has an anchor line, so `disable-line` removes that finding (not the follow-on finding of the
   next heading, see the negative points below).
 - Positive: one prefix parser and one walker for the target check, the template check and
-  `MTL613`: no drift between them.
+  `MTL-H0103`: no drift between them.
 - Negative: option C. The template pins the numbers it names: inserting or deleting a matched
   numbered section means editing the template too, and a missing optional section in the
-  middle gives one `MTL622` in a target that the template accepts (worked example 2 of spec
+  middle gives one `MTL-H0202` in a target that the template accepts (worked example 2 of spec
   2.15): numbering and optional or conditional numbered sections do not combine well. Pattern
   headings (`[pattern:"{digits}. {text}"]`) are the way to number instances, or `disable-line`.
 - Negative: a heading that starts with a number by nature (`2026 plans`, `3D models`) reads as
@@ -159,7 +159,7 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
   partial remedy only: it removes the finding of that heading, and a suppressed finding still
   moves the reference, so a follow-on finding on the next heading stays.
 - Negative: a heading without a number takes a sibling slot: `## Overview` followed by
-  `## 1. Intro` gives `MTL618` on `Overview` and `MTL622` on `1. Intro`, and `disable-line` on
+  `## 1. Intro` gives `MTL-H0108` on `Overview` and `MTL-H0202` on `1. Intro`, and `disable-line` on
   one of them does not remove the other. Decided (owner decision of 2026-11-12, spec 2.15): a
   suppressed finding still moves the reference and the idea of a "no slot" suppression is not
   adopted; `[numbering:skip]` (template heading) or `disable-line` on both headings is the remedy.
@@ -167,21 +167,21 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
   template heading at level `from` or deeper needed a number or a `[pattern:...]` tag, so
   `Appendix` or `References` style headings were not expressible as exact text).
   `[numbering:skip]` exempts a heading and its subtree. Any other template heading at level
-  `from` or deeper still needs a number, and `MTL624` is not suppressible.
+  `from` or deeper still needs a number, and `MTL-H0204` is not suppressible.
 - Negative (decided): the printed numbering tag is rebuilt from the settings
   (`numberingTagText`), not copied: lower case, and the defaults `:from:2` and `:start:1` are
   not echoed, so `[numbering:decimal:from:2:start:1]` prints as `[numbering:decimal]`
   (messages, the `--verify` `Numbering:` line and the JSON `numbering` member). The written
   text is not stored.
 - Negative: a malformed number on a template-named heading gives two findings for one cause
-  (`MTL601` missing, from the unchanged matcher, and `MTL619`); they say different things and
+  (`MTL-H0001` missing, from the unchanged matcher, and `MTL-H0109`); they say different things and
   are separately suppressible.
-- Negative: a new class of template error (`MTL624`) in the `heading` range, phase `template`;
+- Negative: a new class of template error (`MTL-H0204`) in the `heading` range, phase `template`;
   every place that lists the template errors gains a code.
 - Negative: the unique-names option has no JSON member in `--verify`.
 - Follow-up, done (history): N2 grammar, N2b tests, N3 engine, N3b tests, N4a to N4c rules, N4f
   fixtures, N5 CLI, README, `docs/migration.md` (a template that already writes `[numbering:...]`
-  was an unknown or malformed tag before and now activates the rule or is `MTL012`),
+  was an unknown or malformed tag before and now activates the rule or is `MTL-S0102`),
   `docs/architecture.md`, CHANGELOG; the spec 4.3 rows and the pin of
   `tests/consistency/rules.test.ts` (100 codes) came with the rules.
 
@@ -202,7 +202,7 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
 | `--fix-numbering`                                                 | Renumber in one step                                     | A decision for every inserted or deleted section; changes later slugs; a fixer order against `--fix-toc`      | Rejected: report-only            |
 | Strip the number from the TOC entry text and slug                 | Stable anchors across renumbering                        | Differs from the extension's list; no change to 2.14 wanted                                                   | Rejected (decision a)            |
 | Exempt TOC-omitted headings from numbering                        | Numbers follow what the TOC shows                        | Numbering would depend on presentation comments                                                               | Rejected (decision b)            |
-| `compare-numbering` as the default of `MTL613`                    | One rule for numbered files                              | Changes every existing template with numbered names                                                           | Rejected: opt-in option          |
+| `compare-numbering` as the default of `MTL-H0103`                 | One rule for numbered files                              | Changes every existing template with numbered names                                                           | Rejected: opt-in option          |
 | `compare-numbering` only inside a numbering scope                 | Tied to the tag                                          | Needs a numbering line and a scope; the owner wants it to work without                                        | Rejected                         |
 | One code for the six findings                                     | One row                                                  | One suppression for six causes; less precise                                                                  | Rejected: one per cause          |
 | Template numbers as warnings                                      | Template stays usable                                    | Hidden outside `--verify`; the owner asked errors                                                             | Rejected (decision 4)            |
@@ -216,19 +216,19 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
 - Contract: `docs/spec.md` 2.6, 2.7, 2.10, 2.11, 2.12, 2.13, 2.14, 4.1 to 4.4, 8.3, 8.5; ADR
   0012 (positional matching), ADR 0013 (unique names), ADR 0015 (a frontmatter switch line),
   ADR 0018 (the TOC).
-- Code collision check (2026-11-12, before the codes were allocated): `MTL618` to `MTL629`
+- Code collision check (2026-11-12, before the codes were allocated): `MTL-H0108`, `MTL-H0109` and `MTL-H0200` to `MTL-H0299`
   appeared only as reserved prose in `docs/spec.md` 4.2 and 2.14 and in this ADR; no rule, test,
-  fixture or source file used them. `MTL010` to `MTL013` and `MTL601` exist and are reused.
+  fixture or source file used them. `MTL-S0100` to `MTL-S0103` and `MTL-H0001` exist and are reused.
 
 ## Notes
 
 - Spec 2.15 and 2.11 are the normative text. When this ADR and the spec disagree, fix both in
   one change.
 - Readings the owner may overturn (the spec states each): a level skip is not itself a
-  finding, a number by level (`1.1.1` for an H4 under an H2) is `MTL620`; a heading above
+  finding, a number by level (`1.1.1` for an H4 under an H2) is `MTL-H0200`; a heading above
   `from` restarts the numbering; the `compare-numbering` key reads the prefix at every level;
   `{expected}`, `{parent}` and `{prev}` print in the canonical form (the final dot only under
-  `:dot`), `{number}` as written without its final dot (`MTL623` prints it whole); the JSON `numbering` member follows `frontmatterOptional`.
+  `:dot`), `{number}` as written without its final dot (`MTL-H0203` prints it whole); the JSON `numbering` member follows `frontmatterOptional`.
 - Spec 4.3 holds the rows of the seven codes; `pnpm run check:rules` needs a registered rule for
   every row (spec 2.15, 4.3).
 
@@ -241,9 +241,9 @@ the small decisions (change C17, owner decisions of 2026-11-12) were specified b
 - Whether a template heading below a pattern heading should be checked (today skipped).
 - Decided (owner decision of 2026-11-12, kept): a heading without a number takes a sibling slot
   and a suppressed finding still moves the reference, so `disable-line` removes only that
-  heading's finding (`## Overview` then `## 1. Intro`: `MTL618` and `MTL622`). No longer open.
+  heading's finding (`## Overview` then `## 1. Intro`: `MTL-H0108` and `MTL-H0202`). No longer open.
 - Numbering and optional or conditional numbered sections: an absent optional section gives one
-  `MTL622` on the next pinned number (worked example 2); today the answer is patterns or
+  `MTL-H0202` on the next pinned number (worked example 2); today the answer is patterns or
   `disable-line`. This limitation stays.
 - The other known gaps of change C17 (a lost skip match, `compare-numbering` on a skipped heading,
   `start` for every run, skip on the H1, the markup hint) are listed in spec 2.15, "Numbering

@@ -3,9 +3,9 @@
  * 8.5 JSON): the `Suppressed:` summary line, the exit code, `--quiet` and `summary.suppressed`.
  *
  * Fixtures: tests/fixtures/cli/suppress-<case>/ (config, template, one target `docs/a.md`).
- * - `suppress-fail-no-comment`: three real findings (MTL302, MTL202, MTL701), no directive.
+ * - `suppress-fail-no-comment`: three real findings (MTL-F0002, MTL-P0002, MTL-C0001), no directive.
  * - `suppress-pass-real-directives`: the same target with a directive per finding (3 suppressed).
- * - `suppress-fail-wrong-code`: the same, but the MTL302 comment names MTL508: MTL302 is reported.
+ * - `suppress-fail-wrong-code`: the same, but the MTL-F0002 comment names MTL-T0008: MTL-F0002 is reported.
  *
  * Same guard as spawn.test.ts: it runs only against a usable `dist/cli.js` (present and newer
  * than every `src/**.ts` file); otherwise one skipped test says to run `pnpm run build`.
@@ -58,9 +58,9 @@ describe("dist/cli.js with disable directives", () => {
   it.skipIf(!usable)("without a comment the real findings fail the run: exit 1, no Suppressed line", () => {
     const run = spawn([], BARE);
     expect(run.status).toBe(1);
-    expect(run.stdout).toContain("error MTL302 Field 'slug': value 'Not_Kebab'");
-    expect(run.stdout).toContain("error MTL701 Section 'Overview'");
-    expect(run.stdout).toContain("warn  MTL202 Unknown key 'extra'");
+    expect(run.stdout).toContain("error MTL-F0002 Field 'slug': value 'Not_Kebab'");
+    expect(run.stdout).toContain("error MTL-C0001 Section 'Overview'");
+    expect(run.stdout).toContain("warn  MTL-P0002 Unknown key 'extra'");
     expect(run.stdout).not.toContain("Suppressed:");
     expect(run.stderr).toBe("");
   });
@@ -70,19 +70,19 @@ describe("dist/cli.js with disable directives", () => {
     expect(run.status).toBe(0);
     expect(run.stdout).toContain("✓ docs/a.md");
     expect(run.stdout).toContain("Suppressed:   3\n");
-    expect(run.stdout).not.toContain("MTL302");
-    expect(run.stdout).not.toContain("MTL202");
-    expect(run.stdout).not.toContain("MTL701");
+    expect(run.stdout).not.toContain("MTL-F0002");
+    expect(run.stdout).not.toContain("MTL-P0002");
+    expect(run.stdout).not.toContain("MTL-C0001");
     expect(run.stderr).toBe("");
   });
 
-  it.skipIf(!usable)("a comment naming the wrong code: exit 1, MTL302 reported, 2 suppressed", () => {
+  it.skipIf(!usable)("a comment naming the wrong code: exit 1, MTL-F0002 reported, 2 suppressed", () => {
     const run = spawn([], WRONG);
     expect(run.status).toBe(1);
-    expect(run.stdout).toContain("error MTL302 Field 'slug': value 'Not_Kebab'");
+    expect(run.stdout).toContain("error MTL-F0002 Field 'slug': value 'Not_Kebab'");
     expect(run.stdout).toContain("Suppressed:   2\n");
-    expect(run.stdout).not.toContain("MTL202");
-    expect(run.stdout).not.toContain("MTL701");
+    expect(run.stdout).not.toContain("MTL-P0002");
+    expect(run.stdout).not.toContain("MTL-C0001");
     expect(run.stderr).toBe("");
   });
 
@@ -93,7 +93,7 @@ describe("dist/cli.js with disable directives", () => {
   it.skipIf(!usable)("--quiet on the wrong-code run prints the finding, still no Suppressed line", () => {
     const run = spawn(["--quiet"], WRONG);
     expect(run.status).toBe(1);
-    expect(run.stdout).toContain("MTL302");
+    expect(run.stdout).toContain("MTL-F0002");
     expect(run.stdout).not.toContain("Suppressed:");
   });
 
@@ -109,7 +109,7 @@ describe("dist/cli.js with disable directives", () => {
     expect(summaryOf(BARE)).toMatchObject({ suppressed: 0, exitCode: 1, failed: 1 });
   });
 
-  it.skipIf(!usable)("--format json lists the unsuppressed MTL302 only in the wrong-code run", () => {
+  it.skipIf(!usable)("--format json lists the unsuppressed MTL-F0002 only in the wrong-code run", () => {
     const codes = (fixture: string): string[] => {
       const json = JSON.parse(spawn(["--format", "json"], fixture).stdout) as {
         results: { files: { errors: { code: string }[]; warnings: { code: string }[] }[] }[];
@@ -118,7 +118,7 @@ describe("dist/cli.js with disable directives", () => {
       return [...(file?.errors ?? []), ...(file?.warnings ?? [])].map((entry) => entry.code);
     };
     expect(codes(PASS)).toEqual([]);
-    expect(codes(WRONG)).toEqual(["MTL302"]);
-    expect(codes(BARE).sort()).toEqual(["MTL202", "MTL302", "MTL701"]);
+    expect(codes(WRONG)).toEqual(["MTL-F0002"]);
+    expect(codes(BARE).sort()).toEqual(["MTL-C0001", "MTL-F0002", "MTL-P0002"]);
   });
 });

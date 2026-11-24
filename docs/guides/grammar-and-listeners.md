@@ -173,7 +173,7 @@ flowchart TD
   finding --> coll
   coll --> out["DocumentAnalysis: document, grammarErrors, findings"]
   out -->|"grammarErrors not empty"| boom["parseDocument and loadDocument throw InternalParseError"]
-  out -->|"findings"| rules["template phase rules MTL010 to MTL013 (MTL014, MTL015, MTL017, MTL018, MTL019 and MTL030 read the headings, MTL016 the fields, MTL031 the frontmatter tags)"]
+  out -->|"findings"| rules["template phase rules MTL-S0100 to MTL-S0103 (MTL-S0104, MTL-S0105, MTL-S0107, MTL-S0108, MTL-S0109 and MTL-S0300 read the headings, MTL-S0106 the fields, MTL-S0301 the frontmatter tags)"]
 ```
 
 - `createRecognizers` (`src/tags/listeners.ts`) builds a lexer and a parser over a text, removes the
@@ -187,16 +187,16 @@ flowchart TD
   input.
 - Stage 2 events are expected user input. The first event of `fmTagEntry` or `bodyTagEntry` becomes a
   `malformed` finding at the offending token, or `wrong-region` when the other region's entry accepts the
-  bracket (a body tag in a comment, `MTL013`). A bracket of tag shape whose family is unknown is an
-  `unknown` finding (`MTL010`, `MTL011`).
+  bracket (a body tag in a comment, `MTL-S0103`). A bracket of tag shape whose family is unknown is an
+  `unknown` finding (`MTL-S0100`, `MTL-S0101`).
 - `DiagnosticCollector` is the single sink of one document parse: `grammarErrors(...)`, `report(findings)`,
   and the read side `errors` and `findings` (findings sorted by position, stable).
-- Findings are data of the tag layer. `src/rules/syntax.ts` turns them into `MTL010` to `MTL013`; codes,
-  severities and messages are never in `src/tags/`. The template warnings `MTL014` (an invalid heading
-  pattern), `MTL015` (a heading tag with no effect) and `MTL016` (a date field without a format tag),
-  and the template errors `MTL017`, `MTL018`, `MTL019` and `MTL030` (heading pattern, minimum, child
+- Findings are data of the tag layer. `src/rules/syntax.ts` turns them into `MTL-S0100` to `MTL-S0103`; codes,
+  severities and messages are never in `src/tags/`. The template warnings `MTL-S0104` (an invalid heading
+  pattern), `MTL-S0105` (a heading tag with no effect) and `MTL-S0106` (a date field without a format tag),
+  and the template errors `MTL-S0107`, `MTL-S0108`, `MTL-S0109` and `MTL-S0300` (heading pattern, minimum, child
   order and order-tag conflicts), are not findings: the same file reads them from the template headings
-  and fields. The template warning `MTL031` (a `[frontmatter:optional]` copy with no effect) is read
+  and fields. The template warning `MTL-S0301` (a `[frontmatter:optional]` copy with no effect) is read
   from `Frontmatter.optionalTags`.
 
 Run the whole parser on a small target. Create `tmp/analyze.ts`:
@@ -204,7 +204,7 @@ Run the whole parser on a small target. Create `tmp/analyze.ts`:
 ```ts
 import { analyzeDocument } from "../src/tags/parser.js";
 
-const text = ["---", "title: x # [nope:y]", "# md-template-lint disable-line MTL201", "---", "## Notes <!-- md-template-lint disable-line MTL701 -->", ""].join("\n");
+const text = ["---", "title: x # [nope:y]", "# md-template-lint disable-line MTL-P0001", "---", "## Notes <!-- md-template-lint disable-line MTL-C0001 -->", ""].join("\n");
 const analysis = analyzeDocument(text);
 console.log("grammar errors:", analysis.grammarErrors.length);
 console.log(
@@ -224,7 +224,7 @@ pnpm exec tsx tmp/analyze.ts
 ```text
 grammar errors: 0
 findings: [ '2:12 unknown [nope:y]' ]
-directives: [ '3 disable-line MTL201', '5 disable-line MTL701' ]
+directives: [ '3 disable-line MTL-P0001', '5 disable-line MTL-C0001' ]
 ```
 
 ## Disable directives in the grammar
@@ -247,7 +247,7 @@ this is how the parser side reads them. Only the target is read; the engine deci
 5. The result is `MarkdownDocument.directives`. `loadDocument` (`src/engine/load.ts`) keeps the
    frontmatter ones on YAML key lines and column-1 comment lines outside a multi-line value (DIR3).
 6. Validation, range bookkeeping and the coverage rule are the engine's job
-   (`analyzeDirectives`, `isCovered` in `src/engine/directives.ts`; the warnings `MTL020` to `MTL025`
+   (`analyzeDirectives`, `isCovered` in `src/engine/directives.ts`; the warnings `MTL-S0200` to `MTL-S0205`
    in `src/rules/syntax.ts`). A new verb touches the lexer (`DIR_*` token), `directiveVerb`, the
    `DirectiveVerb` type, the `VERBS` map in `visitors/directive.ts` and `analyzeDirectives`.
 

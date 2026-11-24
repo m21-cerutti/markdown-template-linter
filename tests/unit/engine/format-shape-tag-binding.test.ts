@@ -41,18 +41,18 @@ describe("shape tags on an indented sub-key or a list item bind to nothing (spec
 describe("a shape tag on a top-level key follows the target value shape (spec 2.9)", () => {
   const template = ["---", 'version: "1.0.0" # [format:semver]', 'due: "string" # [format:date]', 'supported: ["1.0.0"] # [format:elements:semver]', 'milestones: ["2026-01-01"] # [format:elements:date]', "---", ""].join("\n");
 
-  it("skips the scalar tags on a list value: only the type rule reports (MTL501)", async () => {
+  it("skips the scalar tags on a list value: only the type rule reports (MTL-T0001)", async () => {
     const target = "---\nversion: [v1]\ndue: [soon]\nsupported: [1.0.0]\nmilestones: [2026-01-01]\n---\n";
-    expect((await lint(template, target)).codes).toEqual(["MTL501", "MTL501"]);
+    expect((await lint(template, target)).codes).toEqual(["MTL-T0001", "MTL-T0001"]);
   });
 
-  it("skips the scalar tags on a mapping value: only the type rule reports (MTL501)", async () => {
+  it("skips the scalar tags on a mapping value: only the type rule reports (MTL-T0001)", async () => {
     const target = "---\nversion:\n  a: v1\ndue:\n  a: soon\nsupported: [1.0.0]\nmilestones: [2026-01-01]\n---\n";
-    expect((await lint(template, target)).codes).toEqual(["MTL501", "MTL501"]);
+    expect((await lint(template, target)).codes).toEqual(["MTL-T0001", "MTL-T0001"]);
   });
 
-  it("skips the elements tags on a scalar value: only the type rule reports (MTL502, MTL513)", async () => {
+  it("skips the elements tags on a scalar value: only the type rule reports (MTL-T0002, MTL-T0103)", async () => {
     const target = "---\nversion: 1.0.0\ndue: 2026-01-01\nsupported: v1\nmilestones: soon\n---\n";
-    expect((await lint(template, target)).codes).toEqual(["MTL502", "MTL513"]);
+    expect((await lint(template, target)).codes).toEqual(["MTL-T0002", "MTL-T0103"]);
   });
 });

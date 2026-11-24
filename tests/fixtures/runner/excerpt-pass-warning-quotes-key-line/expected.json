@@ -19,7 +19,7 @@
           "errors": [],
           "warnings": [
             {
-              "code": "MTL202",
+              "code": "MTL-P0002",
               "severity": "warning",
               "message": "Unknown key 'reviewer' not present in template"
             }

@@ -1,5 +1,5 @@
 /**
- * Category `presence` (docs/spec.md 4.3, codes MTL200-MTL299): field
+ * Category `presence` (docs/spec.md 4.3, codes MTL-P0000-MTL-P9999): field
  * presence and unknown keys. Presence tags are spec 2.2; the evaluation order
  * is spec 4.1 steps 3 and 4.
  */
@@ -11,7 +11,7 @@ import { presenceMode, type Diagnostic } from "../engine/model.js";
  * empty (spec 4.1 step 3), so a required field reaching this check is an error.
  */
 const requiredMissing = defineRule({
-  code: "MTL201",
+  code: "MTL-P0001",
   name: "required-missing",
   severity: "error",
   category: "presence",
@@ -21,7 +21,7 @@ const requiredMissing = defineRule({
 });
 
 const unknownKey = defineRule({
-  code: "MTL202",
+  code: "MTL-P0002",
   name: "unknown-key",
   severity: "warning",
   category: "presence",

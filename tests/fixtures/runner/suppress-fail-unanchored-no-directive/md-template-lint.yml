@@ -1,6 +1,6 @@
-# Baseline of the unanchored codes: file name (MTL101), missing key (MTL201) and missing heading
-# (MTL601, twice: 'Overview' and 'Context', positional match) have no anchor line; the
-# template-only heading (MTL603) has one. Three codes without anchor (four findings), one anchored.
+# Baseline of the unanchored codes: file name (MTL-N0001), missing key (MTL-P0001) and missing heading
+# (MTL-H0001, twice: 'Overview' and 'Context', positional match) have no anchor line; the
+# template-only heading (MTL-H0003) has one. Three codes without anchor (four findings), one anchored.
 pairs:
   - name: notes
     template: templates/notes.template.md

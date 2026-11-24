@@ -72,7 +72,7 @@ marker change, empty anchor, balanced parentheses). The contract is spec 2.13.
   or the NOT-LINK reason (spec 2.13).
 - **Consumers.** The `[toc]` check and generator (E2) read this node; no other consumer
   exists. A NOT-LINK item is the input of the future `entry-not-link` finding; the reader
-  itself reports nothing, so ADR 0017 allocates no rule code. Codes `MTL630` to `MTL649`
+  itself reports nothing, so ADR 0017 allocates no rule code. Codes `MTL-H0300` to `MTL-H0399`
   (TOC) stay for T1. A generator rewrites only `startLine..endLine` of one block.
 
 ## Consequences
@@ -97,7 +97,7 @@ marker change, empty anchor, balanced parentheses). The contract is spec 2.13.
   `B_LIST` and `DS_LIST`. So `1)` lines, lines with ten or more digits and thematic breaks
   (`* * *`, `- - -`) are no longer `BODY_LIST_ITEM` (AST kind `text`). The nine-digit limit is a
   rule of the reader and matches CommonMark. Existing fixtures are unchanged. `[content:list]`
-  (`MTL703`) keeps its own definition and is not touched.
+  (`MTL-C0301`) keeps its own definition and is not touched.
 - Follow-up: phases I2 (grammar, parser), I3 (tests); T1 writes the finding codes on top of
   the node.
 

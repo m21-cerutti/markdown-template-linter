@@ -6,13 +6,13 @@
  * order), pairs in config order, files sorted by root-relative path.
  *
  * Per pair and root, in this order:
- * 1. root directory missing: `MTL909` once per root, its pairs report nothing more;
- * 2. template path missing / not a regular file: `MTL910` / `MTL911` once per pair,
+ * 1. root directory missing: `MTL-E0009` once per root, its pairs report nothing more;
+ * 2. template path missing / not a regular file: `MTL-E0100` / `MTL-E0101` once per pair,
  *    that pair is skipped, the others still run (D14);
  * 3. targets: includes minus excludes below the root; the template itself is never a
- *    target (AS6); none: `MTL913` per `onEmpty` (7.4);
+ *    target (AS6); none: `MTL-E0103` per `onEmpty` (7.4);
  * 4. the template is read and parsed ONCE per run (cached by resolved path, D05);
- *    broken (`MTL001` to `MTL004`): the files of this pair are not linted, other
+ *    broken (`MTL-S0001` to `MTL-S0004`): the files of this pair are not linted, other
  *    pairs still run (C02);
  * 5. each target is read (strict UTF-8) and checked with `io` rooted at the pair
  *    root (D11); aliases and approved paths come from the config. Each diagnostic
@@ -21,11 +21,11 @@
  *
  * File-list mode (`RunOptions.files`, spec 7.2): the listed files are matched against
  * each pair and root by path only (`list.ts`); a root or pair no file falls into is
- * skipped silently (no `MTL913`), a matching file that does not exist is `MTL912` once,
+ * skipped silently (no `MTL-E0103`), a matching file that does not exist is `MTL-E0102` once,
  * a file matching no pair is reported in `RunResult.unmatched`. The steps above then
  * run on the existing listed files instead of the walk.
  *
- * Template errors (`MTL017`, ..., spec 7.5, 8.2, owner decision 2 of A72l): a template that
+ * Template errors (`MTL-S0107`, ..., spec 7.5, 8.2, owner decision 2 of A72l): a template that
  * parses with template errors is not broken; its pair block carries a `fail` template entry
  * (in every block that uses it), its files are still linted, and it is listed once in
  * `failedTemplates`. The excerpts of those errors are built at parse time (EX8).
@@ -55,12 +55,12 @@ export interface RunOptions {
   /**
    * File-list mode (spec 7.2): lint only these files, matched against the pairs by
    * path. Absent: a full run. `RunResult.unmatched` lists the arguments that matched
-   * no pair; a matching file that does not exist is `MTL912`.
+   * no pair; a matching file that does not exist is `MTL-E0102`.
    */
   readonly files?: FileListInput;
   /**
    * `--fix-toc` (spec 2.14): before linting a target, rewrite its TOC lists in place
-   * (`fixTocText`), then lint the written text. A write failure is `MTL914`; the file is then
+   * (`fixTocText`), then lint the written text. A write failure is `MTL-E0104`; the file is then
    * linted as it is on disk and the other files still run (D14).
    */
   readonly fixToc?: boolean;
@@ -69,7 +69,7 @@ export interface RunOptions {
 /** Target reads in flight ahead of the file being linted (bounded memory). */
 const READ_AHEAD = 16;
 
-const PARSE_CODES = new Set(["MTL001", "MTL002", "MTL003", "MTL004"]);
+const PARSE_CODES = new Set(["MTL-S0001", "MTL-S0002", "MTL-S0003", "MTL-S0004"]);
 
 /** Spec 4.1 step 1: a parse failure of a target is printed `Parse error: <message>`. */
 function parseErrorPrefix(diagnostic: Diagnostic): Diagnostic {
@@ -158,7 +158,7 @@ export async function runLint(loaded: ConfigResult, options: RunOptions): Promis
   /** Diagnostics removed by disable directives, per pair-file lint (spec 4.4 DIR9). */
   let suppressed = 0;
 
-  const problems = new Map<string, Promise<"MTL910" | "MTL911" | null>>();
+  const problems = new Map<string, Promise<"MTL-E0100" | "MTL-E0101" | null>>();
   const parsed = new Map<string, Promise<LintTemplate>>();
   const reportedProblem = new Set<string>();
 
@@ -187,7 +187,7 @@ export async function runLint(loaded: ConfigResult, options: RunOptions): Promis
   const matchedAnywhere = new Set<string>();
   const missingReported = new Set<string>();
 
-  /** Keep the listed targets that exist; each missing one is `MTL912`, once per file. */
+  /** Keep the listed targets that exist; each missing one is `MTL-E0102`, once per file. */
   const existingTargets = async (matches: readonly ListedMatch[], pair: PairConfig, rootName: string, rootDir: string): Promise<string[]> => {
     const files: string[] = [];
     for (const match of matches) {
@@ -195,7 +195,7 @@ export async function runLint(loaded: ConfigResult, options: RunOptions): Promis
       else if (!missingReported.has(match.file.key)) {
         missingReported.add(match.file.key);
         runErrors.push({
-          code: "MTL912",
+          code: "MTL-E0102",
           severity: "error",
           message: `target not found: ${match.file.shown}`,
           pair: pair.name,
@@ -212,7 +212,7 @@ export async function runLint(loaded: ConfigResult, options: RunOptions): Promis
     if (fix.fixed.length === 0) return fix;
     const failure = await writeUtf8(path, bom ? `\uFEFF${fix.text}` : fix.text);
     if (failure === null) return fix;
-    runErrors.push({ code: "MTL914", severity: "error", message: `cannot write fixed TOC: ${displayPath(path, config.dir)} (${failure})`, pair, root });
+    runErrors.push({ code: "MTL-E0104", severity: "error", message: `cannot write fixed TOC: ${displayPath(path, config.dir)} (${failure})`, pair, root });
     return { text, fixed: [] };
   };
 
@@ -250,15 +250,15 @@ export async function runLint(loaded: ConfigResult, options: RunOptions): Promis
       reportedProblem.add(pair.name);
       const shown = displayPath(pair.templatePath, config.dir);
       runErrors.push(
-        problem === "MTL910"
+        problem === "MTL-E0100"
           ? {
-              code: "MTL910",
+              code: "MTL-E0100",
               severity: "error",
               message: `template not found: ${shown} (pair '${pair.name}')`,
               pair: pair.name,
             }
           : {
-              code: "MTL911",
+              code: "MTL-E0101",
               severity: "error",
               message: `template path is not a regular file (for example a directory): ${shown} (pair '${pair.name}')`,
               pair: pair.name,
@@ -272,7 +272,7 @@ export async function runLint(loaded: ConfigResult, options: RunOptions): Promis
       if (files.length === 0) {
         if (pair.onEmpty === "ignore") return;
         const diagnostic: RunDiagnostic = {
-          code: "MTL913",
+          code: "MTL-E0103",
           severity: pair.onEmpty === "error" ? "error" : "warning",
           message: `no files matched pair '${pair.name}' in root '${rootName}'`,
           pair: pair.name,
@@ -350,7 +350,7 @@ export async function runLint(loaded: ConfigResult, options: RunOptions): Promis
     }
     if (!(await isDirectory(rootDir))) {
       runErrors.push({
-        code: "MTL909",
+        code: "MTL-E0009",
         severity: "error",
         message: `root '${rootName}' directory not found: ${displayPath(rootDir, config.dir)}`,
         root: rootName,

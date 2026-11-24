@@ -232,7 +232,7 @@ describe("P1: ties, code points and exact values (written out in full)", () => {
     expect(valuesOf("{number} {text}", "3.5 kg")).toEqual(["3.5", "kg"]);
   });
 
-  it("adjacent placeholders (a pattern the parser refuses, MTL014, but the matcher still cuts): shortest first", () => {
+  it("adjacent placeholders (a pattern the parser refuses, MTL-S0104, but the matcher still cuts): shortest first", () => {
     const digits: PatternPiece = { kind: "placeholder", name: "digits", format: null, argument: null, raw: "{digits}" };
     const text: PatternPiece = { kind: "placeholder", name: "text", format: null, argument: null, raw: "{text}" };
     const char: PatternPiece = { kind: "placeholder", name: "char", format: null, argument: null, raw: "{char}" };

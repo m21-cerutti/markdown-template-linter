@@ -6,8 +6,8 @@ Template: templates/notes.template.md
 Target:   notes/*.md (1 file(s))
 
   ✓ notes/imported.md
-      warn  MTL023 Directive on line 21: 'end disable MTL202' has no open 'disable' or 'begin disable' for MTL202
-        21 | <!-- md-template-lint end disable MTL202 -->
+      warn  MTL-S0203 Directive on line 21: 'end disable MTL-P0002' has no open 'disable' or 'begin disable' for MTL-P0002
+        21 | <!-- md-template-lint end disable MTL-P0002 -->
            | ^
 
 ========================

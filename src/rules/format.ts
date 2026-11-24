@@ -1,7 +1,7 @@
 /**
- * Category `format` (docs/spec.md 4.3, codes MTL300-MTL399): value shape
- * rules from tags. Codes MTL301 to MTL305 are the base format rules; MTL306 to
- * MTL309 are the field format rules (spec 2.9, change C11).
+ * Category `format` (docs/spec.md 4.3, codes MTL-F0000-MTL-F9999): value shape
+ * rules from tags. Codes MTL-F0001 to MTL-F0005 are the base format rules; MTL-F0006 to
+ * MTL-F0009 are the field format rules (spec 2.9, change C11).
  */
 import { defineRule, report, type AnyRule, type FieldContext } from "../engine/rule.js";
 import { isList, type Diagnostic } from "../engine/model.js";
@@ -15,7 +15,7 @@ import type { ValueShape } from "../tags/ast.js";
  * constant tag of the field wins.
  */
 const constantMismatch = defineRule({
-  code: "MTL301",
+  code: "MTL-F0001",
   name: "constant-mismatch",
   severity: "error",
   category: "format",
@@ -38,7 +38,7 @@ const constantMismatch = defineRule({
  * step 3).
  */
 const caseMismatch = defineRule({
-  code: "MTL302",
+  code: "MTL-F0002",
   name: "case-mismatch",
   severity: "error",
   category: "format",
@@ -61,7 +61,7 @@ const caseMismatch = defineRule({
  * (spec 4.1 step 3). The first elements tag of the field wins.
  */
 const elementsCaseMismatch = defineRule({
-  code: "MTL303",
+  code: "MTL-F0003",
   name: "elements-case-mismatch",
   severity: "error",
   category: "format",
@@ -94,10 +94,10 @@ function schemeAllowList(context: FieldContext, type: "url" | "list-of-url"): { 
 /**
  * `[format:scheme:<s1>,<s2>,...]` on a `url` field (spec 2.3, 3.4): a
  * syntactically valid URL whose scheme is not allowed. An invalid URL is never
- * reported here (the type rule does, MTL505). Skipped for a non-string value.
+ * reported here (the type rule does, MTL-T0005). Skipped for a non-string value.
  */
 const schemeDisallowed = defineRule({
-  code: "MTL304",
+  code: "MTL-F0004",
   name: "scheme-disallowed",
   severity: "error",
   category: "format",
@@ -115,10 +115,10 @@ const schemeDisallowed = defineRule({
 /**
  * `[format:scheme:<s1>,<s2>,...]` on a `list-of-url` field: one error naming
  * every valid URL item with a disallowed scheme, as a bracketed list of strings.
- * Invalid items and non-string items are skipped (MTL515 reports them).
+ * Invalid items and non-string items are skipped (MTL-T0105 reports them).
  */
 const schemeDisallowedItem = defineRule({
-  code: "MTL305",
+  code: "MTL-F0005",
   name: "scheme-disallowed-item",
   severity: "error",
   category: "format",
@@ -152,7 +152,7 @@ function scalarShape(context: FieldContext): ValueShape | null {
  * non-empty value (spec 4.1 step 3) and anchors on the key line (DIR5).
  */
 const semverMismatch = defineRule({
-  code: "MTL306",
+  code: "MTL-F0006",
   name: "semver-mismatch",
   severity: "error",
   category: "format",
@@ -170,13 +170,13 @@ const semverMismatch = defineRule({
  * `[format:date]` (spec 2.9): a scalar string value that is not an ISO DATE
  * (`isIsoDate`, exact text, no trimming). On a field of type `date` a value
  * that fails the default date parsing (`isValidDateValue`) is silent here:
- * the type rule reports it (`MTL504`, one problem one error). On any other
+ * the type rule reports it (`MTL-T0004`, one problem one error). On any other
  * field type every non ISO DATE value fires. A list or mapping is skipped.
  * Silent when `[format:semver]` is the first scalar shape tag. Step `shape`,
  * present non-empty value only (spec 4.1 step 3), key line anchor (DIR5).
  */
 const dateFormatMismatch = defineRule({
-  code: "MTL307",
+  code: "MTL-F0007",
   name: "date-format-mismatch",
   severity: "error",
   category: "format",
@@ -204,13 +204,13 @@ function elementsShape(context: FieldContext): ValueShape | null {
 /**
  * `[format:elements:semver]` (spec 2.9): on a list value, one error listing
  * every item that is not a SEMVER, as a bracketed list of strings. Items are
- * tested as their text (`valueText`, as MTL303), exact, no trimming, so a
+ * tested as their text (`valueText`, as MTL-F0003), exact, no trimming, so a
  * nested list or mapping is listed. Skipped when the value is not a list.
  * Silent when `[format:elements:date]` is the first elements shape tag. Step
  * `shape`, present non-empty value only (spec 4.1 step 3), key line anchor.
  */
 const elementsSemverMismatch = defineRule({
-  code: "MTL308",
+  code: "MTL-F0008",
   name: "elements-semver-mismatch",
   severity: "error",
   category: "format",
@@ -230,13 +230,13 @@ const elementsSemverMismatch = defineRule({
  * every item that is not an ISO DATE, as a bracketed list of strings. Items are
  * tested as their text (`valueText`), exact, no trimming. On a field of type
  * `list-of-date` an item that fails the default date parsing
- * (`isValidDateValue`) is not listed: the type rule lists it (`MTL513`, one
+ * (`isValidDateValue`) is not listed: the type rule lists it (`MTL-T0103`, one
  * problem one error). Skipped when the value is not a list. Silent when
  * `[format:elements:semver]` is the first elements shape tag. Step `shape`,
  * present non-empty value only (spec 4.1 step 3), key line anchor.
  */
 const elementsDateMismatch = defineRule({
-  code: "MTL309",
+  code: "MTL-F0009",
   name: "elements-date-mismatch",
   severity: "error",
   category: "format",

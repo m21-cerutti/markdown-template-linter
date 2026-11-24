@@ -93,7 +93,7 @@ export function headingPresence(section: Section): HeadingPresence {
 
 /**
  * The effective (first, spec 2.10) `[pattern:"..."]` tag of a template heading
- * is invalid (`MTL014`, spec 2.10 INVALID PATTERN): the heading is not
+ * is invalid (`MTL-S0104`, spec 2.10 INVALID PATTERN): the heading is not
  * checked, at any level, and is not a position (docs/grammar.md "Sequence", "Checked").
  */
 export function hasInvalidPattern(section: Section): boolean {
@@ -103,8 +103,8 @@ export function hasInvalidPattern(section: Section): boolean {
 
 /**
  * The pieces of the effective `[pattern:"..."]` tag of a PATTERN HEADING (spec 2.10): the
- * first pattern tag, valid (no `MTL014`), on a heading that is not `[presence:template-only]`
- * (there `MTL015` ignores it). Null for every other heading: an exact-text heading.
+ * first pattern tag, valid (no `MTL-S0104`), on a heading that is not `[presence:template-only]`
+ * (there `MTL-S0105` ignores it). Null for every other heading: an exact-text heading.
  */
 export function headingPattern(section: Section): readonly PatternPiece[] | null {
   if (hasInvalidPattern(section) || headingPresence(section) === "template-only") return null;
@@ -145,7 +145,7 @@ export function matchLabel(item: HeadingMatch, match: Section): string {
 /**
  * True when template heading `section` is a REPEAT HEADING (spec 2.10 "Kinds of position"): a
  * pattern heading (an effective, valid pattern) with at least one `[repeat-rules:...]` tag. A
- * repeat tag on any other heading is ignored (`MTL015`, or no finding after `MTL014`).
+ * repeat tag on any other heading is ignored (`MTL-S0105`, or no finding after `MTL-S0104`).
  */
 export function isRepeatHeading(section: Section): boolean {
   return headingPattern(section) !== null && section.tags.some((tag) => tag.kind === "repeat");
@@ -168,22 +168,22 @@ export interface HeadingPosition {
   readonly instances: readonly Section[];
   /**
    * The sibling a REQUIRED PLACEHOLDER position took as a MISMATCH (2.10 steps 3c and 3d1,
-   * `MTL606`); null otherwise. A mismatch is not a match: it is in no `instances`.
+   * `MTL-H0006`); null otherwise. A mismatch is not a match: it is in no `instances`.
    */
   readonly mismatch: Section | null;
   /**
    * "The next sibling" when the position was reached (2.10 step 2), taken or not; null when
-   * no sibling was left. Tells MTL605 (no sibling left) from a placeholder mismatch (MTL606).
+   * no sibling was left. Tells MTL-H0005 (no sibling left) from a placeholder mismatch (MTL-H0006).
    */
   readonly next: Section | null;
   /**
-   * EXACT-TEXT position that took nothing (2.10 step 3b, the `MTL601` hint of owner decision 6
+   * EXACT-TEXT position that took nothing (2.10 step 3b, the `MTL-H0001` hint of owner decision 6
    * of A72l): the first sibling from the cursor onward (not set aside, file order) whose text
    * equals the heading's text; null otherwise. Message data only: it changes no match.
    */
   readonly foundLater: Section | null;
   /**
-   * REPEAT position only (2.10 step 4, `MTL614`): the tail siblings whose text matches its
+   * REPEAT position only (2.10 step 4, `MTL-H0104`): the tail siblings whose text matches its
    * pattern and that no earlier repeat position of the sequence lists, in file order (each
    * tail sibling is listed under the first repeat heading, in template order, it matches).
    * Empty for every other position.
@@ -212,8 +212,8 @@ export interface HeadingRun {
   readonly positions: readonly HeadingPosition[];
   /**
    * The siblings from the cursor onward (2.10 step 4): the extra headings.
-   * Empty when the run has no position (docs/grammar.md "Extra": no run, no tail). The warning MTL616
-   * lists the ones no error (MTL612, MTL614, MTL615) names (src/rules/heading.ts).
+   * Empty when the run has no position (docs/grammar.md "Extra": no run, no tail). The warning MTL-H0106
+   * lists the ones no error (MTL-H0102, MTL-H0104, MTL-H0105) names (src/rules/heading.ts).
    */
   readonly tail: readonly Section[];
 }
@@ -234,23 +234,23 @@ export interface HeadingMatch {
   /**
    * The positional match (docs/grammar.md "Match of T"): the sibling its position took
    * in `run` (for a repeat heading: the instance of this entry). Null when the position took
-   * nothing or only a mismatch (`MTL606`), when the heading is not checked and for a
+   * nothing or only a mismatch (`MTL-H0006`), when the heading is not checked and for a
    * `[presence:template-only]` heading (not a position).
    */
   readonly match: Section | null;
   /**
    * Rank of this entry among the entries of the template heading in its scope: the instance
    * number (0-based) of a repeat heading, else 0. The entry 0 is "the match" of T for the order
-   * lists (`MTL604`, `MTL611`: the first instance) and the one that carries the scope findings.
+   * lists (`MTL-H0004`, `MTL-H0101`: the first instance) and the one that carries the scope findings.
    */
   readonly instance: number;
-  /** The sibling its position took as a mismatch (2.10 steps 3c, 3d1, `MTL606`); else null. */
+  /** The sibling its position took as a mismatch (2.10 steps 3c, 3d1, `MTL-H0006`); else null. */
   readonly mismatch: Section | null;
   /** Section scope: the target match of the template parent; null in file scope. */
   readonly parentMatch: Section | null;
   /**
    * Every file-scope heading; a section-scope one when its parent is checked, matched, not
-   * template-only. Never a heading with an invalid pattern (MTL014, spec 2.6).
+   * template-only. Never a heading with an invalid pattern (MTL-S0104, spec 2.6).
    */
   readonly checked: boolean;
   /**
@@ -260,7 +260,7 @@ export interface HeadingMatch {
   readonly run: HeadingRun | null;
   /**
    * `[presence:template-only]`: the first sibling it set aside (2.10 step 1,
-   * the `MTL603` heading); null when none and for every other presence mode.
+   * the `MTL-H0003` heading); null when none and for every other presence mode.
    */
   readonly setAside: Section | null;
 }
@@ -289,7 +289,7 @@ export function textColumn(template: DocumentModel, line: number): number {
  * 2.10 steps 1 to 4: exact-text and pattern positions, the
  * mismatch of steps 3c and 3d1, the repeat run of step 3d2, the tail and its
  * repeat listing of step 4; the counts and order findings of steps 3d3 and 3d4
- * and the MTL614 findings are read by the rules). `members`
+ * and the MTL-H0104 findings are read by the rules). `members`
  * are the template indices of the sequence's level and scope, template-only
  * headings included, in template order. `parentMatch` null means file scope.
  */
@@ -317,7 +317,7 @@ function positionalRun(template: DocumentModel, target: DocumentModel, members: 
     const placeholder = pieces?.some((piece) => piece.kind === "placeholder") ?? false;
     const repeat = isRepeatHeading(head.section);
     // Steps 3c and 3d1: only a REQUIRED PLACEHOLDER position takes a sibling it does not
-    // match, as a MISMATCH (MTL606); with no sibling left presence speaks (MTL605).
+    // match, as a MISMATCH (MTL-H0006); with no sibling left presence speaks (MTL-H0005).
     let mismatch: Section | null = null;
     if (next !== null && !matches(next) && placeholder && head.mode === "required") {
       mismatch = next;
@@ -349,7 +349,7 @@ function positionalRun(template: DocumentModel, target: DocumentModel, members: 
   }
   // Step 4: the siblings from the cursor onward; no position, no run, no tail.
   const tail = taken.length === 0 ? [] : free.slice(cursor);
-  // Step 4, MTL614: each tail sibling matching a repeat pattern is listed once, under the first
+  // Step 4, MTL-H0104: each tail sibling matching a repeat pattern is listed once, under the first
   // repeat position (template order) whose pattern it matches.
   const listed = new Set<Section>();
   const positions: HeadingPosition[] = taken.map((position) => {
@@ -405,7 +405,7 @@ function computeMatches(template: DocumentModel, target: DocumentModel): Heading
     const own: HeadingMatch[] = [];
     for (const parentItem of parents) {
       const parentMatch = parentItem?.match ?? null;
-      // docs/grammar.md "Checked": a heading with an invalid pattern (MTL014) is never checked, and
+      // docs/grammar.md "Checked": a heading with an invalid pattern (MTL-S0104) is never checked, and
       // neither are its section-scope descendants (their parent is not checked).
       const checked = !hasInvalidPattern(section) && (parentItem === undefined || (parentItem.checked && parentMatch !== null && headingPresence(parentItem.section) !== "template-only"));
       let run: HeadingRun | null = null;
@@ -485,7 +485,7 @@ export interface DocumentModel {
    * Every well-formed `[frontmatter:optional]` of the frontmatter (ADR 0015) on a YAML
    * top-level key line or a comment line outside a multi-line value (spec 2.1: a tag inside a
    * multi-line value is inert), in source order. `firstLine` of an `alone` entry is
-   * recomputed over this list. Empty for a body-only target. Read by MTL031.
+   * recomputed over this list. Empty for a body-only target. Read by MTL-S0301.
    */
   readonly optionalTags: readonly FrontmatterOptionalPlacement[];
   /**
@@ -497,7 +497,7 @@ export interface DocumentModel {
   readonly directives: readonly Directive[];
 }
 
-/** Parse failures MTL001 to MTL004 (spec 1.2). Codes and messages live in src/rules/syntax.ts. */
+/** Parse failures MTL-S0001 to MTL-S0004 (spec 1.2). Codes and messages live in src/rules/syntax.ts. */
 export type ParseFailureReason = "frontmatter-missing" | "yaml-invalid" | "frontmatter-not-mapping" | "file-unreadable";
 
 export interface ParseFailure {
@@ -510,15 +510,33 @@ export type LoadResult = { readonly ok: true; readonly model: DocumentModel } | 
 
 export type Severity = "error" | "warning";
 
-/** A stable rule code, `MTL` and three digits. */
-export type RuleCode = `MTL${string}`;
+/** A stable rule code, `MTL-` + category letter + four digits (`MTL-CTTRR`). */
+export type RuleCode = `MTL-${string}`;
 
-/** Numeric part of `MTLnnn`, or null when the code is not `MTL` and three digits. */
+/** Category letters in category sort order (spec 4.2): syntax, engine, presence, type, filename, format, bounds, io, heading, content. */
+export const CATEGORY_LETTERS = "SEPTNFBIHC";
+
+/**
+ * Ordering key of `MTL-X0000`: index of the letter in CATEGORY_LETTERS times 10000 plus the
+ * four digits, so numeric order is category order. Null for any other string (old `MTLxyz` included).
+ */
 export function codeNumber(code: string): number | null {
-  const digits = code.slice(3);
-  if (!code.startsWith("MTL") || digits.length !== 3) return null;
+  if (code.length !== 9 || !code.startsWith("MTL-")) return null;
+  const index = CATEGORY_LETTERS.indexOf(code.charAt(4));
+  if (index < 0) return null;
+  const digits = code.slice(5);
   for (const char of digits) if (char < "0" || char > "9") return null;
-  return Number(digits);
+  return index * 10000 + Number(digits);
+}
+
+/** Compare two codes by category order, then number; a malformed code sorts last, by its text. */
+export function compareCodes(a: string, b: string): number {
+  const x = codeNumber(a);
+  const y = codeNumber(b);
+  if (x !== null && y !== null) return x - y;
+  if (x !== null) return -1;
+  if (y !== null) return 1;
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 export interface Diagnostic {
@@ -528,8 +546,8 @@ export interface Diagnostic {
   readonly position: SourcePosition | null;
   /**
    * Template heading text the finding is about (spec 8.1), set by the pipeline for
-   * the heading presence findings (MTL601 to MTL603) and the content findings
-   * (MTL701 to MTL705). Absent for every other diagnostic.
+   * the heading presence findings (MTL-H0001 to MTL-H0003) and the content findings
+   * (MTL-C0001 to MTL-C0003). Absent for every other diagnostic.
    */
   readonly heading?: string;
 }

@@ -1,9 +1,9 @@
 ---
-title: Notes # md-template-lint disable-file MTL201
+title: Notes # md-template-lint disable-file MTL-P0001
 status: draft
 ---
 
-<!-- md-template-lint disable-file MTL201, MTL202 -->
+<!-- md-template-lint disable-file MTL-P0001, MTL-P0002 -->
 
 # Notes
 

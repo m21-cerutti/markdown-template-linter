@@ -19,12 +19,12 @@
           "errors": [],
           "warnings": [
             {
-              "code": "MTL202",
+              "code": "MTL-P0002",
               "severity": "warning",
               "message": "Unknown key 'extra1' not present in template"
             },
             {
-              "code": "MTL202",
+              "code": "MTL-P0002",
               "severity": "warning",
               "message": "Unknown key 'extra2' not present in template"
             }
@@ -45,12 +45,12 @@
           "status": "fail",
           "errors": [
             {
-              "code": "MTL201",
+              "code": "MTL-P0001",
               "severity": "error",
               "message": "Field 'title': required but empty or missing"
             },
             {
-              "code": "MTL701",
+              "code": "MTL-C0001",
               "severity": "error",
               "message": "Section 'Summary': [content:non-empty] section body is empty",
               "heading": "Summary"

@@ -80,12 +80,12 @@ export const isRegularFile = async (path: string): Promise<boolean> => {
   }
 };
 
-/** `MTL910` when the path does not exist, `MTL911` when it is not a regular file (spec 4.3). */
-export async function templateProblem(path: string): Promise<"MTL910" | "MTL911" | null> {
+/** `MTL-E0100` when the path does not exist, `MTL-E0101` when it is not a regular file (spec 4.3). */
+export async function templateProblem(path: string): Promise<"MTL-E0100" | "MTL-E0101" | null> {
   try {
-    return (await stat(path)).isFile() ? null : "MTL911";
+    return (await stat(path)).isFile() ? null : "MTL-E0101";
   } catch {
-    return "MTL910";
+    return "MTL-E0100";
   }
 }
 

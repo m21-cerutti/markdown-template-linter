@@ -136,7 +136,7 @@ Version-specific gotchas, deprecated features and limits of the research.
 - Save as `docs/research/topic.md`. Keep the frontmatter and refresh
   `last_updated` on every change.
 - `goal` and `sources` are required. `sources` needs at least one URL: an
-  empty list is `MTL201`. List every source you cite.
+  empty list is `MTL-P0001`. List every source you cite.
 - `priority_order` lists the criteria, most important first; keep at least one.
 - Cite every fact with `[SOURCE: URL]` or `[SOURCE: file:line]`.
 - The H1 reads `Research report: ` followed by your topic. The first H3 under

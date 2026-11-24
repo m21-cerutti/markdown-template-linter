@@ -55,7 +55,7 @@ describe("config discovery", () => {
     });
   });
 
-  it("fails: a config above the boundary is not found (MTL901)", async () => {
+  it("fails: a config above the boundary is not found (MTL-E0001)", async () => {
     const root = dir("nested-finds-parent-config");
     const result = await loadConfig({
       cwd: `${root}/docs/deep`,
@@ -64,25 +64,25 @@ describe("config discovery", () => {
     });
     expect(result.ok).toBe(false);
     if (result.ok) return;
-    expect(result.errors.map((error) => error.code)).toEqual(["MTL901"]);
+    expect(result.errors.map((error) => error.code)).toEqual(["MTL-E0001"]);
   });
 
-  it("fails: --config naming a missing file in an existing folder is MTL901", async () => {
+  it("fails: --config naming a missing file in an existing folder is MTL-E0001", async () => {
     const root = dir("fail-missing-config-file");
     const result = await loadConfig({ cwd: root, configPath: "md-template-lint.yml", home: HOME });
     expect(result).toMatchObject({
       ok: false,
       display: "md-template-lint.yml",
-      errors: [{ code: "MTL901", message: "config file not found: md-template-lint.yml" }],
+      errors: [{ code: "MTL-E0001", message: "config file not found: md-template-lint.yml" }],
     });
   });
 
-  it("fails: --config naming a directory is MTL901, not a read error", async () => {
+  it("fails: --config naming a directory is MTL-E0001, not a read error", async () => {
     const root = dir("nested-finds-parent-config");
     const result = await loadConfig({ cwd: root, configPath: "docs", home: HOME });
     expect(result.ok).toBe(false);
     if (result.ok) return;
-    expect(result.errors.map((error) => error.code)).toEqual(["MTL901"]);
+    expect(result.errors.map((error) => error.code)).toEqual(["MTL-E0001"]);
   });
 
   it("nearest-wins: the first match going up is used", async () => {
@@ -113,17 +113,17 @@ describe("config discovery", () => {
     expect(result.ok && result.config.display).toBe("other.yml");
   });
 
-  it("fails: --config naming a missing file is MTL901 with the path", async () => {
+  it("fails: --config naming a missing file is MTL-E0001 with the path", async () => {
     const root = dir("explicit-config-path");
     const result = await loadConfig({ cwd: root, configPath: "custom/missing.yml", home: HOME });
     expect(result).toMatchObject({
       ok: false,
       display: "custom/missing.yml",
-      errors: [{ code: "MTL901", severity: "error", message: "config file not found: custom/missing.yml" }],
+      errors: [{ code: "MTL-E0001", severity: "error", message: "config file not found: custom/missing.yml" }],
     });
   });
 
-  it("fails: no config from the working directory upward is MTL901", async () => {
+  it("fails: no config from the working directory upward is MTL-E0001", async () => {
     const root = dir("none-found");
     const result = await loadConfig({ cwd: root, boundary: root, home: HOME });
     expect(result.ok).toBe(false);
@@ -131,7 +131,7 @@ describe("config discovery", () => {
     expect(result.display).toBeNull();
     expect(result.errors).toEqual([
       {
-        code: "MTL901",
+        code: "MTL-E0001",
         severity: "error",
         message: `no md-template-lint.yml found from ${root} upward`,
       },

@@ -1,6 +1,6 @@
 /**
- * `[content:subheadings:disallow]` parse contract (spec 2.6, 2.7, 4.3 MTL012 and
- * MTL013, ADR 0009): one `bodyContentTag` alternative, read on headings of every
+ * `[content:subheadings:disallow]` parse contract (spec 2.6, 2.7, 4.3 MTL-S0102 and
+ * MTL-S0103, ADR 0009): one `bodyContentTag` alternative, read on headings of every
  * level, malformed with any other argument, misplaced in a frontmatter comment.
  */
 import { describe, expect, it } from "vitest";
@@ -46,7 +46,7 @@ describe("[content:subheadings:disallow] on headings", () => {
   });
 });
 
-describe("[content:subheadings] with a missing or other argument is malformed (MTL012)", { tags: ["MTL012", "syntax"] }, () => {
+describe("[content:subheadings] with a missing or other argument is malformed (MTL-S0102)", { tags: ["MTL-S0102", "syntax"] }, () => {
   it.each([
     ["##", "[content:subheadings]"],
     ["###", "[content:subheadings]"],
@@ -73,7 +73,7 @@ describe("[content:subheadings] with a missing or other argument is malformed (M
   });
 });
 
-describe("[content:subheadings:disallow] in a frontmatter comment is misplaced (MTL013)", { tags: ["MTL013", "syntax"] }, () => {
+describe("[content:subheadings:disallow] in a frontmatter comment is misplaced (MTL-S0103)", { tags: ["MTL-S0103", "syntax"] }, () => {
   it("reports wrong region in the comment and still peels the tag on an H4 heading", () => {
     const result = doc("---", `a: b # ${DISALLOW}`, "---", `#### Deep ${DISALLOW}`);
     expect(result.findings).toMatchObject([

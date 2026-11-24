@@ -1,5 +1,5 @@
 /**
- * Shared harness of the TOC finding tests (`MTL630` to `MTL637`, docs/spec.md 2.14 "TOC check and
+ * Shared harness of the TOC finding tests (`MTL-H0300` to `MTL-H0307`, docs/spec.md 2.14 "TOC check and
  * findings"): lint a template text and a target text with the real registry, read the TOC findings
  * of the result as plain rows, and build the expected rows from the spec message forms. The
  * expected values live in the tests, never here: this file only formats them.
@@ -23,7 +23,7 @@ export const read = (path: string): string => readFileSync(root(path), "utf8");
 export const caseDirs = (dir: string): string[] => readdirSync(root(dir)).sort();
 
 /** True for the eight TOC codes. */
-export const isTocCode = (code: string): boolean => /^MTL63[0-7]$/.test(code);
+export const isTocCode = (code: string): boolean => /^MTL-H030[0-7]$/.test(code);
 
 /** One TOC finding as the tests compare it: code, target anchor line, message, `heading` member. */
 export interface TocRow {

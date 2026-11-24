@@ -13,7 +13,7 @@
         "status": "fail",
         "diagnostics": [
           {
-            "code": "MTL017",
+            "code": "MTL-S0107",
             "severity": "error",
             "message": "Heading 'Notes': matches the same headings as the previous heading 'Notes' (line 5)",
             "line": 7,
@@ -31,7 +31,7 @@
         "path": "templates/broken.template.md",
         "status": "broken",
         "error": {
-          "code": "MTL001",
+          "code": "MTL-S0001",
           "severity": "error",
           "message": "File must have YAML frontmatter (---...---)"
         }

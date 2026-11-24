@@ -101,7 +101,7 @@ function translate(text: string): string {
 /**
  * The regex of a translated glob. A pattern the translation let through but
  * the regex engine refuses (a reversed range such as `[z-a]`) is a glob syntax
- * error too, so the config loader reports MTL907 and never throws.
+ * error too, so the config loader reports MTL-E0007 and never throws.
  */
 function compileRegex(source: string): RegExp {
   try {
@@ -122,7 +122,7 @@ function literalBase(text: string): string {
   return base.join("/");
 }
 
-/** Compile one glob (spec 6.4), or say why it is invalid (spec 6.6 `MTL907`). */
+/** Compile one glob (spec 6.4), or say why it is invalid (spec 6.6 `MTL-E0007`). */
 export function compileGlob(source: string): GlobResult {
   const bad = (detail: string): GlobResult => ({ ok: false, detail });
   const slashed = source.replaceAll("\\", "/");

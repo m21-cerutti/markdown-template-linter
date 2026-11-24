@@ -74,7 +74,7 @@ export function createRegistry(files: Readonly<Record<Category, readonly AnyRule
     for (const rule of list) {
       const where = `src/rules/${category}.ts: ${rule.code} ${rule.name}`;
       const number = codeNumber(rule.code);
-      if (number === null) throw new RegistryError(`${where}: code must be MTL and 3 digits`);
+      if (number === null) throw new RegistryError(`${where}: code must be MTL-, a category letter and 4 digits`);
       if (rule.category !== category) {
         throw new RegistryError(`${where}: category '${rule.category}' does not match the file`);
       }

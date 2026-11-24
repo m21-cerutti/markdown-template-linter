@@ -1,5 +1,5 @@
 /**
- * Category `bounds` (docs/spec.md 4.3, codes MTL400-MTL499): count, range
+ * Category `bounds` (docs/spec.md 4.3, codes MTL-B0000-MTL-B9999): count, range
  * and order. All codes of the category are ported.
  */
 import { defineRule, report, type AnyRule, type FieldContext } from "../engine/rule.js";
@@ -10,7 +10,7 @@ import type { FrontmatterValueTag } from "../tags/ast.js";
 /**
  * Value of the FIRST `[count:<bound>:N]` tag of the template field (the
  * leftmost one; tags are in source order), or null. A malformed N is not a
- * tag: the parser reports it as MTL012 only.
+ * tag: the parser reports it as MTL-S0102 only.
  */
 function countBound(context: FieldContext, bound: "min" | "max"): number | null {
   for (const tag of context.templateField.comment?.tags ?? []) {
@@ -26,7 +26,7 @@ function countBound(context: FieldContext, bound: "min" | "max"): number | null 
  * skipped. The bound is printed as the parsed integer (spec 4.3).
  */
 const countMin = defineRule({
-  code: "MTL401",
+  code: "MTL-B0001",
   name: "count-min",
   severity: "error",
   category: "bounds",
@@ -47,7 +47,7 @@ const countMin = defineRule({
  * bound printing as `countMin`.
  */
 const countMax = defineRule({
-  code: "MTL402",
+  code: "MTL-B0002",
   name: "count-max",
   severity: "error",
   category: "bounds",
@@ -68,7 +68,7 @@ type RangeTag = Extract<FrontmatterValueTag, { readonly kind: "range" }>;
 /**
  * The FIRST `[range:<bound>:N]` tag of the template field (the leftmost one;
  * tags are in source order), or null. A malformed N is not a tag: the parser
- * reports it as MTL012 only.
+ * reports it as MTL-S0102 only.
  */
 function rangeTag(context: FieldContext, bound: "min" | "max"): RangeTag | null {
   for (const tag of context.templateField.comment?.tags ?? []) {
@@ -142,7 +142,7 @@ function outsideItems(list: readonly unknown[], isOutside: (number: number) => b
  * step 3).
  */
 const rangeMin = defineRule({
-  code: "MTL403",
+  code: "MTL-B0003",
   name: "range-min",
   severity: "error",
   category: "bounds",
@@ -160,7 +160,7 @@ const rangeMin = defineRule({
 
 /** `[range:max:N]` on a scalar: numeric text above N. Same rules as `rangeMin`. */
 const rangeMax = defineRule({
-  code: "MTL404",
+  code: "MTL-B0004",
   name: "range-max",
   severity: "error",
   category: "bounds",
@@ -183,7 +183,7 @@ const rangeMax = defineRule({
  * not only `list-of-int`.
  */
 const rangeMinItem = defineRule({
-  code: "MTL405",
+  code: "MTL-B0005",
   name: "range-min-item",
   severity: "error",
   category: "bounds",
@@ -201,7 +201,7 @@ const rangeMinItem = defineRule({
 
 /** `[range:max:N]` on a list: one error naming every numeric item above N. */
 const rangeMaxItem = defineRule({
-  code: "MTL406",
+  code: "MTL-B0006",
   name: "range-max-item",
   severity: "error",
   category: "bounds",
@@ -256,7 +256,7 @@ function dateSortKey(item: unknown): number | null {
  * `order` only for a present, non-empty value (spec 4.1 step 3).
  */
 const orderAscending = defineRule({
-  code: "MTL407",
+  code: "MTL-B0007",
   name: "order-ascending",
   severity: "error",
   category: "bounds",

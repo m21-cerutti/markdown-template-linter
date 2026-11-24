@@ -23,7 +23,7 @@
     ],
     "diagnostics": [
       {
-        "code": "MTL015",
+        "code": "MTL-S0105",
         "severity": "warning",
         "message": "Heading 'Unreleased': tag [order:ascending] has no effect (the heading has no [pattern:...])",
         "line": 7,
@@ -31,7 +31,7 @@
         "sourceLine": "## Unreleased [presence:optional] [order:ascending]"
       },
       {
-        "code": "MTL014",
+        "code": "MTL-S0104",
         "severity": "warning",
         "message": "Heading 'Release': invalid pattern [pattern:\"[{version}] - {date}\"] (unknown placeholder {version})",
         "line": 9,

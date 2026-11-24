@@ -1,4 +1,4 @@
-# Baseline A of the block group: two MTL202 (unknown keys) and two MTL701 (empty sections), no directive.
+# Baseline A of the block group: two MTL-P0002 (unknown keys) and two MTL-C0001 (empty sections), no directive.
 pairs:
   - name: notes
     template: templates/notes.template.md

@@ -94,7 +94,7 @@
     ],
     "diagnostics": [
       {
-        "code": "MTL016",
+        "code": "MTL-S0106",
         "severity": "warning",
         "message": "Field 'milestones' (type=list-of-date): no [format:elements:date], default date formats apply",
         "line": 9,

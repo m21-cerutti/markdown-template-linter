@@ -125,7 +125,7 @@ describe("--fix-toc and the disable directives (spec 4.4)", () => {
   };
 
   it("a refused list: the findings in the disable range stay suppressed, the file is untouched, exit 0", async () => {
-    const before = guarded([LIST[0] ?? "", LIST[1] ?? "", "- Usage run"], "MTL631, MTL632");
+    const before = guarded([LIST[0] ?? "", LIST[1] ?? "", "- Usage run"], "MTL-H0301, MTL-H0302");
     const project = guideProject(before);
     const fixed = await runJson(project, ["--fix-toc"]);
     expect(project.read(GUIDE_FILE)).toBe(before);
@@ -133,17 +133,17 @@ describe("--fix-toc and the disable directives (spec 4.4)", () => {
     expect(fixed.json.summary).toMatchObject({ suppressed: 2, exitCode: 0 });
     // Without the directives the same file fails: the suppression is what makes it pass.
     const bare = guideProject(withList([LIST[0] ?? "", LIST[1] ?? "", "- Usage run"]));
-    expect(errorsOf(fileOf((await runJson(bare, ["--fix-toc"])).json, GUIDE_FILE))).toEqual(["MTL631", "MTL632"]);
+    expect(errorsOf(fileOf((await runJson(bare, ["--fix-toc"])).json, GUIDE_FILE))).toEqual(["MTL-H0301", "MTL-H0302"]);
   });
 
   it("the directive lines survive a rewrite, and the lint step sees the fixed text (nothing left to suppress)", async () => {
-    const before = guarded(STALE, "MTL632");
+    const before = guarded(STALE, "MTL-H0302");
     const project = guideProject(before);
     // The check alone: the finding is suppressed once.
     const check = await runJson(project, []);
     expect(check.json.summary).toMatchObject({ suppressed: 1, exitCode: 0 });
     const fixed = await runJson(project, ["--fix-toc"]);
-    expect(project.read(GUIDE_FILE)).toBe(guarded(LIST, "MTL632"));
+    expect(project.read(GUIDE_FILE)).toBe(guarded(LIST, "MTL-H0302"));
     expect(fileOf(fixed.json, GUIDE_FILE).tocFixed).toEqual([{ startLine: 10, endLine: 12 }]);
     expect(fixed.json.summary).toMatchObject({ suppressed: 0, exitCode: 0 });
   });
@@ -277,13 +277,13 @@ describe("--fix-toc and the toc: block of the config (spec 2.14 'TOC settings')"
     expect(fileOf(fixed.json, GUIDE_FILE).tocFixed).toEqual([{ startLine: 10, endLine: 12 }]);
   });
 
-  const BAD: readonly { readonly name: string; readonly toc: string; readonly code: "MTL903" | "MTL904"; readonly message: string }[] = [
-    { name: "an unknown key", toc: '  leveles: "2..4"', code: "MTL903", message: "toc.leveles: unknown key 'leveles'" },
-    { name: "levels reversed", toc: '  levels: "5..2"', code: "MTL904", message: "toc.levels: expected a range 'A..B' with 1 <= A <= B <= 6, got '5..2'" },
-    { name: "marker #", toc: '  marker: "#"', code: "MTL904", message: "toc.marker: expected one of -, *, +, got '#'" },
-    { name: "slugifyMode zola", toc: "  slugifyMode: zola", code: "MTL904", message: "toc.slugifyMode: expected one of github, azureDevops, bitbucket-cloud, gitea, gitlab, vscode, got" },
-    { name: "indentSize 9", toc: "  indentSize: 9", code: "MTL904", message: "toc.indentSize: expected an integer from 1 to 8" },
-    { name: "orderedList not a boolean", toc: "  orderedList: maybe", code: "MTL904", message: "toc.orderedList: expected a boolean" },
+  const BAD: readonly { readonly name: string; readonly toc: string; readonly code: "MTL-E0003" | "MTL-E0004"; readonly message: string }[] = [
+    { name: "an unknown key", toc: '  leveles: "2..4"', code: "MTL-E0003", message: "toc.leveles: unknown key 'leveles'" },
+    { name: "levels reversed", toc: '  levels: "5..2"', code: "MTL-E0004", message: "toc.levels: expected a range 'A..B' with 1 <= A <= B <= 6, got '5..2'" },
+    { name: "marker #", toc: '  marker: "#"', code: "MTL-E0004", message: "toc.marker: expected one of -, *, +, got '#'" },
+    { name: "slugifyMode zola", toc: "  slugifyMode: zola", code: "MTL-E0004", message: "toc.slugifyMode: expected one of github, azureDevops, bitbucket-cloud, gitea, gitlab, vscode, got" },
+    { name: "indentSize 9", toc: "  indentSize: 9", code: "MTL-E0004", message: "toc.indentSize: expected an integer from 1 to 8" },
+    { name: "orderedList not a boolean", toc: "  orderedList: maybe", code: "MTL-E0004", message: "toc.orderedList: expected a boolean" },
   ];
 
   it.each(BAD)("config error, $name: exit 2 with the code on stderr, no file is read or written", async ({ toc, code, message }) => {
