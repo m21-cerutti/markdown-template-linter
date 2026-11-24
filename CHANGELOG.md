@@ -14,25 +14,36 @@ All notable changes to this project are listed here. The format follows
 <!-- prettier-ignore-end -->
 
 - [Unreleased](#unreleased)
+  - [Changed](#changed)
 - [\[0.3.1\] - 2026-12-10](#031---2026-12-10)
   - [Fixed](#fixed)
 - [\[0.3.0\] - 2026-11-19](#030---2026-11-19)
   - [Added](#added)
-  - [Changed](#changed)
+  - [Changed](#changed-1)
   - [Fixed](#fixed-1)
 - [\[0.2.3\] - 2026-11-19](#023---2026-11-19)
   - [Added](#added-1)
-  - [Changed](#changed-1)
-- [\[0.2.1\] - 2026-11-16](#021---2026-11-16)
   - [Changed](#changed-2)
+- [\[0.2.1\] - 2026-11-16](#021---2026-11-16)
+  - [Changed](#changed-3)
 - [\[0.2.0\] - 2026-11-05](#020---2026-11-05)
   - [Added](#added-2)
-  - [Changed](#changed-3)
+  - [Changed](#changed-4)
   - [Removed](#removed)
 - [\[0.1.0\] - 2026-10-29](#010---2026-10-29)
   - [Added](#added-3)
 
 ## Unreleased
+
+### Changed
+
+- BREAKING: rule codes use the new format `MTL-CTTRR` (category letter, two-digit type or
+  sub-range, two-digit rule), for example `MTL613` is now `MTL-H0103`. The category order is S
+  (syntax), E (engine), P (presence), T (type), N (filename), F (format), B (bounds), I (io), H
+  (heading), C (content). The old-to-new mapping is in
+  [ADR 0020](docs/adr/0020-rule-code-format.md) and `scripts/renumber-codes.ts`. Update every
+  disable directive and every config or tool that names an old code: an old code in a directive
+  now gives `MTL-S0201`, and the `code` field of the JSON output carries the new code.
 
 ## [0.3.1] - 2026-12-10
 

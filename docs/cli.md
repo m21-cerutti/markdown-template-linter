@@ -207,7 +207,7 @@ mdtl --fix-toc --quiet CHANGELOG.md   # lint-staged: "*.md": "mdtl --fix-toc --q
   `summary` (with `suppressed` and `exitCode`). In `--verify` mode `results` is replaced by `templates`. A
   diagnostic that has a `line` also has `sourceLine`.
 
-Run errors in the text formats go to stderr as `error MTLnnn: <message>`. Every printed path is relative to
+Run errors in the text formats go to stderr as `error MTL-Exxxx: <message>`. Every printed path is relative to
 its root and uses `/`. The output order is fixed: roots in declaration order, pairs in config order, files
 sorted. A diagnostic that has a line is followed by the text of that line (and a `^` row when it has a
 column). The line is sanitized: control and invisible characters are escaped, and it is cut after 100

@@ -22,7 +22,8 @@ Conventions in this file:
   list of section 11.2.
 - `AS<n>` is an assumption, `Q<nn>` a kept quirk, `C<nn>` a change beyond the defect list,
   `DIR<n>` a decision of the disable directives section (4.4).
-- Rule codes are `MTLnnn`. A code is never renumbered and never reused.
+- Rule codes are `MTL-CTTRR` (4.2, [ADR 0020](adr/0020-rule-code-format.md)). A code is never reused;
+  the one renumbering, from `MTLnnn` to `MTL-CTTRR`, is recorded in ADR 0020.
 
 <!-- prettier-ignore-start -->
 <!-- omit in toc -->
@@ -6117,7 +6118,7 @@ List text in messages (Q02): messages print a list in bracket form with quoted i
    required gives `MTL-P0001`; optional and conditional are silent; then go to the next field.
    Otherwise run, in this order: constant (`MTL-F0001`), count (`MTL-B0001`, `MTL-B0002`), range
    (`MTL-B0003` to `MTL-B0006`), order (`MTL-B0007`), scheme (`MTL-F0004`, `MTL-F0005`), `[io:exists]`
-   (`MTL80x`), value-filename (`MTL-N0002`), case (`MTL-F0002`), elements case (`MTL-F0003`), then
+   (`MTL-I`), value-filename (`MTL-N0002`), case (`MTL-F0002`), elements case (`MTL-F0003`), then
    enum (`MTL-T0107`) or the type rule (`MTL-T0001` to `MTL-T0106`), then shape (`MTL-F0006` to
    `MTL-F0009`, 2.9; step `shape`, appended last by change C11).
 4. Unknown keys, in target key order (`MTL-P0002`, warning).
@@ -6152,6 +6153,10 @@ template warnings `MTL-S0100` to `MTL-S0106` and `MTL-S0301` stay `--verify` out
 
 ### 4.2 Code ranges
 
+A code is `MTL-CTTRR`: `C` the category letter, `TT` two digits for the type or sub-range inside
+the category, `RR` two digits for the rule. The categories are listed in this order everywhere
+(this table, the 4.3 blocks, the sort of the findings of one target): S, E, P, T, N, F, B, I, H, C.
+
 | Range                   | Category (file in `src/rules/`) | Scope                                                                               |
 | ----------------------- | ------------------------------- | ----------------------------------------------------------------------------------- |
 | `MTL-S0000`-`MTL-S9999` | `syntax`                        | parsing, template tag and target directive diagnostics                              |
@@ -6161,37 +6166,75 @@ template warnings `MTL-S0100` to `MTL-S0106` and `MTL-S0301` stay `--verify` out
 | `MTL-N0000`-`MTL-N9999` | `filename`                      | rules on the target file name                                                       |
 | `MTL-F0000`-`MTL-F9999` | `format`                        | value shape rules from tags                                                         |
 | `MTL-B0000`-`MTL-B9999` | `bounds`                        | count, range, order                                                                 |
-| `MTL-I0000`-`MTL-I9999` | `io`                            | `[io:exists]` warnings                                                              |
+| `MTL-I0000`-`MTL-I9999` | `io`                            | `[io:exists]` warnings; the reserved `path-exists` and `url-exists` rules           |
 | `MTL-H0000`-`MTL-H9999` | `heading`                       | heading presence and order                                                          |
 | `MTL-C0000`-`MTL-C9999` | `content`                       | section body rules                                                                  |
 
-Sub-ranges inside `syntax` (prose on purpose: the table above is read by `pnpm run
-check:rules`, one row per category): `MTL-S0001`-`MTL-S0004` parse errors, `MTL-S0100`-`MTL-S0109` template
-tag diagnostics (`MTL-S0104` used by C12; `MTL-S0105` used by C10; `MTL-S0106` used by C11;
-`MTL-S0107` the template error heading-pattern-duplicate; `MTL-S0108` the template error
-heading-optional-min-conflict; `MTL-S0109` the template error heading-child-order-conflict;
-the sub-range is full), `MTL-S0200`-`MTL-S0205` target directive warnings (4.4; `MTL-S0206`-`MTL-S0299` free,
-kept for directives), `MTL-S0300`-`MTL-S0399` template tag diagnostics, continued (`MTL-S0300`
-heading-order-without-repeat, a template error, AS17; `MTL-S0301` frontmatter-tag-conflict, a
-template warning, C14, ADR 0015; `MTL-S0302`-`MTL-S0399` free), `MTL-S0400` and above free. Inside `format`: `MTL-F0001`-`MTL-F0005` the original codes, `MTL-F0006`-`MTL-F0009` field formats
-(C11). Inside `heading`: `MTL-H0001`-`MTL-H0004` the original codes (`MTL-H0002` heading-level-missing
-is RETIRED with the dropped `exist` tag: reserved, never reused; it has no 4.3 row and no
-rule, and stays reserved here), `MTL-H0005`-`MTL-H0009` heading patterns, repeat rules and order
-(C12, 2.10), `MTL-H0100`-`MTL-H0102` all levels (C10); `MTL-H0103` heading-unique-names, the rule the
-code was reserved for (the next free code of the heading range after `MTL-H0102`; 2.11,
-ADR 0013), with its row in the `heading` table of 4.3 and an implemented rule (not pending
-in `tests/consistency/pending-rules.json`); `MTL-H0104` heading-repeat-miss and `MTL-H0105`
-heading-subheadings-only-declared (ADR 0012); `MTL-H0106` heading-extra (the only heading
-warning); `MTL-H0107` heading-order-key-missing; `MTL-H0108`, `MTL-H0109` and `MTL-H0200`-`MTL-H0204` the heading numbering
-findings heading-number-missing, heading-number-malformed, heading-number-depth,
-heading-number-parent, heading-number-sequence, heading-number-form and the template error
-heading-number-template (2.15, ADR 0019, C16; all seven have their rows in the `heading` table
-of 4.3 and an implemented rule; history: registered by phases N4a to N4c); `MTL-H0205`-`MTL-H0299` free, kept for
-heading numbering; `MTL-H0300`-`MTL-H0307` the TOC findings toc-empty, toc-entry-not-link,
-toc-heading-unlisted, toc-entry-dead, toc-entry-text, toc-entry-order, toc-entry-depth and
-toc-entry-duplicate (2.14, ADR 0018, C15; all eight are registered with their rows in the
-`heading` table of 4.3, phases T4a to T4c); `MTL-H0308`-`MTL-H0399`
-free, kept for the TOC; `MTL-H0400` and above free.
+Sub-ranges, in prose on purpose (the table above is read by `pnpm run check:rules`, one row per
+category).
+
+Inside `syntax`:
+
+- `MTL-S0001`-`MTL-S0004`: parse errors.
+- `MTL-S0100`-`MTL-S0109`: template tag diagnostics. The sub-range is full. `MTL-S0104` is used by
+  C12, `MTL-S0105` by C10 and `MTL-S0106` by C11. `MTL-S0107` is the template error
+  heading-pattern-duplicate, `MTL-S0108` the template error heading-optional-min-conflict and
+  `MTL-S0109` the template error heading-child-order-conflict.
+- `MTL-S0200`-`MTL-S0205`: target directive warnings (4.4). `MTL-S0206`-`MTL-S0299` are free, kept
+  for directives.
+- `MTL-S0300`-`MTL-S0399`: template tag diagnostics, continued. `MTL-S0300`
+  heading-order-without-repeat is a template error (AS17). `MTL-S0301` frontmatter-tag-conflict is
+  a template warning (C14, ADR 0015). `MTL-S0302`-`MTL-S0399` are free.
+- `MTL-S0400`-`MTL-S0499`: reserved for a malformed or unknown tag in a body comment (no rule yet).
+  `MTL-S0500` and above are free.
+
+Inside `format`: `MTL-F0001`-`MTL-F0005` are the original codes and `MTL-F0006`-`MTL-F0009` the
+field formats (C11).
+
+Inside `heading`:
+
+- `MTL-H0001`-`MTL-H0004`: the original codes. `MTL-H0002` heading-level-missing is RETIRED with the
+  dropped `exist` tag: it is reserved, never reused, and has no 4.3 row and no rule.
+- `MTL-H0005`-`MTL-H0009`: heading patterns, repeat rules and order (C12, 2.10).
+- `MTL-H0100`-`MTL-H0102`: all levels (C10).
+- `MTL-H0103`: heading-unique-names, the rule the code was reserved for (the next free code of the
+  heading range after `MTL-H0102`; 2.11, ADR 0013). It has its row in the `heading` table of 4.3 and
+  is an implemented rule (not pending in `tests/consistency/pending-rules.json`).
+- `MTL-H0104` heading-repeat-miss and `MTL-H0105` heading-subheadings-only-declared (ADR 0012).
+- `MTL-H0106` heading-extra (the only heading warning) and `MTL-H0107` heading-order-key-missing.
+- `MTL-H0108`, `MTL-H0109` and `MTL-H0200`-`MTL-H0204`: the heading numbering findings
+  heading-number-missing, heading-number-malformed, heading-number-depth, heading-number-parent,
+  heading-number-sequence, heading-number-form and the template error heading-number-template
+  (2.15, ADR 0019, C16). All seven have their rows in the `heading` table of 4.3 and an implemented
+  rule (history: registered by phases N4a to N4c). `MTL-H0205`-`MTL-H0299` are free, kept for
+  heading numbering.
+- `MTL-H0300`-`MTL-H0307`: the TOC findings toc-empty, toc-entry-not-link, toc-heading-unlisted,
+  toc-entry-dead, toc-entry-text, toc-entry-order, toc-entry-depth and toc-entry-duplicate (2.14,
+  ADR 0018, C15). All eight are registered with their rows in the `heading` table of 4.3 (phases T4a
+  to T4c). `MTL-H0308`-`MTL-H0399` are free, kept for the TOC; `MTL-H0400` and above are free.
+
+Inside `io`, `MTL-I0001`-`MTL-I0005` are the `[io:exists]` warnings. The `path-exists` and
+`url-exists` rules of the body-tag proposal are io rules and take their codes in `MTL-I` (reserved,
+no rule yet).
+
+Inside `content`, `TT` is the content type. Only `00` to `03` hold rules; `04` to `10` are reserved:
+
+| TT   | Content type                                                                            |
+| ---- | --------------------------------------------------------------------------------------- |
+| `00` | section-wide (`MTL-C0001` non-empty, `MTL-C0002` min-lines, `MTL-C0003` max-lines)      |
+| `01` | general next-block: target errors of a tag comment (reserved, no rule yet): `MTL-C01xx` |
+| `02` | table (`MTL-C0201` content-table)                                                       |
+| `03` | list (`MTL-C0301` content-list)                                                         |
+| `04` | paragraph (reserved)                                                                    |
+| `05` | code (reserved)                                                                         |
+| `06` | hr (reserved)                                                                           |
+| `07` | quote (reserved)                                                                        |
+| `08` | alert (reserved)                                                                        |
+| `09` | link (reserved)                                                                         |
+| `10` | path style (reserved)                                                                   |
+
+`MTL-C01xx` is reserved for the next-block target errors: a dangling tag comment (a heading or the
+end of the section follows) and a tag comment whose next block has the wrong kind.
 
 ### 4.3 Code table
 
@@ -6257,12 +6300,55 @@ and each outcome has one code:
 `MTL-E0100` and `MTL-E0101` skip only the pairs that use that template. Other pairs still run (D14).
 The `MTL-E0101` outcome is a change from the earlier linter, recorded as C04.
 
-#### filename (`src/rules/filename.ts`)
+#### run errors (engine, no rule file)
 
-| Code        | Name           | Severity | Message                                                                                      | Origin   |
-| ----------- | -------------- | -------- | -------------------------------------------------------------------------------------------- | -------- |
-| `MTL-N0001` | filename-case  | error    | `Filename '{stem}' does not match required case [filename:case:{convention}]`                | baseline |
-| `MTL-N0002` | value-filename | error    | `Field '{key}': expected value to equal filename '{stem}' ([value:filename]), got '{value}'` | baseline |
+Not rules. They describe a problem with the run itself. All are errors (exit code 2) except
+`MTL-E0103`, whose severity comes from `onEmpty` (see 7.4). Details of each are in sections 6
+and 7.
+
+| Code        | Name                 | Message (shape)                                                                                                | Origin                                 |
+| ----------- | -------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `MTL-E0001` | config-not-found     | `config file not found: {path}` or `no md-template-lint.yml found from {dir} upward`                           | new (replaces the wrapper scripts)     |
+| `MTL-E0002` | config-yaml-invalid  | `cannot parse {path}: {detail}`                                                                                | baseline                               |
+| `MTL-E0003` | config-unknown-key   | `{keyPath}: unknown key '{key}'`                                                                               | new                                    |
+| `MTL-E0004` | config-invalid-value | `{keyPath}: expected {expected}, got {actual}`; missing required keys use `{keyPath}: required key is missing` | baseline (alias entry checks)          |
+| `MTL-E0005` | config-invalid-name  | `{keyPath}: invalid name '{name}'`, reserved or duplicate names                                                | new                                    |
+| `MTL-E0006` | config-unknown-root  | `{keyPath}: root '{name}' is not declared`                                                                     | new                                    |
+| `MTL-E0007` | config-invalid-glob  | `{keyPath}: invalid glob '{glob}': {detail}`                                                                   | baseline (invalid regex)               |
+| `MTL-E0008` | config-bad-version   | `unsupported config version {n}`                                                                               | new                                    |
+| `MTL-E0009` | root-not-found       | `root '{name}' directory not found: {path}`                                                                    | baseline                               |
+| `MTL-E0100` | template-not-found   | `template not found: {path} (pair '{name}')`                                                                   | baseline                               |
+| `MTL-E0101` | template-not-a-file  | `template path is not a regular file (for example a directory): {path} (pair '{name}')`                        | new (see "Template file checks" below) |
+| `MTL-E0102` | target-not-found     | `target not found: {path}`                                                                                     | baseline                               |
+| `MTL-E0103` | empty-target-set     | `no files matched pair '{name}' in root '{root}'` (changed, C03; severity warning or error from `onEmpty`)     | baseline                               |
+| `MTL-E0104` | fix-write-failed     | `cannot write fixed TOC: {path} ({detail})` (`--fix-toc`, 2.14; the file is linted as it is on disk)           | new                                    |
+| `MTL-E0200` | unknown-option       | `unknown option: {flag}`                                                                                       | baseline                               |
+| `MTL-E0201` | option-missing-arg   | `{flag} requires an argument`                                                                                  | baseline                               |
+| `MTL-E0202` | option-bad-value     | `invalid value '{value}' for {flag} (expected {expected})`                                                     | new                                    |
+| `MTL-E0203` | usage-conflict       | e.g. `--verify needs a config or at least one template path`                                                   | baseline                               |
+
+#### Directive warnings (`MTL-S0200` to `MTL-S0205`, rows in the `syntax` table above)
+
+Target directive warnings (4.4, change C08), category `syntax`, `src/rules/syntax.ts`, phase
+`target`, step `directives`. All are warnings, never change the exit code and
+are never suppressible. Each carries the `line` and `column` of the directive start (`<!--`
+or `#`), and the message names the line too: the message must stay readable on its own, in
+the JSON `message` and in logs that drop the excerpt rows of 8.2 (which quote that line with a
+caret under the start). `{line}` is the 1-based file line of the directive. `{directive}` is the canonical
+lowercase verb (`disable`, `disable-line`, `disable-next-line`, `disable-file`, `begin
+disable`, `end disable`). `{code}` is a rule code in upper case. `{token}` and `{word}` are the text as
+written (control characters escaped as in 8.2). One diagnostic per offending code token; a
+token written twice in one directive (compared in upper case) counts once, like a code.
+
+`{word}` of `MTL-S0200` is the first word after the keyword (leading commas and spaces are skipped,
+so `,MTL-P0001` gives `MTL-P0001`), or empty (`''`) when the keyword is alone; for a two-word verb that is broken (`begin disabel`, `end` alone) it is the first word
+(`begin` or `end`) when the second word is not `disable`, else the verb is valid. `{open}` of `MTL-S0205` is the line of the directive that opened the active range.
+`disable-file` never opens a range, so it never takes part in `MTL-S0203`, `MTL-S0204` or
+`MTL-S0205` (DIR8); it can give `MTL-S0200` (no code), `MTL-S0201` and `MTL-S0202` like every verb.
+
+The six rows live in the `syntax` table because `pnpm run check:rules` reads only the rows
+under a heading whose first word is a category (`tests/consistency/rules.test.ts` pins the
+row count). This heading holds the prose only.
 
 #### presence (`src/rules/presence.ts`)
 
@@ -6270,6 +6356,41 @@ The `MTL-E0101` outcome is a change from the earlier linter, recorded as C04.
 | ----------- | ---------------- | -------- | ---------------------------------------------- | -------- |
 | `MTL-P0001` | required-missing | error    | `Field '{key}': required but empty or missing` | baseline |
 | `MTL-P0002` | unknown-key      | warning  | `Unknown key '{key}' not present in template`  | baseline |
+
+#### type (`src/rules/type.ts`)
+
+All messages are `Field '{key}' (type={type}): {detail}`; every detail text is `baseline`
+(the text of the earlier linter, ADR 0014).
+
+| Code        | Name                    | Severity         | Detail text                                                                                                                                 |
+| ----------- | ----------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MTL-T0001` | type-string             | error            | `expected a plain string, got {shape}`                                                                                                      |
+| `MTL-T0002` | type-list               | error            | `expected a YAML list, got {shape}`                                                                                                         |
+| `MTL-T0003` | type-nested-map         | error            | `expected a mapping (nested-map), got {shape}`                                                                                              |
+| `MTL-T0004` | type-date               | error            | `value is not a valid calendar date in an accepted format (YYYY-MM-DD / YYYY-MM / YYYY / DD/MM/YYYY / present / présent)`                   |
+| `MTL-T0005` | type-url                | error            | `value is not syntactically a valid URL (expected scheme://host/...)`                                                                       |
+| `MTL-T0006` | type-path               | error            | `value does not look like a valid path`                                                                                                     |
+| `MTL-T0007` | type-path-alias         | error            | `value is not a valid path alias (expected @<name>/<rest>)`                                                                                 |
+| `MTL-T0008` | type-int                | error            | `value is not a valid integer` or `got a decimal, expected an integer: '{value}'`                                                           |
+| `MTL-T0009` | type-float              | error            | `value is not a valid float`                                                                                                                |
+| `MTL-T0100` | type-bool               | error            | `value is not 'true' or 'false'`                                                                                                            |
+| `MTL-T0101` | type-list-of-string     | error            | `expected a YAML list of strings, got {shape}` or `list contains non-scalar entries: {pylist}` (items like `item 0 is a list`)              |
+| `MTL-T0102` | type-list-of-int        | error            | `expected a YAML list of integers, got {shape}` or `list contains non-integer entries: {pylist}`                                            |
+| `MTL-T0103` | type-list-of-date       | error            | `expected a YAML list of dates, got {shape}` or `list contains invalid date entries (expected a real calendar date in <formats>): {pylist}` |
+| `MTL-T0104` | type-list-of-path       | error            | `expected a YAML list of paths, got {shape}` or `list contains non-path entries: {pylist}`                                                  |
+| `MTL-T0105` | type-list-of-url        | error            | `expected a YAML list of URLs, got {shape}` or `list contains non-URL entries: {pylist}`                                                    |
+| `MTL-T0106` | type-list-of-path-alias | error            | `expected a YAML list of path aliases, got {shape}` or `list contains non-alias entries (expected @<name>/<rest>): {pylist}`                |
+| `MTL-T0107` | enum-option             | error or warning | `value '{value}' is not one of the allowed options {pylist}` (error when the field is required, warning when optional or conditional)       |
+
+For scalar types a list or mapping gives `expected a scalar, got {shape}` under the same code.
+`<formats>` is `YYYY-MM-DD / YYYY-MM / YYYY / DD/MM/YYYY / present / présent`.
+
+#### filename (`src/rules/filename.ts`)
+
+| Code        | Name           | Severity | Message                                                                                      | Origin   |
+| ----------- | -------------- | -------- | -------------------------------------------------------------------------------------------- | -------- |
+| `MTL-N0001` | filename-case  | error    | `Filename '{stem}' does not match required case [filename:case:{convention}]`                | baseline |
+| `MTL-N0002` | value-filename | error    | `Field '{key}': expected value to equal filename '{stem}' ([value:filename]), got '{value}'` | baseline |
 
 #### format (`src/rules/format.ts`)
 
@@ -6313,33 +6434,18 @@ same output as before; JavaScript number formatting must not be used, it differs
 in `MTL-B0003` and `MTL-B0004` is the raw text of the target value. `MTL-B0001` and `MTL-B0002` print the integer bound of `[count:...]` the same way.
 One `MTL-B0007` per decreasing adjacent pair.
 
-#### type (`src/rules/type.ts`)
+#### io (`src/rules/io.ts`)
 
-All messages are `Field '{key}' (type={type}): {detail}`; every detail text is `baseline`
-(the text of the earlier linter, ADR 0014).
+All warnings. Paths in messages are printed with `/`. The pair root is joined with a
+relative value as before, so a real run prints an absolute path, as the earlier linter did. The path separator normalisation is D15.
 
-| Code        | Name                    | Severity         | Detail text                                                                                                                                 |
-| ----------- | ----------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MTL-T0001` | type-string             | error            | `expected a plain string, got {shape}`                                                                                                      |
-| `MTL-T0002` | type-list               | error            | `expected a YAML list, got {shape}`                                                                                                         |
-| `MTL-T0003` | type-nested-map         | error            | `expected a mapping (nested-map), got {shape}`                                                                                              |
-| `MTL-T0004` | type-date               | error            | `value is not a valid calendar date in an accepted format (YYYY-MM-DD / YYYY-MM / YYYY / DD/MM/YYYY / present / présent)`                   |
-| `MTL-T0005` | type-url                | error            | `value is not syntactically a valid URL (expected scheme://host/...)`                                                                       |
-| `MTL-T0006` | type-path               | error            | `value does not look like a valid path`                                                                                                     |
-| `MTL-T0007` | type-path-alias         | error            | `value is not a valid path alias (expected @<name>/<rest>)`                                                                                 |
-| `MTL-T0008` | type-int                | error            | `value is not a valid integer` or `got a decimal, expected an integer: '{value}'`                                                           |
-| `MTL-T0009` | type-float              | error            | `value is not a valid float`                                                                                                                |
-| `MTL-T0100` | type-bool               | error            | `value is not 'true' or 'false'`                                                                                                            |
-| `MTL-T0101` | type-list-of-string     | error            | `expected a YAML list of strings, got {shape}` or `list contains non-scalar entries: {pylist}` (items like `item 0 is a list`)              |
-| `MTL-T0102` | type-list-of-int        | error            | `expected a YAML list of integers, got {shape}` or `list contains non-integer entries: {pylist}`                                            |
-| `MTL-T0103` | type-list-of-date       | error            | `expected a YAML list of dates, got {shape}` or `list contains invalid date entries (expected a real calendar date in <formats>): {pylist}` |
-| `MTL-T0104` | type-list-of-path       | error            | `expected a YAML list of paths, got {shape}` or `list contains non-path entries: {pylist}`                                                  |
-| `MTL-T0105` | type-list-of-url        | error            | `expected a YAML list of URLs, got {shape}` or `list contains non-URL entries: {pylist}`                                                    |
-| `MTL-T0106` | type-list-of-path-alias | error            | `expected a YAML list of path aliases, got {shape}` or `list contains non-alias entries (expected @<name>/<rest>): {pylist}`                |
-| `MTL-T0107` | enum-option             | error or warning | `value '{value}' is not one of the allowed options {pylist}` (error when the field is required, warning when optional or conditional)       |
-
-For scalar types a list or mapping gives `expected a scalar, got {shape}` under the same code.
-`<formats>` is `YYYY-MM-DD / YYYY-MM / YYYY / DD/MM/YYYY / present / présent`.
+| Code        | Name               | Severity | Message                                                                                                                           | Origin   |
+| ----------- | ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `MTL-I0001` | alias-unapproved   | warning  | `Field '{key}': alias '@{name}/...' has no entry in config aliases, not checked` (changed: said `approved_path.yml`)              | baseline |
+| `MTL-I0002` | alias-path-missing | warning  | `Field '{key}': aliased path '@{name}/{rest}' resolved to {resolved} — does not exist`                                            | baseline |
+| `MTL-I0003` | absolute-skipped   | warning  | `Field '{key}': absolute path '{value}' skipped by [io:exists] (not checked); add it under approvedPaths in the config` (changed) | baseline |
+| `MTL-I0004` | path-missing       | warning  | `Field '{key}': path '{value}' does not exist (resolved: {resolved})`                                                             | baseline |
+| `MTL-I0005` | url-unreachable    | warning  | `Field '{key}': URL '{value}' not reachable ({reason})`                                                                           | baseline |
 
 #### heading (`src/rules/heading.ts`)
 
@@ -6485,73 +6591,10 @@ its tag (changed by decision 3 of the first revision in AS17, 2.6 "Content tags"
 | Code        | Name              | Severity | Message                                                           | Origin   |
 | ----------- | ----------------- | -------- | ----------------------------------------------------------------- | -------- |
 | `MTL-C0001` | content-non-empty | error    | `{label}: [content:non-empty] section body is empty`              | baseline |
-| `MTL-C0201` | content-table     | error    | `{label}: [content:table] no markdown table row found`            | baseline |
-| `MTL-C0301` | content-list      | error    | `{label}: [content:list] no markdown list item found`             | baseline |
 | `MTL-C0002` | content-min-lines | error    | `{label}: [content:min-lines:{n}] only {count} non-blank line(s)` | baseline |
 | `MTL-C0003` | content-max-lines | error    | `{label}: [content:max-lines:{n}] {count} non-blank line(s)`      | baseline |
-
-#### io (`src/rules/io.ts`)
-
-All warnings. Paths in messages are printed with `/`. The pair root is joined with a
-relative value as before, so a real run prints an absolute path, as the earlier linter did. The path separator normalisation is D15.
-
-| Code        | Name               | Severity | Message                                                                                                                           | Origin   |
-| ----------- | ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| `MTL-I0001` | alias-unapproved   | warning  | `Field '{key}': alias '@{name}/...' has no entry in config aliases, not checked` (changed: said `approved_path.yml`)              | baseline |
-| `MTL-I0002` | alias-path-missing | warning  | `Field '{key}': aliased path '@{name}/{rest}' resolved to {resolved} — does not exist`                                            | baseline |
-| `MTL-I0003` | absolute-skipped   | warning  | `Field '{key}': absolute path '{value}' skipped by [io:exists] (not checked); add it under approvedPaths in the config` (changed) | baseline |
-| `MTL-I0004` | path-missing       | warning  | `Field '{key}': path '{value}' does not exist (resolved: {resolved})`                                                             | baseline |
-| `MTL-I0005` | url-unreachable    | warning  | `Field '{key}': URL '{value}' not reachable ({reason})`                                                                           | baseline |
-
-#### run errors (engine, no rule file)
-
-Not rules. They describe a problem with the run itself. All are errors (exit code 2) except
-`MTL-E0103`, whose severity comes from `onEmpty` (see 7.4). Details of each are in sections 6
-and 7.
-
-| Code        | Name                 | Message (shape)                                                                                                | Origin                                 |
-| ----------- | -------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `MTL-E0001` | config-not-found     | `config file not found: {path}` or `no md-template-lint.yml found from {dir} upward`                           | new (replaces the wrapper scripts)     |
-| `MTL-E0002` | config-yaml-invalid  | `cannot parse {path}: {detail}`                                                                                | baseline                               |
-| `MTL-E0003` | config-unknown-key   | `{keyPath}: unknown key '{key}'`                                                                               | new                                    |
-| `MTL-E0004` | config-invalid-value | `{keyPath}: expected {expected}, got {actual}`; missing required keys use `{keyPath}: required key is missing` | baseline (alias entry checks)          |
-| `MTL-E0005` | config-invalid-name  | `{keyPath}: invalid name '{name}'`, reserved or duplicate names                                                | new                                    |
-| `MTL-E0006` | config-unknown-root  | `{keyPath}: root '{name}' is not declared`                                                                     | new                                    |
-| `MTL-E0007` | config-invalid-glob  | `{keyPath}: invalid glob '{glob}': {detail}`                                                                   | baseline (invalid regex)               |
-| `MTL-E0008` | config-bad-version   | `unsupported config version {n}`                                                                               | new                                    |
-| `MTL-E0009` | root-not-found       | `root '{name}' directory not found: {path}`                                                                    | baseline                               |
-| `MTL-E0100` | template-not-found   | `template not found: {path} (pair '{name}')`                                                                   | baseline                               |
-| `MTL-E0101` | template-not-a-file  | `template path is not a regular file (for example a directory): {path} (pair '{name}')`                        | new (see "Template file checks" below) |
-| `MTL-E0102` | target-not-found     | `target not found: {path}`                                                                                     | baseline                               |
-| `MTL-E0103` | empty-target-set     | `no files matched pair '{name}' in root '{root}'` (changed, C03; severity warning or error from `onEmpty`)     | baseline                               |
-| `MTL-E0104` | fix-write-failed     | `cannot write fixed TOC: {path} ({detail})` (`--fix-toc`, 2.14; the file is linted as it is on disk)           | new                                    |
-| `MTL-E0200` | unknown-option       | `unknown option: {flag}`                                                                                       | baseline                               |
-| `MTL-E0201` | option-missing-arg   | `{flag} requires an argument`                                                                                  | baseline                               |
-| `MTL-E0202` | option-bad-value     | `invalid value '{value}' for {flag} (expected {expected})`                                                     | new                                    |
-| `MTL-E0203` | usage-conflict       | e.g. `--verify needs a config or at least one template path`                                                   | baseline                               |
-
-#### Directive warnings (`MTL-S0200` to `MTL-S0205`, rows in the `syntax` table above)
-
-Target directive warnings (4.4, change C08), category `syntax`, `src/rules/syntax.ts`, phase
-`target`, step `directives`. All are warnings, never change the exit code and
-are never suppressible. Each carries the `line` and `column` of the directive start (`<!--`
-or `#`), and the message names the line too: the message must stay readable on its own, in
-the JSON `message` and in logs that drop the excerpt rows of 8.2 (which quote that line with a
-caret under the start). `{line}` is the 1-based file line of the directive. `{directive}` is the canonical
-lowercase verb (`disable`, `disable-line`, `disable-next-line`, `disable-file`, `begin
-disable`, `end disable`). `{code}` is a rule code in upper case. `{token}` and `{word}` are the text as
-written (control characters escaped as in 8.2). One diagnostic per offending code token; a
-token written twice in one directive (compared in upper case) counts once, like a code.
-
-`{word}` of `MTL-S0200` is the first word after the keyword (leading commas and spaces are skipped,
-so `,MTL-P0001` gives `MTL-P0001`), or empty (`''`) when the keyword is alone; for a two-word verb that is broken (`begin disabel`, `end` alone) it is the first word
-(`begin` or `end`) when the second word is not `disable`, else the verb is valid. `{open}` of `MTL-S0205` is the line of the directive that opened the active range.
-`disable-file` never opens a range, so it never takes part in `MTL-S0203`, `MTL-S0204` or
-`MTL-S0205` (DIR8); it can give `MTL-S0200` (no code), `MTL-S0201` and `MTL-S0202` like every verb.
-
-The six rows live in the `syntax` table because `pnpm run check:rules` reads only the rows
-under a heading whose first word is a category (`tests/consistency/rules.test.ts` pins the
-row count). This heading holds the prose only.
+| `MTL-C0201` | content-table     | error    | `{label}: [content:table] no markdown table row found`            | baseline |
+| `MTL-C0301` | content-list      | error    | `{label}: [content:list] no markdown list item found`             | baseline |
 
 ### 4.4 Disable directives in target files
 
@@ -7061,7 +7104,7 @@ never renumbered.
 | D12 | `approved_path.yml` is global, holds absolute machine paths                                                           | fix      | Replaced by `aliases` and `approvedPaths` in the per-project config. Values may be relative to the config directory, or `~`. The old `approved_path.yml` file is not read. Invalid entries are config errors (`MTL-E0004`) instead of silent warnings.                                                                                                                                                                                                                                                         |
 | D13 | Wrappers need a fixed global skill folder, a separate interpreter, Windows paths                                      | fix      | Installed from npm (Node >=22.18). No fixed location, no wrapper, no separate interpreter. Config paths are relative, `~` based or absolute; separators are normalized.                                                                                                                                                                                                                                                                                                                                        |
 | D14 | Multi-project wrapper aborts on the first missing root, no partial run                                                | fix      | A missing root is `MTL-E0009` for that root only. Other roots are still linted. Exit code is 2 at the end. Nothing is lost silently.                                                                                                                                                                                                                                                                                                                                                                           |
-| D15 | Mixed `/` and `\` in printed lines                                                                                    | fix      | Every printed path (text and JSON, including inside `MTL80x` messages) uses `/` on every OS.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| D15 | Mixed `/` and `\` in printed lines                                                                                    | fix      | Every printed path (text and JSON, including inside `MTL-I` messages) uses `/` on every OS.                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | D16 | Broken template detected by matching the linter output text                                                           | fix      | No text matching. The engine returns a structured template status (`ok` or `broken`, with the `MTL-S0001` to `MTL-S0004` diagnostic; an unreadable or non-UTF-8 template is broken too, as before). Text output is rendered from it. JSON carries it.                                                                                                                                                                                                                                                          |
 | D17 | Prompt sidecar data fails the prompt template (data drift)                                                            | drop     | Not a tool defect. md-template-lint reports such failures as normal lint errors. Any fixture note belongs in the comparison report of ADR 0014, not in the tool.                                                                                                                                                                                                                                                                                                                                               |
 | D18 | `Error:` lines of the earlier linter print OS-specific paths                                                          | fix      | Same as D15: forward slashes everywhere. Comparisons with the earlier output are made after normalizing separators.                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -7352,7 +7395,7 @@ target of the pair is still linted, and the run exits 1 even when every target p
 
 Suppressed diagnostics (4.4) are removed before the exit code is computed: a target whose
 only errors are suppressed counts as passed (exit 0 when nothing else fails). The directive
-warnings `MTL-S0200` to `MTL-S0205` and the extra warning `MTL-H0106` never change the exit code. Run diagnostics (`MTL9xx`) are never
+warnings `MTL-S0200` to `MTL-S0205` and the extra warning `MTL-H0106` never change the exit code. Run diagnostics (`MTL-E`) are never
 suppressible, so exit 2 is never hidden.
 
 ## 8. Output
@@ -7393,7 +7436,7 @@ The source file is the file the diagnostic belongs to: the TARGET file for a tar
 diagnostic (the field, filename, heading, content and directive codes), the TEMPLATE file for
 a template-phase diagnostic (`MTL-S0100` to `MTL-S0109`, `MTL-S0300`, `MTL-S0301` and `MTL-H0204`, shown by `--verify`, 8.3;
 the template errors `MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300` and `MTL-H0204` also in a lint run, 8.2). `MTL-S0001` to
-`MTL-S0004` (no position, no anchor) and the run diagnostics `MTL9xx` have no source line. A line
+`MTL-S0004` (no position, no anchor) and the run diagnostics `MTL-E` have no source line. A line
 number outside the file (below 1 or above its line count) gives no source line. Line numbers
 and text follow the line-ending normalization of 1.1: CRLF and a lone CR are line ends, a
 leading BOM is dropped, so a `\r` never appears in a source line and `line` and `column` agree
@@ -7413,7 +7456,7 @@ no excerpt: showing line 1 or the first heading would point at a line that did n
 
 Modelled on the layout of the earlier wrapper scripts. Glyphs are UTF-8: `✓` pass, `✗` fail, `⚠` problem, `ℹ` note.
 Color only on a terminal, disabled by `NO_COLOR`. Run errors go to stderr as
-`error MTLnnn: <message>`, with a ` (file:line:col)` suffix for config errors; everything
+`error MTL-Exxxx: <message>`, with a ` (file:line:col)` suffix for config errors; everything
 else to stdout.
 
 Two renderings exist (change C07): `pretty` is the layout below with glyphs and optional
@@ -7817,7 +7860,7 @@ sample.
   `schemaVersion` stays 1.
 - `unmatched` lists the file-list arguments that matched no pair (paths as normalized
   strings). It is empty in a full run.
-- `runErrors` holds the error-severity `MTL9xx` diagnostics with their `pair` or `root` when
+- `runErrors` holds the error-severity `MTL-E` diagnostics with their `pair` or `root` when
   known. `runWarnings` holds the warning-severity ones (today only `MTL-E0103` with
   `onEmpty: warn`). `summary.runErrors` and `summary.runWarnings` are the lengths of these two
   arrays. Neither is added to `summary.warnings`, which counts file diagnostics only (D06).
@@ -7890,7 +7933,7 @@ the tests of a rule are written by someone other than its author.
 | `src/rules/io.ts`       | `MTL-I0001`-`MTL-I0005`                                                                                                                          | `[io:exists]`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 Outside `src/rules/`: the engine core (frontmatter and heading extraction, comment
-binding, type inference), config loader, runner, reporters and CLI own `MTL9xx`.
+binding, type inference), config loader, runner, reporters and CLI own `MTL-E`.
 
 The paragraphs below map each feature to the files that implement it and to its tests.
 
@@ -8421,7 +8464,7 @@ gen:syntax-doc`) landed with each rule.
   decisions" and "Numbering skip".
 
 Coverage check (read by `pnpm run check:rules`): every code of 4.3 appears in exactly one
-category row, except the `MTL9xx` run diagnostics, which belong to the engine and have no
+category row, except the `MTL-E` run diagnostics, which belong to the engine and have no
 rule file. Tags map to the categories by the codes they emit: presence tags emit codes in
 both `presence.ts` (fields) and `heading.ts` (heading suffixes), so a tag may appear in
 several rows. Type hints (2.4) are read by the engine core and emit no code of their own;
@@ -8470,7 +8513,7 @@ in the ADR that records them; do not confuse them with the kept quirks Q01 to Q0
 - AS12: Suppressible set (DIR6): the categories P, T, N, F, B, I, H and C only, the heading warning `MTL-H0106` and
   `MTL-H0107` included. `MTL-S0001` to `MTL-S0004`, `MTL-S0100` to `MTL-S0103`, `MTL-S0104` (since C12),
   `MTL-S0105` (since C10), `MTL-S0106` (since C11), `MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0200` to
-  `MTL-S0205`, `MTL-S0300`, `MTL-S0301` (since C14), `MTL-H0204` (since C16, 2.15) and `MTL9xx` are not (`MTL-S0202` when named). Rationale: only findings
+  `MTL-S0205`, `MTL-S0300`, `MTL-S0301` (since C14), `MTL-H0204` (since C16, 2.15) and `MTL-E` are not (`MTL-S0202` when named). Rationale: only findings
   about one parsed target's content are local to that file.
 - AS13: Reporting (DIR9): suppressed findings are dropped before counting and the exit code;
   only a count is shown (text `Suppressed:` when greater than 0, JSON `summary.suppressed`

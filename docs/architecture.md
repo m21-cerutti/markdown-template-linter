@@ -41,7 +41,7 @@ Guides for changes (this page holds no step lists): [Adding a rule](guides/addin
 
 The code is a stack of layers, from the grammar at the bottom to the process entry at the top. A
 run reads the config, walks the targets of each pair, parses the template and each target, runs the
-rules of `src/rules/<category>.ts` in a fixed order and prints the diagnostics (`MTLnnn` codes) as
+rules of `src/rules/<category>.ts` in a fixed order and prints the diagnostics (`MTL-CTTRR` codes) as
 text, plain text or JSON.
 
 ```mermaid

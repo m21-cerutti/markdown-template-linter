@@ -1,5 +1,5 @@
 /**
- * Usage: pnpm run new:rule -- <category> <name> [--code MTL-Xnnnn] [--phase <phase>] [--step <step>]
+ * Usage: pnpm run new:rule -- <category> <name> [--code MTL-CTTRR] [--phase <phase>] [--step <step>]
  *                              [--syntax] [--root <dir>]
  * Scaffolds a rule: adds a defineRule({...}) stub to src/rules/<category>.ts with
  * test stub and fixture folders. Code is --code, or the docs/spec.md 4.3 row, or the next free code.

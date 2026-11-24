@@ -92,7 +92,7 @@ describe("pretty reporter: the spec 8.2 sample", () => {
     expect(stdout).toContain("Template: templates/note.template.md\nTarget:   docs/*.md (1 file(s))\n");
   });
 
-  it("a run error goes to stderr as error MTLnnn: message and is counted in the summary", async () => {
+  it("a run error goes to stderr as error MTL-Exxxx: message and is counted in the summary", async () => {
     const result = await runFixture("inputs-fail-template-missing");
     const { stdout, stderr } = report(result, { format: "pretty", version: VERSION });
     expect(stderr).toBe("error MTL-E0100: template not found: templates/missing.template.md (pair 'ghost')\n");

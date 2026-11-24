@@ -58,7 +58,7 @@ flowchart LR
     L --> X
 ```
 
-Every finding has a stable code `MTLnnn`: see the [error codes](docs/syntax-reference.md#error-codes).
+Every finding has a stable code `MTL-CTTRR` (for example `MTL-H0103`): see the [error codes](docs/syntax-reference.md#error-codes).
 
 ## Installation
 

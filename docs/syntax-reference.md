@@ -373,7 +373,7 @@ The run exits 1 (one error remains). No directive warning (`MTL-S0200` to `MTL-S
 `pnpm run check:rules` pins this table to the registry and to `docs/spec.md` section 4.3. Severity
 `warning` never changes the exit code. Codes are never renumbered or reused (a change needs a PR discussion and a breaking-change note);
 `MTL-H0002` is retired and stays reserved.
-Run codes (`MTL9xx`) are not rules; they report problems of the run itself.
+Run codes (`MTL-E`) are not rules; they report problems of the run itself.
 
 ### Error codes by family
 

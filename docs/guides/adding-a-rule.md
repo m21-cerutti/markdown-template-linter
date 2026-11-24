@@ -73,8 +73,9 @@ phases a step) that decide when the pipeline runs it. The nine categories and th
 | `heading`  | `MTL-H0000`-`MTL-H9999` | heading presence and order                             |
 | `content`  | `MTL-C0000`-`MTL-C9999` | section body rules                                     |
 
-`MTL-E0000`-`MTL-E9999` are run diagnostics of the engine, not rules. A code is never renumbered and
-never reused.
+`MTL-E0000`-`MTL-E9999` are run diagnostics of the engine, not rules. A code is `MTL-CTTRR`
+(category letter, two-digit type or sub-range, two-digit rule; [ADR 0020](../adr/0020-rule-code-format.md)),
+and is never reused. The category order is S, E, P, T, N, F, B, I, H, C.
 
 | Your rule checks                                                                                           | Category (see spec 4.2) | `--phase`  | `--step`                                      |
 | ---------------------------------------------------------------------------------------------------------- | ----------------------- | ---------- | --------------------------------------------- |
@@ -138,7 +139,7 @@ The arguments are `<category> <name>` and these options (`scripts/new-rule.ts`, 
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | `<category>`       | One of the nine categories of section 1.                                                                                 |
 | `<name>`           | Kebab-case rule name (a-z, 0-9, `-`). Use the name of the spec 4.3 row.                                                  |
-| `--code MTL-Xnnnn` | Explicit code inside the category range. Default: the spec 4.3 row with that name, else the next free code of the range. |
+| `--code MTL-CTTRR` | Explicit code inside the category range. Default: the spec 4.3 row with that name, else the next free code of the range. |
 | `--phase <phase>`  | `parse`, `template`, `field` or `target`. Default: `template` for category `syntax` or with `--syntax`, else `field`.    |
 | `--step <step>`    | Required for the phases `field` and `target`, refused for the others.                                                    |
 | `--syntax`         | A template-only rule in another category: default phase `template`; refused with phase `field` or `target`.              |
