@@ -213,6 +213,7 @@
         "disabled": true,
         "type": "local",
         "codemode": true,
+        "protocol": "2026-07-28",
         "command": ["uvx", "openproject-mcp-server@0.5.0"],
         "environment": {
           //"OPENPROJECT_URL": "{env:OPENPROJECT_URL}",
