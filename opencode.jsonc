@@ -203,6 +203,8 @@
     { "action": "openproject-admin_*wiki*", "resource": "*", "effect": "deny" },
     { "action": "openproject-admin_download_attachment", "resource": "*", "effect": "deny" },
     { "action": "openproject-admin_upload_attachment", "resource": "*", "effect": "deny" },
+
+    // --- Deny
     { "action": "edit", "resource": "*/.opencode/opencode.jsonc", "effect": "deny" },
     { "action": "edit", "resource": "*/opencode.jsonc", "effect": "deny" },
     { "action": "edit", "resource": "*/opencode.json", "effect": "deny" },
@@ -210,7 +212,6 @@
   "mcp": {
     "servers": {
       "openproject-admin": {
-        "disabled": true,
         "type": "local",
         "codemode": true,
         "protocol": "2026-07-28",
@@ -218,8 +219,8 @@
         "environment": {
           //"OPENPROJECT_URL": "{env:OPENPROJECT_URL}",
           //"OPENPROJECT_API_KEY": "{env:OPENPROJECT_API_KEY}",
-          "OPENPROJECT_MCP_ADMIN_TOOLS": "0",
-          "OPENPROJECT_MCP_UPLOAD_ROOT": "tmp/mcp-upload-root",
+          "OPENPROJECT_MCP_ADMIN_TOOLS": "1",
+          "OPENPROJECT_MCP_UPLOAD_ROOT": "tmp/openproject-upload",
         },
       },
     },
