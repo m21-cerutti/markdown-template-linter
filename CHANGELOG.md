@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-11-19
+last_updated: 2026-12-10
 ---
 
 # Changelog
@@ -14,10 +14,12 @@ All notable changes to this project are listed here. The format follows
 <!-- prettier-ignore-end -->
 
 - [Unreleased](#unreleased)
+- [\[0.3.1\] - 2026-12-10](#031---2026-12-10)
+  - [Fixed](#fixed)
 - [\[0.3.0\] - 2026-11-19](#030---2026-11-19)
   - [Added](#added)
   - [Changed](#changed)
-  - [Fixed](#fixed)
+  - [Fixed](#fixed-1)
 - [\[0.2.3\] - 2026-11-19](#023---2026-11-19)
   - [Added](#added-1)
   - [Changed](#changed-1)
@@ -31,6 +33,14 @@ All notable changes to this project are listed here. The format follows
   - [Added](#added-3)
 
 ## Unreleased
+
+## [0.3.1] - 2026-12-10
+
+### Fixed
+
+- Upgraded `eslint` to `^10.16.0` and `typescript-eslint` to `^8.75.0` (`minimatch` >= 11.0.1) and
+  added a pnpm override `katex` `>=0.18.2` for Dependabot alerts (dev dependencies only, no
+  runtime change).
 
 ## [0.3.0] - 2026-11-19
 
@@ -335,6 +345,7 @@ published.
   the linter once per file.
 - A global alias file `approved_path.yml` for the paths a template may read.
 
+[0.3.1]: https://github.com/m21-cerutti/md-template-lint/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/m21-cerutti/md-template-lint/compare/0.2.3...0.3.0
 [0.2.3]: https://github.com/m21-cerutti/md-template-lint/compare/0.2.2...0.2.3
 [0.2.1]: https://github.com/m21-cerutti/md-template-lint/compare/0.2.0...0.2.1
