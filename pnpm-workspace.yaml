@@ -3,3 +3,5 @@ allowBuilds:
 overrides:
   # GHSA-gg6h-894w-4m9c (high ReDoS) in re2js < 2.8.7, pulled by markdownlint-cli2 > markdownlint (latest pins 2.8.6).
   re2js: ">=2.8.7"
+  # Dependabot: katex < 0.18.2, pulled by markdownlint-cli2 > markdownlint > micromark-extension-math.
+  katex: ">=0.18.2"
