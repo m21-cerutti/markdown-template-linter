@@ -1,6 +1,6 @@
 {
   "name": "md-template-lint",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Lint Markdown files (frontmatter and headings) against Markdown templates.",
   "type": "module",
   "engines": {
@@ -37,11 +37,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/m21-cerutti/md-template-lint.git"
+    "url": "git+https://github.com/m21-cerutti/markdown-template-linter.git"
   },
-  "homepage": "https://github.com/m21-cerutti/md-template-lint#readme",
+  "homepage": "https://github.com/m21-cerutti/markdown-template-linter#readme",
   "bugs": {
-    "url": "https://github.com/m21-cerutti/md-template-lint/issues"
+    "url": "https://github.com/m21-cerutti/markdown-template-linter/issues"
   },
   "scripts": {
     "prepare": "husky",

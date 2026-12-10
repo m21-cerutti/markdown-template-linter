@@ -39,8 +39,8 @@ Start here: open an issue first, fork the repository, make the change on a branc
 
 ## Ways to contribute
 
-- **Bug:** open a [bug report](https://github.com/m21-cerutti/md-template-lint/issues/new/choose) with a minimal way to reproduce it.
-- **Question:** ask in [GitHub Discussions](https://github.com/m21-cerutti/md-template-lint/discussions), not in the issue tracker.
+- **Bug:** open a [bug report](https://github.com/m21-cerutti/markdown-template-linter/issues/new/choose) with a minimal way to reproduce it.
+- **Question:** ask in [GitHub Discussions](https://github.com/m21-cerutti/markdown-template-linter/discussions), not in the issue tracker.
 - **Feature:** open a feature request and wait for it to be accepted.
 - **New rule or error code:** open a `rule_request` issue (form in `.github/ISSUE_TEMPLATE/rule_request.yml`), see [Decisions (ADR process)](#decisions-adr-process).
 - **Documentation:** fix or improve a page, and open a pull request.

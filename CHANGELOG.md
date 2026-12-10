@@ -378,10 +378,10 @@ published.
   the linter once per file.
 - A global alias file `approved_path.yml` for the paths a template may read.
 
-[0.4.0]: https://github.com/m21-cerutti/md-template-lint/compare/0.3.1...0.4.0
-[0.3.1]: https://github.com/m21-cerutti/md-template-lint/compare/0.3.0...0.3.1
-[0.3.0]: https://github.com/m21-cerutti/md-template-lint/compare/0.2.3...0.3.0
-[0.2.3]: https://github.com/m21-cerutti/md-template-lint/compare/0.2.2...0.2.3
-[0.2.1]: https://github.com/m21-cerutti/md-template-lint/compare/0.2.0...0.2.1
-[0.2.0]: https://github.com/m21-cerutti/md-template-lint/compare/0.1.0...0.2.0
-[0.1.0]: https://github.com/m21-cerutti/md-template-lint/releases/tag/0.1.0
+[0.4.0]: https://github.com/m21-cerutti/markdown-template-linter/compare/0.3.1...0.4.0
+[0.3.1]: https://github.com/m21-cerutti/markdown-template-linter/compare/0.3.0...0.3.1
+[0.3.0]: https://github.com/m21-cerutti/markdown-template-linter/compare/0.2.3...0.3.0
+[0.2.3]: https://github.com/m21-cerutti/markdown-template-linter/compare/0.2.2...0.2.3
+[0.2.1]: https://github.com/m21-cerutti/markdown-template-linter/compare/0.2.0...0.2.1
+[0.2.0]: https://github.com/m21-cerutti/markdown-template-linter/compare/0.1.0...0.2.0
+[0.1.0]: https://github.com/m21-cerutti/markdown-template-linter/releases/tag/0.1.0

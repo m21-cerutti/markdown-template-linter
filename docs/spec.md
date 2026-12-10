@@ -1518,7 +1518,7 @@ Worked example 2, a date field without format (`--verify`). Template `release.te
 ```text
 md-template-lint <version>
 Config: (none)
-Template syntax reference: https://github.com/m21-cerutti/md-template-lint/blob/main/docs/syntax-reference.md
+Template syntax reference: https://github.com/m21-cerutti/markdown-template-linter/blob/main/docs/syntax-reference.md
 ========================
 
   PASS release.template.md
@@ -2344,7 +2344,7 @@ Worked example 3, a duplicate pattern (`--verify`). Template `versions.template.
 ```text
 md-template-lint <version>
 Config: (none)
-Template syntax reference: https://github.com/m21-cerutti/md-template-lint/blob/main/docs/syntax-reference.md
+Template syntax reference: https://github.com/m21-cerutti/markdown-template-linter/blob/main/docs/syntax-reference.md
 ========================
 
   FAIL versions.template.md

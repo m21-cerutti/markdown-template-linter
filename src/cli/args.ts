@@ -16,7 +16,7 @@ export type FormatName = (typeof FORMAT_NAMES)[number];
 
 export type UsageCode = "MDTLE-E200" | "MDTLE-E201" | "MDTLE-E202" | "MDTLE-E203";
 
-export const SYNTAX_DOC_URL = "https://github.com/m21-cerutti/md-template-lint/blob/main/docs/syntax-reference.md";
+export const SYNTAX_DOC_URL = "https://github.com/m21-cerutti/markdown-template-linter/blob/main/docs/syntax-reference.md";
 export const SYNTAX_DOC_REMINDER = `Template syntax reference: ${SYNTAX_DOC_URL}`;
 
 export interface CliOptions {

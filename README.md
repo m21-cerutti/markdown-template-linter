@@ -5,10 +5,10 @@
 Lint your documents markdown like any other file.
 <br>
 
-[![GitHub Release](https://img.shields.io/github/v/release/m21-cerutti/md-template-lint)](https://github.com/m21-cerutti/md-template-lint/releases/latest/)
-[![GitHub Release Date](https://img.shields.io/github/release-date/m21-cerutti/md-template-lint?style=flat)](https://github.com/m21-cerutti/md-template-lint/releases)
-[![GitHub All Releases](https://img.shields.io/github/downloads/m21-cerutti/md-template-lint/total.svg)](https://github.com/m21-cerutti/md-template-lint/releases)
-[![GitHub Stars](https://img.shields.io/github/stars/m21-cerutti/md-template-lint?style=flat&label=🌟+stars&color=gold)](https://github.com/m21-cerutti/md-template-lint/tree/main)
+[![GitHub Release](https://img.shields.io/github/v/release/m21-cerutti/md-template-lint)](https://github.com/m21-cerutti/markdown-template-linter/releases/latest/)
+[![GitHub Release Date](https://img.shields.io/github/release-date/m21-cerutti/md-template-lint?style=flat)](https://github.com/m21-cerutti/markdown-template-linter/releases)
+[![GitHub All Releases](https://img.shields.io/github/downloads/m21-cerutti/md-template-lint/total.svg)](https://github.com/m21-cerutti/markdown-template-linter/releases)
+[![GitHub Stars](https://img.shields.io/github/stars/m21-cerutti/md-template-lint?style=flat&label=🌟+stars&color=gold)](https://github.com/m21-cerutti/markdown-template-linter/tree/main)
 
 <img alt="Template Markdown Linter Mascott" src="assets/mascott.png" />
 <br>
