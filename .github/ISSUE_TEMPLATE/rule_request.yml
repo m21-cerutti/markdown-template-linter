@@ -14,16 +14,16 @@ body:
       label: Code family
       description: The family the diagnostic belongs to.
       options:
-        - syntax (MTL-Sxxxx)
-        - run diagnostics (MTL-Exxxx)
-        - presence (MTL-Pxxxx)
-        - type (MTL-Txxxx)
-        - filename (MTL-Nxxxx)
-        - format (MTL-Fxxxx)
-        - bounds (MTL-Bxxxx)
-        - io (MTL-Ixxxx)
-        - heading (MTL-Hxxxx)
-        - content (MTL-Cxxxx)
+        - syntax (MDTLE-Sxxx)
+        - run diagnostics (MDTLE-Exxx)
+        - presence (MDTLE-Pxxx)
+        - type (MDTLE-Txxx)
+        - filename (MDTLE-Nxxx)
+        - format (MDTLE-Fxxx)
+        - bounds (MDTLE-Bxxx)
+        - io (MDTLE-Ixxx)
+        - heading (MDTLE-Hxxx)
+        - content (MDTLE-Cxxx)
         - not sure
     validations:
       required: true

@@ -1,4 +1,4 @@
-# Baseline B with a block that lists only MTL-F0002: the MTL-T0008 inside the block is still reported.
+# Baseline B with a block that lists only MDTLE-F002: the MDTLE-T008 inside the block is still reported.
 pairs:
   - name: notes
     template: templates/notes.template.md

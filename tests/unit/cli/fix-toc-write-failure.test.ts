@@ -1,5 +1,5 @@
 /**
- * `--fix-toc` write failure, MTL-E0104 (docs/spec.md 2.14, 4.3 table, 7.5): a file that cannot be
+ * `--fix-toc` write failure, MDTLE-E104 (docs/spec.md 2.14, 4.3 table, 7.5): a file that cannot be
  * written is a run error (exit 2), the file is linted as it is on disk and the other files are
  * still processed (D14). The write is injected: `writeUtf8` of the runner fails for `locked.md`
  * and is the real one for every other file. A second test uses a real read-only file when the
@@ -33,19 +33,19 @@ const twoFiles = (): TempProject => {
   return project;
 };
 
-describe("--fix-toc write failure (MTL-E0104)", () => {
+describe("--fix-toc write failure (MDTLE-E104)", () => {
   it("plain: the error is on stderr, exit 2, the unwritable file is linted as it is, the other file is still fixed", async () => {
     const project = twoFiles();
     const fixed = await run(project, ["--fix-toc", "--format", "plain"]);
     expect(fixed.exitCode).toBe(2);
-    expect(fixed.stderr).toBe("error MTL-E0104: cannot write fixed TOC: docs/locked.md (cannot write file (EACCES))\n");
+    expect(fixed.stderr).toBe("error MDTLE-E104: cannot write fixed TOC: docs/locked.md (cannot write file (EACCES))\n");
     expect(project.read("docs/locked.md")).toBe(STALE);
     expect(project.read("docs/free.md")).toBe(GUIDE);
     // The real atomic write of free.md left no temp file behind.
     expect(readdirSync(join(project.dir, "docs")).sort()).toEqual(["free.md", "guide.md", "locked.md"]);
     // free.md: fixed and passing, with the row; locked.md: no row (nothing was written), its finding stays.
     expect(fixed.stdout).toContain("  PASS docs/free.md\n      fixed [toc] lines 10-12\n");
-    expect(fixed.stdout).toContain("  FAIL docs/locked.md\n      error MTL-H0302");
+    expect(fixed.stdout).toContain("  FAIL docs/locked.md\n      error MDTLE-H302");
     expect(fixed.stdout).toContain("Run errors:   1");
   });
 
@@ -54,8 +54,8 @@ describe("--fix-toc write failure (MTL-E0104)", () => {
     const { json, result } = await runJson(project, ["--fix-toc"]);
     expect(result.exitCode).toBe(2);
     expect(result.stderr).toBe("");
-    expect(json.runErrors).toEqual([{ code: "MTL-E0104", severity: "error", message: "cannot write fixed TOC: docs/locked.md (cannot write file (EACCES))", pair: "guides", root: "project" }]);
-    expect(fileOf(json, "docs/locked.md")).toMatchObject({ status: "fail", errors: [expect.objectContaining({ code: "MTL-H0302" })] });
+    expect(json.runErrors).toEqual([{ code: "MDTLE-E104", severity: "error", message: "cannot write fixed TOC: docs/locked.md (cannot write file (EACCES))", pair: "guides", root: "project" }]);
+    expect(fileOf(json, "docs/locked.md")).toMatchObject({ status: "fail", errors: [expect.objectContaining({ code: "MDTLE-H302" })] });
     expect(fileOf(json, "docs/locked.md")).not.toHaveProperty("tocFixed");
     expect(fileOf(json, "docs/free.md")).toMatchObject({ status: "pass", tocFixed: [{ startLine: 10, endLine: 12 }] });
     expect(json.summary).toMatchObject({ runErrors: 1, exitCode: 2 });
@@ -82,7 +82,7 @@ function readOnlyIsEnforced(): boolean {
 }
 
 describe("--fix-toc write failure on a real read-only file", () => {
-  it.skipIf(!readOnlyIsEnforced())("a read-only file: MTL-E0104, exit 2, file unchanged (skipped where the platform lets a read-only file be written, e.g. root)", async () => {
+  it.skipIf(!readOnlyIsEnforced())("a read-only file: MDTLE-E104, exit 2, file unchanged (skipped where the platform lets a read-only file be written, e.g. root)", async () => {
     const project = fixtureProject("fix-toc-guide");
     project.write("docs/guide.md", STALE);
     chmodSync(join(project.dir, "docs", "guide.md"), 0o444);
@@ -90,7 +90,7 @@ describe("--fix-toc write failure on a real read-only file", () => {
       const { json, result } = await runJson(project, ["--fix-toc"]);
       expect(result.exitCode).toBe(2);
       expect(json.runErrors).toHaveLength(1);
-      expect(json.runErrors[0]).toMatchObject({ code: "MTL-E0104" });
+      expect(json.runErrors[0]).toMatchObject({ code: "MDTLE-E104" });
       expect(json.runErrors[0]?.message).toMatch(/^cannot write fixed TOC: docs\/guide\.md \(cannot write file \(E[A-Z]+\)\)$/);
       expect(project.read("docs/guide.md")).toBe(STALE);
       // The atomic write left no temp file next to the target.

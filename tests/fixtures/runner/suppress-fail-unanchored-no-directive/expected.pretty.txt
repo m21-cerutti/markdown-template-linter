@@ -6,13 +6,13 @@ Template: templates/notes.template.md
 Target:   notes/*.md (1 file(s))
 
   ✗ notes/Bad_Name.md
-      error MTL-N0001 Filename 'Bad_Name' does not match required case [filename:case:kebab-case]
-      error MTL-P0001 Field 'owner': required but empty or missing
-      error MTL-H0001 Heading: Missing required heading: 'Overview' (found later at line 9, out of order)
-      error MTL-H0001 Heading: Missing required heading: 'Context'
-      error MTL-H0003 Heading: Heading 'Guidance' is marked [presence:template-only] and must not appear in the linted file
+      error MDTLE-N001 Filename 'Bad_Name' does not match required case [filename:case:kebab-case]
+      error MDTLE-P001 Field 'owner': required but empty or missing
+      error MDTLE-H001 Heading: Missing required heading: 'Overview' (found later at line 9, out of order)
+      error MDTLE-H001 Heading: Missing required heading: 'Context'
+      error MDTLE-H003 Heading: Heading 'Guidance' is marked [presence:template-only] and must not appear in the linted file
         11 | ## Guidance
-      warn  MTL-H0106 Heading: 1 extra heading(s) at level H2 after the template headings: ['Overview']
+      warn  MDTLE-H106 Heading: 1 extra heading(s) at level H2 after the template headings: ['Overview']
         9 | ## Overview
 
 ========================

@@ -18,12 +18,12 @@
           "status": "fail",
           "errors": [
             {
-              "code": "MTL-P0001",
+              "code": "MDTLE-P001",
               "severity": "error",
               "message": "Field 'status': required but empty or missing"
             },
             {
-              "code": "MTL-C0001",
+              "code": "MDTLE-C001",
               "severity": "error",
               "message": "Section 'Overview': [content:non-empty] section body is empty",
               "heading": "Overview"
@@ -31,17 +31,17 @@
           ],
           "warnings": [
             {
-              "code": "MTL-P0002",
+              "code": "MDTLE-P002",
               "severity": "warning",
               "message": "Unknown key 'extra' not present in template"
             },
             {
-              "code": "MTL-S0201",
+              "code": "MDTLE-S201",
               "severity": "warning",
-              "message": "Directive on line 9: unknown rule code 'MTL-E9999'",
+              "message": "Directive on line 9: unknown rule code 'MDTLE-E999'",
               "line": 9,
               "column": 1,
-              "sourceLine": "<!-- md-template-lint disable-line MTL-E9999 -->"
+              "sourceLine": "<!-- md-template-lint disable-line MDTLE-E999 -->"
             }
           ]
         }

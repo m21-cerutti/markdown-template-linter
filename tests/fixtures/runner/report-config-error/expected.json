@@ -7,7 +7,7 @@
   "results": [],
   "runErrors": [
     {
-      "code": "MTL-E0004",
+      "code": "MDTLE-E004",
       "severity": "error",
       "message": "pairs[0].include: required key is missing",
       "file": "md-template-lint.yml",
@@ -16,7 +16,7 @@
       "key": "pairs[0].include"
     },
     {
-      "code": "MTL-E0003",
+      "code": "MDTLE-E003",
       "severity": "error",
       "message": "pairs[0].inlcude: unknown key 'inlcude'",
       "file": "md-template-lint.yml",

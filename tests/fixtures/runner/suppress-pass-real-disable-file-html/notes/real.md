@@ -9,7 +9,7 @@ dates: ["2026-02-01", "2026-01-01"]
 kind: other
 extra: x
 ---
-<!-- md-template-lint disable-file MTL-P0001, MTL-P0002, MTL-F0001, MTL-F0002, MTL-B0001, MTL-B0004, MTL-B0007, MTL-T0008, MTL-T0107, MTL-C0001 -->
+<!-- md-template-lint disable-file MDTLE-P001, MDTLE-P002, MDTLE-F001, MDTLE-F002, MDTLE-B001, MDTLE-B004, MDTLE-B007, MDTLE-T008, MDTLE-T107, MDTLE-C001 -->
 
 # Notes
 

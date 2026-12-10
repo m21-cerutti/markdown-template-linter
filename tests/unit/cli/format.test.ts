@@ -57,7 +57,7 @@ describe("cli --format", () => {
     expect(byDefault.stdout).toContain("mdtl 9.9.9");
     expect(byDefault.stdout).toContain("  ✓ docs/a.md");
     expect(byDefault.stdout).toContain("  ✗ docs/b.md");
-    expect(byDefault.stdout).toContain("      error MTL-P0001 ");
+    expect(byDefault.stdout).toContain("      error MDTLE-P001 ");
     expect(named).toEqual(byDefault);
     expect(inline).toEqual(byDefault);
   });
@@ -80,10 +80,10 @@ describe("cli --format", () => {
 
   it("run errors go to stderr in text and inside the document in json", async () => {
     const text = await runCliIn(RUN_ERROR, []);
-    expect(text.stderr).toBe("error MTL-E0100: template not found: templates/missing.template.md (pair 'ghost')\n");
+    expect(text.stderr).toBe("error MDTLE-E100: template not found: templates/missing.template.md (pair 'ghost')\n");
     const json = await runCliIn(RUN_ERROR, ["--format", "json"]);
     expect(json.stderr).toBe("");
-    expect(parseJson(json.stdout).runErrors.map((error) => error.code)).toEqual(["MTL-E0100"]);
+    expect(parseJson(json.stdout).runErrors.map((error) => error.code)).toEqual(["MDTLE-E100"]);
   });
 });
 
@@ -114,7 +114,7 @@ describe("cli color (spec 8.2)", () => {
 
   it("colors a run error line on stderr only through the reporter, on a terminal", async () => {
     const run = await runCliIn(RUN_ERROR, [], { isTty: true });
-    expect(run.stderr).toContain(`${ESC}31merror MTL-E0100:`);
+    expect(run.stderr).toContain(`${ESC}31merror MDTLE-E100:`);
   });
 });
 
@@ -131,7 +131,7 @@ describe("cli --quiet (spec 7.1, 8.2)", () => {
     const run = await runCliIn(FAILING, ["--quiet"]);
     expect(run.exitCode).toBe(1);
     expect(run.stdout).toContain("  ✗ docs/b.md");
-    expect(run.stdout).toContain("      error MTL-P0001 ");
+    expect(run.stdout).toContain("      error MDTLE-P001 ");
     for (const hidden of ["mdtl 9.9.9", "docs/a.md", "Summary", "Template:"]) {
       expect(run.stdout).not.toContain(hidden);
     }
@@ -140,7 +140,7 @@ describe("cli --quiet (spec 7.1, 8.2)", () => {
   it("keeps the run errors", async () => {
     const run = await runCliIn(RUN_ERROR, ["--quiet"]);
     expect(run.exitCode).toBe(2);
-    expect(run.stderr).toContain("error MTL-E0100:");
+    expect(run.stderr).toContain("error MDTLE-E100:");
     expect(run.stdout).toBe("");
   });
 

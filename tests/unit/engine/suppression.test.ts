@@ -23,10 +23,10 @@ import { expectSplit, fixturePath } from "../../helpers/fixtures.js";
 
 const registry = createRegistry();
 
-const missing = (key: string) => `MTL-P0001 Field '${key}': required but empty or missing`;
-const unknown = (key: string) => `MTL-P0002 Unknown key '${key}' not present in template`;
-const EMPTY = "MTL-C0001 Section 'Overview': [content:non-empty] section body is empty";
-const PATH_MISSING = "MTL-I0004 Field 'logo': path 'docs/missing.png' does not exist (resolved: docs/missing.png)";
+const missing = (key: string) => `MDTLE-P001 Field '${key}': required but empty or missing`;
+const unknown = (key: string) => `MDTLE-P002 Unknown key '${key}' not present in template`;
+const EMPTY = "MDTLE-C001 Section 'Overview': [content:non-empty] section body is empty";
+const PATH_MISSING = "MDTLE-I004 Field 'logo': path 'docs/missing.png' does not exist (resolved: docs/missing.png)";
 const directive = (code: string, line: number, column: number, text: string) => `${code} Directive on line ${line}: ${text} @${line}:${column}`;
 
 interface Case {
@@ -62,18 +62,18 @@ const CASES: readonly Case[] = [
   { name: "pass-begin-end-inclusive", reported: [], suppressed: 3 },
   {
     name: "fail-begin-end-outside-range",
-    reported: [missing("status"), unknown("other"), directive("MTL-S0204", 3, 1, "'begin disable MTL-P0001' is never closed, it runs to the end of the file")],
+    reported: [missing("status"), unknown("other"), directive("MDTLE-S204", 3, 1, "'begin disable MDTLE-P001' is never closed, it runs to the end of the file")],
     suppressed: 1,
   },
   // end disable: closes on its own line, nothing after it is covered.
   { name: "pass-end-disable-closes-on-its-line", reported: [], suppressed: 2 },
   {
     name: "fail-end-disable-stops-coverage",
-    reported: [EMPTY, unknown("extra"), directive("MTL-S0203", 11, 1, "'end disable MTL-C0001' has no open 'disable' or 'begin disable' for MTL-C0001")],
+    reported: [EMPTY, unknown("extra"), directive("MDTLE-S203", 11, 1, "'end disable MDTLE-C001' has no open 'disable' or 'begin disable' for MDTLE-C001")],
     suppressed: 0,
   },
   // disable-file: anywhere, with or without anchor, by code only. `## Appendix` is in the tail
-  // of the level-2 run: the warning MTL-H0106 (docs/grammar.md "Extra"), silenced too.
+  // of the level-2 run: the warning MDTLE-H106 (docs/grammar.md "Extra"), silenced too.
   { name: "pass-disable-file-anywhere", reported: [], suppressed: 4 },
   {
     name: "fail-disable-file-matches-code-only",
@@ -81,10 +81,10 @@ const CASES: readonly Case[] = [
     suppressed: 2,
   },
   // The former name of disable-file was never released and has no alias: an unknown verb
-  // (MTL-S0200 with the current verb list), so nothing is suppressed.
+  // (MDTLE-S200 with the current verb list), so nothing is suppressed.
   {
     name: "fail-old-verb-disable-document-unknown",
-    reported: [missing("status"), directive("MTL-S0200", 9, 1, "unknown directive 'disable-document' (expected disable, disable-line, " + "disable-next-line, disable-file, begin disable or end disable)")],
+    reported: [missing("status"), directive("MDTLE-S200", 9, 1, "unknown directive 'disable-document' (expected disable, disable-line, " + "disable-next-line, disable-file, begin disable or end disable)")],
     suppressed: 0,
   },
   // DIR4: a template is never read for directives; fences and code spans are inert.
@@ -105,33 +105,33 @@ const CASES: readonly Case[] = [
   { name: "pass-multi-line-value-anchors-on-key-line", reported: [], suppressed: 1 },
   {
     name: "fail-filename-comment-line-is-prose",
-    reported: [unknown("extra"), directive("MTL-S0201", 6, 1, "unknown rule code '[filename:case:kebab-case]'")],
+    reported: [unknown("extra"), directive("MDTLE-S201", 6, 1, "unknown rule code '[filename:case:kebab-case]'")],
     suppressed: 1,
   },
   {
     // Columns count code points: `é` and the astral `😀` are one column each.
     name: "fail-non-ascii-before-comment-column",
-    reported: [directive("MTL-S0201", 4, 11, "unknown rule code 'MTL-E9999'"), directive("MTL-S0200", 11, 8, "unknown directive 'disabel' (expected disable, disable-line, disable-next-line, " + "disable-file, begin disable or end disable)")],
+    reported: [directive("MDTLE-S201", 4, 11, "unknown rule code 'MDTLE-E999'"), directive("MDTLE-S200", 11, 8, "unknown directive 'disabel' (expected disable, disable-line, disable-next-line, " + "disable-file, begin disable or end disable)")],
     suppressed: 1,
   },
   { name: "pass-reason-after-tab", reported: [], suppressed: 2 },
   { name: "pass-duplicate-code-items", reported: [], suppressed: 2 },
   {
     // Spec 4.1 step 7, DIR8: the full, unfiltered list in emission order. The unclosed
-    // `begin disable` of line 4 comes FIRST in the file but its MTL-S0204 warnings come LAST,
-    // one per code in the order written in that directive (MTL-C0001 before MTL-P0002).
+    // `begin disable` of line 4 comes FIRST in the file but its MDTLE-S204 warnings come LAST,
+    // one per code in the order written in that directive (MDTLE-C001 before MDTLE-P002).
     name: "fail-directive-warnings-order",
     reported: [
-      directive("MTL-S0200", 11, 1, "unknown directive 'disabel' (expected disable, disable-line, disable-next-line, " + "disable-file, begin disable or end disable)"),
-      directive("MTL-S0201", 12, 1, "unknown rule code 'MTL2O1'"),
-      directive("MTL-S0203", 13, 1, "'end disable MTL-F0001' has no open 'disable' or 'begin disable' for MTL-F0001"),
-      directive("MTL-S0205", 14, 1, "'disable MTL-P0002' while MTL-P0002 is already disabled since line 4"),
-      directive("MTL-S0204", 4, 1, "'begin disable MTL-C0001' is never closed, it runs to the end of the file"),
-      directive("MTL-S0204", 4, 1, "'begin disable MTL-P0002' is never closed, it runs to the end of the file"),
+      directive("MDTLE-S200", 11, 1, "unknown directive 'disabel' (expected disable, disable-line, disable-next-line, " + "disable-file, begin disable or end disable)"),
+      directive("MDTLE-S201", 12, 1, "unknown rule code 'MTL2O1'"),
+      directive("MDTLE-S203", 13, 1, "'end disable MDTLE-F001' has no open 'disable' or 'begin disable' for MDTLE-F001"),
+      directive("MDTLE-S205", 14, 1, "'disable MDTLE-P002' while MDTLE-P002 is already disabled since line 4"),
+      directive("MDTLE-S204", 4, 1, "'begin disable MDTLE-C001' is never closed, it runs to the end of the file"),
+      directive("MDTLE-S204", 4, 1, "'begin disable MDTLE-P002' is never closed, it runs to the end of the file"),
     ],
     suppressed: 1,
   },
-  // MTL-I0004 is a warning from the io rule: the memory io of the tests has no file, so it fires.
+  // MDTLE-I004 is a warning from the io rule: the memory io of the tests has no file, so it fires.
   {
     name: "fail-io-path-missing-warning-reported",
     reported: [PATH_MISSING],
@@ -139,14 +139,14 @@ const CASES: readonly Case[] = [
   },
   { name: "pass-io-path-missing-disable-line", reported: [], suppressed: 1 },
   // DIR4: a directive comment stays part of the section body text. A body that holds only a
-  // directive comment is therefore NOT blank for MTL-C0001: the comment is the whole body here,
+  // directive comment is therefore NOT blank for MDTLE-C001: the comment is the whole body here,
   // so `## Overview [content:non-empty]` passes although no prose follows the heading. The
-  // suppression-real-codes test strips the comment and sees MTL-C0001 come back.
+  // suppression-real-codes test strips the comment and sees MDTLE-C001 come back.
   { name: "pass-directive-comment-only-body-counts-as-content", reported: [], suppressed: 1 },
   {
     // DIR4: after a target parse failure no directive is read (no warning, nothing covered).
     name: "fail-parse-failure-reads-no-directive",
-    reported: ["MTL-S0001 File must have YAML frontmatter (---...---)"],
+    reported: ["MDTLE-S001 File must have YAML frontmatter (---...---)"],
     suppressed: 0,
   },
 ];
@@ -155,7 +155,7 @@ const read = (name: string, file: string): string => readFileSync(`${fixturePath
 
 const shown = (diagnostic: Diagnostic): string => {
   const text = `${diagnostic.code} ${diagnostic.message}`;
-  const directiveCode = diagnostic.code >= "MTL-S0200" && diagnostic.code <= "MTL-S0205";
+  const directiveCode = diagnostic.code >= "MDTLE-S200" && diagnostic.code <= "MDTLE-S205";
   const at = diagnostic.position;
   return directiveCode && at !== null ? `${text} @${at.line}:${at.column}` : text;
 };
@@ -205,7 +205,7 @@ describe("suppression by target directives (spec 4.4)", () => {
     const lines = read("pass-disable-file-anywhere", "target.md").split("\n");
     const bare = [...lines.slice(0, -2), ""].join("\n");
     const plain = await lintTarget(registry, status.model, bare, "t.md", createEnv());
-    expect(plain.diagnostics.map(shown)).toEqual([missing("status"), EMPTY, unknown("extra"), "MTL-H0106 Heading: 1 extra heading(s) at level H2 after the template headings: ['Appendix']"]);
+    expect(plain.diagnostics.map(shown)).toEqual([missing("status"), EMPTY, unknown("extra"), "MDTLE-H106 Heading: 1 extra heading(s) at level H2 after the template headings: ['Appendix']"]);
     expect(plain.suppressed).toBe(0);
     expect(result.suppressed).toBe(plain.diagnostics.length);
   });
@@ -219,7 +219,7 @@ function specRunCodes(): string[] {
   const end = lines.findIndex((line, index) => index > start && line.startsWith("#"));
   return lines
     .slice(start, end)
-    .filter((line) => line.startsWith("| `MTL"))
+    .filter((line) => line.startsWith("| `MDTLE"))
     .map((line) => (line.split("|")[1] ?? "").trim().replaceAll("`", ""));
 }
 
@@ -230,25 +230,25 @@ describe("directive codes against the spec tables", () => {
     expect([...RUN_CODES].sort()).toEqual([...codes].sort());
   });
 
-  it("every run error code named in a directive is MTL-S0202, never MTL-S0201 (DIR6)", async () => {
+  it("every run error code named in a directive is MDTLE-S202, never MDTLE-S201 (DIR6)", async () => {
     const codes = specRunCodes();
     const status = await checkTemplate(registry, "---\ntitle: Notes\n---\n");
     if (status.status !== "ok") throw new Error("template is broken");
     const target = `---\ntitle: Notes\n---\n\n<!-- md-template-lint disable ${codes.join(" ")} -->\n`;
     const { diagnostics } = await lintTarget(registry, status.model, target, "t.md", createEnv());
     expect(diagnostics.map((diagnostic) => diagnostic.message)).toEqual(codes.map((code) => `Directive on line 5: rule code ${code} cannot be disabled`));
-    expect(diagnostics.every((diagnostic) => diagnostic.code === "MTL-S0202")).toBe(true);
+    expect(diagnostics.every((diagnostic) => diagnostic.code === "MDTLE-S202")).toBe(true);
   });
 
-  it("control characters in the MTL-S0200 word and the MTL-S0201 token are escaped on output (8.2)", async () => {
+  it("control characters in the MDTLE-S200 word and the MDTLE-S201 token are escaped on output (8.2)", async () => {
     const status = await checkTemplate(registry, "---\ntitle: Notes\n---\n");
     if (status.status !== "ok") throw new Error("template is broken");
-    const target = "---\ntitle: Notes\n---\n\n" + "<!-- md-template-lint dis\u0001abel MTL-P0002 -->\n" + "<!-- md-template-lint disable-line MTL\u001b[2J -->\n";
+    const target = "---\ntitle: Notes\n---\n\n" + "<!-- md-template-lint dis\u0001abel MDTLE-P002 -->\n" + "<!-- md-template-lint disable-line MTL\u001b[2J -->\n";
     const { diagnostics } = await lintTarget(registry, status.model, target, "t.md", createEnv());
     // The diagnostic keeps the text as written; every reporter prints it through cleanText.
     expect(diagnostics.map((diagnostic) => [diagnostic.code, cleanText(diagnostic.message)])).toEqual([
-      ["MTL-S0200", "Directive on line 5: unknown directive 'dis\\x01abel' (expected disable, disable-line, " + "disable-next-line, disable-file, begin disable or end disable)"],
-      ["MTL-S0201", "Directive on line 6: unknown rule code 'MTL\\x1b[2J'"],
+      ["MDTLE-S200", "Directive on line 5: unknown directive 'dis\\x01abel' (expected disable, disable-line, " + "disable-next-line, disable-file, begin disable or end disable)"],
+      ["MDTLE-S201", "Directive on line 6: unknown rule code 'MTL\\x1b[2J'"],
     ]);
   });
 });

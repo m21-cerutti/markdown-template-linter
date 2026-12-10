@@ -59,7 +59,7 @@ The first release needs a packaging and release design. Facts that shape the dec
   of `node_modules/.bin` (`.cmd` on Windows, started with quoted arguments, never with raw
   `shell: true`) and once with `node <bin file>`: `--version` (exit 0, prints the package version
   and a newline), a copy of the synthetic fixture project `tests/fixtures/smoke/clean-project`
-  (exit 0, "All files passed!") and an unknown option (exit 2, `error MTL-E0200` and the usage hint on stderr).
+  (exit 0, "All files passed!") and an unknown option (exit 2, `error MDTLE-E200` and the usage hint on stderr).
   `--offline` passes through to `pnpm add` when the store is warm. The temp directory is removed.
   It needs the network (`pnpm add` fetches the two runtime dependencies), so it is a CI and
   release check, not a mandatory pre-commit gate.

@@ -53,7 +53,7 @@ describe("check:rules", () => {
   });
 
   it("fails: a spec code that no rule registers (no staging list exists)", () => {
-    expect(checkCodes(specCodes(), [])).toContain("MTL-S0001 frontmatter-missing: in docs/spec.md 4.3 but no rule is registered in src/rules/syntax.ts");
+    expect(checkCodes(specCodes(), [])).toContain("MDTLE-S001 frontmatter-missing: in docs/spec.md 4.3 but no rule is registered in src/rules/syntax.ts");
     const [first] = specCodes();
     if (first === undefined) throw new Error("docs/spec.md 4.3 has no code");
     expect(checkCodes([first], [])).toEqual([`${first.code} ${first.name}: in docs/spec.md 4.3 but no rule is registered in src/rules/${first.category}.ts`]);
@@ -61,28 +61,28 @@ describe("check:rules", () => {
 
   it("fails: a registered rule missing from the spec", () => {
     const rogue = defineRule({
-      code: "MTL-S0999",
+      code: "MDTLE-S999",
       name: "rogue",
       severity: "error",
       category: "syntax",
       phase: "template",
       check: () => [],
     });
-    expect(checkCodes([], [rogue])).toEqual(["MTL-S0999 rogue: registered but not in docs/spec.md 4.3"]);
+    expect(checkCodes([], [rogue])).toEqual(["MDTLE-S999 rogue: registered but not in docs/spec.md 4.3"]);
   });
 
   it("fails: a scaffold stub until its check is implemented", () => {
     const stub = defineRule({
-      code: "MTL-F0001",
+      code: "MDTLE-F001",
       name: "constant-mismatch",
       severity: "error",
       category: "format",
       phase: "field",
       step: "constant",
-      check: notImplemented("MTL-F0001"),
+      check: notImplemented("MDTLE-F001"),
     });
-    const constant = specCodes().filter((entry) => entry.code === "MTL-F0001");
-    expect(checkCodes(constant, [stub])).toEqual(["MTL-F0001 constant-mismatch: in docs/spec.md 4.3 but the rule in src/rules/format.ts is still a stub check (implement it)"]);
+    const constant = specCodes().filter((entry) => entry.code === "MDTLE-F001");
+    expect(checkCodes(constant, [stub])).toEqual(["MDTLE-F001 constant-mismatch: in docs/spec.md 4.3 but the rule in src/rules/format.ts is still a stub check (implement it)"]);
     const real = defineRule({ ...stub, check: () => [] });
     expect(checkCodes(constant, [real])).toEqual([]);
   });
@@ -110,8 +110,8 @@ describe("check:rules", () => {
 
   it("fails: a range drift and a stray rule file", () => {
     const ranges = new Map(specRanges());
-    ranges.set("format", [50000, 54999]);
-    expect(checkRanges(undefined, ranges)).toEqual(["src/engine/ranges.json format: 50000-59999 vs spec 4.2 50000-54999"]);
+    ranges.set("format", [5000, 5499]);
+    expect(checkRanges(undefined, ranges)).toEqual(["src/engine/ranges.json format: 5000-5999 vs spec 4.2 5000-5499"]);
     expect(checkRuleFiles(["syntax.ts", "extra.ts"])).toContain("src/rules/*.ts vs the nine categories: unexpected extra");
   });
 });

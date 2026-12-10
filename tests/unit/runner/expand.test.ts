@@ -34,7 +34,7 @@ describe("runner expansion", () => {
     expect(result.blocks).toHaveLength(1);
     expect(result.runWarnings).toEqual([
       {
-        code: "MTL-E0103",
+        code: "MDTLE-E103",
         severity: "warning",
         message: "no files matched pair 'upper' in root 'project'",
         pair: "upper",
@@ -52,7 +52,7 @@ describe("runner expansion", () => {
   it("a template shared by two pairs is parsed once per run (D05)", async () => {
     let parses = 0;
     const counter = defineRule({
-      code: "MTL-S0998",
+      code: "MDTLE-S998",
       name: "parse-counter",
       severity: "warning",
       category: "syntax",

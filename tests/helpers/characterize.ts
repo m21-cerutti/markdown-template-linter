@@ -14,7 +14,7 @@ export function digestOf(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 32);
 }
 
-/** Codes in order, a run of one code written `CODExN`: `MTL-P0001 MTL-H0100x40 MTL-H0006`. Any reorder changes it. */
+/** Codes in order, a run of one code written `CODExN`: `MDTLE-P001 MDTLE-H100x40 MDTLE-H006`. Any reorder changes it. */
 export function codeSequence(codes: readonly string[]): string {
   const parts: string[] = [];
   for (let index = 0; index < codes.length;) {

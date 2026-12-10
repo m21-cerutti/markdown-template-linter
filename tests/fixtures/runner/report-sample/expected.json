@@ -24,12 +24,12 @@
           "status": "fail",
           "errors": [
             {
-              "code": "MTL-P0001",
+              "code": "MDTLE-P001",
               "severity": "error",
               "message": "Field 'status': required but empty or missing"
             },
             {
-              "code": "MTL-H0001",
+              "code": "MDTLE-H001",
               "severity": "error",
               "message": "Heading: Missing required heading: 'Context'",
               "heading": "Context"
@@ -37,7 +37,7 @@
           ],
           "warnings": [
             {
-              "code": "MTL-P0002",
+              "code": "MDTLE-P002",
               "severity": "warning",
               "message": "Unknown key 'authors' not present in template"
             }
@@ -49,7 +49,7 @@
           "errors": [],
           "warnings": [
             {
-              "code": "MTL-P0002",
+              "code": "MDTLE-P002",
               "severity": "warning",
               "message": "Unknown key 'reviewer' not present in template"
             }
@@ -64,7 +64,7 @@
         "path": "templates/x.md",
         "status": "broken",
         "error": {
-          "code": "MTL-S0001",
+          "code": "MDTLE-S001",
           "severity": "error",
           "message": "File must have YAML frontmatter (---...---)"
         }
@@ -75,7 +75,7 @@
   "runErrors": [],
   "runWarnings": [
     {
-      "code": "MTL-E0103",
+      "code": "MDTLE-E103",
       "severity": "warning",
       "message": "no files matched pair 'bugs' in root 'project'",
       "pair": "bugs",

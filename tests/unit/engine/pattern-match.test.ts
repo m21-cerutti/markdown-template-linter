@@ -26,7 +26,7 @@ function holder(raw: string): Extract<PatternPiece, { kind: "placeholder" }> {
 
 const values = (pattern: string, text: string) => matchPattern(pieces(pattern), text)?.values;
 
-/** The failing piece as printed by MTL-H0006 (spec 2.10): placeholder as written, literal quoted. */
+/** The failing piece as printed by MDTLE-H006 (spec 2.10): placeholder as written, literal quoted. */
 function failing(pattern: string, text: string): string | null {
   const piece = failingPiece(pieces(pattern), text);
   if (piece === null) return null;

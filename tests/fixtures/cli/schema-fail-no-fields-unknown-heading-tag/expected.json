@@ -16,7 +16,7 @@
     ],
     "diagnostics": [
       {
-        "code": "MTL-S0101",
+        "code": "MDTLE-S101",
         "severity": "warning",
         "message": "Heading 'Overview [bogus]': unknown tag [bogus]",
         "line": 6,

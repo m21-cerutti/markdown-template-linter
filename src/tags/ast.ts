@@ -174,7 +174,7 @@ export type PatternPiece =
     }
   | {
       readonly kind: "invalid";
-      /** The `MTL-S0104` reason of spec 2.10, for example `unknown placeholder {version}`. */
+      /** The `MDTLE-S104` reason of spec 2.10, for example `unknown placeholder {version}`. */
       readonly reason: string;
       /**
        * 0-based offset, in characters, of the problem inside the tag `raw`; the
@@ -218,7 +218,7 @@ export type BodyTocTag = Body<{ readonly kind: "toc"; readonly form: "bare" | "o
 /**
  * spec 2.15 (change C17): `[numbering:skip]`, no argument. Leaves the heading it matches, and the
  * headings of its target section, out of the numbering walk. Heading tag only: in frontmatter it
- * is a finding (MTL-S0103), never a tag of the frontmatter AST.
+ * is a finding (MDTLE-S103), never a tag of the frontmatter AST.
  */
 export type BodyNumberingSkipTag = Body<{ readonly kind: "numbering-skip" }>;
 
@@ -373,27 +373,27 @@ export type FrontmatterLine =
       readonly kind: "unique-names";
       readonly line: number;
       readonly raw: string;
-      /** The tag, or null when it is malformed (`# [unique-headings-names:x]`, MTL-S0102). */
+      /** The tag, or null when it is malformed (`# [unique-headings-names:x]`, MDTLE-S102). */
       readonly tag: FrontmatterUniqueNamesTag | null;
     }
   | {
       readonly kind: "frontmatter-optional";
       readonly line: number;
       readonly raw: string;
-      /** The tag, or null when it is malformed (`# [frontmatter:optional:x]`, MTL-S0102). */
+      /** The tag, or null when it is malformed (`# [frontmatter:optional:x]`, MDTLE-S102). */
       readonly tag: FrontmatterOptionalTag | null;
     }
   | {
       readonly kind: "numbering";
       readonly line: number;
       readonly raw: string;
-      /** The tag, or null when it is malformed (`# [numbering:roman]`, MTL-S0102). */
+      /** The tag, or null when it is malformed (`# [numbering:roman]`, MDTLE-S102). */
       readonly tag: FrontmatterNumberingTag | null;
     }
   | { readonly kind: "comment" | "blank" | "other"; readonly line: number; readonly raw: string };
 
 /**
- * One well-formed `[frontmatter:optional]` in the frontmatter (ADR 0015), for MTL-S0301:
+ * One well-formed `[frontmatter:optional]` in the frontmatter (ADR 0015), for MDTLE-S301:
  * - `alone`: on a standalone comment line. `firstLine` is null on the first such line (the
  *   effective one) and holds that first line on every later one (a duplicate);
  * - `key`: after a key (inert); `subject` is the `field` subject of the key;
@@ -452,7 +452,7 @@ export interface Frontmatter {
   readonly frontmatterOptional: boolean;
   /**
    * Every well-formed `[frontmatter:optional]` of the block, in source order, before the spec
-   * 2.1 line filter; MTL-S0301 reads the filtered `DocumentModel.optionalTags`.
+   * 2.1 line filter; MDTLE-S301 reads the filtered `DocumentModel.optionalTags`.
    */
   readonly optionalTags: readonly FrontmatterOptionalPlacement[];
 }
@@ -572,7 +572,7 @@ export interface ListBlock {
 
 // ---------------------------------------------------------------------------
 // Disable directives of a target (spec 4.4). Parse data only: validation of
-// the verb and the codes (MTL-S0200 to MTL-S0202) and suppression belong to A60.
+// the verb and the codes (MDTLE-S200 to MDTLE-S202) and suppression belong to A60.
 // ---------------------------------------------------------------------------
 
 /** Canonical lowercase verb of DIR1. */
@@ -597,7 +597,7 @@ export interface Directive extends Located {
    * before the one `disable-next-line` covers, the start or end of a range.
    */
   readonly line: number;
-  /** The verb, or null when the keyword is alone or the word is no verb (MTL-S0200). */
+  /** The verb, or null when the keyword is alone or the word is no verb (MDTLE-S200). */
   readonly verb: DirectiveVerb | null;
   /**
    * The verb position as written: the verb (`Begin  Disable`), the unknown word
@@ -616,7 +616,7 @@ export interface MarkdownDocument {
   /**
    * The first line opens a frontmatter (`---`) that is never closed. The rest
    * of the document was lexed as frontmatter, so `body` is empty; this is the
-   * MTL-S0001 case (spec 1.1).
+   * MDTLE-S001 case (spec 1.1).
    */
   readonly frontmatterUnclosed: boolean;
   readonly body: readonly BodyBlock[];

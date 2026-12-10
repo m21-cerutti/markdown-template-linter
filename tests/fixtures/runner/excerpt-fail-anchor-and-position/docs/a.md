@@ -6,6 +6,6 @@ extra: x
 
 # Notes
 
-<!-- md-template-lint disable-line MTL-E9999 -->
+<!-- md-template-lint disable-line MDTLE-E999 -->
 
 ## Overview

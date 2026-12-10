@@ -5,7 +5,7 @@
  * pairs, `{{` and `}}`, placeholder candidates `{...}` and lone braces. This
  * visitor builds the PIECES of the pattern and checks them against the fixed
  * placeholder and format table of spec 2.10. The pieces stop at the first
- * problem from the left, an `invalid` piece with its `MTL-S0104` reason (the rule
+ * problem from the left, an `invalid` piece with its `MDTLE-S104` reason (the rule
  * itself is phase P2).
  */
 import type { BodyPatternTagContext, PatternPieceContext } from "../../generated/MdTemplateParser.js";

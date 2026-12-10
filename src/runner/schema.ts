@@ -51,7 +51,7 @@ function fieldRules(field: Field): string[] {
   // Spec 8.3 order: shape after elements case; the first scalar shape tag (change C11).
   const shape = tags.flatMap((tag) => (tag.kind === "format-shape" ? [tag] : []))[0];
   if (shape !== undefined) rules.push(`format:${shape.shape}`);
-  // Then the first elements shape tag (MTL-F0008 `semver`, MTL-F0009 `date`).
+  // Then the first elements shape tag (MDTLE-F008 `semver`, MDTLE-F009 `date`).
   const elementsShape = tags.flatMap((tag) => (tag.kind === "format-elements-shape" ? [tag] : []))[0];
   if (elementsShape !== undefined) rules.push(`format:elements:${elementsShape.shape}`);
   if (tags.some((tag) => tag.kind === "value-filename")) rules.push("value:filename");
@@ -85,8 +85,8 @@ function headingRules(section: Section, comment: readonly ("table" | "list")[]):
   const mode = (["conditional", "template-only", "optional"] as const).find((candidate) => modes.includes(candidate)) ?? "required";
   const rules: string[] = [presenceToken(mode, section.tags)];
   // Spec 8.3 (change C12): the pattern and repeat tags right after presence, the first tag
-  // of each kind, as written (an invalid pattern, MTL-S0104, prints too), then the first order
-  // tag in its canonical lowercase form (phase P7; also when MTL-S0105 ignores it).
+  // of each kind, as written (an invalid pattern, MDTLE-S104, prints too), then the first order
+  // tag in its canonical lowercase form (phase P7; also when MDTLE-S105 ignores it).
   const pattern = section.tags.find((tag) => tag.kind === "pattern");
   if (pattern?.kind === "pattern") rules.push(`pattern:"${pattern.text}"`);
   const repeats = section.tags.flatMap((tag) => (tag.kind === "repeat" ? [tag] : []));

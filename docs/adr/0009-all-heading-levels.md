@@ -19,7 +19,7 @@ change ships as a breaking release (0.2.0) without a compatibility flag.
   peeling, no presence, no order, no content check.
 - A template heading matched a target heading by text alone; only `[presence:exist]` compared
   levels. So a target `# Context` satisfied a template `## Context`
-  (`tests/fixtures/pairs/MTL-H0001/fail-same-text-at-other-level-still-matches`).
+  (`tests/fixtures/pairs/MDTLE-H001/fail-same-text-at-other-level-still-matches`).
 - Plan row A72 needs a changelog template: H3 groups (`Added`, `Fixed`, ...) inside each
   release, and no stray headings inside a release. That cannot be written with H1/H2 only.
 - Owner rounds 3 and 4 (2026-10-30, working proposal "heading patterns" rev 4, kept outside
@@ -31,19 +31,19 @@ change ships as a breaking release (0.2.0) without a compatibility flag.
 ## Decision
 
 - **All levels.** H1 to H6 are read and checked (spec 2.6, change C10). Tags on H3 to H6
-  template lines are peeled and give `MTL-S0101` to `MTL-S0103`. An untagged H3 to H6 template
+  template lines are peeled and give `MDTLE-S101` to `MDTLE-S103`. An untagged H3 to H6 template
   heading is required, like H1 and H2.
 - **Exact-level matching.** A template heading matches only a target heading with the same
   level and the same text (`exist`: the same level, any text), at every level, for every
-  rule. The legacy H1/H2 cross match is removed. `MTL-H0002` stays the `exist` check (superseded: ADR 0011 revision 2026-11-03 drops `[presence:exist]` and retires `MTL-H0002`); no "wrong
+  rule. The legacy H1/H2 cross match is removed. `MDTLE-H002` stays the `exist` check (superseded: ADR 0011 revision 2026-11-03 drops `[presence:exist]` and retires `MDTLE-H002`); no "wrong
   level" code is added: a heading at the wrong level is a missing heading plus an extra one.
 - **Scope.** H1 and H2 (and a deeper heading without a template parent) match in the whole
   file, as before. An H3 to H6 heading with a template parent matches inside the target
   section of the parent's match. Such a heading under a missing, absent optional or
   template-only parent is not checked.
-- **New codes.** `MTL-H0100` heading-missing-in-section and `MTL-H0101` heading-order-in-section,
-  anchored on the target parent line; `MTL-H0102` heading-unlisted, anchored on the unlisted
-  heading, suppressible; `MTL-S0105` heading-tag-conflict, a template warning in `--verify`,
+- **New codes.** `MDTLE-H100` heading-missing-in-section and `MDTLE-H101` heading-order-in-section,
+  anchored on the target parent line; `MDTLE-H102` heading-unlisted, anchored on the unlisted
+  heading, suppressible; `MDTLE-S105` heading-tag-conflict, a template warning in `--verify`,
   not suppressible (first reason: the disallow tag on a template-only heading).
 - **Disallow tag.** `[content:subheadings:disallow]` on any template heading forbids target
   headings that the template does not list anywhere in the matched section (whole subtree).
@@ -51,7 +51,7 @@ change ships as a breaking release (0.2.0) without a compatibility flag.
 - **Release policy.** Breaking change, shipped in release 0.2.0, migration note in [ADR 0014](0014-legacy-behaviour-catalogue.md)
   (phase A72g), no compatibility flag or config switch.
 - **Note (2026-11-04).** Superseded in part: `[presence:exist]` was removed in phase Pc.
-  It is now a malformed tag (`MTL-S0102`) and `MTL-H0002` is retired and
+  It is now a malformed tag (`MDTLE-S102`) and `MDTLE-H002` is retired and
   reserved. The exact-level rule above is unchanged.
 
 ## Consequences
@@ -61,8 +61,8 @@ change ships as a breaking release (0.2.0) without a compatibility flag.
   findings, except where a target relied on the H1/H2 cross match.
 - Negative: a user template with untagged H3 to H6 headings now requires them; brackets on
   those lines now warn in `--verify`; a target heading at the wrong level is now missing.
-- Fixtures `MTL-H0001/fail-same-text-at-other-level-still-matches` and
-  `MTL-H0003/fail-template-only-heading-at-other-level` change their expected result (spec 2.6).
+- Fixtures `MDTLE-H001/fail-same-text-at-other-level-still-matches` and
+  `MDTLE-H003/fail-template-only-heading-at-other-level` change their expected result (spec 2.6).
 - Follow-up phases A72c to A72g (spec section 9): grammar, tests, engine and rules, fixtures,
   `--verify`, migration doc, README and the changelog template.
 - `tests/consistency/pending-rules.json` holds the four new codes until their rules land; the

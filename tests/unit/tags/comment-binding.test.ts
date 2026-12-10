@@ -83,7 +83,7 @@ describe("comment tag binding: what is skipped, what is not recorded", () => {
   });
 
   it("an `md-template-lint` directive comment between the tag comment and its block is transparent", () => {
-    const entries = tagsOf("<!-- [content:table] -->\n<!-- md-template-lint disable MTL-C0201 -->\n| a |\n");
+    const entries = tagsOf("<!-- [content:table] -->\n<!-- md-template-lint disable MDTLE-C201 -->\n| a |\n");
     expect(entries).toHaveLength(1);
     expect(entries[0]?.binding).toEqual({ state: "bound", block: { kind: "table", line: 7, endLine: 7 } });
   });

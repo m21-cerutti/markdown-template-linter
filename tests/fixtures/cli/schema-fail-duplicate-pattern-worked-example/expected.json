@@ -17,7 +17,7 @@
     ],
     "diagnostics": [
       {
-        "code": "MTL-S0107",
+        "code": "MDTLE-S107",
         "severity": "error",
         "message": "Heading 'Hotfix': same pattern [pattern:\"{semver}\"] as the previous heading '' (line 5)",
         "line": 7,

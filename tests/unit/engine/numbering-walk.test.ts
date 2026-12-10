@@ -54,7 +54,7 @@ describe("clean documents give no finding", () => {
   });
 });
 
-describe("sequence (MTL-H0202 cause): the last part is the previous sibling's plus one", () => {
+describe("sequence (MDTLE-H202 cause): the last part is the previous sibling's plus one", () => {
   it("worked example 2: a deleted section is ONE finding, the walk resyncs on the written 3", () => {
     const source = doc("# Guide", "", "## 1. Setup", "", "## 3. Usage", "", "### 3.1 Options", "", "#### 3.1.1 Detail");
     expect(walk(source)).toEqual([{ line: 9, heading: "3. Usage", cause: "sequence", found: "3", expected: "2", prev: "1" }]);
@@ -216,7 +216,7 @@ describe("RESYNC on the written number and no cascade to the children", () => {
   });
 
   it("a finding suppressed by a directive still moves the reference, and the heading text drops the comment", () => {
-    const source = lines("## 1. A", "## 3. B <!-- md-template-lint disable-line MTL-H0202 -->", "## 4. C");
+    const source = lines("## 1. A", "## 3. B <!-- md-template-lint disable-line MDTLE-H202 -->", "## 4. C");
     expect(walk(source)).toEqual([{ line: 2, heading: "3. B", cause: "sequence", found: "3", expected: "2", prev: "1" }]);
   });
 });
@@ -716,7 +716,7 @@ describe("hints (spec 2.15 `Numbering messages and hints`): four shapes, exact t
     expected.cause === "malformed" ? { line: 1, heading: text, cause: "malformed", found: expected.found, hint: expected.hint } : { line: 1, heading: text, cause: "missing", expected: "1", hint: expected.hint };
 
   const ROWS: readonly (readonly [text: string, expected: Expected])[] = [
-    // parenthesis (MTL-H0109)
+    // parenthesis (MDTLE-H109)
     ["1)", { cause: "malformed", found: "1)", hint: PARENTHESIS_HINT }],
     ["1)Setup", { cause: "malformed", found: "1)Setup", hint: PARENTHESIS_HINT }],
     ["1) Setup", { cause: "malformed", found: "1)", hint: PARENTHESIS_HINT }],
@@ -726,7 +726,7 @@ describe("hints (spec 2.15 `Numbering messages and hints`): four shapes, exact t
     ["1.2.3) Setup", { cause: "malformed", found: "1.2.3)", hint: PARENTHESIS_HINT }],
     ["0) Setup", { cause: "malformed", found: "0)", hint: PARENTHESIS_HINT }],
     ["1)\tSetup", { cause: "malformed", found: "1)", hint: PARENTHESIS_HINT }],
-    // zero part without start:0 (MTL-H0109)
+    // zero part without start:0 (MDTLE-H109)
     ["0. Intro", { cause: "malformed", found: "0.", hint: ZERO_HINT }],
     ["0 Intro", { cause: "malformed", found: "0", hint: ZERO_HINT }],
     ["1.0 Intro", { cause: "malformed", found: "1.0", hint: ZERO_HINT }],
@@ -753,13 +753,13 @@ describe("hints (spec 2.15 `Numbering messages and hints`): four shapes, exact t
     ["1a) Setup", { cause: "malformed", found: "1a)" }],
     ["1\u0661 Setup", { cause: "malformed", found: "1\u0661" }],
     ["2026plans", { cause: "malformed", found: "2026plans" }],
-    // non-ASCII digit first (MTL-H0108)
+    // non-ASCII digit first (MDTLE-H108)
     ["\uFF11. Setup", { cause: "missing", hint: ASCII_HINT }],
     ["\u0663. Setup", { cause: "missing", hint: ASCII_HINT }],
     ["\uFF11\uFF12 plans", { cause: "missing", hint: ASCII_HINT }],
     ["\uD835\uDFCF. Setup", { cause: "missing", hint: ASCII_HINT }],
     ["\u0661", { cause: "missing", hint: ASCII_HINT }],
-    // inline markup before the number (MTL-H0108)
+    // inline markup before the number (MDTLE-H108)
     ["**1.** Setup", { cause: "missing", hint: MARKUP_HINT }],
     ["_2_ Usage", { cause: "missing", hint: MARKUP_HINT }],
     ["`3.` Notes", { cause: "missing", hint: MARKUP_HINT }],
@@ -807,7 +807,7 @@ describe("hints (spec 2.15 `Numbering messages and hints`): four shapes, exact t
     expect(walk(lines("## 1. A", "### **1.1** x"), DOT)).toEqual([{ line: 2, heading: "**1.1** x", cause: "missing", expected: "1.1.", hint: MARKUP_HINT }]);
   });
 
-  it("never on MTL-H0200 to MTL-H0203: a clean number followed by hint-shaped bare text has no hint", () => {
+  it("never on MDTLE-H200 to MDTLE-H203: a clean number followed by hint-shaped bare text has no hint", () => {
     const depth = walk(lines("## 1. A", "### 1.1.1 0. x"));
     const sequence = walk(lines("## 5. 1) x"));
     const parent = walk(lines("## 1. A", "### 2.1 \uFF11. x"));

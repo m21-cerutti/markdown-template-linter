@@ -22,8 +22,8 @@ Conventions in this file:
   list of section 11.2.
 - `AS<n>` is an assumption, `Q<nn>` a kept quirk, `C<nn>` a change beyond the defect list,
   `DIR<n>` a decision of the disable directives section (4.4).
-- Rule codes are `MTL-CTTRR` (4.2, [ADR 0020](adr/0020-rule-code-format.md)). A code is never reused;
-  the one renumbering, from `MTLnnn` to `MTL-CTTRR`, is recorded in ADR 0020.
+- Rule codes are `MDTLE-CTRR` (4.2, [ADR 0020](adr/0020-rule-code-format.md)). A code is never reused;
+  the one renumbering, from `MTLnnn` to `MDTLE-CTRR`, is recorded in ADR 0020.
 
 <!-- prettier-ignore-start -->
 <!-- omit in toc -->
@@ -73,7 +73,7 @@ Conventions in this file:
     - [Numbering messages and hints (change C17)](#numbering-messages-and-hints-change-c17)
     - [Numbering small decisions (change C17)](#numbering-small-decisions-change-c17)
     - [Numbering skip (`[numbering:skip]`, change C17)](#numbering-skip-numberingskip-change-c17)
-    - [Numbering template numbers (`MTL-H0204`)](#numbering-template-numbers-mtl-h0204)
+    - [Numbering template numbers (`MDTLE-H204`)](#numbering-template-numbers-mdtle-h204)
     - [Numbering and the other rules](#numbering-and-the-other-rules)
     - [Numbering output (`--verify`, JSON) and code allocation](#numbering-output---verify-json-and-code-allocation)
     - [Numbering grammar at spec level and engine contract](#numbering-grammar-at-spec-level-and-engine-contract)
@@ -99,7 +99,7 @@ Conventions in this file:
     - [content (`src/rules/content.ts`)](#content-srcrulescontentts)
     - [io (`src/rules/io.ts`)](#io-srcrulesiots)
     - [run errors (engine, no rule file)](#run-errors-engine-no-rule-file)
-    - [Directive warnings (`MTL-S0200` to `MTL-S0205`, rows in the `syntax` table above)](#directive-warnings-mtl-s0200-to-mtl-s0205-rows-in-the-syntax-table-above)
+    - [Directive warnings (`MDTLE-S200` to `MDTLE-S205`, rows in the `syntax` table above)](#directive-warnings-mdtle-s200-to-mdtle-s205-rows-in-the-syntax-table-above)
   - [4.4 Disable directives in target files](#44-disable-directives-in-target-files)
     - [Forms and syntax (DIR1, DIR2)](#forms-and-syntax-dir1-dir2)
     - [Carriers and where directives are read (DIR3, DIR4)](#carriers-and-where-directives-are-read-dir3-dir4)
@@ -170,11 +170,11 @@ and `~` stay strings, never a bool, date, number or null.
 
 - An empty value (`key:`) loads as the empty string.
 - With a duplicate key, the last one wins. This is not an error.
-- A file without frontmatter is `MTL-S0001`, invalid YAML is `MTL-S0002`, and a frontmatter that is
-  not a mapping is `MTL-S0003`. These are parse errors. A file that cannot be read or is not valid
-  UTF-8 is `MTL-S0004`. One exception: a TARGET without a frontmatter block is not `MTL-S0001` when
+- A file without frontmatter is `MDTLE-S001`, invalid YAML is `MDTLE-S002`, and a frontmatter that is
+  not a mapping is `MDTLE-S003`. These are parse errors. A file that cannot be read or is not valid
+  UTF-8 is `MDTLE-S004`. One exception: a TARGET without a frontmatter block is not `MDTLE-S001` when
   its template carries `# [frontmatter:optional]` (2.12). A `---` block that is never closed
-  stays `MTL-S0001`, and a template without a frontmatter block stays `MTL-S0001` in every case.
+  stays `MDTLE-S001`, and a template without a frontmatter block stays `MDTLE-S001` in every case.
 - An empty frontmatter block loads as an empty mapping and is valid.
 
 An "empty value" (used by presence) is the empty or blank string, or an empty list. A mapping is
@@ -209,7 +209,7 @@ spec level", 2.15 "Numbering grammar at spec level").
 
 The parser has two rule families: `fm*` for the frontmatter and `body*` for the body. Lexer
 modes decide the region: the `FM*` modes cover the leading `---` block, and the `BODY` and fence
-modes cover the rest (ADR 0002). A known tag in the wrong region is a located warning (`MTL-S0103`,
+modes cover the rest (ADR 0002). A known tag in the wrong region is a located warning (`MDTLE-S103`,
 2.7). The production entry is `document`, which reaches the rules above. The entry rules
 `fmTagEntry`, `bodyTagEntry`, `fmInlineCommentEntry`, `fmFilenameLineEntry` and
 `bodyHeadingTextEntry` are helpers for tests only. A consistency check must target the
@@ -228,7 +228,7 @@ headingSuffix  = headingText (WS tag)*              ; recognized tags peeled rig
 convention     = "snake_case" | "kebab-case" | "camelCase" | "PascalCase"
 patternTag     = "[pattern:" '"' patternText '"' "]" ; heading only, 2.10
 patternText    = (escape | any character except '"', "\" and a line end)* ; may contain "]"
-escape         = "\" (any character except a line end) ; only \" and \\ are valid (MTL-S0104)
+escape         = "\" (any character except a line end) ; only \" and \\ are valid (MDTLE-S104)
 ```
 
 The heading patterns of 2.10 (change C12) bring two exceptions to `tag`:
@@ -253,13 +253,13 @@ The heading patterns of 2.10 (change C12) bring two exceptions to `tag`:
   the `yaml` document by line number ([yaml-spike](research/yaml-spike.md), ADR 0002). This
   tracks backslash-escaped quotes and quoted keys that contain a colon. The `yaml` library
   alone cannot do this job, because it merges consecutive comment lines.
-- Field-tag diagnostics (`MTL-S0100`, `MTL-S0102`, `MTL-S0103`) are emitted only for lines that match a
+- Field-tag diagnostics (`MDTLE-S100`, `MDTLE-S102`, `MDTLE-S103`) are emitted only for lines that match a
   top-level key of the parsed YAML document. A line that looks like a key but is not a YAML key
   (inside a block scalar or a multi-line value) never gives a field-tag diagnostic.
 - Unknown tags on a STANDALONE comment line of the template frontmatter (a whole-line `# ...`
   comment that binds to no key) are reported too. Each unknown `[tag]` on that line, alone or
   mixed with free text (`# [unique-heading-names]`, `# [todo]`, `# note [x]`), gives the
-  `MTL-S0100` warning `Comment line {line}: unknown tag {tag}`.
+  `MDTLE-S100` warning `Comment line {line}: unknown tag {tag}`.
   - `{line}` is the 1-based line number in the template file. `{tag}` is the bracket text as
     written, rendered like the key-line form.
   - There is one finding per unknown tag, in source order.
@@ -267,25 +267,25 @@ The heading patterns of 2.10 (change C12) bring two exceptions to `tag`:
     filename tag alone on a line (2.5), `[unique-headings-names]` alone on a line (2.11) and
     `[frontmatter:optional]` alone on a line (2.12) are switches; other known tags there stay
     inert.
-  - A malformed form alone on the line (`[unique-headings-names:x]`) keeps its `MTL-S0102`
+  - A malformed form alone on the line (`[unique-headings-names:x]`) keeps its `MDTLE-S102`
     behaviour. A malformed or misplaced known-family tag mixed with text
     (`# note [count:min:abc]`) gives no finding. The TOC tags (2.14) are known body-only tags:
     `# [toc]`, `# [toc:depth:3]` and `# [toc:omit]` are inert there, and a malformed `# [toc:x]`
-    or `# [toc:omit:3]` is not reported either (`MTL-S0102` is for key lines and headings only).
+    or `# [toc:omit:3]` is not reported either (`MDTLE-S102` is for key lines and headings only).
   - There is no escape syntax. To keep a note with brackets out of the warning, write it
     without square brackets.
   - This applies to template FRONTMATTER comment lines only: not to the template body text and
     not to target files.
-  - Like every `MTL-S0100`, it is a warning shown by `--verify` alone, and it never changes the
+  - Like every `MDTLE-S100`, it is a warning shown by `--verify` alone, and it never changes the
     exit code.
 
 ### 2.2 Presence tags (inline comment)
 
-| Tag                             | Meaning                                                                                    | Code        |
-| ------------------------------- | ------------------------------------------------------------------------------------------ | ----------- |
-| `[presence:required]`           | Value must be non-empty. Same as no presence tag. A missing or empty value is `MTL-P0001`. | `MTL-P0001` |
-| `[presence:optional]`           | Absent or empty value is fine. No other check runs on an empty value.                      | none        |
-| `[presence:conditional:<text>]` | Documentation only. Behaves like optional. `<text>` is any text up to `]`, trimmed.        | none        |
+| Tag                             | Meaning                                                                                     | Code         |
+| ------------------------------- | ------------------------------------------------------------------------------------------- | ------------ |
+| `[presence:required]`           | Value must be non-empty. Same as no presence tag. A missing or empty value is `MDTLE-P001`. | `MDTLE-P001` |
+| `[presence:optional]`           | Absent or empty value is fine. No other check runs on an empty value.                       | none         |
+| `[presence:conditional:<text>]` | Documentation only. Behaves like optional. `<text>` is any text up to `]`, trimmed.         | none         |
 
 Precedence when several are present: conditional, then optional, then required. A field with
 no presence tag is REQUIRED.
@@ -300,23 +300,23 @@ reviewer: "string" # [presence:conditional:only when the change is risky]
 
 ### 2.3 Value tags (inline comment)
 
-| Tag                              | Applies to                                              | Semantics                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Code(s)                    |
-| -------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
-| `[format:constant:<value>]`      | any present field                                       | A scalar value must equal `<value>` (up to `]`, trimmed) as a string. A list or mapping value never matches, so it is always an error (accepted deviation, see Q02).                                                                                                                                                                                                                                                                                                                             | `MTL-F0001`                |
-| `[format:snake_case]`            | scalar string value                                     | Must match snake case. Skipped when the value is not a string.                                                                                                                                                                                                                                                                                                                                                                                                                                   | `MTL-F0002`                |
-| `[format:kebab-case]`            | scalar string value                                     | Must match kebab case. Skipped when the value is not a string.                                                                                                                                                                                                                                                                                                                                                                                                                                   | `MTL-F0002`                |
-| `[format:elements:snake_case]`   | list value                                              | Every item must match snake case. Skipped when the value is not a list.                                                                                                                                                                                                                                                                                                                                                                                                                          | `MTL-F0003`                |
-| `[format:elements:kebab-case]`   | list value                                              | Every item must match kebab case. Skipped when the value is not a list.                                                                                                                                                                                                                                                                                                                                                                                                                          | `MTL-F0003`                |
-| `[format:semver]`                | scalar string value                                     | Must be a semantic version (SemVer 2.0.0, no `v` prefix). Skipped when the value is not a string. See 2.9.                                                                                                                                                                                                                                                                                                                                                                                       | `MTL-F0006`                |
-| `[format:date]`                  | scalar string value                                     | Must be a calendar-valid `YYYY-MM-DD` date. Silent when the field type `date` already reports the value (`MTL-T0004`). Skipped when the value is not a string. See 2.9.                                                                                                                                                                                                                                                                                                                          | `MTL-F0007`                |
-| `[format:elements:semver]`       | list value                                              | Every item must be a semantic version. Skipped when the value is not a list. See 2.9.                                                                                                                                                                                                                                                                                                                                                                                                            | `MTL-F0008`                |
-| `[format:elements:date]`         | list value                                              | Every item must be a calendar-valid `YYYY-MM-DD` date. Items that the type `list-of-date` already reports (`MTL-T0103`) are not listed. Skipped when the value is not a list. See 2.9.                                                                                                                                                                                                                                                                                                           | `MTL-F0009`                |
-| `[format:scheme:<s1>,<s2>,...]`  | `url`, per item of `list-of-url`                        | Allow-list of URL schemes, comma separated, lowercased, case-insensitive. Only a syntactically valid URL is checked (an invalid URL is reported by the type rule). Empty list after trimming means no restriction.                                                                                                                                                                                                                                                                               | `MTL-F0004`, `MTL-F0005`   |
-| `[value:filename]`               | any present field                                       | A scalar value must equal the target file name stem (name without the last extension) as a string. A list or mapping value never matches, so it is always an error (accepted deviation, see Q02).                                                                                                                                                                                                                                                                                                | `MTL-N0002`                |
-| `[count:min:N]`, `[count:max:N]` | list value                                              | Bounds the LENGTH of a list. `N` is a non-negative integer. No-op on a non-list value.                                                                                                                                                                                                                                                                                                                                                                                                           | `MTL-B0001`, `MTL-B0002`   |
-| `[range:min:N]`, `[range:max:N]` | any present field, NO type guard                        | Bounds a numeric VALUE. `N` is `-?digits` with an optional `.digits`; an integer bound when no `.`, else a float. A scalar whose trimmed text matches `-?digits(.digits)?` (no exponent) is compared as a number (`MTL-B0003`, `MTL-B0004`). On a list, each item that matches is compared on its own (`MTL-B0005`, `MTL-B0006`), for ANY list, not only `list-of-int`. Items or scalars that are not numbers, and mappings, are skipped silently (the type rule reports them, no second error). | `MTL-B0003` to `MTL-B0006` |
-| `[order:ascending]`              | `list-of-date`                                          | Adjacent valid dates must be in non-decreasing order. An ongoing marker sorts after every date. Invalid items are skipped. No-op on any other type.                                                                                                                                                                                                                                                                                                                                              | `MTL-B0007`                |
-| `[io:exists]`                    | `path`, `list-of-path`, `url`, `list-of-url` (per item) | Opt-in existence or reachability check. EVERY finding is a warning. See 2.8.                                                                                                                                                                                                                                                                                                                                                                                                                     | `MTL-I0001` to `MTL-I0005` |
+| Tag                              | Applies to                                              | Semantics                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Code(s)                      |
+| -------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `[format:constant:<value>]`      | any present field                                       | A scalar value must equal `<value>` (up to `]`, trimmed) as a string. A list or mapping value never matches, so it is always an error (accepted deviation, see Q02).                                                                                                                                                                                                                                                                                                                                 | `MDTLE-F001`                 |
+| `[format:snake_case]`            | scalar string value                                     | Must match snake case. Skipped when the value is not a string.                                                                                                                                                                                                                                                                                                                                                                                                                                       | `MDTLE-F002`                 |
+| `[format:kebab-case]`            | scalar string value                                     | Must match kebab case. Skipped when the value is not a string.                                                                                                                                                                                                                                                                                                                                                                                                                                       | `MDTLE-F002`                 |
+| `[format:elements:snake_case]`   | list value                                              | Every item must match snake case. Skipped when the value is not a list.                                                                                                                                                                                                                                                                                                                                                                                                                              | `MDTLE-F003`                 |
+| `[format:elements:kebab-case]`   | list value                                              | Every item must match kebab case. Skipped when the value is not a list.                                                                                                                                                                                                                                                                                                                                                                                                                              | `MDTLE-F003`                 |
+| `[format:semver]`                | scalar string value                                     | Must be a semantic version (SemVer 2.0.0, no `v` prefix). Skipped when the value is not a string. See 2.9.                                                                                                                                                                                                                                                                                                                                                                                           | `MDTLE-F006`                 |
+| `[format:date]`                  | scalar string value                                     | Must be a calendar-valid `YYYY-MM-DD` date. Silent when the field type `date` already reports the value (`MDTLE-T004`). Skipped when the value is not a string. See 2.9.                                                                                                                                                                                                                                                                                                                             | `MDTLE-F007`                 |
+| `[format:elements:semver]`       | list value                                              | Every item must be a semantic version. Skipped when the value is not a list. See 2.9.                                                                                                                                                                                                                                                                                                                                                                                                                | `MDTLE-F008`                 |
+| `[format:elements:date]`         | list value                                              | Every item must be a calendar-valid `YYYY-MM-DD` date. Items that the type `list-of-date` already reports (`MDTLE-T103`) are not listed. Skipped when the value is not a list. See 2.9.                                                                                                                                                                                                                                                                                                              | `MDTLE-F009`                 |
+| `[format:scheme:<s1>,<s2>,...]`  | `url`, per item of `list-of-url`                        | Allow-list of URL schemes, comma separated, lowercased, case-insensitive. Only a syntactically valid URL is checked (an invalid URL is reported by the type rule). Empty list after trimming means no restriction.                                                                                                                                                                                                                                                                                   | `MDTLE-F004`, `MDTLE-F005`   |
+| `[value:filename]`               | any present field                                       | A scalar value must equal the target file name stem (name without the last extension) as a string. A list or mapping value never matches, so it is always an error (accepted deviation, see Q02).                                                                                                                                                                                                                                                                                                    | `MDTLE-N002`                 |
+| `[count:min:N]`, `[count:max:N]` | list value                                              | Bounds the LENGTH of a list. `N` is a non-negative integer. No-op on a non-list value.                                                                                                                                                                                                                                                                                                                                                                                                               | `MDTLE-B001`, `MDTLE-B002`   |
+| `[range:min:N]`, `[range:max:N]` | any present field, NO type guard                        | Bounds a numeric VALUE. `N` is `-?digits` with an optional `.digits`; an integer bound when no `.`, else a float. A scalar whose trimmed text matches `-?digits(.digits)?` (no exponent) is compared as a number (`MDTLE-B003`, `MDTLE-B004`). On a list, each item that matches is compared on its own (`MDTLE-B005`, `MDTLE-B006`), for ANY list, not only `list-of-int`. Items or scalars that are not numbers, and mappings, are skipped silently (the type rule reports them, no second error). | `MDTLE-B003` to `MDTLE-B006` |
+| `[order:ascending]`              | `list-of-date`                                          | Adjacent valid dates must be in non-decreasing order. An ongoing marker sorts after every date. Invalid items are skipped. No-op on any other type.                                                                                                                                                                                                                                                                                                                                                  | `MDTLE-B007`                 |
+| `[io:exists]`                    | `path`, `list-of-path`, `url`, `list-of-url` (per item) | Opt-in existence or reachability check. EVERY finding is a warning. See 2.8.                                                                                                                                                                                                                                                                                                                                                                                                                         | `MDTLE-I001` to `MDTLE-I005` |
 
 `[count:...]` bounds the length of a list. `[range:...]` bounds a number. They are never
 interchangeable. `[range:...]` ignores the field type: a string field holding `"3"` is
@@ -374,7 +374,7 @@ id: "string" # [presence:required] [value:filename]
   `camelCase` or `PascalCase`, and it is case-sensitive.
 - It binds to no key. The first such line wins.
 - It constrains the stem of the target file name. A stem that does not match is the error
-  `MTL-N0001`.
+  `MDTLE-N001`.
 - It is read from the TEMPLATE only. In a target it is inert. The template file name is never
   checked.
 - The same tag trailing a `key:` line is inert, and it is not reported as unknown.
@@ -408,12 +408,12 @@ Scope, Siblings, Sequence, Match of T, Extra, Checked), are defined with their r
 
 Presence tags on a heading:
 
-| Tag                             | Meaning                                                                                                                                                                                                            | Code                                                  |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| `[presence:required]`           | The sibling at its position (2.10 "Positional match") must have this exact text. Same as no tag, at every level (an untagged H3 to H6 template heading is REQUIRED).                                               | `MTL-H0001` (file scope), `MTL-H0100` (section scope) |
-| `[presence:optional]`           | The target may omit it: the position takes the next sibling only when it matches.                                                                                                                                  | none                                                  |
-| `[presence:conditional:<text>]` | Documentation only, never enforced. Matches like optional.                                                                                                                                                         | none                                                  |
-| `[presence:template-only]`      | Template-only guidance, not a position. A sibling with this text (same level and scope) is an error and is set aside from the run (2.10 step 1). Absent is the silent, correct outcome. No frontmatter equivalent. | `MTL-H0003`                                           |
+| Tag                             | Meaning                                                                                                                                                                                                            | Code                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| `[presence:required]`           | The sibling at its position (2.10 "Positional match") must have this exact text. Same as no tag, at every level (an untagged H3 to H6 template heading is REQUIRED).                                               | `MDTLE-H001` (file scope), `MDTLE-H100` (section scope) |
+| `[presence:optional]`           | The target may omit it: the position takes the next sibling only when it matches.                                                                                                                                  | none                                                    |
+| `[presence:conditional:<text>]` | Documentation only, never enforced. Matches like optional.                                                                                                                                                         | none                                                    |
+| `[presence:template-only]`      | Template-only guidance, not a position. A sibling with this text (same level and scope) is an error and is set aside from the run (2.10 step 1). Absent is the silent, correct outcome. No frontmatter equivalent. | `MDTLE-H003`                                            |
 
 Precedence: conditional, template-only, optional, then required (the default).
 
@@ -425,15 +425,15 @@ Dropped tag (breaking, C10 note): `[presence:exist]` (a sibling at the heading's
 text) no longer exists.
 
 - `exist` is not a presence keyword, so `[presence:exist]` is a known family with a bad
-  argument: a MALFORMED tag, the `--verify` warning `MTL-S0102` (2.7).
+  argument: a MALFORMED tag, the `--verify` warning `MDTLE-S102` (2.7).
 - Like every malformed heading tag, peeling stops at it and the bracket stays in the heading
   text. The heading becomes an ordinary REQUIRED exact-text heading whose text ends with the
-  bracket. No target heading has that text, so a lint run reports it missing (`MTL-H0001` or
-  `MTL-H0100`, for example `Missing required heading: 'Context [presence:exist]'`). The message
+  bracket. No target heading has that text, so a lint run reports it missing (`MDTLE-H001` or
+  `MDTLE-H100`, for example `Missing required heading: 'Context [presence:exist]'`). The message
   names the tag to migrate.
-- In a frontmatter comment the tag gives `MTL-S0102` too, because no region accepts it (it used
-  to be the misplaced `MTL-S0103`).
-- `MTL-H0002` (heading-level-missing, the old check) is RETIRED: reserved and never reused (4.2).
+- In a frontmatter comment the tag gives `MDTLE-S102` too, because no region accepts it (it used
+  to be the misplaced `MDTLE-S103`).
+- `MDTLE-H002` (heading-level-missing, the old check) is RETIRED: reserved and never reused (4.2).
 - Migration: "any heading at this level" is now the pattern `[pattern:"{text}"]` (2.10). The
   text written before the tag is only an author hint (the LABEL of 2.10) and is never
   compared.
@@ -462,29 +462,29 @@ on the first run after the upgrade.
 
 Exact-level matching affects the codes as follows:
 
-- `MTL-H0001` fires for a required file-scope exact-text heading that has no match at its
+- `MDTLE-H001` fires for a required file-scope exact-text heading that has no match at its
   position (2.10 step 3b). A target heading with the same text at another level is not a
   sibling, so it never satisfies it. The message gains a hint when a sibling with the same
   text comes later in the run: `Missing required heading: 'Alpha' (found later at line 7, out
 of order)`. Otherwise the message is unchanged (definition in 2.10 step 3b, example I of
   2.10 worked example 4). A same-text heading at another level never gives the hint.
-- `MTL-H0002` never was a "wrong level" check (it was the check of the dropped `exist` tag). It
+- `MDTLE-H002` never was a "wrong level" check (it was the check of the dropped `exist` tag). It
   is RETIRED (above; reserved, 4.2). There is no separate "wrong level" code. A target heading
   with the right text at the wrong level is simply not a match: the template heading is
-  missing (`MTL-H0001`, or `MTL-H0100` in a section), and the target heading is an extra heading
-  when it is in the tail of a run (the warning `MTL-H0106`, or `MTL-H0102` under
+  missing (`MDTLE-H001`, or `MDTLE-H100` in a section), and the target heading is an extra heading
+  when it is in the tail of a run (the warning `MDTLE-H106`, or `MDTLE-H102` under
   `[content:subheadings:disallow]`).
-- `MTL-H0003` fires only for a sibling (same level, same scope) with the template-only text.
-- `MTL-H0004`, `MTL-H0101` and the content rules use the positional match, which is exact-level.
+- `MDTLE-H003` fires only for a sibling (same level, same scope) with the template-only text.
+- `MDTLE-H004`, `MDTLE-H101` and the content rules use the positional match, which is exact-level.
 - Fixtures whose expected result changed with C10 (section 9):
-  - `tests/fixtures/pairs/MTL-H0001/fail-same-text-at-other-level-still-matches`: target
+  - `tests/fixtures/pairs/MDTLE-H001/fail-same-text-at-other-level-still-matches`: target
     `# Context` against template `## Context`, `## Steps`. Before C10 only `'Steps'` was
-    missing; with C10 both `'Context'` and `'Steps'` give `MTL-H0001`. The case is renamed
+    missing; with C10 both `'Context'` and `'Steps'` give `MDTLE-H001`. The case is renamed
     `fail-same-text-at-other-level-does-not-match`.
-  - `tests/fixtures/pairs/MTL-H0003/fail-template-only-heading-at-other-level`: target
+  - `tests/fixtures/pairs/MDTLE-H003/fail-template-only-heading-at-other-level`: target
     `# Authoring checklist` against template `## Authoring checklist [presence:template-only]`.
-    There is no `MTL-H0003` any more; the case becomes `pass-template-only-heading-at-other-level`.
-  - The `tests/fixtures/pairs/MTL-H0002/` cases were deleted with the retired rule (section 9).
+    There is no `MDTLE-H003` any more; the case becomes `pass-template-only-heading-at-other-level`.
+  - The `tests/fixtures/pairs/MDTLE-H002/` cases were deleted with the retired rule (section 9).
 
 Why exact levels everywhere (ADR 0009): one matching rule for every level, with no exception
 to explain. A heading at the wrong level changes the document outline, and the outline is what
@@ -494,17 +494,17 @@ a template fixes. Cost: a breaking change for documents that relied on the H1/H2
 Order: the template headings found in the target must appear in the same relative order.
 There are two checks, one per scope:
 
-- `MTL-H0004` (file scope).
+- `MDTLE-H004` (file scope).
   - The list holds every file-scope template heading, in template order, whatever its
-    presence mode. A heading with an invalid pattern (`MTL-S0104`) is left out of this list and
-    of the `MTL-H0101` child lists.
+    presence mode. A heading with an invalid pattern (`MDTLE-S104`) is left out of this list and
+    of the `MDTLE-H101` child lists.
   - The target index of each heading is its positional match (the first instance for a
     repeat heading). A heading without a match is skipped. The list of indices must be
     non-decreasing.
   - The message lists the texts of the file-scope template headings, and the texts of the
     target headings whose level is at most the deepest level of that list. That level is at
     least 2, so a template with H1 and H2 only prints the same lists as before C10.
-- `MTL-H0101` (section scope, new).
+- `MDTLE-H101` (section scope, new).
   - For each checked template heading P that is matched and not template-only, the list holds
     the direct children of P (the section-scope template headings whose template parent is P),
     in template order, whatever their presence mode. Their matches must be in non-decreasing
@@ -513,20 +513,20 @@ There are two checks, one per scope:
     inside the section of the match of P whose level is at most the deepest level of the
     children. There is at most one finding per P.
   - Why per parent: a reordered sibling group is reported once on its parent, not once per
-    heading. A heading moved under another parent is a scope question (`MTL-H0001`/`MTL-H0100`),
-    not an order one. `MTL-H0004` keeps the file scope for H1/H2 unchanged.
-  - Within one level the positional run is ordered by construction. So `MTL-H0101` can occur
+    heading. A heading moved under another parent is a scope question (`MDTLE-H001`/`MDTLE-H100`),
+    not an order one. `MDTLE-H004` keeps the file scope for H1/H2 unchanged.
+  - Within one level the positional run is ordered by construction. So `MDTLE-H101` can occur
     only when the child list of P holds a DEEPER child before a SHALLOWER one (`## P`,
     `#### D`, `### S`: both are direct children of P). That template shape is also the
-    template error `MTL-S0109` (2.7, worked example 3 below). `MTL-H0101` stays a target finding:
+    template error `MDTLE-S109` (2.7, worked example 3 below). `MDTLE-H101` stays a target finding:
     the template is used as written.
 
-In both checks, extra target headings are left out of the order lists (they get `MTL-H0106` or an
+In both checks, extra target headings are left out of the order lists (they get `MDTLE-H106` or an
 error of their own, grammar.md "Extra"). Missing headings are covered by presence, not by
 order. Within one sequence the positional run takes siblings in template order by
 construction, so two headings of one level and scope can no longer be out of order. A swapped
-pair shows as a missing heading (`MTL-H0001` with its "found later" hint, `MTL-H0100`, `MTL-H0005`) or as
-a mismatch (`MTL-H0006`). `MTL-H0004` and `MTL-H0101` only report an order across levels, for example an
+pair shows as a missing heading (`MDTLE-H001` with its "found later" hint, `MDTLE-H100`, `MDTLE-H005`) or as
+a mismatch (`MDTLE-H006`). `MDTLE-H004` and `MDTLE-H101` only report an order across levels, for example an
 H2 matched before the H1 that precedes it in the template. Why: the run already states the
 order of one level; the order codes keep the cross-level outline check of C10.
 
@@ -536,7 +536,7 @@ heading has no match or is not checked, so a missing heading is reported once.
 - The section checked is the positional match of the template heading (2.10 "Positional
   match"): the sibling its position took, for every presence mode, and each instance of a
   repeat heading.
-- A sibling taken as a mismatch (`MTL-H0006`) is not a match, so its content is not checked.
+- A sibling taken as a mismatch (`MDTLE-H006`) is not a match, so its content is not checked.
 - Why: the position is what names a section, so the content rules read the section at that
   position, and a heading that failed its pattern is reported once.
 
@@ -557,11 +557,11 @@ template parent). Why: the template text of a pattern heading is only an author 
 LABEL). The target text says WHICH instance failed, and the pattern says which template
 heading asked for the content. An exact-text heading needs no pattern: its text is both.
 
-| Tag                     | Rule                                      | Code        |
-| ----------------------- | ----------------------------------------- | ----------- |
-| `[content:non-empty]`   | Section body must not be blank.           | `MTL-C0001` |
-| `[content:min-lines:N]` | At least `N` non-blank lines in the body. | `MTL-C0002` |
-| `[content:max-lines:N]` | At most `N` non-blank lines in the body.  | `MTL-C0003` |
+| Tag                     | Rule                                      | Code         |
+| ----------------------- | ----------------------------------------- | ------------ |
+| `[content:non-empty]`   | Section body must not be blank.           | `MDTLE-C001` |
+| `[content:min-lines:N]` | At least `N` non-blank lines in the body. | `MDTLE-C002` |
+| `[content:max-lines:N]` | At most `N` non-blank lines in the body.  | `MDTLE-C003` |
 
 `[content:table]` and `[content:list]` are NOT heading suffix tags any more. They are next-block
 tag comments (below). The shared line classifier defines what a table row and a list item are.
@@ -586,14 +586,14 @@ tag, written before the block it describes:
 - A note.
 ```
 
-| Tag               | Rule on the target                                                                               | Code        |
-| ----------------- | ------------------------------------------------------------------------------------------------ | ----------- |
-| `[content:table]` | The matched section holds a table row (a line the classifier calls a table row), outside fences. | `MTL-C0201` |
-| `[content:list]`  | The matched section holds a list item (a line the classifier calls a list item), outside fences. | `MTL-C0301` |
+| Tag               | Rule on the target                                                                               | Code         |
+| ----------------- | ------------------------------------------------------------------------------------------------ | ------------ |
+| `[content:table]` | The matched section holds a table row (a line the classifier calls a table row), outside fences. | `MDTLE-C201` |
+| `[content:list]`  | The matched section holds a list item (a line the classifier calls a list item), outside fences. | `MDTLE-C301` |
 
 Reserved extension point: `[content:table:<modifier>]` (and `[content:list:<modifier>]`) keeps its
 place in the grammar. No modifier is defined, so any modifier is a malformed tag today
-(`MTL-S0402`).
+(`MDTLE-S402`).
 
 Binding (the comment binds to the NEXT block of the template):
 
@@ -628,62 +628,62 @@ the target check:
   whitespace. A marker alone at the end of the line is not an item.
 - A line inside a fence is `fence`, whatever it looks like.
 - It does not use the list-item and inline-link reader of 2.13 and differs from it on purpose; the
-  reader does not change `MTL-C0301`.
+  reader does not change `MDTLE-C301`.
 
 Errors:
 
-| Code        | When                                                                                                                                    |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `MTL-C0101` | Dangling tag comment: the next thing is a heading, the end of the section or the end of the file.                                       |
-| `MTL-C0102` | Wrong block kind: `[content:table]` before a list, a fence or a paragraph, or `[content:list]` before a table, a fence or a paragraph.  |
-| `MTL-S0401` | Unknown tag in a body comment, `<!-- [nope:x] -->` (template warning; the heading form is `MTL-S0101`).                                 |
-| `MTL-S0402` | Malformed tag in a body comment, `<!-- [content:nope] -->` or `<!-- [content] -->` (template warning; the heading form is `MTL-S0102`). |
+| Code         | When                                                                                                                                     |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `MDTLE-C101` | Dangling tag comment: the next thing is a heading, the end of the section or the end of the file.                                        |
+| `MDTLE-C102` | Wrong block kind: `[content:table]` before a list, a fence or a paragraph, or `[content:list]` before a table, a fence or a paragraph.   |
+| `MDTLE-S401` | Unknown tag in a body comment, `<!-- [nope:x] -->` (template warning; the heading form is `MDTLE-S101`).                                 |
+| `MDTLE-S402` | Malformed tag in a body comment, `<!-- [content:nope] -->` or `<!-- [content] -->` (template warning; the heading form is `MDTLE-S102`). |
 
-- `MTL-C0101` and `MTL-C0102` are target-phase errors, reported per target file (once per tag,
+- `MDTLE-C101` and `MDTLE-C102` are target-phase errors, reported per target file (once per tag,
   anchored on the first matched section of the tag's template section). A tag that is dangling or
-  of the wrong kind checks nothing else: no `MTL-C0201` or `MTL-C0301` for it.
-- `MTL-C0201` and `MTL-C0301` read the matched TARGET section, not the bound block: a list item or
+  of the wrong kind checks nothing else: no `MDTLE-C201` or `MDTLE-C301` for it.
+- `MDTLE-C201` and `MDTLE-C301` read the matched TARGET section, not the bound block: a list item or
   table row anywhere in the section body counts, outside fences, as the section holds one.
   A tag never scans a fence, so rows or items inside a fenced block (tilde, 4-backtick or unclosed)
   of the target do not satisfy it.
 - The heading form is no longer a content tag, with no migration code: `## T [content:table]` and
-  `## T [content:list]` are a MALFORMED heading tag (`MTL-S0102`, like `## T [content:nope]`).
+  `## T [content:list]` are a MALFORMED heading tag (`MDTLE-S102`, like `## T [content:nope]`).
   Peeling stops at the bracket and it stays in the heading text, so a lint run also reports the
-  heading missing: `MTL-S0102`, then `MTL-H0001` (missing required heading) and `MTL-H0106` (the
+  heading missing: `MDTLE-S102`, then `MDTLE-H001` (missing required heading) and `MDTLE-H106` (the
   target heading `T` is an extra), as pinned in
   `tests/integration/content-next-block-comment.test.ts`. Migration: move the tag from the heading
   to a `<!-- [content:table] -->` comment before the table.
 - In a frontmatter comment, `[content:table]` is still a known tag in the wrong region: the
-  warning `MTL-S0103` (misplaced tag).
+  warning `MDTLE-S103` (misplaced tag).
 
 If a heading carries several `min-lines` (or `max-lines`) tags, the first (leftmost) one is
-used. A malformed `N` (for example `[content:min-lines:abc]`) is only an `MTL-S0102` warning and
-never gives `MTL-C0002` or `MTL-C0003`.
+used. A malformed `N` (for example `[content:min-lines:abc]`) is only an `MDTLE-S102` warning and
+never gives `MDTLE-C002` or `MDTLE-C003`.
 
 The old `<!-- [rule] required -->` HTML comment has no effect. It is inert prose.
 
 Sub-heading tag (change C10, ADR 0009):
 
-| Tag                              | Rule                                                                                                                          | Code        |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `[content:subheadings:disallow]` | No target heading inside the matched section may be a heading the template does not list (whole subtree, every deeper level). | `MTL-H0102` |
+| Tag                              | Rule                                                                                                                          | Code         |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `[content:subheadings:disallow]` | No target heading inside the matched section may be a heading the template does not list (whole subtree, every deeper level). | `MDTLE-H102` |
 
 - Default without the tag: a target heading that no template heading lists is ALLOWED, at
   every level, as before (extra headings never were an error), as long as it sits after the
   last position of its sequence. An extra heading before or between template headings shifts
   the run (grammar.md "Extra", C10). An extra in the tail of a run is reported by the warning
-  `MTL-H0106` (grammar.md "Extra").
-- The error opt-outs are this tag and `[content:subheadings:no-extra]` (`MTL-H0105`, below).
+  `MDTLE-H106` (grammar.md "Extra").
+- The error opt-outs are this tag and `[content:subheadings:no-extra]` (`MDTLE-H105`, below).
   Where either gives an error for a heading, that error replaces the warning for it.
 - There is no `allow` tag: a listed descendant cannot re-allow its own subtree, and one tag
   keeps the model small (the rejected alternative is in ADR 0009).
 - Where: a template heading D of any level. Grammar: one more alternative of the existing
   `bodyContentTag` (`content` family, keywords `subheadings` and `disallow`). A bare
-  `[content:subheadings]` or another argument is malformed (`MTL-S0102`). In a frontmatter
-  comment it is misplaced (`MTL-S0103`). Written twice on one heading, it counts once.
+  `[content:subheadings]` or another argument is malformed (`MDTLE-S102`). In a frontmatter
+  comment it is misplaced (`MDTLE-S103`). Written twice on one heading, it counts once.
 - Effective when D is checked (above), has a match M and is not `[presence:template-only]`.
   An absent optional or conditional D has no effect. A template-only D has no effect and gets
-  the template warning `MTL-S0105` (2.7). The region of D is the target section of M: every
+  the template warning `MDTLE-S105` (2.7). The region of D is the target section of M: every
   target heading inside it, at every deeper level (the whole subtree, not only direct
   children).
 - Listed: a target heading X in the region of D is listed when some checked template heading E
@@ -696,61 +696,61 @@ Sub-heading tag (change C10, ADR 0009):
     pattern of E".
 - Unlisted: X is unlisted when it is in the region of at least one effective D and is not
   listed for that D.
-- Reported: `MTL-H0102` is reported for an unlisted X only when no target ancestor of X (its
+- Reported: `MDTLE-H102` is reported for an unlisted X only when no target ancestor of X (its
   target parent, that heading's parent, and so on) is itself unlisted.
   - So the topmost unlisted heading of a subtree is reported, and its descendants are not.
   - A listed heading does not reset the rule: an unlisted heading below a listed one is
     reported.
-  - There is at most one `MTL-H0102` per target heading. `{parent}` is the text of M for the
+  - There is at most one `MDTLE-H102` per target heading. `{parent}` is the text of M for the
     innermost D for which X is unlisted: the message names the nearest tag the author wrote
     above X.
   - When two tagged template headings share one match across scopes, the first in template
     order owns the tie.
-- A target heading that gets `MTL-H0006` (a sibling that a pattern position took as a mismatch,
-  2.10) never also gets `MTL-H0102`. Like the `MTL-H0003` case below, it still counts as unlisted for
+- A target heading that gets `MDTLE-H006` (a sibling that a pattern position took as a mismatch,
+  2.10) never also gets `MDTLE-H102`. Like the `MDTLE-H003` case below, it still counts as unlisted for
   the topmost rule.
-- A target heading that gets `MTL-H0003` (the first sibling with the text of a checked
-  `[presence:template-only]` template heading, 2.10 step 1) never also gets `MTL-H0102`. This also
+- A target heading that gets `MDTLE-H003` (the first sibling with the text of a checked
+  `[presence:template-only]` template heading, 2.10 step 1) never also gets `MDTLE-H102`. This also
   holds outside the subtree of the tagged heading D. It still counts as unlisted for the
   topmost rule, so its descendants are not reported either.
 - Listing is not matching. It reads levels and texts (or patterns), not positions, so a listed
   heading can still be extra in the positional run (a second `### Added`). That case is the
   concern of `[content:subheadings:no-extra]` below.
-- Anchor: the line of the unlisted target heading (DIR5). So `disable-line MTL-H0102` or
-  `disable-next-line MTL-H0102` silences one heading, and `disable-file MTL-H0102` the whole file.
-- Order and presence ignore the tag. `MTL-H0004` and `MTL-H0101` look only at template headings and
+- Anchor: the line of the unlisted target heading (DIR5). So `disable-line MDTLE-H102` or
+  `disable-next-line MDTLE-H102` silences one heading, and `disable-file MDTLE-H102` the whole file.
+- Order and presence ignore the tag. `MDTLE-H004` and `MDTLE-H101` look only at template headings and
   their matches; an unlisted heading never changes an order result.
 
 Why the whole subtree: the need is "nothing else under this heading" (a changelog release must
 not hold a stray H3 or H4). With direct children only, every listed child would have to repeat
 the tag. Reporting only the topmost unlisted heading gives one finding per stray block instead
 of one per line. Allowing extras by default keeps every existing template valid without edits
-and leaves documents free to add detail; the `MTL-H0106` warning still shows each extra of a run.
+and leaves documents free to add detail; the `MDTLE-H106` warning still shows each extra of a run.
 
 Second sub-heading tag (ADR 0012):
 
-| Tag                              | Rule                                                                                                                                      | Code        |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `[content:subheadings:no-extra]` | Every direct target child of the matched section must be taken by a position of the template children (no extra and no undeclared child). | `MTL-H0105` |
+| Tag                              | Rule                                                                                                                                      | Code         |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `[content:subheadings:no-extra]` | Every direct target child of the matched section must be taken by a position of the template children (no extra and no undeclared child). | `MDTLE-H105` |
 
-- Default without the tag: off. Extra headings stay allowed, with the `MTL-H0106` warning
-  (grammar.md "Extra"). A direct child that gets `MTL-H0105` gets no `MTL-H0106`.
+- Default without the tag: off. Extra headings stay allowed, with the `MDTLE-H106` warning
+  (grammar.md "Extra"). A direct child that gets `MDTLE-H105` gets no `MDTLE-H106`.
 - Where: a template heading D of any level. Grammar: one more alternative of
   `bodyContentTag`, `SUBHEADINGS COLON NO_EXTRA`, with the `TAG_STRICT` keyword `NO_EXTRA`
   (`no-extra`, case-insensitive). `[content:subheadings:no-extras]` or another argument is
-  malformed (`MTL-S0102`). In a frontmatter comment it is misplaced (`MTL-S0103`). Written twice on
+  malformed (`MDTLE-S102`). In a frontmatter comment it is misplaced (`MDTLE-S103`). Written twice on
   one heading, it counts once. It may sit next to `[content:subheadings:disallow]` on one
   heading; both then apply.
 - Effective like the disallow tag: D is checked, has a match M (each instance of a repeat
   heading) and is not `[presence:template-only]`. Otherwise it has no effect, and gets
-  `MTL-S0105` with the reason `the heading is [presence:template-only]` (2.7).
+  `MDTLE-S105` with the reason `the heading is [presence:template-only]` (2.7).
 - Region: the DIRECT target children of M, that is the target headings inside the target
   section of M whose target parent is M (grammar.md "Parent"), at any level.
 - Declared: a direct child X is declared when a position of a sequence of the template
   children of D (the template headings whose template parent is D, any level) took X, as a
-  match or as a mismatch (`MTL-H0006`).
-- Reported: `MTL-H0105` for each direct child X that is not declared, in file order. An X that
-  gets `MTL-H0003`, `MTL-H0102` or `MTL-H0104` is skipped: one heading gets one finding, and those
+  match or as a mismatch (`MDTLE-H006`).
+- Reported: `MDTLE-H105` for each direct child X that is not declared, in file order. An X that
+  gets `MDTLE-H003`, `MDTLE-H102` or `MDTLE-H104` is skipped: one heading gets one finding, and those
   codes say more. So the extras of the runs of D (the tails) are reported, and so is every
   direct child at a level where D has no template child. A deeper heading is never reported
   by D: it is the concern of the child that contains it (tag that child too).
@@ -760,12 +760,12 @@ Second sub-heading tag (ADR 0012):
 
 How the two tags differ (both are kept):
 
-|                                                     | `[content:subheadings:disallow]` (`MTL-H0102`)                                                | `[content:subheadings:no-extra]` (`MTL-H0105`)  |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Region                                              | whole subtree of M, every deeper level                                                        | direct target children of M only                |
-| A heading passes when                               | some template heading of D's subtree lists its level and text (or pattern), anywhere in scope | a position of D's children took it in the run   |
-| Duplicate of a declared text (a second `### Added`) | listed, no `MTL-H0102` (an extra in the tail: warning `MTL-H0106`)                            | extra in the tail, `MTL-H0105` (no `MTL-H0106`) |
-| Reported                                            | the topmost unlisted heading of each stray block                                              | each direct child not taken                     |
+|                                                     | `[content:subheadings:disallow]` (`MDTLE-H102`)                                               | `[content:subheadings:no-extra]` (`MDTLE-H105`)   |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Region                                              | whole subtree of M, every deeper level                                                        | direct target children of M only                  |
+| A heading passes when                               | some template heading of D's subtree lists its level and text (or pattern), anywhere in scope | a position of D's children took it in the run     |
+| Duplicate of a declared text (a second `### Added`) | listed, no `MDTLE-H102` (an extra in the tail: warning `MDTLE-H106`)                          | extra in the tail, `MDTLE-H105` (no `MDTLE-H106`) |
+| Reported                                            | the topmost unlisted heading of each stray block                                              | each direct child not taken                       |
 
 Why both: the disallow tag answers "only these kinds of heading below". The no-extra tag
 answers "exactly the declared outline, nothing after it", which the positional run can state
@@ -804,32 +804,32 @@ Target (line numbers on the left are not part of the file):
 
 - Level-1 run: the sequence `# Guide` over the level-1 siblings, lines 5 and 7. `# Guide`
   takes line 5; line 7 `# Context` is in the tail, an extra heading: allowed, listed by one
-  `MTL-H0106` warning anchored on line 7.
+  `MDTLE-H106` warning anchored on line 7.
 - `## Context` (file scope, required): the level-2 run has no sibling (`# Context` is level
-  1), so nothing is left for its position. `MTL-H0001`, no anchor, and no "found later" hint
+  1), so nothing is left for its position. `MDTLE-H001`, no anchor, and no "found later" hint
   (line 7 is level 1, not a sibling). Old behaviour (before C10): `# Context` matched and
   there was no finding.
 - `### Decision` (section scope, parent `## Context`): the parent has no match, so it is not
-  checked (no `MTL-H0100`).
-- `MTL-H0004`: `Guide` has index 0, `Context` has no match and is skipped: no finding.
+  checked (no `MDTLE-H100`).
+- `MDTLE-H004`: `Guide` has index 0, `Context` has no match and is skipped: no finding.
 - Expected text output:
 
 ```text
   ✗ notes/guide.md
-      error MTL-H0001 Heading: Missing required heading: 'Context'
-      warn  MTL-H0106 Heading: 1 extra heading(s) at level H1 after the template headings: ['Context']
+      error MDTLE-H001 Heading: Missing required heading: 'Context'
+      warn  MDTLE-H106 Heading: 1 extra heading(s) at level H1 after the template headings: ['Context']
         7 | # Context
 ```
 
 - Variant: lines 7 and 9 become `## Context` and `#### Decision`. `## Context` takes line 7;
   the level-1 run has no tail. `### Decision` is checked in the section of line 7: its
-  level-3 run has no sibling (`#### Decision` is level 4): `MTL-H0100`, anchored on the parent
+  level-3 run has no sibling (`#### Decision` is level 4): `MDTLE-H100`, anchored on the parent
   line 7. `#### Decision` is not in any run (the template has no level-4 heading under
-  `## Context`): free detail, no `MTL-H0106`, allowed without the disallow tag. Expected:
+  `## Context`): free detail, no `MDTLE-H106`, allowed without the disallow tag. Expected:
 
 ```text
   ✗ notes/guide.md
-      error MTL-H0100 Heading: Section 'Context': missing required heading 'Decision' (H3)
+      error MDTLE-H100 Heading: Section 'Context': missing required heading 'Decision' (H3)
         7 | ## Context
 ```
 
@@ -892,79 +892,79 @@ Target:
 
 - Positional runs. Level 2: the sequence `## Unreleased`, `## Notes` over the siblings
   lines 7 and 23: `## Unreleased` takes line 7; `## Notes` (optional) does not match line 23
-  `## Fixed` and takes nothing; line 23 is in the tail (extra, allowed): `MTL-H0106` lists it.
+  `## Fixed` and takes nothing; line 23 is in the tail (extra, allowed): `MDTLE-H106` lists it.
   Level 3 in the section of line 7: the sequence `### Added`, `### Fixed` over lines 9 and
   17: `### Added` takes line 9; `### Fixed` (optional) does not match `### Misc` and takes
   nothing; line 17 is in the tail, extra. Level 4 has no template heading, so lines 13 and
-  19 are in no run (no tail, no `MTL-H0106`).
+  19 are in no run (no tail, no `MDTLE-H106`).
 - Region of `## Unreleased`: lines 7 to 22 (the next level-2 heading is line 23).
 - Line 9 `### Added`: listed (template `### Added`, level 3, same text, in scope). It is
   also the match of `### Added`, so its `[content:list]` body (lines 10 to 16) is checked
   and holds `- New flag.`: no finding.
 - Line 13 `#### Details`: no level-4 template heading under `## Unreleased`, so unlisted. Its
-  ancestor `### Added` is listed, so it is the topmost unlisted heading: `MTL-H0102`.
-- Line 17 `### Misc`: unlisted, topmost: `MTL-H0102`. The error replaces the `MTL-H0106` warning
-  for line 17, so the level-3 run of line 7 gives no `MTL-H0106` (its list is empty). Line 19
+  ancestor `### Added` is listed, so it is the topmost unlisted heading: `MDTLE-H102`.
+- Line 17 `### Misc`: unlisted, topmost: `MDTLE-H102`. The error replaces the `MDTLE-H106` warning
+  for line 17, so the level-3 run of line 7 gives no `MDTLE-H106` (its list is empty). Line 19
   `#### Sub`: unlisted, but its ancestor `### Misc` is unlisted: not reported.
 - Line 23 `## Fixed`: outside the region (level 2 ends it). Same text as `### Fixed` but
   another level: not a match of `### Fixed` (optional, absent: no finding) and allowed as an
-  extra level-2 heading: the level-2 run gives `MTL-H0106` `Heading: 1 extra heading(s) at
+  extra level-2 heading: the level-2 run gives `MDTLE-H106` `Heading: 1 extra heading(s) at
 level H2 after the template headings: ['Fixed']`, anchored on line 23.
 - Expected text output (errors, then the warning, in emission order, 4.3 "heading"):
 
 ```text
   ✗ CHANGELOG.md
-      error MTL-H0102 Heading: Section 'Unreleased': heading 'Details' at level H4 is not in the template [content:subheadings:disallow]
+      error MDTLE-H102 Heading: Section 'Unreleased': heading 'Details' at level H4 is not in the template [content:subheadings:disallow]
         13 | #### Details
-      error MTL-H0102 Heading: Section 'Unreleased': heading 'Misc' at level H3 is not in the template [content:subheadings:disallow]
+      error MDTLE-H102 Heading: Section 'Unreleased': heading 'Misc' at level H3 is not in the template [content:subheadings:disallow]
         17 | ### Misc
-      warn  MTL-H0106 Heading: 1 extra heading(s) at level H2 after the template headings: ['Fixed']
+      warn  MDTLE-H106 Heading: 1 extra heading(s) at level H2 after the template headings: ['Fixed']
         23 | ## Fixed
 ```
 
 - Variant, exact level under the tag: line 9 becomes `#### Added`. It is level 4, so it is not
-  listed (`### Added` is level 3): `MTL-H0102` for `'Added' at level H4` on line 9. Line 13
+  listed (`### Added` is level 3): `MDTLE-H102` for `'Added' at level H4` on line 9. Line 13
   `#### Details` is still reported: its parent is the nearest heading before it with a lower
   level, which is `## Unreleased` (line 7), not line 9 (same level). Three errors: lines 9,
-  13 and 17. Line 19 stays unreported (its parent, line 17, is unlisted). The `MTL-H0106`
+  13 and 17. Line 19 stays unreported (its parent, line 17, is unlisted). The `MDTLE-H106`
   warning for line 23 stays.
-- Variant, suppression: `<!-- md-template-lint disable-line MTL-H0102 -->` at the end of line 17
-  removes the second error (`Suppressed:   1`). Line 17 still gets no `MTL-H0106`: which code
+- Variant, suppression: `<!-- md-template-lint disable-line MDTLE-H102 -->` at the end of line 17
+  removes the second error (`Suppressed:   1`). Line 17 still gets no `MDTLE-H106`: which code
   reports a heading is decided before suppression, which only filters the output (4.1 step
   8, DIR10).
 - Variant, no tag: without `[content:subheadings:disallow]` there is no error and the file
-  passes (`✓ CHANGELOG.md`) with two warnings: `MTL-H0106` `Heading: Section 'Unreleased': 1
+  passes (`✓ CHANGELOG.md`) with two warnings: `MDTLE-H106` `Heading: Section 'Unreleased': 1
 extra heading(s) at level H3 after the template headings: ['Misc']` on line 17, then the
-  `MTL-H0106` for line 23 (the level-3 sequence ends at `### Fixed`, which comes before
+  `MDTLE-H106` for line 23 (the level-3 sequence ends at `### Fixed`, which comes before
   `## Notes` in the template, 4.3 emission order).
 - Variant, no-extra instead of disallow: template line `## Unreleased
 [content:subheadings:no-extra]`. The direct target children of line 7 are lines 9 and 17
   (the target parent of line 13 is line 9, of line 19 is line 17). Line 9 was taken by
-  `### Added`; line 17 was taken by no position: one error, which replaces the `MTL-H0106` for
+  `### Added`; line 17 was taken by no position: one error, which replaces the `MDTLE-H106` for
   line 17; lines 13 and 19 are not reported:
 
 ```text
   ✗ CHANGELOG.md
-      error MTL-H0105 Heading: Section 'Unreleased': heading 'Misc' at level H3 is not declared at this position [content:subheadings:no-extra]
+      error MDTLE-H105 Heading: Section 'Unreleased': heading 'Misc' at level H3 is not declared at this position [content:subheadings:no-extra]
         17 | ### Misc
-      warn  MTL-H0106 Heading: 1 extra heading(s) at level H2 after the template headings: ['Fixed']
+      warn  MDTLE-H106 Heading: 1 extra heading(s) at level H2 after the template headings: ['Fixed']
         23 | ## Fixed
 ```
 
 - Variant, a duplicate group: under the no-extra tag, line 17 reads `### Added`. The
   level-3 run: `### Added` takes line 9, `### Fixed` does not match line 17, so line 17 is
-  extra: `MTL-H0105` for `'Added' at level H3` on line 17, no `MTL-H0106` for it (line 19 is not a
+  extra: `MDTLE-H105` for `'Added' at level H3` on line 17, no `MDTLE-H106` for it (line 19 is not a
   direct child of line 7). Under the disallow tag the same target gives no error for line 17
-  (its level and text are listed), so the warning `MTL-H0106` `Heading: Section 'Unreleased': 1
+  (its level and text are listed), so the warning `MDTLE-H106` `Heading: Section 'Unreleased': 1
 extra heading(s) at level H3 after the template headings: ['Added']` lists it; line 19
   `#### Sub` is now the topmost unlisted heading of its block (its parent, line 17, is
-  listed): `MTL-H0102` on lines 13 and 19. The `MTL-H0106` for line 23 stays in both.
+  listed): `MDTLE-H102` on lines 13 and 19. The `MDTLE-H106` for line 23 stays in both.
 - Variant, template-only: `## Authoring checklist [presence:template-only] [content:subheadings:disallow]`
-  gives the `--verify` warning `MTL-S0105` `Heading 'Authoring checklist': tag
+  gives the `--verify` warning `MDTLE-S105` `Heading 'Authoring checklist': tag
 [content:subheadings:disallow] has no effect (the heading is [presence:template-only])`
   (a template warning: a lint run does not print it, 2.7).
 
-Worked example 3, a child order conflict (`MTL-S0109` and `MTL-H0101`). Config
+Worked example 3, a child order conflict (`MDTLE-S109` and `MDTLE-H101`). Config
 `md-template-lint.yml` with one pair, template `templates/guide.template.md`, include
 `notes/*.md`, no description. Template:
 
@@ -1001,11 +1001,11 @@ Target `notes/guide.md`:
 - Template parents: line 9 `#### Details` has parent `## Setup` (line 7, the nearest lower
   level before it); line 11 `### Steps` has parent `## Setup` too (line 9 is level 4, not
   lower). Both are section-scope direct children of `## Setup`, the deeper one first:
-  `MTL-S0109` on line 11, column 1, `{prev}` `Details`, `{prevLine}` 9, `{parent}` `Setup`.
+  `MDTLE-S109` on line 11, column 1, `{prev}` `Details`, `{prevLine}` 9, `{parent}` `Setup`.
 - Lint phase, template as written. `# Guide` takes line 5, `## Setup` takes line 7. In the
   section of line 7 (lines 7 to 11): the level-3 run takes line 9 for `### Steps`, the
   level-4 run takes line 11 for `#### Details` (line 11 lies inside the section of line 7).
-  `MTL-H0101` for `## Setup`: the children in template order are `Details`, `Steps`, their
+  `MDTLE-H101` for `## Setup`: the children in template order are `Details`, `Steps`, their
   matches lines 11 and 9, decreasing. Template list `['Details', 'Steps']`; target list: the
   headings inside the section of line 7 at level 4 or less, `['Steps', 'Details']`. No tail,
   no other finding.
@@ -1020,11 +1020,11 @@ Template: templates/guide.template.md
 Target:   notes/*.md (1 file(s))
 
   FAIL templates/guide.template.md (template)
-      error MTL-S0109 Heading 'Steps' (H3): comes after the deeper child 'Details' (H4, line 9) under 'Setup'
+      error MDTLE-S109 Heading 'Steps' (H3): comes after the deeper child 'Details' (H4, line 9) under 'Setup'
         11 | ### Steps
            | ^
   FAIL notes/guide.md
-      error MTL-H0101 Heading: Section 'Setup': heading order mismatch: template order ['Details', 'Steps'] vs target order ['Steps', 'Details']
+      error MDTLE-H101 Heading: Section 'Setup': heading order mismatch: template order ['Details', 'Steps'] vs target order ['Steps', 'Details']
         7 | ## Setup
 
 ========================
@@ -1058,30 +1058,30 @@ Child headings out of level order:
 with `Errors:       1` in the summary, exit 1.
 
 - Variant, fixed template: lines 9 and 11 swapped (`### Steps`, then `#### Details`, now a
-  child of `### Steps`): no `MTL-S0109`; `#### Details` is checked in the section of target
-  line 9 and takes line 11, no `MTL-H0101`: `PASS notes/guide.md`, `All files passed!`, exit 0.
+  child of `### Steps`): no `MDTLE-S109`; `#### Details` is checked in the section of target
+  line 9 and takes line 11, no `MDTLE-H101`: `PASS notes/guide.md`, `All files passed!`, exit 0.
 
 ### 2.7 Inert, unknown and malformed tags
 
 - The old marker `[rule]` is inert and never reported.
 - An UNKNOWN tag is a bracket that looks like a tag (only letters, digits, `_`, `:`, `-`) but
   is not a known tag, not `[rule]` and not a known type token (the 17 type names of section 3).
-  It gives the warning `MTL-S0100` on a field and `MTL-S0101` on a heading, and is otherwise ignored.
+  It gives the warning `MDTLE-S100` on a field and `MDTLE-S101` on a heading, and is otherwise ignored.
   Brackets in prose (`['a', 'b']`) are not tag attempts.
-- On a heading, only the single leftover trailing bracket is considered for `MTL-S0101`.
+- On a heading, only the single leftover trailing bracket is considered for `MDTLE-S101`.
 - A MALFORMED tag is a tag of a known family with a bad argument (`[count:min:abc]`,
-  `[filename:case:Snake]`, an unterminated `[presence:`). It gives the warning `MTL-S0102` with
-  line and column. It used to be reported as unknown (`MTL-S0100`/`MTL-S0101`); the code is new, the
+  `[filename:case:Snake]`, an unterminated `[presence:`). It gives the warning `MDTLE-S102` with
+  line and column. It used to be reported as unknown (`MDTLE-S100`/`MDTLE-S101`); the code is new, the
   severity is the same. The dropped `[presence:exist]` is such a tag (2.6 "Dropped tag").
 - A MISPLACED tag is a known, well-formed tag in the wrong region: a heading-only tag written
-  in a frontmatter comment, or the reverse. It gives the warning `MTL-S0103` with line and column
+  in a frontmatter comment, or the reverse. It gives the warning `MDTLE-S103` with line and column
   and has no effect on linting. It is neither unknown nor malformed. New code (change C05);
   such tags used to be ignored.
 - Heading tags are read on every level (change C10). A bracket on an H3 to H6 template line is
-  peeled and gives `MTL-S0101` to `MTL-S0103` exactly like on H1 and H2. Before C10, H3 to H6 lines
+  peeled and gives `MDTLE-S101` to `MDTLE-S103` exactly like on H1 and H2. Before C10, H3 to H6 lines
   were not read: their brackets stayed text and gave no warning.
 - A TAG CONFLICT is a known, well-formed heading tag that cannot have any effect on its
-  heading. It gives the warning `MTL-S0105` with the line and column of the tag, has no effect on
+  heading. It gives the warning `MDTLE-S105` with the line and column of the tag, has no effect on
   linting and is never suppressible (DIR6). New code (change C10). The message is
   `Heading '{text}': tag {tag} has no effect ({reason})`, with `{tag}` as written. The reasons
   defined today (one per case; later epics add theirs, section 9):
@@ -1095,77 +1095,77 @@ with `Errors:       1` in the summary, exit 1.
   - Heading patterns (2.10, change C12) add two reasons, with the same rationale: the tag can
     never apply, so the author is told. The tag is ignored, the heading keeps its other tags,
     and the position is the first tag of the ignored kind. A heading whose pattern is invalid
-    (`MTL-S0104`) gets no `MTL-S0105` for its pattern, repeat or order tags (one cause, one warning).
+    (`MDTLE-S104`) gets no `MDTLE-S105` for its pattern, repeat or order tags (one cause, one warning).
     The reasons:
     - `[pattern:...]`, `[repeat-rules:...]` or `[order:...]` on a `[presence:template-only]`
       heading: reason `the heading is [presence:template-only]`. The heading stays
       template-only by text.
     - `[repeat-rules:...]` or `[order:...]` on a heading without a `[pattern:...]` tag: reason
       `the heading has no [pattern:...]`. An order tag there gets this warning only, never
-      `MTL-S0300`: the missing pattern is the first cause.
+      `MDTLE-S300`: the missing pattern is the first cause.
 
     Three former reasons no longer exist. The reason for these tags on an `exist` heading is
     gone because the tag is dropped (2.6). `the pattern has no orderable placeholder` is gone
     because an order tag now reads the heading text, not placeholder values, so every repeat
     heading can be ordered (2.10). An order tag on a pattern heading without a repeat tag
-    (reason `the heading has no [repeat-rules:...]`) is now the template ERROR `MTL-S0300`
+    (reason `the heading has no [repeat-rules:...]`) is now the template ERROR `MDTLE-S300`
     (below).
 
   - The TOC tags (2.14, change C15; the tags parse and are reported since phase T2, the TOC
-    findings `MTL-H0300` to `MTL-H0307` are registered since phases T4a to T4c; the form `[toc:omit]` is added by change C15,
+    findings `MDTLE-H300` to `MDTLE-H307` are registered since phases T4a to T4c; the form `[toc:omit]` is added by change C15,
     phases U1 to U2) add three reasons: `[toc]`, `[toc:from:N]`, `[toc:depth:N]` or `[toc:omit]`
     on a `[presence:template-only]` heading (`the heading is
 [presence:template-only]`); a later copy of a form already written on the heading
     (`already set by {first}`, also `already set by [toc:omit]`); and the later tag of a
     `from`/`depth` pair whose `from` is larger than its `depth` (`from {n} is below depth
-{m}`). A TOC tag (bare `[toc]` and `[toc:omit]` included) after a frontmatter key is `MTL-S0103`
+{m}`). A TOC tag (bare `[toc]` and `[toc:omit]` included) after a frontmatter key is `MDTLE-S103`
     (`Field '{key}': tag {tag} is not valid in frontmatter`), one per tag; on a standalone
     frontmatter comment line it is inert and not reported (2.1). The bare `[toc]` is a known
-    body-only tag, never `MTL-S0100` (2.14 "TOC grammar at spec level").
+    body-only tag, never `MDTLE-S100` (2.14 "TOC grammar at spec level").
   - The heading tag `[numbering:skip]` (2.15, change C17) adds two
     reasons: `[numbering:skip]` on a `[presence:template-only]` heading (`the heading is
 [presence:template-only]`), and a later copy on one heading (`already set by
-[numbering:skip]`). After a frontmatter key it is `MTL-S0103`
+[numbering:skip]`). After a frontmatter key it is `MDTLE-S103`
     (`Field '{key}': tag [numbering:skip] is not valid in frontmatter`), and alone on a
-    standalone frontmatter comment line it is `MTL-S0103` too (`Filename comment: tag
+    standalone frontmatter comment line it is `MDTLE-S103` too (`Filename comment: tag
 [numbering:skip] is not valid in frontmatter`; unlike `[toc]`, which is inert there, because
     the numbering family owns that line shape); in mixed comment text it is inert.
 - An INVALID PATTERN is an unknown placeholder, an unknown format option, a bad escape or
-  another invalid pattern in a `[pattern:"..."]` tag. It gives the warning `MTL-S0104` with the
+  another invalid pattern in a `[pattern:"..."]` tag. It gives the warning `MDTLE-S104` with the
   line and column of the offending part and is never suppressible (DIR6). New code (change
   C12). Reasons and rationale are in 2.10. A heading whose pattern is invalid gets no
-  `MTL-S0105`, no `MTL-S0107`, no `MTL-S0108` and no `MTL-S0300`, and it is left out of every `MTL-S0109`
-  child list. As a PARENT it still gets `MTL-S0109` (below).
+  `MDTLE-S105`, no `MDTLE-S107`, no `MDTLE-S108` and no `MDTLE-S300`, and it is left out of every `MDTLE-S109`
+  child list. As a PARENT it still gets `MDTLE-S109` (below).
 - A DUPLICATE PATTERN is two ADJACENT positions of one template sequence that are pattern or
   exact-text headings with the same pattern. The sequence is the one of grammar.md
   "Sequence" (same level, same scope), taken from the template without the target-dependent
   "checked" filter, as in 2.10. An exact-text heading is the literal pattern of its text, so
   `## Notes` twice in a row, or `## Notes` next to `## [pattern:"Notes"]`, count. It gives the
-  ERROR `MTL-S0107` (heading-pattern-duplicate) on the later heading, with its template line and
+  ERROR `MDTLE-S107` (heading-pattern-duplicate) on the later heading, with its template line and
   the column of the `[` of its pattern tag (the first character of its text for an exact-text
   heading). It is never suppressible (DIR6) and is a TEMPLATE ERROR (below). New code.
   Definition and rationale are in 2.10.
 - A CONTRADICTORY MINIMUM is a repeat heading (2.10) whose presence is `[presence:optional]`
   and that carries an explicit `[repeat-rules:same-level:min:N]` (`N` is 1 or more by the
-  grammar). It gives the ERROR `MTL-S0108` (heading-optional-min-conflict) with the template line
+  grammar). It gives the ERROR `MDTLE-S108` (heading-optional-min-conflict) with the template line
   of the heading and the column of the `[` of that `min` tag. It is never suppressible (DIR6)
   and is a TEMPLATE ERROR (below). New code. Definition and rationale are in 2.10 "Repeat
   rules".
 - A CHILD ORDER CONFLICT is a template heading P whose CHILD LIST holds a heading after a
   DEEPER one (a higher level number). The child list is the section-scope template headings
-  whose template parent is P, in template order: the list of `MTL-H0101` (2.6 "Order"). It gives
-  the ERROR `MTL-S0109` (heading-child-order-conflict). New code. In detail:
+  whose template parent is P, in template order: the list of `MDTLE-H101` (2.6 "Order"). It gives
+  the ERROR `MDTLE-S109` (heading-child-order-conflict). New code. In detail:
   - P is any template heading that is not `[presence:template-only]` (the descendants of a
     template-only heading are never checked, 2.6). The template phase has no target, so
     "checked" plays no other part.
-  - A P whose own pattern is invalid (`MTL-S0104`) gets `MTL-S0109` too, so such a template reports
+  - A P whose own pattern is invalid (`MDTLE-S104`) gets `MDTLE-S109` too, so such a template reports
     both codes. Why: the child order is a property of the outline under P, not of the pattern
     of P, and fixing the pattern alone must not reveal a second template mistake one run
     later.
   - The child list leaves out `[presence:template-only]` children (they never match) and
-    children whose pattern is invalid (`MTL-S0104`; they are not positions).
+    children whose pattern is invalid (`MDTLE-S104`; they are not positions).
   - A child C is OFFENDING when some earlier child of the list has a higher level than C.
-    There is ONE `MTL-S0109` per P, on the FIRST offending child C in template order. `{prev}` is
+    There is ONE `MDTLE-S109` per P, on the FIRST offending child C in template order. `{prev}` is
     the first earlier child (in template order) with a higher level than C.
   - Position: the template line of C, column 1, because the level (written by the `#` marks)
     is the problem. `{text}` and `{prev}` are template texts or labels (2.10), `{n}` and `{m}`
@@ -1176,25 +1176,25 @@ with `Errors:       1` in the summary, exit 1.
     `--verify` the template FAILS, exit 1, section `Child headings out of level order:` (8.3).
     Never suppressible (DIR6).
 
-  Only this shape lets `MTL-H0101` fire (2.6 "Order"): within one level the run is ordered, and a
+  Only this shape lets `MDTLE-H101` fire (2.6 "Order"): within one level the run is ordered, and a
   shallower heading after a deeper one under P is a direct child of P only when the template
   skips a level. The template is used as written in a lint run, so a target in the natural
-  outline order (the shallower heading, then the deeper one inside it) gets `MTL-H0101`. Why: a
+  outline order (the shallower heading, then the deeper one inside it) gets `MDTLE-H101`. Why: a
   child list that climbs back up a level says "this deeper heading comes first, outside the
   shallower one", which a document almost never means (the deeper heading was meant inside the
   shallower one, or a level is mistyped). The author learns it once from the template instead
-  of from `MTL-H0101` on every target. There is one finding per P, as for `MTL-H0101`, because the
+  of from `MDTLE-H101` on every target. There is one finding per P, as for `MDTLE-H101`, because the
   cause is the outline under P. Column 1, because no tag is at fault. See worked example 3 of
   2.6.
 
 - An ORDER WITHOUT REPEAT is an `[order:...]` tag (any form, 2.10 "Order") on a PATTERN
   HEADING (2.10: an effective, valid pattern, not `[presence:template-only]`) that has no
-  `[repeat-rules:...]` tag of any of the three kinds. It gives the ERROR `MTL-S0300`
-  (heading-order-without-repeat). New code; it replaces the `MTL-S0105` reason
+  `[repeat-rules:...]` tag of any of the three kinds. It gives the ERROR `MDTLE-S300`
+  (heading-order-without-repeat). New code; it replaces the `MDTLE-S105` reason
   `the heading has no [repeat-rules:...]`. In detail:
   - The order tag is the effective one (the first of its kind, 2.10). There is one finding per
     heading. A heading without a pattern, a template-only heading and a heading with an
-    invalid pattern get their `MTL-S0105` or `MTL-S0104` instead, never `MTL-S0300` (one cause, one
+    invalid pattern get their `MDTLE-S105` or `MDTLE-S104` instead, never `MDTLE-S300` (one cause, one
     finding).
   - Position: the template line of the heading, and the column of the `[` of the order tag.
     `{text}` is the label (2.10), `{tag}` the order tag as written.
@@ -1208,22 +1208,22 @@ with `Errors:       1` in the summary, exit 1.
   Why: an order compares the instances of one repeat set. An order tag without a repeat tag
   says "these headings are ordered" while the template allows one heading only. The author
   almost always forgot the repeat tag (worked example 7 J of 2.10), and the targets then show
-  the would-be instances as extras. It is an error, not the former `MTL-S0105` warning, because
-  the template cannot state what its author meant (the reason `MTL-S0107`, `MTL-S0108` and `MTL-S0109`
+  the would-be instances as extras. It is an error, not the former `MDTLE-S105` warning, because
+  the template cannot state what its author meant (the reason `MDTLE-S107`, `MDTLE-S108` and `MDTLE-S109`
   are errors), and a warning stays invisible outside `--verify`.
 
 - A TEMPLATE HEADING NUMBER ERROR (change C16, 2.15) is a number written in a template heading
   that the numbering walker rejects, under a template-wide `# [numbering:decimal]` line. It
-  gives the ERROR `MTL-H0204` (heading-number-template): phase `template`, template line of the
+  gives the ERROR `MDTLE-H204` (heading-number-template): phase `template`, template line of the
   heading and the column of its text, one per template heading, never suppressible (DIR6), a
   TEMPLATE ERROR (below). The messages, the headings that take part and the section
   `Template heading numbers:` of `--verify` are in 2.15 "Numbering template numbers". The
-  numbering tag itself adds no `MTL-S0105` reason: it has no heading form (a heading copy is
-  `MTL-S0103`, 2.15).
-- TEMPLATE ERRORS are `MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300` and (change C16) `MTL-H0204`:
+  numbering tag itself adds no `MDTLE-S105` reason: it has no heading form (a heading copy is
+  `MDTLE-S103`, 2.15).
+- TEMPLATE ERRORS are `MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109`, `MDTLE-S300` and (change C16) `MDTLE-H204`:
   template-phase diagnostics of severity error that do not make the template broken (it
-  parses, and its schema is known). Wherever this spec lists the template errors as `MTL-S0107`,
-  `MTL-S0108`, `MTL-S0109` and `MTL-S0300` (7.5, 8.2, 8.3, 8.5, DIR6), `MTL-H0204` is meant too; the
+  parses, and its schema is known). Wherever this spec lists the template errors as `MDTLE-S107`,
+  `MDTLE-S108`, `MDTLE-S109` and `MDTLE-S300` (7.5, 8.2, 8.3, 8.5, DIR6), `MDTLE-H204` is meant too; the
   places that name a code, a section or a status carry it explicitly. They act in BOTH modes:
   - In a lint run each one is printed as an error on the TEMPLATE file, in the block of every
     pair that uses it, before its targets (8.2), and makes the run exit 1 (7.5). The targets
@@ -1238,13 +1238,13 @@ with `Errors:       1` in the summary, exit 1.
     the cause is in the template. They are not suppressible, because the template carries no
     directives (DIR4).
 - A MISSING DATE FORMAT is a template field of type `date` without a `[format:date]` tag, or of
-  type `list-of-date` without a `[format:elements:date]` tag. It gives the warning `MTL-S0106` on
+  type `list-of-date` without a `[format:elements:date]` tag. It gives the warning `MDTLE-S106` on
   the template key line, column 1. It has no effect on linting (the default date shapes of 3.3
   apply) and is never suppressible (DIR6). New code (change C11). Details and rationale are in
   2.9.
 - A FRONTMATTER TAG CONFLICT is a well-formed `[frontmatter:optional]` (2.12) that has no
   effect: a later standalone comment line (the first one stays effective), the tag after a
-  `key:` or the tag beside other comment text. It gives the warning `MTL-S0301` with the line and
+  `key:` or the tag beside other comment text. It gives the warning `MDTLE-S301` with the line and
   column of the tag's `[`, has no effect on linting and is never suppressible (DIR6). New code
   (change C14, ADR 0015). One finding per such tag, in source order. The messages (rule
   `frontmatter-tag-conflict`, `src/rules/syntax.ts`) are:
@@ -1255,14 +1255,14 @@ with `Errors:       1` in the summary, exit 1.
   The tag is printed as the code writes it in the message (`[frontmatter:optional]`, lower
   case) whatever the case in the template. Why a warning and not silence (as for the filename
   and unique-names tags on a key line): the author opted in to a file-level switch, and a
-  switch that silently does nothing hides the mistake. A tag in a heading is `MTL-S0103`, a
-  malformed one `MTL-S0102`, a typo `MTL-S0100`; none of them is `MTL-S0301`.
+  switch that silently does nothing hides the mistake. A tag in a heading is `MDTLE-S103`, a
+  malformed one `MDTLE-S102`, a typo `MDTLE-S100`; none of them is `MDTLE-S301`.
 
 - Template WARNINGS (unknown, malformed, misplaced and conflicting tags, invalid patterns,
-  missing date formats, conflicting frontmatter tags: `MTL-S0100` to `MTL-S0106` and `MTL-S0301`) are
+  missing date formats, conflicting frontmatter tags: `MDTLE-S100` to `MDTLE-S106` and `MDTLE-S301`) are
   shown by `--verify` alone. A lint run does
   not print them, and they change neither its findings nor its exit code. Template ERRORS
-  (`MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300`, `MTL-H0204`) are shown by both modes (above).
+  (`MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109`, `MDTLE-S300`, `MDTLE-H204`) are shown by both modes (above).
 - The parser layer reports only a region, a reason (unknown, malformed, wrong-region), a
   location and the subject. The rule file `src/rules/syntax.ts` owns the code, the severity
   and the message text (ADR 0002).
@@ -1278,13 +1278,13 @@ exit code. It is a no-op on other types.
 Each item is checked on its own; a list contributes one check per non-blank string item:
 
 1. A value shaped `@<name>/<rest>` (name `[A-Za-z0-9_-]+`): `<name>` is looked up in the config
-   `aliases`. When approved, the path is joined and tested for existence (`MTL-I0002` when
-   missing). When not approved: `MTL-I0001`, not checked. Aliases are never guessed.
+   `aliases`. When approved, the path is joined and tested for existence (`MDTLE-I002` when
+   missing). When not approved: `MDTLE-I001`, not checked. Aliases are never guessed.
 2. An absolute value (drive letter, or a leading `/` or `\`) is never probed directly. If it
-   lies inside one of the config `approvedPaths`, it is tested like a relative path (`MTL-I0004`).
-   Otherwise it is `MTL-I0003` (skipped).
+   lies inside one of the config `approvedPaths`, it is tested like a relative path (`MDTLE-I004`).
+   Otherwise it is `MDTLE-I003` (skipped).
 3. Anything else is relative. It is resolved against the ROOT of the pair that matched the
-   target (changed, D11) and tested (`MTL-I0004`).
+   target (changed, D11) and tested (`MDTLE-I004`).
    - Accepted residual: relative values and alias rests are NOT contained. A `..` segment may
      leave the pair root or the alias root, so `approvedPaths` only restricts absolute values.
      The result is only a warning that tells whether a file exists.
@@ -1295,7 +1295,7 @@ Each item is checked on its own; a list contributes one check per non-blank stri
      root.
 4. A URL is probed with HTTP HEAD and a 5 second timeout, retried once with GET if HEAD fails.
    A 2xx or 3xx status is reachable and silent. Anything else (other status, timeout, DNS
-   failure, refused connection, any exception) is `MTL-I0005` with a reason of at most 60
+   failure, refused connection, any exception) is `MDTLE-I005` with a reason of at most 60
    characters. The body is never read. The probe never throws.
    Network policy (changed, SSRF hardening, C07):
    - Only `http:` and `https:` are probed. Any other scheme is refused before any I/O
@@ -1323,7 +1323,7 @@ happens unless a template uses `[io:exists]` on a url type.
 
 Four inline-comment tags of the `format` family constrain the shape of a frontmatter value
 (change C11, ADR 0010, AS16). They bind to a top-level key like every inline-comment tag
-(2.1). On a heading they are misplaced tags (`MTL-S0103`, 2.7).
+(2.1). On a heading they are misplaced tags (`MDTLE-S103`, 2.7).
 
 Tag grammar (informal; `grammar/*.g4` is normative):
 
@@ -1333,9 +1333,9 @@ elementsFormat = "[format:elements:" shape "]"
 shape          = "semver" | "date"           ; case-insensitive, like every format keyword
 ```
 
-A bad argument (`[format:dates]`, `[format:elements:semvers]`) is a malformed tag (`MTL-S0102`,
+A bad argument (`[format:dates]`, `[format:elements:semvers]`) is a malformed tag (`MDTLE-S102`,
 2.7), as for any known family. Why: one family holds every value shape. The `elements:` form
-already exists for case styles (`MTL-F0003`), so a list rule reads the same for every shape.
+already exists for case styles (`MDTLE-F003`), so a list rule reads the same for every shape.
 
 Terms (defined here, used in 2.9, 3.4 and the `shape` rows of 4.3):
 
@@ -1361,15 +1361,15 @@ Terms (defined here, used in 2.9, 3.4 and the `shape` rows of 4.3):
 - DEFAULT DATE PARSING: what the type `date` accepts today (the 3.3 shapes and the ongoing
   marker, with the 3.4 calendar test). The format of a field decides how its value is PARSED.
   With `[format:date]` (`[format:elements:date]` for list items) only an ISO DATE is accepted.
-  Without it the default date parsing applies, and `--verify` says so (`MTL-S0106`).
+  Without it the default date parsing applies, and `--verify` says so (`MDTLE-S106`).
 
 Both predicates test the exact text of the value, without trimming (AS16).
 
 - A value with leading or trailing whitespace is not a SEMVER and not an ISO DATE, so
-  `1.2.0` with a space around it gives `MTL-F0006`. Only a quoted YAML string can carry such
+  `1.2.0` with a space around it gives `MDTLE-F006`. Only a quoted YAML string can carry such
   whitespace; the YAML loader already strips an unquoted scalar.
 - A padded date on a `date` field still passes the default date parsing (the type `date`
-  trims, C06), so `[format:date]` reports it as `MTL-F0007`: a real date in the wrong shape.
+  trims, C06), so `[format:date]` reports it as `MDTLE-F007`: a real date in the wrong shape.
 - Why: a format tag states the exact shape the author wants. Silently accepting padding would
   hide the very drift the tag exists to catch.
 - A message prints the value as loaded.
@@ -1377,38 +1377,38 @@ Both predicates test the exact text of the value, without trimming (AS16).
 Checks (field step `shape`, the last step of 4.1 step 3). They run only on a present,
 non-empty value:
 
-- `[format:semver]`: a scalar string value that is not a SEMVER is `MTL-F0006`. A list or a
+- `[format:semver]`: a scalar string value that is not a SEMVER is `MDTLE-F006`. A list or a
   mapping is skipped (the type rule reports the shape).
 - `[format:date]`: a scalar string value that is not an ISO DATE. When the field type is
-  `date`, `MTL-F0007` fires only if the value passes the default date parsing (`2026-10`, `2026`,
-  `31/12/2026`, `present`); a value that fails it is `MTL-T0004` (type rule) and gets no `MTL-F0007`.
-  For every other field type (`string`, `enum`, ...) the value gets `MTL-F0007`, because no type
+  `date`, `MDTLE-F007` fires only if the value passes the default date parsing (`2026-10`, `2026`,
+  `31/12/2026`, `present`); a value that fails it is `MDTLE-T004` (type rule) and gets no `MDTLE-F007`.
+  For every other field type (`string`, `enum`, ...) the value gets `MDTLE-F007`, because no type
   rule checks dates there. A list or a mapping is skipped.
-- `[format:elements:semver]`: on a list value, one `MTL-F0008` listing every item that is not a
-  SEMVER (`{pylist}` form, Q02). Items are tested as their text (as `MTL-F0003`), so a nested list
+- `[format:elements:semver]`: on a list value, one `MDTLE-F008` listing every item that is not a
+  SEMVER (`{pylist}` form, Q02). Items are tested as their text (as `MDTLE-F003`), so a nested list
   or mapping is listed. Skipped when the value is not a list.
-- `[format:elements:date]`: on a list value, one `MTL-F0009` listing every item that is not an
+- `[format:elements:date]`: on a list value, one `MDTLE-F009` listing every item that is not an
   ISO DATE, except, when the field type is `list-of-date`, the items that fail the default
-  date parsing (`MTL-T0103` lists those). Skipped when the value is not a list.
+  date parsing (`MDTLE-T103` lists those). Skipped when the value is not a list.
 - Type mismatch edge cases: a `list-of-date` field with `[format:date]` and a scalar value
-  gives `MTL-T0103` (type) and `MTL-F0007` (the "every other field type" rule above). A `date`
-  field with `[format:elements:date]` and a list value gives `MTL-T0004` (type) and `MTL-F0009`
+  gives `MDTLE-T103` (type) and `MDTLE-F007` (the "every other field type" rule above). A `date`
+  field with `[format:elements:date]` and a list value gives `MDTLE-T004` (type) and `MDTLE-F009`
   (every item that is not an ISO DATE, since the type rule lists no items). The shape step
   never looks at the field type, except to defer to the default date parsing above.
 - The scalar shape tags are one kind: of `[format:semver]` and `[format:date]` on one field,
   the first wins (2.1). The two elements shape tags are one kind too. Shape tags and case
   tags (`[format:snake_case]`, `[format:elements:kebab-case]`) are separate kinds: both run.
-- No other interaction: the type rules and `[order:ascending]` (`MTL-B0007`) keep the default
+- No other interaction: the type rules and `[order:ascending]` (`MDTLE-B007`) keep the default
   date parsing, their codes and messages are unchanged.
 
 Why one problem gives one error: a value that is no date at all keeps its type error
-(`MTL-T0004`, `MTL-T0103`, same code and message, so targets that failed before fail the same way).
+(`MDTLE-T004`, `MDTLE-T103`, same code and message, so targets that failed before fail the same way).
 The format code adds only what the type cannot say: a real date in the wrong shape.
 Why this step order: `shape` comes after the existing steps. Appending keeps the position and
 the emission order of every existing code, and the type finding (the root problem) prints
 before the format detail.
 
-`MTL-S0106` (template side, phase `template`) fires for every template field whose inferred type
+`MDTLE-S106` (template side, phase `template`) fires for every template field whose inferred type
 (3.2) is `date` and whose inline comment has no effective `[format:date]` tag (the first tag of
 its kind counts), and for every field whose type is `list-of-date` and whose comment has no
 effective `[format:elements:date]` tag.
@@ -1454,47 +1454,47 @@ Inferred types (3.2, no hint in the comments): `version` `string`, `released` `d
 8  # Release
 ```
 
-- Line 2: `v1.2` has a `v` prefix and two parts: not a SEMVER, `MTL-F0006`. Type `string`
+- Line 2: `v1.2` has a `v` prefix and two parts: not a SEMVER, `MDTLE-F006`. Type `string`
   passes.
-- Line 3: `2026-1-5` fails the default date parsing (no zero padding, 3.4): `MTL-T0004` from the
-  type step; `MTL-F0007` stays silent (one problem, one error).
-- Line 4: `1.2.0` and `2.0.0-rc.1` are SEMVERs, `1.1.x` is not: one `MTL-F0008`. Type `list`
+- Line 3: `2026-1-5` fails the default date parsing (no zero padding, 3.4): `MDTLE-T004` from the
+  type step; `MDTLE-F007` stays silent (one problem, one error).
+- Line 4: `1.2.0` and `2.0.0-rc.1` are SEMVERs, `1.1.x` is not: one `MDTLE-F008`. Type `list`
   passes.
-- Line 5: `2026-01-15` is an ISO DATE. `2026-13-01` fails the default parsing: `MTL-T0103` lists
-  it and `MTL-F0009` does not. `2026-02` and `present` pass the default parsing but are not ISO
-  dates: `MTL-F0009` lists them. Type step first, then `shape`.
+- Line 5: `2026-01-15` is an ISO DATE. `2026-13-01` fails the default parsing: `MDTLE-T103` lists
+  it and `MDTLE-F009` does not. `2026-02` and `present` pass the default parsing but are not ISO
+  dates: `MDTLE-F009` lists them. Type step first, then `shape`.
 - Expected text output (errors in emission order, field by field in template order):
 
 ```text
   ✗ notes/release.md
-      error MTL-F0006 Field 'version': value 'v1.2' is not a semantic version [format:semver]
+      error MDTLE-F006 Field 'version': value 'v1.2' is not a semantic version [format:semver]
         2 | version: v1.2
-      error MTL-T0004 Field 'released' (type=date): value is not a valid calendar date in an accepted format (YYYY-MM-DD / YYYY-MM / YYYY / DD/MM/YYYY / present / présent)
+      error MDTLE-T004 Field 'released' (type=date): value is not a valid calendar date in an accepted format (YYYY-MM-DD / YYYY-MM / YYYY / DD/MM/YYYY / present / présent)
         3 | released: 2026-1-5
-      error MTL-F0008 Field 'supported': list contains entries not matching [format:elements:semver]: ['1.1.x']
+      error MDTLE-F008 Field 'supported': list contains entries not matching [format:elements:semver]: ['1.1.x']
         4 | supported: [1.2.0, 1.1.x, 2.0.0-rc.1]
-      error MTL-T0103 Field 'milestones' (type=list-of-date): list contains invalid date entries (expected a real calendar date in YYYY-MM-DD / YYYY-MM / YYYY / DD/MM/YYYY / present / présent): ['2026-13-01']
+      error MDTLE-T103 Field 'milestones' (type=list-of-date): list contains invalid date entries (expected a real calendar date in YYYY-MM-DD / YYYY-MM / YYYY / DD/MM/YYYY / present / présent): ['2026-13-01']
         5 | milestones: [2026-01-15, 2026-02, 2026-13-01, present]
-      error MTL-F0009 Field 'milestones': list contains entries not matching [format:elements:date]: ['2026-02', 'present']
+      error MDTLE-F009 Field 'milestones': list contains entries not matching [format:elements:date]: ['2026-02', 'present']
         5 | milestones: [2026-01-15, 2026-02, 2026-13-01, present]
 ```
 
 - Variant, valid versions: line 2 `version: 1.2.0` and line 4
-  `supported: [1.2.0, 1.1.0, 2.0.0-rc.1]`: `MTL-F0006` and `MTL-F0008` disappear.
-  `version: 1.2.0+build.7` passes; `version: 01.2.0` (leading zero) is `MTL-F0006`.
+  `supported: [1.2.0, 1.1.0, 2.0.0-rc.1]`: `MDTLE-F006` and `MDTLE-F008` disappear.
+  `version: 1.2.0+build.7` passes; `version: 01.2.0` (leading zero) is `MDTLE-F006`.
 - Variant, a real date in another shape: line 3 `released: 2026-01`. The default parsing
-  accepts it, so no `MTL-T0004`; it is not an ISO date:
-  `error MTL-F0007 Field 'released': value '2026-01' is not a YYYY-MM-DD date [format:date]`,
-  excerpt row `3 | released: 2026-01`. `released: present` gives the same `MTL-F0007` with
-  `'present'`. `released: 2026-02-30` gives `MTL-T0004` only.
+  accepts it, so no `MDTLE-T004`; it is not an ISO date:
+  `error MDTLE-F007 Field 'released': value '2026-01' is not a YYYY-MM-DD date [format:date]`,
+  excerpt row `3 | released: 2026-01`. `released: present` gives the same `MDTLE-F007` with
+  `'present'`. `released: 2026-02-30` gives `MDTLE-T004` only.
 - Variant, a non-date type: template `due: "string" # [format:date]` (type `string`).
-  Target `due: soon` and target `due: 2026-02-30` both give `MTL-F0007` (no type rule checks a
+  Target `due: soon` and target `due: 2026-02-30` both give `MDTLE-F007` (no type rule checks a
   date on a `string` field).
-- Variant, suppression: line 3 `released: 2026-01 # md-template-lint disable-line MTL-F0007`
-  removes the finding (`Suppressed:   1`); `MTL-F0007` anchors on the key line (DIR5).
+- Variant, suppression: line 3 `released: 2026-01 # md-template-lint disable-line MDTLE-F007`
+  removes the finding (`Suppressed:   1`); `MDTLE-F007` anchors on the key line (DIR5).
 - Variant, wrong tag form: the template has `milestones: ["2026-01-01"] # [format:date]`.
-  The target value is a list, so `[format:date]` is skipped: no `MTL-F0009`; `MTL-T0103` still lists
-  `2026-13-01`. `--verify` gives `MTL-S0106` for `milestones` (`no [format:elements:date]`).
+  The target value is a list, so `[format:date]` is skipped: no `MDTLE-F009`; `MDTLE-T103` still lists
+  `2026-13-01`. `--verify` gives `MDTLE-S106` for `milestones` (`no [format:elements:date]`).
 
 Worked example 2, a date field without format (`--verify`). Template `release.template.md`:
 
@@ -1508,10 +1508,10 @@ Worked example 2, a date field without format (`--verify`). Template `release.te
 7  # Release notes
 ```
 
-- Line 2: type `string`, not a date field: no `MTL-S0106`.
-- Line 3: type `date` (the value is date-like, 3.2), no `[format:date]`: `MTL-S0106`.
+- Line 2: type `string`, not a date field: no `MDTLE-S106`.
+- Line 3: type `date` (the value is date-like, 3.2), no `[format:date]`: `MDTLE-S106`.
 - Line 4: type `list-of-date`; `[format:date]` is the scalar tag and `[format:elements:date]`
-  is missing: `MTL-S0106` naming the elements tag.
+  is missing: `MDTLE-S106` naming the elements tag.
 - Expected output of `md-template-lint --verify --format plain release.template.md` (exit
   0, warnings never fail; `<version>` is the package version):
 
@@ -1553,13 +1553,13 @@ All templates passed!
   `history: ["2025-12-01"] # [presence:optional] [format:elements:date]`: no warning and no
   `Date fields without format:` section; the `Rules` column shows `format:date` and
   `format:elements:date`, and the summary shows `Warnings:     0`.
-- Variant, normal lint run with line 3 unchanged: no `MTL-S0106` is printed (template warnings
+- Variant, normal lint run with line 3 unchanged: no `MDTLE-S106` is printed (template warnings
   show in `--verify` only, 2.7), and a target `released: 2026-10` passes (default date
   parsing).
-- Variant, a target directive naming the code (`<!-- md-template-lint disable-file MTL-S0106
--->`): `MTL-S0202` (not suppressible, DIR6). DIR2 counts a code as known once its rule is
+- Variant, a target directive naming the code (`<!-- md-template-lint disable-file MDTLE-S106
+-->`): `MDTLE-S202` (not suppressible, DIR6). DIR2 counts a code as known once its rule is
   registered, whatever the 4.3 table says; a code whose rule is not registered yet gives
-  `MTL-S0201` instead.
+  `MDTLE-S201` instead.
 
 ### 2.10 Heading patterns, repeat rules and order
 
@@ -1569,10 +1569,10 @@ ADR 0011, AS17). Every template heading, with or without these tags, is matched 
 positional run of this section (ADR 0012; grammar.md "Match of T"). The decisions behind this
 section are recorded in ADR 0011, ADR 0012 and AS17.
 
-- The tags are body tags (2.6). In a frontmatter comment they are misplaced (`MTL-S0103`, 2.7).
+- The tags are body tags (2.6). In a frontmatter comment they are misplaced (`MDTLE-S103`, 2.7).
 - Every heading level is checked (C10), and untagged H3 to H6 children stay required.
 - Extra headings (the tail of a run, 2.6) stay allowed, and the extras of each run are listed
-  by the warning `MTL-H0106`, unless `[content:subheadings:disallow]` or
+  by the warning `MDTLE-H106`, unless `[content:subheadings:disallow]` or
   `[content:subheadings:no-extra]` gives an error for them (2.6).
 
 Tag grammar (informal; `grammar/*.g4` is normative):
@@ -1590,7 +1590,7 @@ direction  = "ascending" | "descending"
 - Keywords are case-insensitive, as every tag keyword (section 2), placeholder names and
   format names included (`{SemVer}` is `{semver}`, `{semver:FORMAT:Major-Minor}` is
   `{semver:format:major-minor}`). The literal text of a pattern is case-sensitive.
-- Malformed forms (`MTL-S0102`, 2.7; the bracket stays in the heading text):
+- Malformed forms (`MDTLE-S102`, 2.7; the bracket stays in the heading text):
   - `[pattern:Release]` (no quotes);
   - an unclosed quote: `[pattern:"x]`, or `[pattern:"x\"]` where the only quote is escaped;
   - text between the closing `"` and `]`;
@@ -1603,16 +1603,16 @@ direction  = "ascending" | "descending"
   Why `N` is 1 or more: a minimum of 0 is what `[presence:optional]` already says (below), and
   a maximum of 0 contradicts a heading that must be present.
 
-- `[order:ascending]` keeps its frontmatter meaning on a key line (`MTL-B0007`, 2.3). On a
+- `[order:ascending]` keeps its frontmatter meaning on a key line (`MDTLE-B007`, 2.3). On a
   heading it is the order tag of this section. `[order:descending]`, every `[order:first:...]`
   form, `[pattern:...]` and `[repeat-rules:...]` in a frontmatter comment are misplaced
-  (`MTL-S0103`).
+  (`MDTLE-S103`).
 - The first tag of a kind wins (as in 2.1). The kinds are `pattern`, `order` (all eight order
   forms are one kind), and three repeat kinds: `[repeat-rules:same-level]`, the `min` form and
   the `max` form.
 - Escapes: inside the quotes, `\"` is a literal `"` and `\\` a literal `\`. The argument ends
   at the first `"` that is not escaped. A backslash followed by any other character is an
-  invalid escape (`MTL-S0104`, below); the lexer still pairs it with that character, so `\x`
+  invalid escape (`MDTLE-S104`, below); the lexer still pairs it with that character, so `\x`
   never ends the argument. Why: a backslash escape is the convention of every quoted string in
   Markdown tooling. Defining `\\` keeps a heading with a literal backslash writable. Refusing
   other pairs leaves room for later escapes. So a pattern can contain `"`.
@@ -1629,7 +1629,7 @@ Terms (defined here, used in 2.6, 2.7, 4.3, DIR5 and section 9):
     literal characters between placeholders), left to right.
 - PLACEHOLDERS. The vocabulary is fixed: `{text}`, `{number}`, `{digits}`, `{semver}`,
   `{date}`, `{char}`. There is no regular-expression placeholder. `{digits}` replaces the
-  former `{int}` (breaking, pre-release): `{int}` is now an unknown placeholder (`MTL-S0104`). The
+  former `{int}` (breaking, pre-release): `{int}` is now an unknown placeholder (`MDTLE-S104`). The
   value of a placeholder is the exact text it covers. `{name:format:<fmt>}` restricts the
   value to one FORMAT of a fixed table, and `{name:format:<fmt>:<arg>}` gives the format its
   ARGUMENT. No option, or the option that names the default format, means the default.
@@ -1643,7 +1643,7 @@ Terms (defined here, used in 2.6, 2.7, 4.3, DIR5 and section 9):
 
   Two formats take an argument and need it: `padding:N` of `{digits}` and `precision:N` of
   `{number}`. Every other format takes none. The argument of those two is ASCII digits, 1 or
-  more, with no leading zero. Any other argument text is a wrong argument, `MTL-S0104` (INVALID
+  more, with no leading zero. Any other argument text is a wrong argument, `MDTLE-S104` (INVALID
   PATTERN below). The formats:
 
   | Placeholder | Default format                                       | Other formats (`{name:format:<fmt>}`, `{name:format:<fmt>:<arg>}`)            |
@@ -1746,13 +1746,13 @@ Terms (defined here, used in 2.6, 2.7, 4.3, DIR5 and section 9):
     `{number}` allows them, because a measured or padded value is written as it is, and
     `padding:N` states an exact width.
   - An argument is written as one more `:` part (`{digits:format:padding:3}`), so the
-    placeholder keeps one shape, and the argument is a plain number checked by `MTL-S0104`.
+    placeholder keeps one shape, and the argument is a plain number checked by `MDTLE-S104`.
   - The format table is fixed, one row per placeholder, so a template cannot invent a shape
     the linter does not know. `major-minor`, `year-month` and `year` are the short forms that
     changelogs and roadmaps use; `core` is a release without a pre-release tag.
   - `1.2.0` is not purely numeric (two dots), so it is a `{text}` value.
 
-- INVALID PATTERN (`MTL-S0104`): the first problem from the left, one warning per tag. Inside one
+- INVALID PATTERN (`MDTLE-S104`): the first problem from the left, one warning per tag. Inside one
   placeholder the checks run in the order below (name, shape, format, argument):
   - an unknown placeholder name (`{version}`, `{}`, and `{int}`): reason
     `unknown placeholder {version}` (the placeholder as written), column of its `{`;
@@ -1783,13 +1783,13 @@ placeholders {digits}{text}`, column of the second `{`;
   - an empty pattern (`[pattern:""]`): reason `empty pattern`, column of the tag's `[`.
 
   The tag is still recognized and peeled, so the heading text stays clean. But the heading is
-  not checked and is not a position (2.6). It gets no `MTL-S0105` (2.7), no `MTL-S0107`, no `MTL-S0108`
-  (below) and no `MTL-S0300` (2.7). It is left out of every `MTL-S0109` child list, but as a parent
-  it still gets `MTL-S0109` (2.7). It is a template warning (`--verify` alone, 2.7) and never
-  suppressible (DIR6). Why: `MTL-S0102` is for a tag whose shape is wrong (the bracket stays
-  text), while `MTL-S0104` names the exact problem inside a well-formed tag. A pattern that
+  not checked and is not a position (2.6). It gets no `MDTLE-S105` (2.7), no `MDTLE-S107`, no `MDTLE-S108`
+  (below) and no `MDTLE-S300` (2.7). It is left out of every `MDTLE-S109` child list, but as a parent
+  it still gets `MDTLE-S109` (2.7). It is a template warning (`--verify` alone, 2.7) and never
+  suppressible (DIR6). Why: `MDTLE-S102` is for a tag whose shape is wrong (the bracket stays
+  text), while `MDTLE-S104` names the exact problem inside a well-formed tag. A pattern that
   cannot be read matches nothing, and reporting a missing heading on every target would
-  repeat one template mistake per file (the same reason `MTL-S0106` is template-side).
+  repeat one template mistake per file (the same reason `MDTLE-S106` is template-side).
   Adjacent placeholders are refused because their split is a guess (`{digits}{digits}` on
   `123`).
 
@@ -1803,7 +1803,7 @@ placeholders {digits}{text}`, column of the second `{`;
   - Every pattern matches the WHOLE heading text.
   - Why: anchoring to the whole text makes a pattern state the whole heading, and a fixed
     tie-break makes the cut, and so every placeholder value, deterministic.
-- FAILING PIECE (named by `MTL-H0006`), for a heading text the pattern does not match. Pieces 1 to
+- FAILING PIECE (named by `MDTLE-H006`), for a heading text the pattern does not match. Pieces 1 to
   k MATCH A HEAD of the text when some prefix of the text (the whole text when k is the number
   of pieces) can be cut into k parts, part i matching piece i. The failing piece is the piece
   k for the smallest k whose pieces 1 to k match no head.
@@ -1818,11 +1818,11 @@ placeholders {digits}{text}`, column of the second `{`;
   - Why: the user needs the part to fix, and "the first piece that cannot be satisfied" is
     deterministic and cheap (one left-to-right pass with the cuts above).
 - PATTERN HEADING: a template heading with an effective `[pattern:"..."]` tag (valid, and not
-  ignored by `MTL-S0105`). Its own text, after peeling, is a LABEL. The label names the heading in
-  `--verify`, in the template lists of `MTL-H0004` and `MTL-H0101`, and in the `heading` member of
-  `MTL-H0005`, `MTL-H0007` and `MTL-H0008` (8.1; an empty label gives `""` there). It is never compared
+  ignored by `MDTLE-S105`). Its own text, after peeling, is a LABEL. The label names the heading in
+  `--verify`, in the template lists of `MDTLE-H004` and `MDTLE-H101`, and in the `heading` member of
+  `MDTLE-H005`, `MDTLE-H007` and `MDTLE-H008` (8.1; an empty label gives `""` there). It is never compared
   and may be empty. Why: the pattern lives in a tag, so the heading text stays readable prose
-  (`## Release`). A heading whose pattern tag is ignored by `MTL-S0105` is an exact-text heading.
+  (`## Release`). A heading whose pattern tag is ignored by `MDTLE-S105` is an exact-text heading.
 - Kinds of position (grammar.md "Sequence"). The EXIST position of the dropped `exist` tag is
   gone (2.6).
   - A LITERAL position is an exact-text heading, or a pattern heading whose pattern has no
@@ -1844,7 +1844,7 @@ Steps:
 1. Set aside. Take the siblings in file order. For each checked `[presence:template-only]`
    template heading U of this level and scope (file scope, or the same template parent), every
    sibling whose text equals the text of U is SET ASIDE: it takes no part in steps 2 to 4. The
-   first of them, in file order, gets `MTL-H0003` (one per U, as before). Why: a template-only
+   first of them, in file order, gets `MDTLE-H003` (one per U, as before). Why: a template-only
    heading must not appear at all, so where it appears is not a position question. Setting it
    aside reports it once and does not shift the run.
 2. Positions. The positions of the sequence, in template order. A cursor starts at the first
@@ -1852,59 +1852,59 @@ Steps:
    moves the cursor to the following sibling that is not set aside. "No sibling is left" means
    the cursor is past the last sibling.
 3. For each position, in order, by kind:
-   a. Retired: this step was the EXIST position of the dropped `exist` tag (`MTL-H0002`,
+   a. Retired: this step was the EXIST position of the dropped `exist` tag (`MDTLE-H002`,
    retired). The letters b to d keep their names so references stay valid.
    b. LITERAL, no repeat tag: if the next sibling matches, take it: the match. Else take
-   nothing. Required: missing, `MTL-H0001` (exact text, file scope), the first form of `MTL-H0100`
-   (exact text, section scope) or `MTL-H0005` (pattern heading). Optional or conditional: no
-   finding. HINT of `MTL-H0001`: when some sibling from the cursor onward (not set aside, in file
+   nothing. Required: missing, `MDTLE-H001` (exact text, file scope), the first form of `MDTLE-H100`
+   (exact text, section scope) or `MDTLE-H005` (pattern heading). Optional or conditional: no
+   finding. HINT of `MDTLE-H001`: when some sibling from the cursor onward (not set aside, in file
    order) has exactly the text of the heading, the message names the line of the first such
    sibling: `Missing required heading: '{text}' (found later at line {line}, out of order)`.
-   That sibling is later taken by another position or stays in the tail (then `MTL-H0106` or
+   That sibling is later taken by another position or stays in the tail (then `MDTLE-H106` or
    another tail code still reports it, grammar.md "Extra"); the hint changes no match. A
    same-text sibling before the cursor (taken by an earlier position, example B) gives no
-   hint. `MTL-H0100` and `MTL-H0005` keep their messages.
+   hint. `MDTLE-H100` and `MDTLE-H005` keep their messages.
    c. PLACEHOLDER, no repeat tag: if the next sibling matches, take it: the match. Else, when
-   no sibling is left: required `MTL-H0005`, optional or conditional silent. Else (a sibling
-   is left and does not match): required: take it as a MISMATCH, `MTL-H0006` on it, and the
+   no sibling is left: required `MDTLE-H005`, optional or conditional silent. Else (a sibling
+   is left and does not match): required: take it as a MISMATCH, `MDTLE-H006` on it, and the
    heading has no match; optional or conditional: take nothing.
    d. REPEAT:
    1. Lead: if the next sibling does not match, the position is a placeholder position,
-      it is required and a sibling is left: take that sibling as a mismatch (`MTL-H0006`).
+      it is required and a sibling is left: take that sibling as a mismatch (`MDTLE-H006`).
    2. Run: then take every next sibling that matches, until one does not match or no
       sibling is left. They are the INSTANCES, in file order; `n` is their number (0 or
       more). The instances of one run are the REPEAT SET of T in this scope (one per
       scope, so one per parent match or instance in section scope).
-   3. Count: with an explicit `min` tag and `n` below it, `MTL-H0007` (also when `n` is 0;
-      then it replaces `MTL-H0005`). Else, when `n` is 0, the position is required and step
-      1 took nothing: `MTL-H0005`. With an explicit `max` tag and `n` above it, `MTL-H0008`. The
+   3. Count: with an explicit `min` tag and `n` below it, `MDTLE-H007` (also when `n` is 0;
+      then it replaces `MDTLE-H005`). Else, when `n` is 0, the position is required and step
+      1 took nothing: `MDTLE-H005`. With an explicit `max` tag and `n` above it, `MDTLE-H008`. The
       `max` bound never stops the run: every matching sibling is an instance.
-   4. Order: with an effective `[order:...]` tag, at most one `MTL-H0009` (two or more
-      instances with an order key) and, for the `first:` forms, at most one `MTL-H0107`
+   4. Order: with an effective `[order:...]` tag, at most one `MDTLE-H009` (two or more
+      instances with an order key) and, for the `first:` forms, at most one `MDTLE-H107`
       (an instance without key; "Order" below).
 4. Tail. The siblings from the cursor onward are the tail: extra headings (2.6). For each
    repeat position T of the sequence, in template order, the tail siblings whose text
    matches T's pattern and that no earlier repeat position of the sequence already lists
-   are listed in ONE `MTL-H0104` (heading-repeat-miss) for T and this scope; no finding when the
-   list is empty. Every other tail sibling, except one that gets `MTL-H0105`
-   (`[content:subheadings:no-extra]`) or `MTL-H0102` (`[content:subheadings:disallow]`), or
-   that lies inside a stray block whose topmost unlisted heading gets `MTL-H0102` (2.6), is
-   listed in ONE warning `MTL-H0106` (heading-extra) for this run (this sequence and this
+   are listed in ONE `MDTLE-H104` (heading-repeat-miss) for T and this scope; no finding when the
+   list is empty. Every other tail sibling, except one that gets `MDTLE-H105`
+   (`[content:subheadings:no-extra]`) or `MDTLE-H102` (`[content:subheadings:disallow]`), or
+   that lies inside a stray block whose topmost unlisted heading gets `MDTLE-H102` (2.6), is
+   listed in ONE warning `MDTLE-H106` (heading-extra) for this run (this sequence and this
    scope: once per level in file scope, once per level and per parent match or instance in
    section scope), in file order, anchored on the first listed sibling; no finding when the
    list is empty. A run whose template headings are all REQUIRED
    exact-text headings with EMPTY text (the template-body line `# [unique-headings-names]`, 2.11)
-   gives no `MTL-H0106`; its `MTL-H0001` stays the only finding. An optional, conditional or
-   template-only heading (`## [presence:optional]`) or a pattern heading keeps its `MTL-H0106` even
-   when its text is empty after the tags are peeled (it has no `MTL-H0001`). A tail sibling that gets `MTL-H0103`
-   (`[unique-headings-names]`) stays in this list (2.11 "Interplay", the `MTL-H0106` overlap).
-   `MTL-H0106` does not list a heading that another run of the same level, which overlaps this one
-   (a file-scope run and a section-scope run), takes as a match, takes as a mismatch (`MTL-H0006`)
-   or sets aside (step 1, `MTL-H0003`): such a heading belongs to that run and is not an extra of
+   gives no `MDTLE-H106`; its `MDTLE-H001` stays the only finding. An optional, conditional or
+   template-only heading (`## [presence:optional]`) or a pattern heading keeps its `MDTLE-H106` even
+   when its text is empty after the tags are peeled (it has no `MDTLE-H001`). A tail sibling that gets `MDTLE-H103`
+   (`[unique-headings-names]`) stays in this list (2.11 "Interplay", the `MDTLE-H106` overlap).
+   `MDTLE-H106` does not list a heading that another run of the same level, which overlaps this one
+   (a file-scope run and a section-scope run), takes as a match, takes as a mismatch (`MDTLE-H006`)
+   or sets aside (step 1, `MDTLE-H003`): such a heading belongs to that run and is not an extra of
    this one. Pinned by `pass-heading-taken-by-an-overlapping-run-is-not-extra`,
    `pass-heading-set-aside-by-an-overlapping-run-is-not-extra` and
    `pass-heading-taken-as-mismatch-by-an-overlapping-run-is-not-extra` in
-   `tests/target/heading/MTL-H0106-heading-extra.test.ts`.
+   `tests/target/heading/MDTLE-H106-heading-extra.test.ts`.
 
 Consequences:
 
@@ -1916,26 +1916,26 @@ Consequences:
   taken sibling.
 - Only a REQUIRED PLACEHOLDER position takes a sibling it does not match. Why: a placeholder
   position stands for a heading whose text varies, so a heading at that place is read as a
-  malformed instance and is named with its failing piece (`MTL-H0006`, example A). A literal
+  malformed instance and is named with its failing piece (`MDTLE-H006`, example A). A literal
   position names one exact heading, so a different heading at its place is another heading,
   and the literal one is missing (example E). An optional position never takes what it does
   not match.
-- `MTL-H0006` fires only when the position has a sibling. With no sibling left, presence speaks
-  (`MTL-H0005`, or `MTL-H0007` with an explicit `min`).
+- `MDTLE-H006` fires only when the position has a sibling. With no sibling left, presence speaks
+  (`MDTLE-H005`, or `MDTLE-H007` with an explicit `min`).
 - A mismatch is not a match: it gets no content check and no sub-heading check, no
   section-scope descendants are checked under it, and it is left out of the order lists (one
   cause, one finding).
 
 Presence of a pattern heading (a required pattern heading needs a heading at its position):
 
-| Presence tag of T                                   | No sibling left, or (literal pattern) the next sibling differs                                                                                          | Next sibling does not match (placeholder pattern) |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| none or `[presence:required]`                       | `MTL-H0005`, no anchor, in file and section scope (`MTL-H0007` instead with an explicit `min` on a repeat heading)                                      | `MTL-H0006` on that sibling, which is taken       |
-| `[presence:optional]`, `[presence:conditional:...]` | no finding (`MTL-H0007` with an explicit `min` on a repeat heading; with `[presence:optional]` that combination is also the template error `MTL-S0108`) | no finding, nothing taken                         |
-| `[presence:template-only]`                          | not a pattern heading: the pattern, repeat and order tags are ignored (`MTL-S0105`, 2.7)                                                                | same                                              |
+| Presence tag of T                                   | No sibling left, or (literal pattern) the next sibling differs                                                                                            | Next sibling does not match (placeholder pattern) |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| none or `[presence:required]`                       | `MDTLE-H005`, no anchor, in file and section scope (`MDTLE-H007` instead with an explicit `min` on a repeat heading)                                      | `MDTLE-H006` on that sibling, which is taken      |
+| `[presence:optional]`, `[presence:conditional:...]` | no finding (`MDTLE-H007` with an explicit `min` on a repeat heading; with `[presence:optional]` that combination is also the template error `MDTLE-S108`) | no finding, nothing taken                         |
+| `[presence:template-only]`                          | not a pattern heading: the pattern, repeat and order tags are ignored (`MDTLE-S105`, 2.7)                                                                 | same                                              |
 
-A pattern heading never gives `MTL-H0001` or `MTL-H0100`: `MTL-H0005` replaces them. Like `MTL-H0001`,
-`MTL-H0005` has no anchor, so only `disable-file MTL-H0005` silences it, also in section scope.
+A pattern heading never gives `MDTLE-H001` or `MDTLE-H100`: `MDTLE-H005` replaces them. Like `MDTLE-H001`,
+`MDTLE-H005` has no anchor, so only `disable-file MDTLE-H005` silences it, also in section scope.
 Why: one code says "no heading of this shape at its place", and a missing heading has no line
 of its own.
 
@@ -1943,60 +1943,60 @@ Repeat rules:
 
 - Defaults: presence defaults to required (2.6). The minimum of a repeat heading defaults to 1
   when it is required, and to 0 when it is optional or conditional. This default is the
-  presence rule itself, so it never gives `MTL-H0007`. An explicit `min` tag overrides it and
-  then decides alone, also at zero instances (`MTL-H0007` replaces `MTL-H0005`). There is no default
+  presence rule itself, so it never gives `MDTLE-H007`. An explicit `min` tag overrides it and
+  then decides alone, also at zero instances (`MDTLE-H007` replaces `MDTLE-H005`). There is no default
   maximum.
-- `MTL-S0108` heading-optional-min-conflict (template phase) fires for a repeat heading whose
+- `MDTLE-S108` heading-optional-min-conflict (template phase) fires for a repeat heading whose
   presence (2.6 precedence) is `[presence:optional]` and that has an effective explicit `min`
   tag (the first of its kind). A repeat heading has an effective pattern and an effective
-  repeat tag, so a heading whose pattern is invalid (`MTL-S0104`) or whose repeat tag `MTL-S0105`
+  repeat tag, so a heading whose pattern is invalid (`MDTLE-S104`) or whose repeat tag `MDTLE-S105`
   ignores is not one.
   - One finding per heading, at the template line of the heading and the column of the `[`
     of that `min` tag. `{tag}` is the `min` tag as written, `{min}` its `N`.
-  - Severity ERROR, category `syntax`, a TEMPLATE ERROR like `MTL-S0107` (2.7). In a lint run it
+  - Severity ERROR, category `syntax`, a TEMPLATE ERROR like `MDTLE-S107` (2.7). In a lint run it
     is printed on the template file with exit 1, and the targets are still linted. In
     `--verify` the template FAILS, exit 1, section `Optional headings with a minimum:` (8.3).
     Never suppressible (DIR6).
-  - In a lint run the tags apply as written: the `min` decides alone (`MTL-H0007`, also at zero
+  - In a lint run the tags apply as written: the `min` decides alone (`MDTLE-H007`, also at zero
     instances), as the presence table above says.
-  - `[presence:conditional:...]` with a `min` is NOT `MTL-S0108`.
+  - `[presence:conditional:...]` with a `min` is NOT `MDTLE-S108`.
   - Why: `[presence:optional]` says "the heading may be absent" (a minimum of 0), and a `min`
     of 1 or more says "at least N". The template states two minimums, and the intent of the
     author is unknown. If the `min` won silently, the mistake would stay hidden. It is an
-    error, not an `MTL-S0105` warning, because the conflict changes what the run reports (zero
-    instances fail), the same reason `MTL-S0107` is an error. The fix is one tag: drop
+    error, not an `MDTLE-S105` warning, because the conflict changes what the run reports (zero
+    instances fail), the same reason `MDTLE-S107` is an error. The fix is one tag: drop
     `[presence:optional]` (at least N) or drop the `min` (none or more). A conditional heading
     is documentation only (2.6) and reads "when the condition holds, at least N", which is
     not a contradiction (AS17).
 - Every instance is a match for the rules on T: its content tags (2.6), its
   `[content:subheadings:disallow]` and `[content:subheadings:no-extra]`, and its
   section-scope descendants, which are checked once per instance, in the target section of
-  that instance (`{parent}` is the instance text, `MTL-H0100` and `MTL-H0101` anchor on the
-  instance line). The first instance is the match of T for `MTL-H0004` and `MTL-H0101`.
-- Bounds: `n` below an explicit `min` is `MTL-H0007`, anchored on the first instance (no
-  anchor when `n` is 0); `n` above `max` is `MTL-H0008`, anchored on the instance number
+  that instance (`{parent}` is the instance text, `MDTLE-H100` and `MDTLE-H101` anchor on the
+  instance line). The first instance is the match of T for `MDTLE-H004` and `MDTLE-H101`.
+- Bounds: `n` below an explicit `min` is `MDTLE-H007`, anchored on the first instance (no
+  anchor when `n` is 0); `n` above `max` is `MDTLE-H008`, anchored on the instance number
   `max + 1`. A `min` above the `max` gives no template warning: every target then gets
-  `MTL-H0007`, `MTL-H0008` or both, which shows the mistake. Why: one tag per bound keeps each tag
+  `MDTLE-H007`, `MDTLE-H008` or both, which shows the mistake. Why: one tag per bound keeps each tag
   standalone (no orphan bound), and counting every matching sibling and reporting once keeps
   one finding per cause.
-- `MTL-H0104` (heading-repeat-miss): one finding per repeat set that has matching siblings in the
+- `MDTLE-H104` (heading-repeat-miss): one finding per repeat set that has matching siblings in the
   tail (step 4). It lists them in file order (`{pylist}`) and is anchored on the first listed
   sibling. A tail sibling is listed under the first repeat heading of the sequence, in
   template order, whose pattern it matches, so it is listed once.
   - Why: `[repeat-rules:same-level]` states that the repeats form one consecutive run. A
     heading of that shape after the run ended (a stray heading broke the run) is a repeat out
     of its place, not an allowed extra.
-  - It is distinct from `MTL-H0006`: `MTL-H0006` is a heading at a position that has the wrong
-    shape, `MTL-H0104` a heading with the right shape at the wrong place.
+  - It is distinct from `MDTLE-H006`: `MDTLE-H006` is a heading at a position that has the wrong
+    shape, `MDTLE-H104` a heading with the right shape at the wrong place.
   - A tail sibling that matches no pattern stays an allowed extra, listed by the warning
-    `MTL-H0106` (step 4). So a typo in the LAST heading of a run (no later instance to raise
-    `MTL-H0104`) is still shown. `MTL-H0104` stays an error for the tail siblings it lists, and
-    they are left out of the `MTL-H0106` list.
+    `MDTLE-H106` (step 4). So a typo in the LAST heading of a run (no later instance to raise
+    `MDTLE-H104`) is still shown. `MDTLE-H104` stays an error for the tail siblings it lists, and
+    they are left out of the `MDTLE-H106` list.
 
 Order (opt-in; the order key reads the heading text, not placeholder values):
 
-- Forms, on a repeat heading. An order tag on a heading without a pattern is `MTL-S0105`; on a
-  pattern heading without a repeat tag it is the template error `MTL-S0300` (2.7). The forms:
+- Forms, on a repeat heading. An order tag on a heading without a pattern is `MDTLE-S105`; on a
+  pattern heading without a repeat tag it is the template error `MDTLE-S300` (2.7). The forms:
   `[order:ascending]`, `[order:descending]`, `[order:first:number:ascending]`,
   `[order:first:number:descending]`, `[order:first:date:ascending]`,
   `[order:first:date:descending]`, `[order:first:semver:ascending]`,
@@ -2036,14 +2036,14 @@ Order (opt-in; the order key reads the heading text, not placeholder values):
     its releases by version (`[order:first:semver:descending]`) or by date
     (`[order:first:date:descending]`), whichever its headings carry (worked example 1).
 - An instance without key (`first:` forms only) takes no part in the pairs below and is
-  reported by `MTL-H0107`.
+  reported by `MDTLE-H107`.
 - The adjacent pairs of one repeat set: consecutive instances, in file order, among the
   instances that have a key. With `ascending` a pair is out of order when the later key is
   lower than the earlier one, with `descending` when it is higher. Equal keys pass. There is
-  ONE `MTL-H0009` per repeat set with at least one pair out of order. It is anchored on the later
+  ONE `MDTLE-H009` per repeat set with at least one pair out of order. It is anchored on the later
   instance of the FIRST pair out of order. `{text}` is the text of that instance, `{prev}` the
   text of the earlier instance, `{count}` the number of pairs out of order in the set.
-- `MTL-H0107` heading-order-key-missing: ONE finding per repeat set (at any `n` of 1 or more)
+- `MDTLE-H107` heading-order-key-missing: ONE finding per repeat set (at any `n` of 1 or more)
   whose `first:` order tag finds no key in at least one instance. It is anchored on the first
   such instance. `{count}` is the number of such instances, `{pylist}` their texts in file
   order, `{kind}` `number`, `date` or `semver` (the keyword of the form), and `{placeholder}`
@@ -2054,27 +2054,27 @@ Order (opt-in; the order key reads the heading text, not placeholder values):
   `Step 10`, dates inside other text, `1.9.0` before `1.10.0`). Scanning the text keeps the
   order tag independent of the placeholders of the pattern, so one rule works for any
   pattern.
-- Why `MTL-H0107` is its own code: a heading without the key cannot be placed. That is a
+- Why `MDTLE-H107` is its own code: a heading without the key cannot be placed. That is a
   different cause, with a different fix (tighten the pattern), than a pair out of order. So it
-  has its own code and its own suppression, and `MTL-H0009` keeps its "one per set, pairs only"
-  meaning. One finding per set, like `MTL-H0009`, keeps a pattern that admits keyless headings to
+  has its own code and its own suppression, and `MDTLE-H009` keeps its "one per set, pairs only"
+  meaning. One finding per set, like `MDTLE-H009`, keeps a pattern that admits keyless headings to
   one line.
 - Why one finding per set: a single misplaced release does not flood the output, while the
   first pair and the count say where to start and how much is wrong.
 
-Duplicate pattern (`MTL-S0107`, template phase):
+Duplicate pattern (`MDTLE-S107`, template phase):
 
 - Template sequence: for each level and scope of the template alone (the file-scope headings
   of one level; the headings of one level with one template parent), the template headings
   in template order, without the `[presence:template-only]` headings and the headings with
-  an invalid pattern (`MTL-S0104`). It is the sequence of 2.6 without the target-dependent
+  an invalid pattern (`MDTLE-S104`). It is the sequence of 2.6 without the target-dependent
   "checked" filter.
 - Compared members: pattern headings and exact-text headings. The pattern of an exact-text
   heading is the literal pattern of its stored text (one literal piece, grammar.md "Match of
-  T"). A heading whose pattern tag `MTL-S0105` ignores is an exact-text heading. Every member of
+  T"). A heading whose pattern tag `MDTLE-S105` ignores is an exact-text heading. Every member of
   a template sequence is compared (the dropped `exist` tag, never compared, is gone).
 - Two ADJACENT compared members of a template sequence with the SAME PATTERN give one
-  `MTL-S0107` on the later one. Same pattern means the same list of pieces:
+  `MDTLE-S107` on the later one. Same pattern means the same list of pieces:
   - a literal piece is equal by its text after escapes and brace escapes (case-sensitive);
   - a placeholder is equal by name and format, case-insensitively, where no format equals the
     default format name of the placeholder (`full`, `human`, `decimal`; `{digits}` has no
@@ -2112,34 +2112,34 @@ Duplicate pattern (`MTL-S0107`, template phase):
 
 Interplay with the other heading rules:
 
-- `MTL-H0001`, `MTL-H0003`, `MTL-H0004`, `MTL-H0100`, `MTL-H0101`: the index of T in an order list is its match
+- `MDTLE-H001`, `MDTLE-H003`, `MDTLE-H004`, `MDTLE-H100`, `MDTLE-H101`: the index of T in an order list is its match
   (the first instance); mismatches, set-aside siblings and the tail never change an order
   result.
-- `MTL-H0003`: step 1; the sibling that gets `MTL-H0003` (the first match of the template-only
-  text) is never also `MTL-H0006`, `MTL-H0104` or `MTL-H0105`. A second set-aside sibling with the
-  same text gets no `MTL-H0003`; it stays set aside (no position, not in the tail) and is
-  subject only to `MTL-H0102`, like any other heading (AS17 (j)).
-- `MTL-H0102`: instances and tail siblings whose text matches a pattern of D's subtree are
-  listed (2.6); a mismatch (`MTL-H0006`) is not listed, so it is not also `MTL-H0102`, but it still
+- `MDTLE-H003`: step 1; the sibling that gets `MDTLE-H003` (the first match of the template-only
+  text) is never also `MDTLE-H006`, `MDTLE-H104` or `MDTLE-H105`. A second set-aside sibling with the
+  same text gets no `MDTLE-H003`; it stays set aside (no position, not in the tail) and is
+  subject only to `MDTLE-H102`, like any other heading (AS17 (j)).
+- `MDTLE-H102`: instances and tail siblings whose text matches a pattern of D's subtree are
+  listed (2.6); a mismatch (`MDTLE-H006`) is not listed, so it is not also `MDTLE-H102`, but it still
   counts as unlisted for the topmost rule.
   `[content:subheadings:disallow]` on a repeat heading applies inside every instance.
-- `MTL-H0105`: a mismatch counts as declared (it was taken); a tail sibling listed by `MTL-H0104`
-  is not also `MTL-H0105`.
-- `MTL-H0106` (heading-extra, warning): one per run with a non-empty
-  list. Each tail sibling of a run gets exactly one of: `MTL-H0104` (it matches a repeat
-  pattern of the sequence; error), `MTL-H0105` (a direct child of a no-extra match; error),
-  `MTL-H0102` (unlisted under a disallow tag, topmost; error), nothing of its own because its
-  topmost unlisted ancestor has `MTL-H0102`, or a place in the `MTL-H0106` list. So the warning
+- `MDTLE-H105`: a mismatch counts as declared (it was taken); a tail sibling listed by `MDTLE-H104`
+  is not also `MDTLE-H105`.
+- `MDTLE-H106` (heading-extra, warning): one per run with a non-empty
+  list. Each tail sibling of a run gets exactly one of: `MDTLE-H104` (it matches a repeat
+  pattern of the sequence; error), `MDTLE-H105` (a direct child of a no-extra match; error),
+  `MDTLE-H102` (unlisted under a disallow tag, topmost; error), nothing of its own because its
+  topmost unlisted ancestor has `MDTLE-H102`, or a place in the `MDTLE-H106` list. So the warning
   lists only the tail headings no error names, and a run whose whole tail is named by errors
-  gives no `MTL-H0106`. A run of only required exact-text template headings with EMPTY text never gives `MTL-H0106` (step 4). Set-aside siblings (`MTL-H0003`) and mismatches (`MTL-H0006`) are not in the
+  gives no `MDTLE-H106`. A run of only required exact-text template headings with EMPTY text never gives `MDTLE-H106` (step 4). Set-aside siblings (`MDTLE-H003`) and mismatches (`MDTLE-H006`) are not in the
   tail. Which code reports a tail sibling is decided before suppression: a suppressed
-  `MTL-H0102`, `MTL-H0104` or `MTL-H0105` does not add that heading to the `MTL-H0106` list (4.1 step 8).
-  A heading named by a `MTL-H0001` hint that stays in the tail is still listed by `MTL-H0106`:
-  `MTL-H0001` has no anchor, the warning gives the line (example I).
-- `MTL-H0001` hint: computed in step 3b from the siblings of the run; it never changes a
+  `MDTLE-H102`, `MDTLE-H104` or `MDTLE-H105` does not add that heading to the `MDTLE-H106` list (4.1 step 8).
+  A heading named by a `MDTLE-H001` hint that stays in the tail is still listed by `MDTLE-H106`:
+  `MDTLE-H001` has no anchor, the warning gives the line (example I).
+- `MDTLE-H001` hint: computed in step 3b from the siblings of the run; it never changes a
   match, a tail or an order list.
 - Emission order (4.3): findings about T sort by T's template line, then code, then target
-  line. `MTL-H0106` is about the LAST position of its sequence (the template heading after
+  line. `MDTLE-H106` is about the LAST position of its sequence (the template heading after
   which the tail lies); warnings print after errors (4.1).
 
 Worked example 1, a changelog (file `CHANGELOG.md`). Template (line numbers on the left are
@@ -2202,78 +2202,78 @@ Target:
 - Order keys (`[order:descending]`: the whole texts): line 9
   `[1.2.0] - 2026-03-01`, line 15 `[1.0.0] - 2026-01-10`, line 21 `[1.1.0] - 2026-02-01`.
   Pair 9-15 descends (`2` above `0` at the fourth character); pair 15-21 rises (`1` above
-  `0` there): one pair out of order, one `MTL-H0009` on line 21, `{prev}` the text of line 15,
+  `0` there): one pair out of order, one `MDTLE-H009` on line 21, `{prev}` the text of line 15,
   `{count}` 1.
-- Tail: line 25 matches the pattern of `## Release`: `MTL-H0104` listing it, anchored on line 25. Line 23 matches no pattern: an allowed extra, listed by the warning `MTL-H0106` of the
+- Tail: line 25 matches the pattern of `## Release`: `MDTLE-H104` listing it, anchored on line 25. Line 23 matches no pattern: an allowed extra, listed by the warning `MDTLE-H106` of the
   level-2 run, anchored on line 23 (the typo that broke the run shows twice: as the extra
-  itself and through the `MTL-H0104` after it).
+  itself and through the `MDTLE-H104` after it).
 - `### Added` is checked once per instance. Instance line 9 (section lines 9 to 14): its
   level-3 run takes line 11, whose body holds `- New flag.`: no finding. Instance line 15
   (section lines 15 to 20): `### Added` takes line 17, whose body (lines 18 to 20) has no
-  list item: `MTL-C0301`, label `Section '[1.0.0] - 2026-01-10 > Added'`, anchored on line 17.
+  list item: `MDTLE-C301`, label `Section '[1.0.0] - 2026-01-10 > Added'`, anchored on line 17.
   Instance line 21 (section lines 21 to 22): no level-3 sibling, optional: no finding.
-- `MTL-H0004`: `Changelog` (line 5), `Unreleased` (line 7), `Release` (first instance, line 9)
+- `MDTLE-H004`: `Changelog` (line 5), `Unreleased` (line 7), `Release` (first instance, line 9)
   are in order: no finding.
 - Expected text output (errors in emission order: step 5 sorted by template line then code,
   then step 6; then the warning):
 
 ```text
   ✗ CHANGELOG.md
-      error MTL-H0009 Heading: heading '[1.1.0] - 2026-02-01' is not in descending order after '[1.0.0] - 2026-01-10', 1 pair(s) out of order [order:descending]
+      error MDTLE-H009 Heading: heading '[1.1.0] - 2026-02-01' is not in descending order after '[1.0.0] - 2026-01-10', 1 pair(s) out of order [order:descending]
         21 | ## [1.1.0] - 2026-02-01
-      error MTL-H0104 Heading: 1 heading(s) match [pattern:"[{semver}] - {date}"] after the end of its run [repeat-rules:same-level]: ['[0.8.0] - 2025-11-01']
+      error MDTLE-H104 Heading: 1 heading(s) match [pattern:"[{semver}] - {date}"] after the end of its run [repeat-rules:same-level]: ['[0.8.0] - 2025-11-01']
         25 | ## [0.8.0] - 2025-11-01
-      error MTL-C0301 Section '[1.0.0] - 2026-01-10 > Added': [content:list] no markdown list item found
+      error MDTLE-C301 Section '[1.0.0] - 2026-01-10 > Added': [content:list] no markdown list item found
         17 | ### Added
-      warn  MTL-H0106 Heading: 1 extra heading(s) at level H2 after the template headings: ['0.9.0 - 2025-12-01']
+      warn  MDTLE-H106 Heading: 1 extra heading(s) at level H2 after the template headings: ['0.9.0 - 2025-12-01']
         23 | ## 0.9.0 - 2025-12-01
 ```
 
 - Variant, typo fixed: line 23 reads `## [0.9.0] - 2025-12-01`. The run takes lines 9, 15,
-  21, 23 and 25 (`n` 5), the tail is empty: no `MTL-H0104`, no `MTL-H0106`. Pairs 21-23 and 23-25 descend, so
-  `MTL-H0009` stays the same (`1 pair(s)`), and `MTL-C0301` stays.
+  21, 23 and 25 (`n` 5), the tail is empty: no `MDTLE-H104`, no `MDTLE-H106`. Pairs 21-23 and 23-25 descend, so
+  `MDTLE-H009` stays the same (`1 pair(s)`), and `MDTLE-C301` stays.
 - Variant, maximum: template line 9 gains `[repeat-rules:same-level:max:2]`. Three
-  instances: `MTL-H0008` `Heading: 3 heading(s) match [pattern:"[{semver}] - {date}"], maximum
-is 2`, anchored on the third instance (line 21), printed before the `MTL-H0009` line (same
+  instances: `MDTLE-H008` `Heading: 3 heading(s) match [pattern:"[{semver}] - {date}"], maximum
+is 2`, anchored on the third instance (line 21), printed before the `MDTLE-H009` line (same
   template heading, codes in order).
-- Variant, minimum: replace `max:2` by `[repeat-rules:same-level:min:4]`: `MTL-H0007` `Heading: 3
+- Variant, minimum: replace `max:2` by `[repeat-rules:same-level:min:4]`: `MDTLE-H007` `Heading: 3
 heading(s) match [pattern:"[{semver}] - {date}"], minimum is 4`, anchored on line 9,
   printed first.
 - Variant, no release: target lines 8 to 25 removed. `## Unreleased` takes line 7; no
-  sibling is left for `## Release`: `MTL-H0005` `Heading: missing required heading matching
+  sibling is left for `## Release`: `MDTLE-H005` `Heading: missing required heading matching
 [pattern:"[{semver}] - {date}"] (H2)`, no excerpt (no anchor);
-  `<!-- md-template-lint disable-file MTL-H0005 -->` silences it. With `[presence:optional]` on
+  `<!-- md-template-lint disable-file MDTLE-H005 -->` silences it. With `[presence:optional]` on
   template line 9 there is no finding. With `[repeat-rules:same-level:min:4]` added (with or
-  without `[presence:optional]`): `MTL-H0007` `Heading: 0 heading(s) match
-[pattern:"[{semver}] - {date}"], minimum is 4`, no anchor, and no `MTL-H0005`. With
-  `[presence:optional]` the template also has the template error `MTL-S0108` (printed on the
+  without `[presence:optional]`): `MDTLE-H007` `Heading: 0 heading(s) match
+[pattern:"[{semver}] - {date}"], minimum is 4`, no anchor, and no `MDTLE-H005`. With
+  `[presence:optional]` the template also has the template error `MDTLE-S108` (printed on the
   template file, exit 1; worked example 5).
 - Variant, bracketed `Unreleased`: target line 7 reads `## [Unreleased]`. `## Unreleased`
   (literal, optional) does not match and takes nothing. `## Release` is required and line 7
-  does not match: step 3d1 takes it as a mismatch, `MTL-H0006` `Heading: heading
+  does not match: step 3d1 takes it as a mismatch, `MDTLE-H006` `Heading: heading
 '[Unreleased]' does not match [pattern:"[{semver}] - {date}"] at {semver}` on line 7,
   printed first; the run then takes lines 9, 15 and 21 as before.
 - Variant, required group: template line 11 without `[presence:optional]`. Instance line 21
-  has no level-3 sibling: `MTL-H0100` `Heading: Section '[1.1.0] - 2026-02-01': missing required
-heading 'Added' (H3)`, anchored on line 21, printed after `MTL-H0104` (template line 11 comes
+  has no level-3 sibling: `MDTLE-H100` `Heading: Section '[1.1.0] - 2026-02-01': missing required
+heading 'Added' (H3)`, anchored on line 21, printed after `MDTLE-H104` (template line 11 comes
   after line 9).
-- Variant, suppression: `<!-- md-template-lint disable-line MTL-H0104 -->` at the end of target
+- Variant, suppression: `<!-- md-template-lint disable-line MDTLE-H104 -->` at the end of target
   line 25 (heading extraction drops it, 2.6) removes that finding (`Suppressed:   1`).
-- Variant, no order tag: without `[order:descending]` there is no `MTL-H0009`.
+- Variant, no order tag: without `[order:descending]` there is no `MDTLE-H009`.
 - Variant, order by date: `[order:first:date:descending]` instead. First dates:
   line 9 2026-03-01, line 15 2026-01-10, line 21 2026-02-01; pair 15-21 rises: the same
-  `MTL-H0009` on line 21, ending in `[order:first:date:descending]`. Every instance has a
-  date, so no `MTL-H0107`.
+  `MDTLE-H009` on line 21, ending in `[order:first:date:descending]`. Every instance has a
+  date, so no `MDTLE-H107`.
 - Variant, order by version: `[order:first:semver:descending]` instead. First
   SEMVERs: line 9 1.2.0, line 15 1.0.0, line 21 1.1.0; pair 9-15 descends, pair 15-21 rises:
-  the same `MTL-H0009` on line 21 (`1 pair(s)`), ending in `[order:first:semver:descending]`.
-  Every instance has a version, so no `MTL-H0107`. A changelog may use this form or the date
+  the same `MDTLE-H009` on line 21 (`1 pair(s)`), ending in `[order:first:semver:descending]`.
+  Every instance has a version, so no `MDTLE-H107`. A changelog may use this form or the date
   form: with a release `[1.10.0] - 2026-04-01` above `[1.9.0] - 2026-03-15`,
   `[order:descending]` reports a pair out of order (`[1.1` is below `[1.9` as strings) while
   both the version order (1.10.0 above 1.9.0) and the date order pass.
 - Variant, content on the release heading (the content label): template line 9 gains
   `[content:non-empty]`. Instance line 21 (section lines 21 to 22, line 22 blank) has an
-  empty body: `MTL-C0001` `Section '[1.1.0] - 2026-02-01' (pattern "[{semver}] - {date}"):
+  empty body: `MDTLE-C001` `Section '[1.1.0] - 2026-02-01' (pattern "[{semver}] - {date}"):
 [content:non-empty] section body is empty`, anchored on line 21; instances 9 and 15 have
   text in their bodies.
 
@@ -2297,9 +2297,9 @@ Worked example 2, template warnings (`--verify`). Template `changelog.template.m
 15 - Item.
 ```
 
-- Line 7: `[order:ascending]` on a heading without pattern: `MTL-S0105`, column 35 (the `[` of
+- Line 7: `[order:ascending]` on a heading without pattern: `MDTLE-S105`, column 35 (the `[` of
   the tag).
-- Line 9: `{version}` is not a placeholder: `MTL-S0104`, column 23 (its `{`). No `MTL-S0105` for
+- Line 9: `{version}` is not a placeholder: `MDTLE-S104`, column 23 (its `{`). No `MDTLE-S105` for
   `[repeat-rules:same-level]` (one cause, one warning). In a lint run `## Release` and its
   `### Added` are not checked, and `## Release` is not a position.
 - The two sections of the `--verify` output (8.3; the rest follows worked example 2 of 2.9):
@@ -2320,9 +2320,9 @@ Conflicting tags:
   warning, and the `Headings:` list shows `  ## Release (presence:required,
 pattern:"[{semver}] - {date}", repeat-rules:same-level)`.
 - Variant, a format: line 9 reads `[pattern:"[{semver:format:patch}] - {date}"]`:
-  `MTL-S0104` with the reason `unknown format patch for {semver}`, column 23.
+  `MDTLE-S104` with the reason `unknown format patch for {semver}`, column 23.
 - Variant, an escape: `## Quote [pattern:"Say \"{text}\""]` matches `## Say "hi"`;
-  `## Quote [pattern:"a\tb"]` is `MTL-S0104` `invalid escape \t`, column 21 (the backslash).
+  `## Quote [pattern:"a\tb"]` is `MDTLE-S104` `invalid escape \t`, column 21 (the backslash).
 
 Worked example 3, a duplicate pattern (`--verify`). Template `versions.template.md`:
 
@@ -2337,7 +2337,7 @@ Worked example 3, a duplicate pattern (`--verify`). Template `versions.template.
 ```
 
 - Level-2 template sequence: line 5, line 7; both pattern headings, same pattern `{semver}`:
-  `MTL-S0107` on line 7, column 11 (the `[` of `[pattern:`), `{prev}` the empty label of line 5.
+  `MDTLE-S107` on line 7, column 11 (the `[` of `[pattern:`), `{prev}` the empty label of line 5.
 - Expected output of `md-template-lint --verify --format plain versions.template.md` (exit
   1; `<version>` is the package version):
 
@@ -2373,7 +2373,7 @@ Warnings:     0
 
 - In a lint run the template is used as written: for target headings `## 1.2.0` and
   `## 1.1.0` the repeat heading takes both and `## Hotfix` (optional) takes nothing: no
-  target finding, but the same `MTL-S0107` is printed on the template file and the run exits 1
+  target finding, but the same `MDTLE-S107` is printed on the template file and the run exits 1
   (worked example 5; example G below shows the clean form).
 
 Worked example 4, positional cases (examples A to I). Every template has the
@@ -2388,9 +2388,9 @@ and 9; every target has `title: x` (lines 1 to 3), a blank line 4 and its headin
 
 ```text
   ✗ notes/a.md
-      error MTL-H0006 Heading: heading '1' does not match [pattern:"{text}"] at {text}
+      error MDTLE-H006 Heading: heading '1' does not match [pattern:"{text}"] at {text}
         5 | ## 1
-      error MTL-H0006 Heading: heading 'tata' does not match [pattern:"{number}"] at {number}
+      error MDTLE-H006 Heading: heading 'tata' does not match [pattern:"{number}"] at {number}
         7 | ## tata
 ```
 
@@ -2400,7 +2400,7 @@ and 9; every target has `title: x` (lines 1 to 3), a blank line 4 and its headin
 
 ```text
   ✗ notes/a.md
-      error MTL-H0001 Heading: Missing required heading: 'toto'
+      error MDTLE-H001 Heading: Missing required heading: 'toto'
 ```
 
 - C. Template `## [pattern:"{text}"]`, `## toto [presence:optional]`; target `## toto`.
@@ -2408,11 +2408,11 @@ and 9; every target has `title: x` (lines 1 to 3), a blank line 4 and its headin
   `✓ notes/a.md`.
 - D. Template `## [pattern:"toto"]`, `## [pattern:"{text}"]`; target `## toto`. Position 1
   (literal pattern) takes line 5; position 2 (required) has no sibling left (patterns differ,
-  so no `MTL-S0107`):
+  so no `MDTLE-S107`):
 
 ```text
   ✗ notes/a.md
-      error MTL-H0005 Heading: missing required heading matching [pattern:"{text}"] (H2)
+      error MDTLE-H005 Heading: missing required heading matching [pattern:"{text}"] (H2)
 ```
 
 - E. Template `## Unreleased [presence:required]`,
@@ -2423,7 +2423,7 @@ and 9; every target has `title: x` (lines 1 to 3), a blank line 4 and its headin
 
 ```text
   ✗ notes/a.md
-      error MTL-H0001 Heading: Missing required heading: 'Unreleased'
+      error MDTLE-H001 Heading: Missing required heading: 'Unreleased'
 ```
 
 - Target `## 1.2 - 2026-10-01` (line 5), `## 1.1.0 - 2026-09-01` (line 7). `Unreleased` is
@@ -2432,8 +2432,8 @@ and 9; every target has `title: x` (lines 1 to 3), a blank line 4 and its headin
 
 ```text
   ✗ notes/a.md
-      error MTL-H0001 Heading: Missing required heading: 'Unreleased'
-      error MTL-H0006 Heading: heading '1.2 - 2026-10-01' does not match [pattern:"{semver} - {date}"] at {semver}
+      error MDTLE-H001 Heading: Missing required heading: 'Unreleased'
+      error MDTLE-H006 Heading: heading '1.2 - 2026-10-01' does not match [pattern:"{semver} - {date}"] at {semver}
         5 | ## 1.2 - 2026-10-01
 ```
 
@@ -2441,13 +2441,13 @@ and 9; every target has `title: x` (lines 1 to 3), a blank line 4 and its headin
   `## 1.2 - 2026-10-01`: `1.2` is a `major-minor` value, `2026-10-01` an ISO DATE: no finding.
   With target `## 1.2.0 - 2026-10-01` it is a mismatch: the prefix `1.2` is a `major-minor`
   value, but `.0` does not start with `' - '`, so the failing piece is the literal:
-  `MTL-H0006` `Heading: heading '1.2.0 - 2026-10-01' does not match
+  `MDTLE-H006` `Heading: heading '1.2.0 - 2026-10-01' does not match
 [pattern:"{semver:format:major-minor} - {date}"] at ' - '`, line 5.
 - G. Template `## [pattern:"{semver}"] [repeat-rules:same-level]`,
   `## Hotfix [pattern:"hotfix {semver}"] [presence:optional]`.
   - Target `## 1.2.0` (line 5), `## 1.1.0` (line 7): the repeat heading takes both; `Hotfix`
     (optional) has no sibling left: no finding. With `[pattern:"{semver}"]` on both
-    headings the target result is the same, but the template has `MTL-S0107` (worked examples
+    headings the target result is the same, but the template has `MDTLE-S107` (worked examples
     3 and 5: `--verify` FAIL; a lint run prints it on the template file and exits 1).
   - Target `## 1.2.0` (line 5), `## hotfix 1.1.1` (line 7), `## 1.1.0` (line 9): the run
     takes line 5 and stops at line 7; `Hotfix` takes line 7; line 9 is in the tail and
@@ -2455,7 +2455,7 @@ and 9; every target has `title: x` (lines 1 to 3), a blank line 4 and its headin
 
 ```text
   ✗ notes/a.md
-      error MTL-H0104 Heading: 1 heading(s) match [pattern:"{semver}"] after the end of its run [repeat-rules:same-level]: ['1.1.0']
+      error MDTLE-H104 Heading: 1 heading(s) match [pattern:"{semver}"] after the end of its run [repeat-rules:same-level]: ['1.1.0']
         9 | ## 1.1.0
 ```
 
@@ -2465,22 +2465,22 @@ and 9; every target has `title: x` (lines 1 to 3), a blank line 4 and its headin
   target `## Intro` (line 5), `## Notes` (line 7). `Notes` is a `{text}` value, so the run
   takes both lines; position 2 (optional) has no sibling left: no finding. An exact-text
   heading later in the template does not take a heading away from an earlier pattern.
-- I (the `MTL-H0001` hint). Template `## Alpha`, `## Beta`; target `## Beta` (line 5),
+- I (the `MDTLE-H001` hint). Template `## Alpha`, `## Beta`; target `## Beta` (line 5),
   `## Alpha` (line 7). Position 1 (`Alpha`, literal, required): line 5 does not match, so
   it takes nothing and is missing; line 7, from the cursor onward, has the text `Alpha`:
-  the `MTL-H0001` message gets the hint. Position 2 (`Beta`) takes line 5. Line 7 is in the
-  tail: `MTL-H0106`, anchored on line 7. `MTL-H0004`: `Alpha` has no match and is skipped, no
-  finding. `MTL-H0001` has no anchor and no excerpt; the warning quotes line 7:
+  the `MDTLE-H001` message gets the hint. Position 2 (`Beta`) takes line 5. Line 7 is in the
+  tail: `MDTLE-H106`, anchored on line 7. `MDTLE-H004`: `Alpha` has no match and is skipped, no
+  finding. `MDTLE-H001` has no anchor and no excerpt; the warning quotes line 7:
 
 ```text
   ✗ notes/a.md
-      error MTL-H0001 Heading: Missing required heading: 'Alpha' (found later at line 7, out of order)
-      warn  MTL-H0106 Heading: 1 extra heading(s) at level H2 after the template headings: ['Alpha']
+      error MDTLE-H001 Heading: Missing required heading: 'Alpha' (found later at line 7, out of order)
+      warn  MDTLE-H106 Heading: 1 extra heading(s) at level H2 after the template headings: ['Alpha']
         7 | ## Alpha
 ```
 
-Worked example 5, template errors in a lint run (`MTL-S0107` with an exact-text pair, and
-`MTL-S0108`). Config `md-template-lint.yml` with one pair, template
+Worked example 5, template errors in a lint run (`MDTLE-S107` with an exact-text pair, and
+`MDTLE-S108`). Config `md-template-lint.yml` with one pair, template
 `templates/versions.template.md`, include `notes/*.md`, no description. Template:
 
 ```text
@@ -2510,14 +2510,14 @@ Target `notes/a.md`:
 ```
 
 - Template phase. Level-2 template sequence: lines 5, 7, 9. Lines 5 and 7 are adjacent
-  exact-text headings with the same text `Notes`: `MTL-S0107` on line 7, column 4 (the `N` of
+  exact-text headings with the same text `Notes`: `MDTLE-S107` on line 7, column 4 (the `N` of
   its text), second message form, `{prev}` `Notes`, `{prevLine}` 5. Lines 7 and 9: `Notes`
   and `{semver}` differ. Line 9 is a repeat heading, presence `[presence:optional]`, with
-  the explicit `[repeat-rules:same-level:min:2]` starting at column 33: `MTL-S0108`.
+  the explicit `[repeat-rules:same-level:min:2]` starting at column 33: `MDTLE-S108`.
 - Lint phase, template as written. Level-2 run over lines 5, 7, 9: position 1 (`Notes`,
   required) takes line 5; position 2 (`Notes`, optional) does not match line 7 and takes
   nothing; position 3 (repeat, `{semver}`) takes lines 7 and 9 (`n` 2, not below `min` 2:
-  no `MTL-H0007`). The tail is empty. The target passes.
+  no `MDTLE-H007`). The tail is empty. The target passes.
 - Expected output of `md-template-lint --format plain` (exit 1, from the template errors
   alone; the `pretty` form has `✗` and `✓` in place of `FAIL` and `PASS`):
 
@@ -2530,10 +2530,10 @@ Template: templates/versions.template.md
 Target:   notes/*.md (1 file(s))
 
   FAIL templates/versions.template.md (template)
-      error MTL-S0107 Heading 'Notes': matches the same headings as the previous heading 'Notes' (line 5)
+      error MDTLE-S107 Heading 'Notes': matches the same headings as the previous heading 'Notes' (line 5)
         7 | ## Notes [presence:optional]
           |    ^
-      error MTL-S0108 Heading 'Release': tag [repeat-rules:same-level:min:2] contradicts [presence:optional] (a minimum of 2 requires the heading)
+      error MDTLE-S108 Heading 'Release': tag [repeat-rules:same-level:min:2] contradicts [presence:optional] (a minimum of 2 requires the heading)
         9 | ## Release [pattern:"{semver}"] [repeat-rules:same-level:min:2] [presence:optional]
           |                                 ^
   PASS notes/a.md
@@ -2557,17 +2557,17 @@ Failed templates:
   target is linted and counted. `--quiet` prints the `FAIL ... (template)` line with its
   two errors and excerpts, and nothing for `notes/a.md`.
 - Variant, target line 9 removed: the repeat takes line 7 only (`n` 1): the target also
-  fails with `MTL-H0007` `Heading: 1 heading(s) match [pattern:"{semver}"], minimum is 2`,
+  fails with `MDTLE-H007` `Heading: 1 heading(s) match [pattern:"{semver}"], minimum is 2`,
   anchored on line 7, printed under `FAIL notes/a.md` after the template block; `Failed:
 1`, and `Failed files:` follows `Failed templates:`.
 - Variant, fixed template: line 7 removed (or its text changed) and `[presence:optional]`
   dropped from line 9: no template error, `All files passed!`, exit 0.
 - `--verify` of the same template: `FAIL templates/versions.template.md`, then the table,
-  the section `Duplicate patterns:` with the `MTL-S0107` item and the section `Optional headings
-with a minimum:` with the `MTL-S0108` item (8.3), `Errors:       2`, exit 1.
+  the section `Duplicate patterns:` with the `MDTLE-S107` item and the section `Optional headings
+with a minimum:` with the `MDTLE-S108` item (8.3), `Errors:       2`, exit 1.
 
-Worked example 6, the extra warning and its interplay (`MTL-H0106` with `MTL-H0102`, `MTL-H0104` and
-`MTL-H0105`; file `CHANGELOG.md`). Template:
+Worked example 6, the extra warning and its interplay (`MDTLE-H106` with `MDTLE-H102`, `MDTLE-H104` and
+`MDTLE-H105`; file `CHANGELOG.md`). Template:
 
 ```text
 1  ---
@@ -2618,51 +2618,51 @@ Target:
 - Level 1: `# Changelog` takes line 5, no tail.
 - Level 2 (file scope): siblings lines 7, 15, 21, 23, 25. `## Unreleased` (literal,
   optional) takes line 7. `## Release` (repeat, required) takes line 15 and stops at line 21
-  (no `[`): `n` 1. Tail: lines 21, 23, 25. Line 23 matches the release pattern: `MTL-H0104`,
+  (no `[`): `n` 1. Tail: lines 21, 23, 25. Line 23 matches the release pattern: `MDTLE-H104`,
   anchored on line 23. Lines 21 and 25 get no error (they are outside every sub-heading tag
-  region): one `MTL-H0106` lists both, anchored on line 21.
+  region): one `MDTLE-H106` lists both, anchored on line 21.
 - Level 3 in the section of line 7 (lines 7 to 14): siblings lines 9, 11, 13. `### Added`
   takes line 9; tail lines 11 and 13. Under `[content:subheadings:disallow]` line 11
-  (`### Added`, level and text listed) gets no `MTL-H0102`; line 13 `### Misc` is unlisted and
-  topmost: `MTL-H0102`, which replaces its warning. One `MTL-H0106` lists line 11 only, anchored
+  (`### Added`, level and text listed) gets no `MDTLE-H102`; line 13 `### Misc` is unlisted and
+  topmost: `MDTLE-H102`, which replaces its warning. One `MDTLE-H106` lists line 11 only, anchored
   on line 11.
 - Level 3 in the section of the instance line 15 (lines 15 to 20): siblings lines 17, 19.
   `### Added` takes line 17; tail line 19. Under `[content:subheadings:no-extra]` line 19 is
-  a direct child of line 15 taken by no position: `MTL-H0105`, which replaces its warning. The
-  `MTL-H0106` list is empty: no warning for this run.
-- `MTL-H0004`: `Changelog` (line 5), `Unreleased` (line 7), `Release` (line 15) are in order.
-- Emission order: errors by template line, then code: `MTL-H0102` (tagged heading, template line
-  7), `MTL-H0104` and `MTL-H0105` (template line 11); then the warnings by the template line of the
+  a direct child of line 15 taken by no position: `MDTLE-H105`, which replaces its warning. The
+  `MDTLE-H106` list is empty: no warning for this run.
+- `MDTLE-H004`: `Changelog` (line 5), `Unreleased` (line 7), `Release` (line 15) are in order.
+- Emission order: errors by template line, then code: `MDTLE-H102` (tagged heading, template line
+  7), `MDTLE-H104` and `MDTLE-H105` (template line 11); then the warnings by the template line of the
   last position of their sequence: `### Added` (template line 9) before `## Release`
   (template line 11).
 
 ```text
   ✗ CHANGELOG.md
-      error MTL-H0102 Heading: Section 'Unreleased': heading 'Misc' at level H3 is not in the template [content:subheadings:disallow]
+      error MDTLE-H102 Heading: Section 'Unreleased': heading 'Misc' at level H3 is not in the template [content:subheadings:disallow]
         13 | ### Misc
-      error MTL-H0104 Heading: 1 heading(s) match [pattern:"[{semver}] - {date}"] after the end of its run [repeat-rules:same-level]: ['[1.0.0] - 2026-01-10']
+      error MDTLE-H104 Heading: 1 heading(s) match [pattern:"[{semver}] - {date}"] after the end of its run [repeat-rules:same-level]: ['[1.0.0] - 2026-01-10']
         23 | ## [1.0.0] - 2026-01-10
-      error MTL-H0105 Heading: Section '[1.2.0] - 2026-03-01': heading 'Notes' at level H3 is not declared at this position [content:subheadings:no-extra]
+      error MDTLE-H105 Heading: Section '[1.2.0] - 2026-03-01': heading 'Notes' at level H3 is not declared at this position [content:subheadings:no-extra]
         19 | ### Notes
-      warn  MTL-H0106 Heading: Section 'Unreleased': 1 extra heading(s) at level H3 after the template headings: ['Added']
+      warn  MDTLE-H106 Heading: Section 'Unreleased': 1 extra heading(s) at level H3 after the template headings: ['Added']
         11 | ### Added
-      warn  MTL-H0106 Heading: 2 extra heading(s) at level H2 after the template headings: ['1.1.0 - 2026-02-01', 'Links']
+      warn  MDTLE-H106 Heading: 2 extra heading(s) at level H2 after the template headings: ['1.1.0 - 2026-02-01', 'Links']
         21 | ## 1.1.0 - 2026-02-01
 ```
 
-- Variant, suppression: `<!-- md-template-lint disable-line MTL-H0106 -->` at the end of line
+- Variant, suppression: `<!-- md-template-lint disable-line MDTLE-H106 -->` at the end of line
   21 removes the whole level-2 warning (one diagnostic, both headings; `Suppressed:   1`);
   the same directive on line 25 removes nothing (line 25 is not the anchor).
 - Variant, no no-extra tag: without `[content:subheadings:no-extra]` on template line 11,
-  line 19 gets no `MTL-H0105`; the run of the instance line 15 then gives `MTL-H0106` `Heading:
+  line 19 gets no `MDTLE-H105`; the run of the instance line 15 then gives `MDTLE-H106` `Heading:
 Section '[1.2.0] - 2026-03-01': 1 extra heading(s) at level H3 after the template
 headings: ['Notes']`, anchored on line 19, printed last (its last position, `### Added`
   on template line 13, comes after template line 11).
-- Variant, no repeat match in the tail: line 23 reads `## Links 2`. No `MTL-H0104`; the level-2
+- Variant, no repeat match in the tail: line 23 reads `## Links 2`. No `MDTLE-H104`; the level-2
   warning lists `['1.1.0 - 2026-02-01', 'Links 2', 'Links']`, `3 extra heading(s)`.
 
 Worked example 7, examples J and K (`{char}`, string order, the content label,
-`[order:first:number:...]` and `MTL-H0107`, with the `MTL-S0300` variant of J and the `semver`
+`[order:first:number:...]` and `MDTLE-H107`, with the `MDTLE-S300` variant of J and the `semver`
 variant of K). Frontmatter, blank line 4 and file `notes/a.md` as in worked example 4.
 
 - J. Template line 5: `## Epic A - Title [pattern:"Epic {char} - {text}"]
@@ -2686,39 +2686,39 @@ variant of K). Frontmatter, blank line 4 and file `notes/a.md` as in worked exam
 
 The run takes lines 5 and 9 (`A` and `B` are `{char}` values, `Setup` and `Release`
 `{text}` values). Order: `Epic A - Setup` is below `Epic B - Release` (`A` below `B`):
-ascending, no `MTL-H0009`. Content per instance: line 5 (section lines 5 to 8) has the table
+ascending, no `MDTLE-H009`. Content per instance: line 5 (section lines 5 to 8) has the table
 row on line 7; line 9 (section lines 9 to 11) has none:
 
 ```text
   ✗ notes/a.md
-      error MTL-C0201 Section 'Epic B - Release' (pattern "Epic {char} - {text}"): [content:table] no markdown table row found
+      error MDTLE-C201 Section 'Epic B - Release' (pattern "Epic {char} - {text}"): [content:table] no markdown table row found
         9 | ## Epic B - Release
 ```
 
 - Variant, line 9 reads `## Epic 2 - Release`: `2` is not a `{char}` value, so the run
   takes line 5 only and line 9 is in the tail; it matches no repeat pattern, so it is not
-  `MTL-H0104` but an extra: the file passes with the warning `MTL-H0106` `Heading: 1 extra
+  `MDTLE-H104` but an extra: the file passes with the warning `MDTLE-H106` `Heading: 1 extra
 heading(s) at level H2 after the template headings: ['Epic 2 - Release']` on line 9, and
   no content check reads line 9.
 - Variant, without `[repeat-rules:same-level]` (template line 5 `## Epic A - Title
 [pattern:"Epic {char} - {text}"] [order:ascending]`, the table comment and row unchanged): the order
-  tag on a pattern heading without repeat tag is the template error `MTL-S0300` (2.7), at
+  tag on a pattern heading without repeat tag is the template error `MDTLE-S300` (2.7), at
   column 52 (the `[` of `[order:ascending]`: `## ` is 3 characters, the label 14, a space,
   the pattern tag 32 on columns 19 to 50, a space). In a lint run with a config pair
   (template `templates/epics.template.md`, include `notes/*.md`) it is printed on the
   template file and the run exits 1; the target is still linted: the heading (now a
   single placeholder position) takes line 5, whose section has a table row, and line 9 is
   in the tail: it matches the pattern, but no repeat position exists, so it is no
-  `MTL-H0104`, only an extra (`MTL-H0106`). The order tag compares nothing. Pair block of the
+  `MDTLE-H104`, only an extra (`MDTLE-H106`). The order tag compares nothing. Pair block of the
   `plain` output (the summary lists the template under `Failed templates:`):
 
 ```text
   FAIL templates/epics.template.md (template)
-      error MTL-S0300 Heading 'Epic A - Title': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading)
+      error MDTLE-S300 Heading 'Epic A - Title': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading)
         5 | ## Epic A - Title [pattern:"Epic {char} - {text}"] [order:ascending]
           |                                                    ^
   PASS notes/a.md
-      warn  MTL-H0106 Heading: 1 extra heading(s) at level H2 after the template headings: ['Epic B - Release']
+      warn  MDTLE-H106 Heading: 1 extra heading(s) at level H2 after the template headings: ['Epic B - Release']
         9 | ## Epic B - Release
 ```
 
@@ -2729,15 +2729,15 @@ An epic list needs the repeat tag.
 [order:first:number:ascending]`. Target headings: line 5 `## Step 1 - Install`, line 7
   `## Step 10 - Deploy`, line 9 `## Step 9 - Test`, line 11 `## Step four - Review`. All four
   match (`{text}` takes `1 - Install`, and so on; none is purely numeric). First numbers 1,
-  10, 9 and none. Pairs among the keyed instances: 1-10 rises, 10-9 falls: one `MTL-H0009` on
-  line 9. Line 11 has no number: one `MTL-H0107`. Both are about template line 5, so they sort
+  10, 9 and none. Pairs among the keyed instances: 1-10 rises, 10-9 falls: one `MDTLE-H009` on
+  line 9. Line 11 has no number: one `MDTLE-H107`. Both are about template line 5, so they sort
   by code:
 
 ```text
   ✗ notes/a.md
-      error MTL-H0009 Heading: heading 'Step 9 - Test' is not in ascending order after 'Step 10 - Deploy', 1 pair(s) out of order [order:first:number:ascending]
+      error MDTLE-H009 Heading: heading 'Step 9 - Test' is not in ascending order after 'Step 10 - Deploy', 1 pair(s) out of order [order:first:number:ascending]
         9 | ## Step 9 - Test
-      error MTL-H0107 Heading: 1 heading(s) have no number to order by [order:first:number:ascending], use a [pattern:...] with {number}: ['Step four - Review']
+      error MDTLE-H107 Heading: 1 heading(s) have no number to order by [order:first:number:ascending], use a [pattern:...] with {number}: ['Step four - Review']
         11 | ## Step four - Review
 ```
 
@@ -2747,11 +2747,11 @@ An epic list needs the repeat tag.
   reason for the `first:number` form.
 - Variant, the pattern advice followed: `[pattern:"Step {digits} - {text}"]` (or
   `{number}`, which the message names; both reject `four`). Line 11 no
-  longer matches, so the run ends at line 9 and line 11 is an extra (`MTL-H0106` warning);
-  no instance lacks a number, so no `MTL-H0107`; the `MTL-H0009` on line 9 stays.
+  longer matches, so the run ends at line 9 and line 11 is an extra (`MDTLE-H106` warning);
+  no instance lacks a number, so no `MDTLE-H107`; the `MDTLE-H009` on line 9 stays.
 - Variant, `[order:first:semver:ascending]` instead: no heading holds a SEMVER
-  (`1`, `10` and `9` have one part), so no instance has a key: no pair, no `MTL-H0009`, and
-  one `MTL-H0107` `Heading: 4 heading(s) have no semver to order by
+  (`1`, `10` and `9` have one part), so no instance has a key: no pair, no `MDTLE-H009`, and
+  one `MDTLE-H107` `Heading: 4 heading(s) have no semver to order by
 [order:first:semver:ascending], use a [pattern:...] with {semver}: ['Step 1 - Install',
 'Step 10 - Deploy', 'Step 9 - Test', 'Step four - Review']`, anchored on line 5.
 
@@ -2760,7 +2760,7 @@ An epic list needs the repeat tag.
 One opt-in tag, written in two places, asks that no two target headings of one scope share a
 name (ADR 0013). Every other heading rule is unchanged by it. The bracket is a known tag: it is
 peeled from a heading text, and it is read as the template-wide switch on a standalone
-frontmatter line. The rule is `MTL-H0103` (heading-unique-names); it also adds an `MTL-S0105` reason
+frontmatter line. The rule is `MDTLE-H103` (heading-unique-names); it also adds an `MDTLE-S105` reason
 and a `--verify` output. Its fixtures are listed in section 9.
 
 There are two switches and one tag, spelled `[unique-headings-names]`. The plural `headings`
@@ -2781,7 +2781,7 @@ tag that carries it, so a scope compares with the key of its own tag. Written tw
 heading, or twice as a template-wide line, the FIRST copy decides (the first tag of a kind, 2.1;
 `[unique-headings-names]` followed by `[unique-headings-names:compare-numbering]` is the plain
 form). The argument is the only one the tag takes: `[unique-headings-names:x]` and
-`[unique-headings-names:compare-numbering:x]` stay malformed (`MTL-S0102`). The column of the
+`[unique-headings-names:compare-numbering:x]` stay malformed (`MDTLE-S102`). The column of the
 finding is the first token the grammar refuses: for `[unique-headings-names:x]` and
 `[unique-headings-names:]` it is the token after the `:` (`x`, or the closing `]`), one column
 later than before change C16, because the `:` now fits (it can start `:compare-numbering`); for
@@ -2798,9 +2798,9 @@ later than before change C16, because the `:` now fits (it can start `:compare-n
   section": up to the next target heading of M's level or lower), at every deeper level.
 - Effective as `[content:subheadings:disallow]` (2.6): D is checked, has a match M and is not
   `[presence:template-only]`. An absent optional or conditional D, a D that is not checked
-  (a missing or unchecked parent, an invalid pattern, `MTL-S0104`) and a sibling taken as a
-  mismatch (`MTL-H0006`, no match) give no region. A template-only D: no effect and the
-  template warning `MTL-S0105` with the reason `the heading is [presence:template-only]` (2.7).
+  (a missing or unchecked parent, an invalid pattern, `MDTLE-S104`) and a sibling taken as a
+  mismatch (`MDTLE-H006`, no match) give no region. A template-only D: no effect and the
+  template warning `MDTLE-S105` with the reason `the heading is [presence:template-only]` (2.7).
 - Both switches together: the template-wide scope contains every region, so a per-heading tag
   with the same option as the template-wide line adds nothing (no warning; the findings are
   those of the template-wide switch alone). A per-heading tag with a different option (a region
@@ -2809,20 +2809,20 @@ later than before change C16, because the `:` now fits (it can start `:compare-n
 
 Placement cases (one answer per case):
 
-| Written as                                                                                             | Where                             | Result                                                                                                                                                                                                                                                                                                                                                                                       |
-| ------------------------------------------------------------------------------------------------------ | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `# [unique-headings-names]` alone on a line                                                            | template frontmatter              | template-wide switch                                                                                                                                                                                                                                                                                                                                                                         |
-| `[unique-headings-names]` after a heading text                                                         | template body, any level          | per-heading switch on that heading                                                                                                                                                                                                                                                                                                                                                           |
-| `title: "x" # [unique-headings-names]`                                                                 | template frontmatter key line     | inert, not reported (as the filename tag on a key line, 2.5)                                                                                                                                                                                                                                                                                                                                 |
-| `# note [unique-headings-names]` (other text or tags on the line)                                      | template frontmatter comment line | inert, not reported (a known tag, so no unknown warning; only a line holding the tag alone is the switch, as 2.5)                                                                                                                                                                                                                                                                            |
-| `# [unique-headings-names]`                                                                            | template BODY                     | an H1 heading with EMPTY text carrying the per-heading tag, not the switch; a required exact-text heading that no normal target has, so every lint run reports `Missing required heading: ''` (`MTL-H0001`) and the author sees the mistake; `MTL-H0106` is silent for a run of only required exact-text template headings with empty text, so `MTL-H0001` is the only finding (2.10 step 4) |
-| `[unique-headings-names:x]`, `[unique-headings-names:]`, `[unique-headings-names:compare-numbering:x]` | anywhere                          | malformed (`MTL-S0102`, a known family with an unknown argument; on a heading the bracket stays in the text)                                                                                                                                                                                                                                                                                 |
-| `# [unique-headings-names:compare-numbering]` alone on a line                                          | template frontmatter              | template-wide switch with the option `compare-numbering` (2.15)                                                                                                                                                                                                                                                                                                                              |
-| `## Section [unique-headings-names:compare-numbering]`                                                 | template body, any level          | per-heading switch with the option, on that heading                                                                                                                                                                                                                                                                                                                                          |
-| `title: "x" # [unique-headings-names:compare-numbering]`                                               | template frontmatter key line     | inert, not reported (as the plain form)                                                                                                                                                                                                                                                                                                                                                      |
-| `# [unique-headings-names:compare-numbering]`                                                          | template BODY                     | as the plain form: an H1 with EMPTY text carrying the per-heading tag, `Missing required heading: ''` (`MTL-H0001`) on every lint run                                                                                                                                                                                                                                                        |
-| `[unique-heading-names]` (typo)                                                                        | a key line or a heading           | unknown tag (`MTL-S0100` / `MTL-S0101`); on a standalone frontmatter comment line, `MTL-S0100` `Comment line {line}: unknown tag {tag}` (2.1)                                                                                                                                                                                                                                                |
-| any form                                                                                               | a target file                     | inert (tags in a target are inert, 2.7; on a target heading the recognized tag is peeled from the text, 2.6)                                                                                                                                                                                                                                                                                 |
+| Written as                                                                                             | Where                             | Result                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `# [unique-headings-names]` alone on a line                                                            | template frontmatter              | template-wide switch                                                                                                                                                                                                                                                                                                                                                                            |
+| `[unique-headings-names]` after a heading text                                                         | template body, any level          | per-heading switch on that heading                                                                                                                                                                                                                                                                                                                                                              |
+| `title: "x" # [unique-headings-names]`                                                                 | template frontmatter key line     | inert, not reported (as the filename tag on a key line, 2.5)                                                                                                                                                                                                                                                                                                                                    |
+| `# note [unique-headings-names]` (other text or tags on the line)                                      | template frontmatter comment line | inert, not reported (a known tag, so no unknown warning; only a line holding the tag alone is the switch, as 2.5)                                                                                                                                                                                                                                                                               |
+| `# [unique-headings-names]`                                                                            | template BODY                     | an H1 heading with EMPTY text carrying the per-heading tag, not the switch; a required exact-text heading that no normal target has, so every lint run reports `Missing required heading: ''` (`MDTLE-H001`) and the author sees the mistake; `MDTLE-H106` is silent for a run of only required exact-text template headings with empty text, so `MDTLE-H001` is the only finding (2.10 step 4) |
+| `[unique-headings-names:x]`, `[unique-headings-names:]`, `[unique-headings-names:compare-numbering:x]` | anywhere                          | malformed (`MDTLE-S102`, a known family with an unknown argument; on a heading the bracket stays in the text)                                                                                                                                                                                                                                                                                   |
+| `# [unique-headings-names:compare-numbering]` alone on a line                                          | template frontmatter              | template-wide switch with the option `compare-numbering` (2.15)                                                                                                                                                                                                                                                                                                                                 |
+| `## Section [unique-headings-names:compare-numbering]`                                                 | template body, any level          | per-heading switch with the option, on that heading                                                                                                                                                                                                                                                                                                                                             |
+| `title: "x" # [unique-headings-names:compare-numbering]`                                               | template frontmatter key line     | inert, not reported (as the plain form)                                                                                                                                                                                                                                                                                                                                                         |
+| `# [unique-headings-names:compare-numbering]`                                                          | template BODY                     | as the plain form: an H1 with EMPTY text carrying the per-heading tag, `Missing required heading: ''` (`MDTLE-H001`) on every lint run                                                                                                                                                                                                                                                          |
+| `[unique-heading-names]` (typo)                                                                        | a key line or a heading           | unknown tag (`MDTLE-S100` / `MDTLE-S101`); on a standalone frontmatter comment line, `MDTLE-S100` `Comment line {line}: unknown tag {tag}` (2.1)                                                                                                                                                                                                                                                |
+| any form                                                                                               | a target file                     | inert (tags in a target are inert, 2.7; on a target heading the recognized tag is peeled from the text, 2.6)                                                                                                                                                                                                                                                                                    |
 
 DUPLICATE: two target headings X and Y of one scope are duplicates when their stored heading
 texts are equal after FOLDING. The stored text is the text of 2.6: recognized trailing tags
@@ -2845,16 +2845,16 @@ peeled, and a trailing HTML comment such as a disable directive dropped.
   reads as the number 2026 with the bare text `plans`. The stored text printed in the
   finding is never stripped.
 
-Finding (`MTL-H0103` heading-unique-names):
+Finding (`MDTLE-H103` heading-unique-names):
 
 - In one scope (the whole file, or one region), take the target headings in file order. The
   FIRST heading of each folded text is allowed. Every LATER heading with that folded text
-  gets one `MTL-H0103`, anchored on its own line (DIR5), naming the line of the first one:
+  gets one `MDTLE-H103`, anchored on its own line (DIR5), naming the line of the first one:
   `Heading: duplicate heading name '{text}' (first at line {line})`, `{text}` the stored text
   of the later heading as written (not folded), `{line}` the target line of the first
   heading. Three headings `Notes` give two findings, both naming the first line.
 - Overlapping scopes. Target sections are nested or disjoint, so the regions are too, and
-  the template-wide scope contains them all. A heading X gets at most ONE `MTL-H0103`: it is
+  the template-wide scope contains them all. A heading X gets at most ONE `MDTLE-H103`: it is
   reported when some scope that contains X holds an earlier heading with the same KEY as X, the
   key being computed with the option of THAT scope's own tag (the first template-wide line for
   the file, the first `[unique-headings-names]` tag of the heading D for a region; change C17,
@@ -2864,11 +2864,11 @@ Finding (`MTL-H0103` heading-unique-names):
   Two disjoint regions (two sibling sections, two instances of a repeat heading) never see
   each other.
 - Severity error, category `heading`, rule file `src/rules/heading.ts`, phase `target`, step
-  `headings` (4.1 step 5). Suppressible (category H, DIR6): `disable-line MTL-H0103` on the
-  later heading, `disable-next-line MTL-H0103` on the line before it, a `disable` /
-  `begin disable` range over it, or `disable-file MTL-H0103`.
-- Emission order: inside step 5, after every other heading finding (after `MTL-H0004`), except the
-  numbering findings `MTL-H0108` to `MTL-H0203` (2.15) and the TOC findings `MTL-H0300` to `MTL-H0307`
+  `headings` (4.1 step 5). Suppressible (category H, DIR6): `disable-line MDTLE-H103` on the
+  later heading, `disable-next-line MDTLE-H103` on the line before it, a `disable` /
+  `begin disable` range over it, or `disable-file MDTLE-H103`.
+- Emission order: inside step 5, after every other heading finding (after `MDTLE-H004`), except the
+  numbering findings `MDTLE-H108` to `MDTLE-H203` (2.15) and the TOC findings `MDTLE-H300` to `MDTLE-H307`
   (2.14), which follow it in that order, each in target line order. Rationale: the finding is about target text, not about one template
   heading, and appending keeps the order of every existing code unchanged.
 - JSON and the `heading` member (8.1): the text of the later heading; as for the other
@@ -2877,11 +2877,11 @@ Finding (`MTL-H0103` heading-unique-names):
   finding it has no JSON `sourceLine` (8.5).
 - The template itself is never linted against itself (1.1): two template headings with one
   text under the template-wide switch are not reported by the template; a complete target
-  then fails `MTL-H0103` (use the per-heading switch on the right subtree, below).
+  then fails `MDTLE-H103` (use the per-heading switch on the right subtree, below).
 
 Interplay (one decision per case). Principle: the rule is ADDITIVE. Adding the tag adds
-`MTL-H0103` findings and changes nothing else: no match, no run, no tail, no extra list, no order
-list and no other finding is affected. `MTL-H0103` reads only the extracted target headings,
+`MDTLE-H103` findings and changes nothing else: no match, no run, no tail, no extra list, no order
+list and no other finding is affected. `MDTLE-H103` reads only the extracted target headings,
 their lines and the regions. Why: a name is a property of the text, while the other heading
 codes are properties of the outline. Keeping them apart keeps each rule one sentence and makes
 the tag safe to add to an existing template.
@@ -2898,10 +2898,10 @@ the tag safe to add to an existing template.
   `## [1.2.0] - 2026-03-01`) are in different regions and are not reported; a tag on the
   parent (`# Changelog`, or the template-wide switch) reports them, and then the groups
   too.
-- `[content:subheadings:disallow]` (`MTL-H0102`) and `[content:subheadings:no-extra]`
-  (`MTL-H0105`). Independent: a heading may get `MTL-H0102` or `MTL-H0105` and also `MTL-H0103` (one says
+- `[content:subheadings:disallow]` (`MDTLE-H102`) and `[content:subheadings:no-extra]`
+  (`MDTLE-H105`). Independent: a heading may get `MDTLE-H102` or `MDTLE-H105` and also `MDTLE-H103` (one says
   "not in the template" or "not at this position", the other "this name is taken"; one fix,
-  removing the duplicate, clears both). The listing rule of `MTL-H0102` still lists a second
+  removing the duplicate, clears both). The listing rule of `MDTLE-H102` still lists a second
   heading with a listed text (2.6 "Listed": "duplicates are not this tag's concern"); this
   tag is the one whose concern they are.
 - H1 title. No exception: an H1 is a target heading like any other, so under the
@@ -2910,26 +2910,26 @@ the tag safe to add to an existing template.
   its match, up to the next H1.
 - Pattern headings (2.10). The rule compares the stored TARGET texts, never a pattern or a
   LABEL: two instances `## Step 1` and `## step 1` of `[pattern:"{text}"]
-[repeat-rules:same-level]` are duplicates in one scope; two template pattern headings with one pattern are `MTL-S0107`'s concern, not this
+[repeat-rules:same-level]` are duplicates in one scope; two template pattern headings with one pattern are `MDTLE-S107`'s concern, not this
   rule's.
 - Template-only headings (`[presence:template-only]`). Template headings never take part
   (only target headings are compared), so a template-only heading, which is not in a valid
-  target, is unaffected. A target heading with a template-only text (`MTL-H0003`, set aside, 2.10
-  step 1) is still a target heading: it is compared like any other, and may get `MTL-H0103` too.
-- Extra headings (`MTL-H0106`, grammar.md "Extra"). Decision: independent, both reported. A
-  duplicate in the tail of a run stays in the `MTL-H0106` warning list AND gets the error
-  `MTL-H0103`; `MTL-H0103` is not one of the errors that take a heading out of that list
-  (`MTL-H0102`, `MTL-H0104`, `MTL-H0105`, 2.10 step 4, unchanged). Rationale: those three are outline
-  findings about the tail position itself; `MTL-H0103` is not, and keeping the list unchanged
+  target, is unaffected. A target heading with a template-only text (`MDTLE-H003`, set aside, 2.10
+  step 1) is still a target heading: it is compared like any other, and may get `MDTLE-H103` too.
+- Extra headings (`MDTLE-H106`, grammar.md "Extra"). Decision: independent, both reported. A
+  duplicate in the tail of a run stays in the `MDTLE-H106` warning list AND gets the error
+  `MDTLE-H103`; `MDTLE-H103` is not one of the errors that take a heading out of that list
+  (`MDTLE-H102`, `MDTLE-H104`, `MDTLE-H105`, 2.10 step 4, unchanged). Rationale: those three are outline
+  findings about the tail position itself; `MDTLE-H103` is not, and keeping the list unchanged
   is the additive principle above (worked example 3 shows both lines).
-- Mismatches (`MTL-H0006`), `MTL-H0104` tail headings, missing headings. A mismatch and a tail
+- Mismatches (`MDTLE-H006`), `MDTLE-H104` tail headings, missing headings. A mismatch and a tail
   heading are target headings and are compared; a missing template heading has no target
   heading and plays no part.
 - Disable directives (4.4). A directive on a heading line is an HTML comment that heading
   extraction drops, so it never changes the compared text. Suppression filters the output
   only (4.1 step 8): a suppressed later duplicate still counts as an occurrence, and the
   first heading of a text stays the first whether or not other findings are suppressed. A
-  directive on the FIRST heading removes nothing (the first heading has no `MTL-H0103`).
+  directive on the FIRST heading removes nothing (the first heading has no `MDTLE-H103`).
 
 `--verify` output (8.3, 8.5):
 
@@ -2973,7 +2973,7 @@ shape):
   document model.
 - There is no `TAG_TEXT` keyword: stage 1 keeps the bracket as a bare bracket, and the stage-2
   parse of it decides.
-- A standalone `# [unique-headings-names:x]` is malformed (`MTL-S0102`), like the filename line.
+- A standalone `# [unique-headings-names:x]` is malformed (`MDTLE-S102`), like the filename line.
 - The option (change C16, N2): lexer keyword `COMPARE_NUMBERING : 'compare-numbering' ;`
   (mode `TAG_STRICT`, case-insensitive). The tag then HAS a colon form, so `uniqueNamesTag =
 "[unique-headings-names]" / "[unique-headings-names:compare-numbering]"`. In the body
@@ -2984,7 +2984,7 @@ shape):
   argument (inert after a key). The AST kind `unique-names` carries `compareNumbering`; the
   template-wide switch keeps `uniqueHeadingNames: boolean` and gains
   `uniqueHeadingNamesCompareNumbering: boolean` on `Frontmatter` and on the model. A bad
-  argument is malformed (`MTL-S0102`) in both regions. The pins of 2.15 do not move for this
+  argument is malformed (`MDTLE-S102`) in both regions. The pins of 2.15 do not move for this
   option (one lexer keyword, no new family, no new alternative).
 
 Worked example 1, the template-wide switch (file `notes/guide.md`). Template
@@ -3024,23 +3024,23 @@ Target:
 ```
 
 - Positional runs: `# Guide` takes line 5; `## Setup` takes line 7, `## Usage` line 11. The
-  template has no H3, so lines 9, 13 and 15 are in no run: free detail, no `MTL-H0106`.
+  template has no H3, so lines 9, 13 and 15 are in no run: free detail, no `MDTLE-H106`.
 - Scope: the whole file, headings in file order: `Guide` (5), `Setup` (7), `Steps` (9),
   `Usage` (11), `Steps` (13), `setup` (15). Line 13 folds to `steps`, first seen on line 9:
-  `MTL-H0103`. Line 15 folds to `setup`, first seen on line 7 (another level): `MTL-H0103`.
+  `MDTLE-H103`. Line 15 folds to `setup`, first seen on line 7 (another level): `MDTLE-H103`.
 - Expected text output (exit 1):
 
 ```text
   ✗ notes/guide.md
-      error MTL-H0103 Heading: duplicate heading name 'Steps' (first at line 9)
+      error MDTLE-H103 Heading: duplicate heading name 'Steps' (first at line 9)
         13 | ### Steps
-      error MTL-H0103 Heading: duplicate heading name 'setup' (first at line 7)
+      error MDTLE-H103 Heading: duplicate heading name 'setup' (first at line 7)
         15 | ### setup
 ```
 
-- Variant, H1 title: line 15 reads `### Guide`: `MTL-H0103` `Heading: duplicate heading name
+- Variant, H1 title: line 15 reads `### Guide`: `MDTLE-H103` `Heading: duplicate heading name
 'Guide' (first at line 5)` on line 15 (the H1 is not exempt).
-- Variant, suppression: line 13 reads `### Steps <!-- md-template-lint disable-line MTL-H0103 -->`.
+- Variant, suppression: line 13 reads `### Steps <!-- md-template-lint disable-line MDTLE-H103 -->`.
   The text stays `Steps`; the finding of line 13 is removed (`Suppressed:   1`), the one of
   line 15 stays.
   A fourth heading `### Steps` on line 17 would still name line 9, not line 13.
@@ -3085,24 +3085,24 @@ Target `notes/guide.md`:
 - `## Usage` takes line 11; its region is lines 11 to 17 (no later heading of level 2 or
   lower): `Usage` (11), `Notes` (13), `Details` (15), `NOTES` (17).
 - Line 13 has the text of line 9, but line 9 is outside the region: allowed. Line 17 folds to
-  `notes`, first seen in the region on line 13: `MTL-H0103`, naming line 13 (not line 9).
+  `notes`, first seen in the region on line 13: `MDTLE-H103`, naming line 13 (not line 9).
 - Expected text output:
 
 ```text
   ✗ notes/guide.md
-      error MTL-H0103 Heading: duplicate heading name 'NOTES' (first at line 13)
+      error MDTLE-H103 Heading: duplicate heading name 'NOTES' (first at line 13)
         17 | ### NOTES
 ```
 
 - Variant, the template-wide switch instead (line 2 `# [unique-headings-names]`, tag removed
   from `## Usage`): lines 13 and 17 are both reported, each `(first at line 9)`.
 - Variant, the tagged heading is missing: target lines 11 to 17 removed. `## Usage` has no
-  match, so no region and no `MTL-H0103`; only `MTL-H0001` `Missing required heading: 'Usage'`.
+  match, so no region and no `MDTLE-H103`; only `MDTLE-H001` `Missing required heading: 'Usage'`.
 - Variant, template-only: `## Usage [presence:template-only] [unique-headings-names]` gives the
-  `--verify` warning `MTL-S0105` `Heading 'Usage': tag [unique-headings-names] has no effect (the
-heading is [presence:template-only])`, and no `MTL-H0103` in a lint run.
+  `--verify` warning `MDTLE-S105` `Heading 'Usage': tag [unique-headings-names] has no effect (the
+heading is [presence:template-only])`, and no `MDTLE-H103` in a lint run.
 
-Worked example 3, a repeat heading (file `CHANGELOG.md`; `MTL-H0103` next to `MTL-H0106`).
+Worked example 3, a repeat heading (file `CHANGELOG.md`; `MDTLE-H103` next to `MDTLE-H106`).
 Template:
 
 ```text
@@ -3145,27 +3145,27 @@ Target:
   and instance line 13 (lines 13 to 17), disjoint.
 - Instance 7: `### Added` takes line 9, `### Fixed` line 11; no duplicate in lines 7 to 12.
 - Instance 13: `### Added` takes line 15; `### Fixed` (optional) does not match line 17 and
-  takes nothing; line 17 is in the tail: the warning `MTL-H0106`. In the region, line 17 folds
-  to `added`, first seen on line 15: `MTL-H0103`. Line 15 against line 9: other region, allowed.
+  takes nothing; line 17 is in the tail: the warning `MDTLE-H106`. In the region, line 17 folds
+  to `added`, first seen on line 15: `MDTLE-H103`. Line 15 against line 9: other region, allowed.
 - Expected text output (errors, then warnings, 4.1):
 
 ```text
   ✗ CHANGELOG.md
-      error MTL-H0103 Heading: duplicate heading name 'Added' (first at line 15)
+      error MDTLE-H103 Heading: duplicate heading name 'Added' (first at line 15)
         17 | ### Added
-      warn  MTL-H0106 Heading: Section '[1.1.0] - 2026-02-01': 1 extra heading(s) at level H3 after the template headings: ['Added']
+      warn  MDTLE-H106 Heading: Section '[1.1.0] - 2026-02-01': 1 extra heading(s) at level H3 after the template headings: ['Added']
         17 | ### Added
 ```
 
 - Variant, the template-wide switch instead (line 2 `# [unique-headings-names]` before
   `version:`, tag removed from line 7): every repeated group is a duplicate: line 15
-  `(first at line 9)` and line 17 `(first at line 9)`, plus the same `MTL-H0106`. This is the
+  `(first at line 9)` and line 17 `(first at line 9)`, plus the same `MDTLE-H106`. This is the
   false positive the per-heading placement avoids.
 - Variant, no-extra: line 7 also carries `[content:subheadings:no-extra]`. Line 17 gets
-  `MTL-H0105` (which replaces its `MTL-H0106`, 2.6) AND `MTL-H0103`; two errors, `MTL-H0105` first
-  (`MTL-H0103` comes after every other heading finding; the TOC findings of 2.14 follow it).
+  `MDTLE-H105` (which replaces its `MDTLE-H106`, 2.6) AND `MDTLE-H103`; two errors, `MDTLE-H105` first
+  (`MDTLE-H103` comes after every other heading finding; the TOC findings of 2.14 follow it).
 - Variant, a duplicate release: line 13 reads `## [1.2.0] - 2026-03-01`. Both instances are
-  still taken, each its own region: no `MTL-H0103` for line 13 (known limit above); with the
+  still taken, each its own region: no `MDTLE-H103` for line 13 (known limit above); with the
   template-wide switch line 13 is reported `(first at line 7)`.
 
 Worked example 4, the option `compare-numbering` (change C16; file `notes/guide.md`; the
@@ -3199,11 +3199,11 @@ Target (the same outline):
 ```
 
 - Scope: the whole file. Keys: `Guide`, `notes` (line 7, prefix `1.` removed), `notes` (line 9,
-  prefix `2.` removed). Line 9 repeats the key of line 7: `MTL-H0103`, with the stored text.
+  prefix `2.` removed). Line 9 repeats the key of line 7: `MDTLE-H103`, with the stored text.
 
 ```text
   ✗ notes/guide.md
-      error MTL-H0103 Heading: duplicate heading name '2. Notes' (first at line 7)
+      error MDTLE-H103 Heading: duplicate heading name '2. Notes' (first at line 7)
         9 | ## 2. Notes
 ```
 
@@ -3211,13 +3211,13 @@ Target (the same outline):
   `2. Notes` differ, no finding (the default, unchanged).
 - Variant, no numbering line: the template of this example has none, so the option works with or
   without `[numbering:...]`.
-- Variant, line 9 reads `## Notes`: the key `notes` again, `MTL-H0103` `duplicate heading name
+- Variant, line 9 reads `## Notes`: the key `notes` again, `MDTLE-H103` `duplicate heading name
 'Notes' (first at line 7)`. Variant, line 9 reads `## 2)Notes`: BAD prefix, the key is the
   whole text `2)notes`: no finding.
 
-Fixtures (pair fixtures `tests/fixtures/pairs/MTL-H0103/<case>/template.md` and `target.md`,
-template fixtures under `tests/fixtures/templates/MTL-S0105/`, test
-`tests/target/heading/MTL-H0103-heading-unique-names.test.ts`; written by another author than the
+Fixtures (pair fixtures `tests/fixtures/pairs/MDTLE-H103/<case>/template.md` and `target.md`,
+template fixtures under `tests/fixtures/templates/MDTLE-S105/`, test
+`tests/target/heading/MDTLE-H103-heading-unique-names.test.ts`; written by another author than the
 rule, AGENTS.md "Independent tests"):
 
 - `fail-template-wide-duplicate-at-another-level` (worked example 1);
@@ -3226,10 +3226,10 @@ rule, AGENTS.md "Independent tests"):
 - `fail-three-duplicates-give-two-findings-naming-the-first`;
 - `fail-per-heading-duplicate-inside-the-region` (worked example 2);
 - `fail-per-heading-region-includes-the-tagged-heading` (a child with the text of M);
-- `fail-repeat-instance-duplicate-group` (worked example 3, with its `MTL-H0106`);
+- `fail-repeat-instance-duplicate-group` (worked example 3, with its `MDTLE-H106`);
 - `fail-template-wide-reports-repeated-groups` (template-wide variant of worked example 3);
-- `fail-duplicate-also-gets-mtl-h0105-under-no-extra` (no-extra variant of worked example 3);
-- `fail-duplicate-also-gets-mtl-h0102-under-disallow`;
+- `fail-duplicate-also-gets-mdtle-h105-under-no-extra` (no-extra variant of worked example 3);
+- `fail-duplicate-also-gets-mdtle-h102-under-disallow`;
 - `fail-pattern-instances-with-the-same-text`;
 - `fail-nested-tagged-regions-give-one-finding-naming-the-outermost-first`;
 - `pass-per-heading-duplicate-outside-the-region-is-allowed`;
@@ -3243,9 +3243,9 @@ rule, AGENTS.md "Independent tests"):
 - `pass-disable-line-on-the-later-duplicate` (and one each for `disable-next-line`,
   `begin disable` / `end disable` and `disable-file`);
 - template fixture
-  `tests/fixtures/templates/MTL-S0105/fail-template-only-with-unique-headings-names.md`;
-- option `compare-numbering` (change C16; pair fixtures under `tests/fixtures/pairs/MTL-H0103/`,
-  template fixtures under `tests/fixtures/templates/MTL-S0102/`, listed with the numbering tests in
+  `tests/fixtures/templates/MDTLE-S105/fail-template-only-with-unique-headings-names.md`;
+- option `compare-numbering` (change C16; pair fixtures under `tests/fixtures/pairs/MDTLE-H103/`,
+  template fixtures under `tests/fixtures/templates/MDTLE-S102/`, listed with the numbering tests in
   2.15): `fail-compare-numbering-heading-numbers-differ` (worked example 4),
   `fail-compare-numbering-bare-text-equals-unnumbered-heading` (`1. Notes` and `Notes`),
   `fail-compare-numbering-frontmatter-line-with-numbering-line`, `fail-compare-numbering-without-numbering-line`,
@@ -3267,7 +3267,7 @@ Why this design:
 - One finding per later heading, on its own line, because each later heading is a separate
   fix and a separate suppression. Naming the first line tells which heading to keep.
 - Error, not warning, because the author opted in.
-- The code `MTL-H0103` was reserved for this rule (4.2). Its row is in 4.3, and it is listed in
+- The code `MDTLE-H103` was reserved for this rule (4.2). Its row is in 4.3, and it is listed in
   DIR6.
 
 ### 2.12 Optional frontmatter (`[frontmatter:optional]`)
@@ -3275,57 +3275,57 @@ Why this design:
 One opt-in template tag, written as a standalone comment line in the template frontmatter,
 lets a target omit its frontmatter block (ADR 0015, change C14). Why: a file such as a
 `README.md` or a `TODO.md` usually has no frontmatter, and could not be linted for its name,
-headings and content. Every other rule is unchanged by it. The rule `MTL-S0301` reports a copy of
+headings and content. Every other rule is unchanged by it. The rule `MDTLE-S301` reports a copy of
 the tag that has no effect. Its fixtures are listed below.
 
 The switch is `# [frontmatter:optional]`: a comment line of the template frontmatter block that
 holds only this tag, in the placement family of the filename comment (2.5) and of
 `# [unique-headings-names]` (2.11). It binds to no key. It may sit anywhere in the block, before
 or after the keys and the other comments. Written on several lines, the first line is the
-switch and every later line is `MTL-S0301`. Keywords are case-insensitive (section 2), so
+switch and every later line is `MDTLE-S301`. Keywords are case-insensitive (section 2), so
 `# [FRONTMATTER:OPTIONAL]` is the same switch.
 
 The comment on the opening delimiter (`--- # [frontmatter:optional]`) is NOT accepted. Only
 spaces or tabs may follow the dashes of an opening delimiter (1.1), so such a line is body
-text, the template has no frontmatter block and is `MTL-S0001`. Accepting it would change what
+text, the template has no frontmatter block and is `MDTLE-S001`. Accepting it would change what
 opens frontmatter, in templates and in targets, and would not be additive (ADR 0015).
 
 Placement cases (one answer per case):
 
-| Written as                                                                   | Where                             | Result                                                                                                                                                                             |
-| ---------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `# [frontmatter:optional]` alone on a line                                   | template frontmatter              | the switch (the first such line)                                                                                                                                                   |
-| a second or later `# [frontmatter:optional]` alone on a line                 | template frontmatter              | the first line stays effective; the later line gives `MTL-S0301` `Comment line {line}: tag [frontmatter:optional] has no effect (already set on line {first})`, one per later line |
-| `title: "x" # [frontmatter:optional]`                                        | template frontmatter key line     | inert; `MTL-S0301` `Field 'title': tag [frontmatter:optional] has no effect (it must be alone on its comment line)`                                                                |
-| `# note [frontmatter:optional]` (other text or tags on the line)             | template frontmatter comment line | inert; `MTL-S0301` `Comment line {line}: tag [frontmatter:optional] has no effect (it must be alone on its comment line)`                                                          |
-| `## Notes [frontmatter:optional]`                                            | template BODY, a heading          | inert; `MTL-S0103` `Heading 'Notes [frontmatter:optional]': tag [frontmatter:optional] is not valid in a heading` (the tag is frontmatter-only, 2.7)                               |
-| `# [frontmatter:optional:x]`, `# [frontmatter:required]` alone on a line     | template frontmatter              | malformed; `MTL-S0102` `Filename comment: malformed tag {tag}` (the message of the standalone line, as `# [filename:case:bogus]`); no switch                                       |
-| `# [frontmater:optional]` (typo)                                             | template frontmatter              | unknown tag; `MTL-S0100` `Comment line {line}: unknown tag {tag}` (2.1); no switch                                                                                                 |
-| any form                                                                     | a target file                     | inert (tags in a target are inert, 2.7); a target never carries the switch, and no `MTL-S0301` is reported for it                                                                  |
-| the tag, in a template without a frontmatter block (for example in its body) | template                          | the tag cannot be written: the template is broken, `MTL-S0001` (the loader of a template never takes the option below)                                                             |
+| Written as                                                                   | Where                             | Result                                                                                                                                                                              |
+| ---------------------------------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `# [frontmatter:optional]` alone on a line                                   | template frontmatter              | the switch (the first such line)                                                                                                                                                    |
+| a second or later `# [frontmatter:optional]` alone on a line                 | template frontmatter              | the first line stays effective; the later line gives `MDTLE-S301` `Comment line {line}: tag [frontmatter:optional] has no effect (already set on line {first})`, one per later line |
+| `title: "x" # [frontmatter:optional]`                                        | template frontmatter key line     | inert; `MDTLE-S301` `Field 'title': tag [frontmatter:optional] has no effect (it must be alone on its comment line)`                                                                |
+| `# note [frontmatter:optional]` (other text or tags on the line)             | template frontmatter comment line | inert; `MDTLE-S301` `Comment line {line}: tag [frontmatter:optional] has no effect (it must be alone on its comment line)`                                                          |
+| `## Notes [frontmatter:optional]`                                            | template BODY, a heading          | inert; `MDTLE-S103` `Heading 'Notes [frontmatter:optional]': tag [frontmatter:optional] is not valid in a heading` (the tag is frontmatter-only, 2.7)                               |
+| `# [frontmatter:optional:x]`, `# [frontmatter:required]` alone on a line     | template frontmatter              | malformed; `MDTLE-S102` `Filename comment: malformed tag {tag}` (the message of the standalone line, as `# [filename:case:bogus]`); no switch                                       |
+| `# [frontmater:optional]` (typo)                                             | template frontmatter              | unknown tag; `MDTLE-S100` `Comment line {line}: unknown tag {tag}` (2.1); no switch                                                                                                 |
+| any form                                                                     | a target file                     | inert (tags in a target are inert, 2.7); a target never carries the switch, and no `MDTLE-S301` is reported for it                                                                  |
+| the tag, in a template without a frontmatter block (for example in its body) | template                          | the tag cannot be written: the template is broken, `MDTLE-S001` (the loader of a template never takes the option below)                                                             |
 
 Behaviour matrix (the target, for a template that carries the switch unless said otherwise):
 
-| Target                                              | Result                                                                                                                                                                                                                                                                           |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| no frontmatter block                                | No `MTL-S0001`. No field rule runs (4.1 step 3): no `MTL-P0001` even for a required field, and no `MTL-N0002`. No unknown key is found (`MTL-P0002`, nothing to find). Filename case (`MTL-N0001`), heading and content rules and body disable directives run as for any target. |
-| frontmatter block                                   | Checked exactly as without the switch (the template fields, 4.1 step 3, and the unknown keys, step 4).                                                                                                                                                                           |
-| frontmatter block, YAML invalid or not a mapping    | `MTL-S0002` or `MTL-S0003`, as without the switch.                                                                                                                                                                                                                               |
-| `---` opened and never closed                       | `MTL-S0001`, as without the switch: a half-written block is an authoring error, not an absent block.                                                                                                                                                                             |
-| empty file, or a body without the template headings | Every required template heading is `MTL-H0001`, one per heading (a body-only target is a target like any other).                                                                                                                                                                 |
-| no frontmatter block, template WITHOUT the switch   | `MTL-S0001` `Parse error: File must have YAML frontmatter (---...---)`, as today.                                                                                                                                                                                                |
+| Target                                              | Result                                                                                                                                                                                                                                                                                |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| no frontmatter block                                | No `MDTLE-S001`. No field rule runs (4.1 step 3): no `MDTLE-P001` even for a required field, and no `MDTLE-N002`. No unknown key is found (`MDTLE-P002`, nothing to find). Filename case (`MDTLE-N001`), heading and content rules and body disable directives run as for any target. |
+| frontmatter block                                   | Checked exactly as without the switch (the template fields, 4.1 step 3, and the unknown keys, step 4).                                                                                                                                                                                |
+| frontmatter block, YAML invalid or not a mapping    | `MDTLE-S002` or `MDTLE-S003`, as without the switch.                                                                                                                                                                                                                                  |
+| `---` opened and never closed                       | `MDTLE-S001`, as without the switch: a half-written block is an authoring error, not an absent block.                                                                                                                                                                                 |
+| empty file, or a body without the template headings | Every required template heading is `MDTLE-H001`, one per heading (a body-only target is a target like any other).                                                                                                                                                                     |
+| no frontmatter block, template WITHOUT the switch   | `MDTLE-S001` `Parse error: File must have YAML frontmatter (---...---)`, as today.                                                                                                                                                                                                    |
 
 Engine contract (the code is the detail; this is the part that is stable):
 
 - The loader of a parsed text takes an optional parameter:
   `loadDocument(text, options?: { frontmatterOptional?: boolean })`
   (`src/engine/load.ts`, exported by `src/index.ts`). Without the option, or with `false`, it
-  behaves as before: no frontmatter block is `frontmatter-missing` (`MTL-S0001`). With the option
+  behaves as before: no frontmatter block is `frontmatter-missing` (`MDTLE-S001`). With the option
   and no frontmatter block that is not unclosed, it returns a body-only model: no fields, no
   filename tag, the sections and the findings and directives of the body.
 - Only the target path passes the option, from the flag of the parsed template
   (`lintTarget`, `src/engine/pipeline.ts`). The template path (`checkTemplate`) and the file
-  loader never pass it, so a template without a frontmatter block stays broken (`MTL-S0001`).
+  loader never pass it, so a template without a frontmatter block stays broken (`MDTLE-S001`).
 - In the target steps of 4.1, step 3 (the template fields) is skipped when the target has no
   frontmatter block; it is reachable only through the option above. Steps 2, 4 (silent: the
   target has no keys), 5, 6, 7 and 8 run as for any target.
@@ -3338,7 +3338,7 @@ Engine contract (the code is the detail; this is the part that is stable):
 - The template-wide switch prints the line `Frontmatter: [frontmatter:optional]` right after
   `Unique heading names:` (or after `Filename:`, or first when neither is printed), followed by
   the one blank line before the table, as the other two lines are.
-- The warning section `Conflicting frontmatter tags:` lists the `MTL-S0301` findings with line and
+- The warning section `Conflicting frontmatter tags:` lists the `MDTLE-S301` findings with line and
   column and the template excerpt, after `Date fields without format:` and before the error
   sections (`src/cli/verify-report.ts`).
 - JSON verify: each template gains `frontmatterOptional` (boolean, always present, `false`
@@ -3358,13 +3358,13 @@ shape):
     parses as `fmFilenameLine` (`FM_LINE_HASH WS? tagCandidate WS? NL`), and the family of the
     candidate decides what the line is (the filename switch, or this switch).
   - `bodyTagBody` has no alternative for it: in a heading the tag is the wrong region
-    (`MTL-S0103`).
+    (`MDTLE-S103`).
 - AST kind `frontmatter-optional`, frontmatter only (`FRONTMATTER_KIND_SET`); after a key it is
   an inert tag, like the filename tag. The visitor is `src/tags/visitors/frontmatter.ts`.
 - The switch is `frontmatterOptional: boolean` on `Frontmatter` and on the loaded document
   model; `Frontmatter.optionalTags` holds every well-formed copy of the tag (placement
-  `alone`, `key` or `mixed`, with its position) for `MTL-S0301`.
-- A standalone `# [frontmatter:optional:x]` is malformed (`MTL-S0102`), like the filename line.
+  `alone`, `key` or `mixed`, with its position) for `MDTLE-S301`.
+- A standalone `# [frontmatter:optional:x]` is malformed (`MDTLE-S102`), like the filename line.
 
 Worked example 1, a target without frontmatter (file `notes/guide.md`, a pair of the config
 with `include: notes/*.md`). Template:
@@ -3392,38 +3392,38 @@ Target:
 5  Run the tool.
 ```
 
-- No frontmatter block: no `MTL-S0001`, and the required `title` is not checked (no `MTL-P0001`).
+- No frontmatter block: no `MDTLE-S001`, and the required `title` is not checked (no `MDTLE-P001`).
 - Headings: `# Guide` and `## Usage` match; `## Context` has no match.
 - Expected text output (exit 1):
 
 ```text
   FAIL notes/guide.md
-      error MTL-H0001 Heading: Missing required heading: 'Context'
+      error MDTLE-H001 Heading: Missing required heading: 'Context'
 ```
 
 - Variant, the target adds `Context`: `## Context` between lines 1 and 3 gives no finding at
   all: `PASS notes/guide.md`.
 - Variant, the target has a block without `title` (`---`, `author: x`, `---` before line 1):
-  checked as without the switch, `MTL-P0001` `Field 'title': required but empty or missing`.
-- Variant, no switch: template line 2 removed: the target gets `MTL-S0001` with the text `Parse error: File must have YAML frontmatter (---...---)` and no other diagnostic.
-- Variant, empty target: `MTL-H0001` for `Guide`, `Context` and `Usage` (a body-only target is
+  checked as without the switch, `MDTLE-P001` `Field 'title': required but empty or missing`.
+- Variant, no switch: template line 2 removed: the target gets `MDTLE-S001` with the text `Parse error: File must have YAML frontmatter (---...---)` and no other diagnostic.
+- Variant, empty target: `MDTLE-H001` for `Guide`, `Context` and `Usage` (a body-only target is
   a target like any other; this is intended).
 - Variant, template line 2 written as `title: "string" # [frontmatter:optional]` instead:
-  the tag is inert after a key, so the switch is not set and the target is `MTL-S0001`; `--verify` prints the `MTL-S0301` warning `Field 'title': tag [frontmatter:optional] has no effect (it must be alone on its comment line)`.
+  the tag is inert after a key, so the switch is not set and the target is `MDTLE-S001`; `--verify` prints the `MDTLE-S301` warning `Field 'title': tag [frontmatter:optional] has no effect (it must be alone on its comment line)`.
 
 Fixtures (template fixtures under `tests/fixtures/templates/<code>/`, test
-`tests/syntax/syntax/MTL-S0301-frontmatter-tag-conflict.test.ts`; pair fixtures
+`tests/syntax/syntax/MDTLE-S301-frontmatter-tag-conflict.test.ts`; pair fixtures
 `tests/fixtures/optional-frontmatter/<case>/template.md` and `target.md`, test
 `tests/unit/engine/optional-frontmatter.test.ts`; CLI fixtures
 `tests/fixtures/cli/schema-pass-frontmatter-optional` and
 `schema-fail-frontmatter-tag-conflict`):
 
-- `MTL-S0301`: `pass-single-standalone-line`, `pass-standalone-line-after-other-comments`,
+- `MDTLE-S301`: `pass-single-standalone-line`, `pass-standalone-line-after-other-comments`,
   `pass-tag-uppercase`, `fail-duplicate-standalone-line`, `fail-tag-after-key`,
   `fail-tag-on-mixed-comment-line`, `fail-three-lines-two-findings`;
-- other codes: `MTL-S0102/fail-frontmatter-optional-with-argument`,
-  `MTL-S0103/fail-frontmatter-optional-in-heading`, `MTL-S0100/fail-frontmatter-optional-typo`,
-  `MTL-S0001/fail-template-without-frontmatter-with-optional-tag-in-body`;
+- other codes: `MDTLE-S102/fail-frontmatter-optional-with-argument`,
+  `MDTLE-S103/fail-frontmatter-optional-in-heading`, `MDTLE-S100/fail-frontmatter-optional-typo`,
+  `MDTLE-S001/fail-template-without-frontmatter-with-optional-tag-in-body`;
 - pairs: `pass-target-without-frontmatter`, `pass-target-with-frontmatter`,
   `pass-body-directive-without-frontmatter`, `fail-target-with-frontmatter-missing-required-field`,
   `fail-target-with-invalid-frontmatter-value`, `fail-target-without-frontmatter-heading-missing`,
@@ -3438,11 +3438,11 @@ Why this design:
   already exists (`fmFilenameLine`), so a template without the tag, and every target, keep
   their findings.
 - Skipping the template fields, not only the missing values, is required: an empty field map
-  would still give `MTL-P0001` for each required field.
-- The filename check (`MTL-N0001`) still runs, because it reads the file name, not the
-  frontmatter. `MTL-N0002` (`[value:filename]`) is a field rule and does not run.
-- An unclosed `---` keeps `MTL-S0001`: the author started a block.
-- The warning `MTL-S0301` exists because a misplaced switch would otherwise silently do nothing.
+  would still give `MDTLE-P001` for each required field.
+- The filename check (`MDTLE-N001`) still runs, because it reads the file name, not the
+  frontmatter. `MDTLE-N002` (`[value:filename]`) is a field rule and does not run.
+- An unclosed `---` keeps `MDTLE-S001`: the author started a block.
+- The warning `MDTLE-S301` exists because a misplaced switch would otherwise silently do nothing.
 
 ### 2.13 List-item and inline-link reader
 
@@ -3732,7 +3732,7 @@ Item lines and their result (each line is the whole item):
 
 Diagnostics and codes. The reader emits no diagnostic and allocates no rule code. The
 findings built on it (a list item that is not a link, an empty list, and so on) get their
-codes in phase T1 (`MTL-H0300` to `MTL-H0399`, TOC).
+codes in phase T1 (`MDTLE-H300` to `MDTLE-H399`, TOC).
 
 The stage-1 lexer and this reader. The stage-1 body rule `B_LIST` (fragment `F_LIST`, AST
 kind `list-item`) lexes a whole line as `BODY_LIST_ITEM` when it has any indentation, a marker
@@ -3748,10 +3748,10 @@ block is a rule of the reader, not of the lexer. A last line with no final LF is
 parser adds the missing final LF before lexing (the input contract of the lexer is that the
 text ends with LF).
 
-`[content:list]` (`MTL-C0301`, section 2.6 next-block tag comments, `src/tags/line-kind.ts` `isListItem`)
+`[content:list]` (`MDTLE-C301`, section 2.6 next-block tag comments, `src/tags/line-kind.ts` `isListItem`)
 keeps its own definition and does not use this reader: it accepts `N)` and any number of
 decimal digits, needs no link and no list structure, and counts any line of the section body.
-That differs from this section on purpose. The reader does not touch `MTL-C0301` or `isListItem`.
+That differs from this section on purpose. The reader does not touch `MDTLE-C301` or `isListItem`.
 
 Rationale. Narrow on purpose: the extension writes exactly this shape, so a check and a
 generator need nothing more, and a list the tool cannot read with confidence must show up as
@@ -3763,7 +3763,7 @@ computed.
 
 One opt-in tag, written on a template heading, makes the target section that heading matches a
 TABLE OF CONTENTS (TOC): a nested list of links to the headings of the file (ADR 0018, change
-C15). The tool CHECKS that list (eight findings, `MTL-H0300` to `MTL-H0307`) and can WRITE it
+C15). The tool CHECKS that list (eight findings, `MDTLE-H300` to `MDTLE-H307`) and can WRITE it
 (`--fix-toc`, 7.1). Both read one list builder, and the list it builds is the list that the VS
 Code extension Markdown All in One 3.6.3 ("the extension") writes for the same headings, so a
 list written by either tool passes the check of the other, when the `toc:` block (6.3) holds
@@ -3771,8 +3771,8 @@ the settings of the extension. Every other rule is unchanged by the tag. The lis
 the reader of 2.13.
 
 Status: specified by phase T1 (docs only), implemented by T2 (grammar), T3 (engine), T4
-(rules and fixtures) and T5 (CLI). T4a registered `MTL-H0300` to `MTL-H0302`, T4b `MTL-H0303` and
-`MTL-H0304`, and T4c `MTL-H0305` to `MTL-H0307`: all eight findings are registered and have their rows
+(rules and fixtures) and T5 (CLI). T4a registered `MDTLE-H300` to `MDTLE-H302`, T4b `MDTLE-H303` and
+`MDTLE-H304`, and T4c `MDTLE-H305` to `MDTLE-H307`: all eight findings are registered and have their rows
 in 4.3. Facts about the extension come from `tmp/research_maio-toc.md` (git-ignored; the
 source of 3.6.3 was read, not run). A point the research does not settle is marked KNOWN GAP
 with what is implemented, and the points are collected in "TOC known differences and gaps".
@@ -3838,7 +3838,7 @@ other `[toc:...]` forms on one heading: `## Summary [toc] [toc:omit]` is a TOC h
 not list itself. Writing the comment above the target heading too is allowed and gives no finding
 (the heading is omitted once). A template heading with `[toc:omit]` that has no match in the
 target (an absent optional heading, a heading that is not checked, a sibling taken as a mismatch,
-`MTL-H0006`) omits nothing and gives no finding of its own.
+`MDTLE-H006`) omits nothing and gives no finding of its own.
 
 There is no template-wide switch: a TOC needs a place, and the tagged heading is the place
 (proposal question 2). The TOC is the FIRST list block that starts after M and before the next
@@ -3847,30 +3847,30 @@ heading of the file, of any level (2.13 "List blocks": "List selection"); `<!-- 
 
 Placement cases (one answer per case):
 
-| Written as                                                                                                                                                                 | Where                               | Result                                                                                                                                                                                                           |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `## Summary [toc]`                                                                                                                                                         | template body, any level            | TOC heading; its match M gets the TOC check                                                                                                                                                                      |
-| `[toc:from:2]`, `[toc:depth:3]`, or both, after a heading text                                                                                                             | template body heading               | TOC heading with that bound (each bound once)                                                                                                                                                                    |
-| `[toc] [toc:depth:3]` (the bare form with a bound)                                                                                                                         | template body heading               | one TOC heading; the bare form adds nothing and gives no warning                                                                                                                                                 |
-| a second copy of one form (`[toc:depth:2] [toc:depth:3]`, `[toc] [toc]`)                                                                                                   | template body heading               | the first copy stays; the later copy gives `MTL-S0105` (reason below); one warning per later copy                                                                                                                |
-| `[toc:from:4]` and `[toc:depth:2]` on one heading (`from` below `depth`)                                                                                                   | template body heading               | the LATER of the two tags gives `MTL-S0105` (reason below) and is ignored; the earlier one stays                                                                                                                 |
-| `[toc]` on a `[presence:template-only]` heading                                                                                                                            | template body                       | no effect; `MTL-S0105` with the reason `the heading is [presence:template-only]` (2.7)                                                                                                                           |
-| `[toc]` on two headings                                                                                                                                                    | template body                       | each heading is its own TOC, checked on its own match                                                                                                                                                            |
-| `## Setup [toc:omit]`                                                                                                                                                      | template body, any level            | the target heading matched by it (every instance of a repeat or pattern run) is not listed in any TOC of the file; it is not a TOC heading; it still takes part in the slug map                                  |
-| `## Summary [toc] [toc:omit]` (also with `[toc:from:N]`, `[toc:depth:N]`)                                                                                                  | template body heading               | a TOC heading that omits itself; `[toc:omit]` combines with every other form, in any order                                                                                                                       |
-| `[toc:omit] [toc:omit]`                                                                                                                                                    | template body heading               | the first copy stays; the later copy gives `MTL-S0105` with the reason `already set by [toc:omit]`; one warning per later copy                                                                                   |
-| `[toc:omit]` on a `[presence:template-only]` heading                                                                                                                       | template body                       | no effect; `MTL-S0105` with the reason `the heading is [presence:template-only]` (as the other toc forms: this reason wins)                                                                                      |
-| `[toc:omit]` on a heading with no match in the target                                                                                                                      | template body                       | nothing is omitted, no finding                                                                                                                                                                                   |
-| omit comment above the target heading AND `[toc:omit]` on its template heading                                                                                             | template and target                 | allowed, no finding: the heading is omitted once                                                                                                                                                                 |
-| `# [toc]` alone on a line, `# [toc:depth:3]` alone on a line, `# [toc:omit]` alone on a line                                                                               | template frontmatter                | inert, not reported (a known tag that is not a switch on a standalone comment line, 2.1)                                                                                                                         |
-| `title: "x" # [toc]`, `title: "x" # [toc:depth:3]`, `title: "x" # [toc:omit]`                                                                                              | template frontmatter key line       | misplaced body-only tag (as `[pattern:...]`, 2.10): `MTL-S0103` `Field 'title': tag [toc] is not valid in frontmatter`, one per tag; no effect                                                                   |
-| `# note [toc]` (other text or tags on the line)                                                                                                                            | template frontmatter comment line   | inert, not reported (as the other standalone-line tags, 2.5, 2.11)                                                                                                                                               |
-| `[toc:x]`, `[toc:depth]`, `[toc:depth:0]`, `[toc:depth:7]`, `[toc:depth:12]`, `[toc:from:03]`, `[toc:levels:2]`, `[toc:omit:x]`, `[toc:omit:3]` (`omit` takes no argument) | heading, or after a frontmatter key | malformed (`MTL-S0102`); on a heading the bracket stays in the text (peeling stops, 2.6) and the position is the level token; after a key it is the first token the frontmatter grammar refuses (the word `toc`) |
-| the same malformed forms                                                                                                                                                   | standalone frontmatter comment line | not reported (only unknown tags are reported there, `MTL-S0102` only on key lines and headings, 2.1); inert                                                                                                      |
-| `[tocs]`, `[table-of-contents]` (typo or other spelling)                                                                                                                   | key line, comment line or heading   | unknown tag (`MTL-S0100` / `MTL-S0101`)                                                                                                                                                                          |
-| any form                                                                                                                                                                   | a target file                       | inert; on a target heading the recognized tag is peeled from the stored text (2.6), but the raw content (above) keeps it: do not write tags in target headings                                                   |
+| Written as                                                                                                                                                                 | Where                               | Result                                                                                                                                                                                                            |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `## Summary [toc]`                                                                                                                                                         | template body, any level            | TOC heading; its match M gets the TOC check                                                                                                                                                                       |
+| `[toc:from:2]`, `[toc:depth:3]`, or both, after a heading text                                                                                                             | template body heading               | TOC heading with that bound (each bound once)                                                                                                                                                                     |
+| `[toc] [toc:depth:3]` (the bare form with a bound)                                                                                                                         | template body heading               | one TOC heading; the bare form adds nothing and gives no warning                                                                                                                                                  |
+| a second copy of one form (`[toc:depth:2] [toc:depth:3]`, `[toc] [toc]`)                                                                                                   | template body heading               | the first copy stays; the later copy gives `MDTLE-S105` (reason below); one warning per later copy                                                                                                                |
+| `[toc:from:4]` and `[toc:depth:2]` on one heading (`from` below `depth`)                                                                                                   | template body heading               | the LATER of the two tags gives `MDTLE-S105` (reason below) and is ignored; the earlier one stays                                                                                                                 |
+| `[toc]` on a `[presence:template-only]` heading                                                                                                                            | template body                       | no effect; `MDTLE-S105` with the reason `the heading is [presence:template-only]` (2.7)                                                                                                                           |
+| `[toc]` on two headings                                                                                                                                                    | template body                       | each heading is its own TOC, checked on its own match                                                                                                                                                             |
+| `## Setup [toc:omit]`                                                                                                                                                      | template body, any level            | the target heading matched by it (every instance of a repeat or pattern run) is not listed in any TOC of the file; it is not a TOC heading; it still takes part in the slug map                                   |
+| `## Summary [toc] [toc:omit]` (also with `[toc:from:N]`, `[toc:depth:N]`)                                                                                                  | template body heading               | a TOC heading that omits itself; `[toc:omit]` combines with every other form, in any order                                                                                                                        |
+| `[toc:omit] [toc:omit]`                                                                                                                                                    | template body heading               | the first copy stays; the later copy gives `MDTLE-S105` with the reason `already set by [toc:omit]`; one warning per later copy                                                                                   |
+| `[toc:omit]` on a `[presence:template-only]` heading                                                                                                                       | template body                       | no effect; `MDTLE-S105` with the reason `the heading is [presence:template-only]` (as the other toc forms: this reason wins)                                                                                      |
+| `[toc:omit]` on a heading with no match in the target                                                                                                                      | template body                       | nothing is omitted, no finding                                                                                                                                                                                    |
+| omit comment above the target heading AND `[toc:omit]` on its template heading                                                                                             | template and target                 | allowed, no finding: the heading is omitted once                                                                                                                                                                  |
+| `# [toc]` alone on a line, `# [toc:depth:3]` alone on a line, `# [toc:omit]` alone on a line                                                                               | template frontmatter                | inert, not reported (a known tag that is not a switch on a standalone comment line, 2.1)                                                                                                                          |
+| `title: "x" # [toc]`, `title: "x" # [toc:depth:3]`, `title: "x" # [toc:omit]`                                                                                              | template frontmatter key line       | misplaced body-only tag (as `[pattern:...]`, 2.10): `MDTLE-S103` `Field 'title': tag [toc] is not valid in frontmatter`, one per tag; no effect                                                                   |
+| `# note [toc]` (other text or tags on the line)                                                                                                                            | template frontmatter comment line   | inert, not reported (as the other standalone-line tags, 2.5, 2.11)                                                                                                                                                |
+| `[toc:x]`, `[toc:depth]`, `[toc:depth:0]`, `[toc:depth:7]`, `[toc:depth:12]`, `[toc:from:03]`, `[toc:levels:2]`, `[toc:omit:x]`, `[toc:omit:3]` (`omit` takes no argument) | heading, or after a frontmatter key | malformed (`MDTLE-S102`); on a heading the bracket stays in the text (peeling stops, 2.6) and the position is the level token; after a key it is the first token the frontmatter grammar refuses (the word `toc`) |
+| the same malformed forms                                                                                                                                                   | standalone frontmatter comment line | not reported (only unknown tags are reported there, `MDTLE-S102` only on key lines and headings, 2.1); inert                                                                                                      |
+| `[tocs]`, `[table-of-contents]` (typo or other spelling)                                                                                                                   | key line, comment line or heading   | unknown tag (`MDTLE-S100` / `MDTLE-S101`)                                                                                                                                                                         |
+| any form                                                                                                                                                                   | a target file                       | inert; on a target heading the recognized tag is peeled from the stored text (2.6), but the raw content (above) keeps it: do not write tags in target headings                                                    |
 
-The `MTL-S0105` message is `Heading '{text}': tag {tag} has no effect ({reason})` (2.7), `{tag}` as
+The `MDTLE-S105` message is `Heading '{text}': tag {tag} has no effect ({reason})` (2.7), `{tag}` as
 written, template line and column of the tag. The reasons added by this tag: `the heading is
 [presence:template-only]` (every form, `[toc:omit]` included); `already set by {first}`
 (`{first}` the earlier tag of the same form as written: `already set by [toc:omit]` for a second
@@ -3883,9 +3883,9 @@ also a second copy.
 
 A TOC heading is EFFECTIVE like `[unique-headings-names]` (2.11): D is checked, has a match M,
 and is not `[presence:template-only]`. An absent optional or conditional D, a D that is not
-checked (a missing or unchecked parent, an invalid pattern `MTL-S0104`) and a sibling taken as a
-mismatch (`MTL-H0006`) have no M and give no TOC finding. A missing TOC section is `MTL-H0001` or
-`MTL-H0100` as for any heading, never a TOC finding.
+checked (a missing or unchecked parent, an invalid pattern `MDTLE-S104`) and a sibling taken as a
+mismatch (`MDTLE-H006`) have no M and give no TOC finding. A missing TOC section is `MDTLE-H001` or
+`MDTLE-H100` as for any heading, never a TOC finding.
 
 #### TOC settings (`toc:` config block)
 
@@ -3902,8 +3902,8 @@ all defaults apply.
 | `indentSize`  | integer 1 to 8, spaces per level                                        | `2` for a bullet list, `3` for an ordered list | `list.indentationSize` (`adaptive`; `inherit` is not supported) |
 | `orderedList` | boolean                                                                 | `false`                                        | `toc.orderedList`                                               |
 
-Validation (6.6): an unknown key under `toc` is `MTL-E0003` (`toc.leveles: unknown key
-'leveles'`); a wrong type or value is `MTL-E0004` (`toc.levels: expected a range 'A..B' with 1 <=
+Validation (6.6): an unknown key under `toc` is `MDTLE-E003` (`toc.leveles: unknown key
+'leveles'`); a wrong type or value is `MDTLE-E004` (`toc.levels: expected a range 'A..B' with 1 <=
 A <= B <= 6, got '5..2'`, `toc.marker: expected one of -, *, +, got '#'`, `toc.slugifyMode:
 expected one of github, azureDevops, bitbucket-cloud, gitea, gitlab, vscode, got 'zola'`,
 `toc.indentSize: expected an integer from 1 to 8`, `toc.orderedList: expected a boolean`);
@@ -3983,7 +3983,7 @@ still takes part in the slug map): a heading is omitted when ONE of these holds 
 The TRAILING form does NOT omit: `## Summary <!-- omit in toc -->` (with any spaces before the
 comment) is an ordinary heading, listed like any other. Like every trailing HTML comment (a
 disable directive, 4.4, included) the comment is dropped from the STORED heading text (2.6), so
-the heading still matches its template heading (`Summary`, no `MTL-H0001`); it stays in the RAW
+the heading still matches its template heading (`Summary`, no `MDTLE-H001`); it stays in the RAW
 content, which is what the entry text and the slug are built from, so the base slug is
 `summary-`, as for `## Foo <!-- omit in toc -->` (`foo-`, see the KNOWN GAPS list and worked
 example 4). The same holds for every trailing comment of any kind, so no ordering advice between
@@ -4085,9 +4085,9 @@ has no effective `[toc]` (the reader is called lazily, 2.13 "Cost").
    target, computed by the shared helper of "TOC list builder" from the match that the check
    already holds.
 2. BLOCK. Select the first list block that starts after M and before the next heading of the
-   file (2.13). None: `MTL-H0300` when E is not empty (a file with nothing to list needs no list),
+   file (2.13). None: `MDTLE-H300` when E is not empty (a file with nothing to list needs no list),
    then stop for this TOC.
-3. NOT-LINK ITEMS. Each NOT-LINK item of the block (any reason) gets `MTL-H0301`, and takes no
+3. NOT-LINK ITEMS. Each NOT-LINK item of the block (any reason) gets `MDTLE-H301`, and takes no
    part in the next steps (it lists nothing). The reason is not in the message.
 4. PAIRING. Group the LINK items (the entries) by anchor and the rows by slug. For one anchor,
    the j-th entry in line order pairs with the j-th row in order (so the entries `a`, `a-1`,
@@ -4098,21 +4098,21 @@ has no effective `[toc]` (the reader is called lazily, 2.13 "Cost").
    `Section '{parent} > {text}'` for a section-scope M, with the pattern suffix of a pattern
    heading), `{text}` the entry text and `{anchor}` the anchor as written (2.13), `{heading}` a
    raw content, `{pylist}` the bracket form of 3.4:
-   - UNLISTED: the rows without a paired entry, in row order: `MTL-H0302`, one per TOC.
-   - DEAD: each dead entry: `MTL-H0303`.
-   - TEXT: each paired entry whose text differs from the row text (string equality): `MTL-H0304`.
+   - UNLISTED: the rows without a paired entry, in row order: `MDTLE-H302`, one per TOC.
+   - DEAD: each dead entry: `MDTLE-H303`.
+   - TEXT: each paired entry whose text differs from the row text (string equality): `MDTLE-H304`.
    - ORDER: take the paired entries in line order and their row indices; each adjacent pair
      whose second index is smaller is out of order; one finding per TOC for the first such pair
      (`{text}` the later entry, `{prev}` the earlier), `{count}` the number of such pairs:
-     `MTL-H0305`.
+     `MDTLE-H305`.
    - DEPTH: compute the expected depth of every row with the nesting algorithm of 2.13 applied
      to the relative levels of the rows (a stack of open relative levels: pop while the top is
      larger than or equal to the new level; the depth is the stack size; push the new level), and
      compare it with the reader `depth` of each paired entry:
-     `MTL-H0306`, `{k}` the entry depth and `{d}` the expected depth, both counted from 0. The
+     `MDTLE-H306`, `{k}` the entry depth and `{d}` the expected depth, both counted from 0. The
      reader `depth` is never compared with a heading level, and the indentation unit does not
      matter.
-   - REPEAT: each repeated entry: `MTL-H0307`, `{heading}` the heading of the last row of that
+   - REPEAT: each repeated entry: `MDTLE-H307`, `{heading}` the heading of the last row of that
      anchor.
 
 The check is LENIENT where the extension is configurable: it never reports the marker kind
@@ -4126,40 +4126,40 @@ Findings (severity error, category `heading`, `src/rules/heading.ts`, phase `tar
 `headings`, message prefix `Heading: ` as for every code of that category; all suppressible,
 DIR6). Messages below are without the prefix, as in 4.3:
 
-| Code        | Name                 | Message                                                                                  | Anchor (DIR5)                       |
-| ----------- | -------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------- |
-| `MTL-H0300` | toc-empty            | `{label}: [toc] no table of contents entries found`                                      | the line of M                       |
-| `MTL-H0301` | toc-entry-not-link   | `{label}: [toc] list item is not a link to a heading`                                    | the first line of the item          |
-| `MTL-H0302` | toc-heading-unlisted | `{label}: [toc] {count} heading(s) not listed: {pylist}`                                 | the line of M                       |
-| `MTL-H0303` | toc-entry-dead       | `{label}: [toc] entry '{text}' links to '#{anchor}', no listed heading has this anchor`  | the first line of the item          |
-| `MTL-H0304` | toc-entry-text       | `{label}: [toc] entry '{text}' differs from heading '{heading}'`                         | the first line of the item          |
-| `MTL-H0305` | toc-entry-order      | `{label}: [toc] entry '{text}' is not in document order after '{prev}', {count} pair(s)` | the first line of the later entry   |
-| `MTL-H0306` | toc-entry-depth      | `{label}: [toc] entry '{text}' is nested at depth {k}, heading is at depth {d}`          | the first line of the item          |
-| `MTL-H0307` | toc-entry-duplicate  | `{label}: [toc] heading '{heading}' is listed twice`                                     | the first line of the repeated item |
+| Code         | Name                 | Message                                                                                  | Anchor (DIR5)                       |
+| ------------ | -------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------- |
+| `MDTLE-H300` | toc-empty            | `{label}: [toc] no table of contents entries found`                                      | the line of M                       |
+| `MDTLE-H301` | toc-entry-not-link   | `{label}: [toc] list item is not a link to a heading`                                    | the first line of the item          |
+| `MDTLE-H302` | toc-heading-unlisted | `{label}: [toc] {count} heading(s) not listed: {pylist}`                                 | the line of M                       |
+| `MDTLE-H303` | toc-entry-dead       | `{label}: [toc] entry '{text}' links to '#{anchor}', no listed heading has this anchor`  | the first line of the item          |
+| `MDTLE-H304` | toc-entry-text       | `{label}: [toc] entry '{text}' differs from heading '{heading}'`                         | the first line of the item          |
+| `MDTLE-H305` | toc-entry-order      | `{label}: [toc] entry '{text}' is not in document order after '{prev}', {count} pair(s)` | the first line of the later entry   |
+| `MDTLE-H306` | toc-entry-depth      | `{label}: [toc] entry '{text}' is nested at depth {k}, heading is at depth {d}`          | the first line of the item          |
+| `MDTLE-H307` | toc-entry-duplicate  | `{label}: [toc] heading '{heading}' is listed twice`                                     | the first line of the repeated item |
 
-- One finding per cause where a cause has many members (`MTL-H0302`, `MTL-H0305`); one per line where
-  the line is the fault (`MTL-H0301`, `MTL-H0303`, `MTL-H0304`, `MTL-H0306`, `MTL-H0307`). All are errors: the
+- One finding per cause where a cause has many members (`MDTLE-H302`, `MDTLE-H305`); one per line where
+  the line is the fault (`MDTLE-H301`, `MDTLE-H303`, `MDTLE-H304`, `MDTLE-H306`, `MDTLE-H307`). All are errors: the
   author opted in with the tag.
 - The `heading` member of a diagnostic (8.1, 8.5) is the stored text of M for all eight codes.
   Every anchor is a target line, so `disable-line`, `disable-next-line`, a range and
   `disable-file` all work. A directive comment cannot sit INSIDE the list (a comment line closes
-  the block, and a trailing comment makes the item `surrounding-text`, 2.13): put `MTL-H0300` and
-  `MTL-H0302` on the TOC heading line and wrap the whole list in a `begin disable` / `end disable`
+  the block, and a trailing comment makes the item `surrounding-text`, 2.13): put `MDTLE-H300` and
+  `MDTLE-H302` on the TOC heading line and wrap the whole list in a `begin disable` / `end disable`
   range that starts before the first item and ends after the last.
 - Interplay: the findings are independent of each other and of every other heading and content
   code (one cause can give two findings: a dead entry also leaves its heading unlisted; a
-  missing parent row makes the children `MTL-H0306`). `[content:list]` (`MTL-C0301`) and the other
+  missing parent row makes the children `MDTLE-H306`). `[content:list]` (`MDTLE-C301`) and the other
   content tags on the TOC section still run, with their own definition of a list (2.13 last
-  paragraph). `MTL-H0106` extras, `MTL-H0103` duplicates and the heading codes are not affected. A
+  paragraph). `MDTLE-H106` extras, `MDTLE-H103` duplicates and the heading codes are not affected. A
   disable directive filters output only (4.1 step 8): the rows and the pairing do not depend on
   it.
-- Emission order: inside step 5 of 4.1, after every other heading finding, after `MTL-H0103` and after the numbering findings `MTL-H0108` to `MTL-H0203` (2.15);
+- Emission order: inside step 5 of 4.1, after every other heading finding, after `MDTLE-H103` and after the numbering findings `MDTLE-H108` to `MDTLE-H203` (2.15);
   TOCs by the template line of D, then instance order; inside one TOC by anchor line, then by
   code (the findings anchored on M come first). The eight rules are registered separately, and
   the pipeline appends unanchored findings in registry order (code order), so T4 orders them
   with the side-table sort of `docs/architecture.md` (the order mechanism listed there), not by
   registry order.
-- `{pylist}` of `MTL-H0302` lists the raw contents; `{count}` is their number.
+- `{pylist}` of `MDTLE-H302` lists the raw contents; `{count}` is their number.
 
 #### TOC generator (`--fix-toc`)
 
@@ -4168,7 +4168,7 @@ file of the run (a full run or a file list, as the lint), whose template has an 
 `[toc]`:
 
 1. Parse the target and match the headings as the lint does. A target that does not parse
-   (`MTL-S0001` to `MTL-S0004`), a broken template, and a D without a match are left alone.
+   (`MDTLE-S001` to `MDTLE-S004`), a broken template, and a D without a match are left alone.
 2. For each M of each effective TOC heading, build the rows and select the block as the check
    does (same builder, same selection, and the same omitted-by-tag lines from the same helper,
    computed from the match of step 1; so a `[toc:omit]` heading is left out of the rewritten
@@ -4176,7 +4176,7 @@ file of the run (a full run or a file list, as the lint), whose template has an 
 3. REFUSE, writing nothing for that TOC, when: no block is selected (no list after M before the
    next heading: the generator never inserts a TOC), the block holds a NOT-LINK item (its text is
    not a TOC: a list of prose items is not overwritten), or the rows are empty. The lint step of
-   the same run reports the cause (`MTL-H0300`, `MTL-H0301`).
+   the same run reports the cause (`MDTLE-H300`, `MDTLE-H301`).
 4. Otherwise the new text of the block is the formatted rows, lines joined by the line ending
    of the file (the first line ending found in the file, else LF). If it equals the block text
    (compared after the normalization of 1.1), nothing is written for that TOC: a second run is
@@ -4188,17 +4188,17 @@ file of the run (a full run or a file list, as the lint), whose template has an 
 6. Write the file only if some TOC changed, then lint the new text as the file now is. The write
    is ATOMIC: the text goes to a temp file in the directory of the real target (a symlink is
    resolved first, so the link is kept) and is renamed over it, the temp file is removed on any
-   failure (`MTL-E0104`), a read-only target is refused as before, and the permission bits are kept
+   failure (`MDTLE-E104`), a read-only target is refused as before, and the permission bits are kept
    (a hard link is not: the path becomes a new file). The replacement is a new file, so owner and
    ACL are not kept (permission bits are). A writable file inside a read-only directory is refused
-   with `MTL-E0104` (the temp file cannot be created), where an in-place write would have succeeded.
+   with `MDTLE-E104` (the temp file cannot be created), where an in-place write would have succeeded.
 
 Behaviour: the exit code is that of the lint step; a file that is fixed and now passes gives 0.
 The flag changes files in place, so it is meant for a developer and for lint-staged:
 `"*.md": "md-template-lint --fix-toc --quiet"` rewrites the staged files, and lint-staged adds
 the changes to the commit (a behaviour of lint-staged, not of this tool). `--fix-toc` with
-`--verify` is `MTL-E0203` (`--fix-toc cannot be used with --verify`); no target is read then. A
-write failure is a run error (`MTL-E0104`, allocated by T5, exit 2, ADR 0018); the
+`--verify` is `MDTLE-E203` (`--fix-toc cannot be used with --verify`); no target is read then. A
+write failure is a run error (`MDTLE-E104`, allocated by T5, exit 2, ADR 0018); the
 other files are still processed (D14). Output: the text format prints, under the file line and
 before its diagnostics, one row `fixed [toc] lines {start}-{end}` per rewritten TOC (the line
 range of the new list in the written file, 1-based); `--quiet` does not print it; the JSON
@@ -4206,12 +4206,12 @@ format adds the optional member `tocFixed` to the file object, right after `warn
 of `{ "startLine": n, "endLine": n }`, present only when at least one TOC was rewritten.
 `schemaVersion` stays 1.
 
-Round trip (a gate of T5): after `--fix-toc`, the check of the same file has no `MTL-H0300` to
-`MTL-H0307` finding for a TOC that was rewritten. For a TOC that `--fix-toc` refused (no block, a
+Round trip (a gate of T5): after `--fix-toc`, the check of the same file has no `MDTLE-H300` to
+`MDTLE-H307` finding for a TOC that was rewritten. For a TOC that `--fix-toc` refused (no block, a
 NOT-LINK item, or empty expected rows) the file is left as it is and the lint step may still
-report any TOC finding that applies, `MTL-H0300` to `MTL-H0307`: for example `MTL-H0300` for no block,
-`MTL-H0301` for a NOT-LINK item together with `MTL-H0302` for the heading that item leaves unlisted
-(example 1, seventh variant), `MTL-H0303` per dead entry. A second `--fix-toc` writes nothing. Conversely a list that the extension wrote with the settings of the block is a
+report any TOC finding that applies, `MDTLE-H300` to `MDTLE-H307`: for example `MDTLE-H300` for no block,
+`MDTLE-H301` for a NOT-LINK item together with `MDTLE-H302` for the heading that item leaves unlisted
+(example 1, seventh variant), `MDTLE-H303` per dead entry. A second `--fix-toc` writes nothing. Conversely a list that the extension wrote with the settings of the block is a
 fixed point of `--fix-toc`.
 
 Known limits of the generator (documented on purpose, none is validated or refused):
@@ -4219,7 +4219,7 @@ Known limits of the generator (documented on purpose, none is validated or refus
 - BLOCK EXTENT. A blank line followed by another item of the SAME list marker continues the block
   (2.13). A user list right after the TOC with the same marker is therefore part of the TOC block:
   the generator replaces it, and the check pairs its link items by anchor (the generator overwrites
-  those anchors) while a non-link item gives `MTL-H0301` and makes `--fix-toc` refuse the block. Use
+  those anchors) while a non-link item gives `MDTLE-H301` and makes `--fix-toc` refuse the block. Use
   another marker for that list, or put a line of text between the two lists.
 - CANONICAL, NOT MINIMAL. The check is lenient (marker, indentation unit, ordinals, 2.14 "TOC
   check"), the generator is canonical: a list that the extension wrote under other settings passes
@@ -4252,7 +4252,7 @@ TOC finding is a raw content as before. A heading omitted from the TOC (the omit
 `[toc:omit]`) is still numbered: numbering reads the headings of the file, never the list.
 Numbering has no fixer, so there is no fixer order, no second write per file and no generic
 member in the fixed report (`tocFixed` stays the only one). Renumbering by hand changes the slugs
-of the later numbered headings: the TOC then gives `MTL-H0303` and `MTL-H0304` and `--fix-toc`
+of the later numbered headings: the TOC then gives `MDTLE-H303` and `MDTLE-H304` and `--fix-toc`
 rewrites it; a link to such a heading from outside the TOC is not read, and a dead one there is
 not reported.
 
@@ -4262,15 +4262,15 @@ not reported.
   tag of each form, printed last in the rules list, after `unique-headings-names`, in this
   order: `toc`, `toc:from:N`, `toc:depth:N`, `toc:omit` (an ignored copy and a malformed tag
   still print as written, as the patterns of 2.10). The sections `Malformed tags:`, `Misplaced tags:` and
-  `Conflicting tags:` hold the `MTL-S0102`, `MTL-S0103` and `MTL-S0105` items; no new section.
+  `Conflicting tags:` hold the `MDTLE-S102`, `MDTLE-S103` and `MDTLE-S105` items; no new section.
 - JSON verify (8.5): no new template member. The tag has no template-wide form, so the heading
   `rules` array, which carries the tokens above, is the whole output. A lint JSON file object
   may carry the member `tocFixed` (above). Decision: member names are `tocFixed` and nothing
   else.
-- Codes: `MTL-H0300` to `MTL-H0307` as above, in the `heading` range (4.2). `MTL-H0308` to `MTL-H0399` stay
-  free, kept for the TOC. `MTL-H0108`, `MTL-H0109` and `MTL-H0200` to `MTL-H0299` are kept for heading numbering and are not used
-  here. `MTL-S0102`, `MTL-S0103` and `MTL-S0105` exist as template diagnostics and are reused; the
-  codes `MTL-H0300` to `MTL-H0307` were confirmed free in the code table, the rule files and the
+- Codes: `MDTLE-H300` to `MDTLE-H307` as above, in the `heading` range (4.2). `MDTLE-H308` to `MDTLE-H399` stay
+  free, kept for the TOC. `MDTLE-H108`, `MDTLE-H109` and `MDTLE-H200` to `MDTLE-H299` are kept for heading numbering and are not used
+  here. `MDTLE-S102`, `MDTLE-S103` and `MDTLE-S105` exist as template diagnostics and are reused; the
+  codes `MDTLE-H300` to `MDTLE-H307` were confirmed free in the code table, the rule files and the
   tests before they were allocated.
 
 #### TOC grammar at spec level and engine contract
@@ -4284,7 +4284,7 @@ Names are normative; `grammar/*.g4` stays normative for the shape.
   none. The digit check is a grammar semantic predicate in the
   parser, like `repeatCount : {this.startsWithNonZero()}? NUMBER` (2.10), not a visitor check:
   a visitor cannot produce a malformed finding, and after a frontmatter key the grammar alone
-  decides between `MTL-S0102` (malformed) and `MTL-S0103` (well-formed but misplaced). The predicate
+  decides between `MDTLE-S102` (malformed) and `MDTLE-S103` (well-formed but misplaced). The predicate
   accepts exactly one digit from 1 to 6; `0`, `7`, `12` and `03` fail it and are a malformed tag.
   The position of the finding: on a heading, the level token; after a frontmatter key, the first
   token the frontmatter grammar refuses, as for every other frontmatter tag (`rejected()` in
@@ -4296,16 +4296,16 @@ Names are normative; `grammar/*.g4` stays normative for the shape.
   the grammar of the inert key-line tags and gets no toc rule. Change C15 (phase U2) gives
   `bodyTocTag` the alternative `TOC COLON OMIT`, so the rule reads `TOC (COLON (DEPTH | FROM)
 COLON tocLevel | COLON OMIT)?`. `[toc:omit:x]` and `[toc:omit:3]` do not parse (a closing
-  bracket is expected after `omit`): a malformed tag, `MTL-S0102`, at the level token of a heading
+  bracket is expected after `omit`): a malformed tag, `MDTLE-S102`, at the level token of a heading
   and at the word `toc` after a frontmatter key.
 - Bare `[toc]` in frontmatter (decision of the second fix round of T1, implemented by T2). Before
   T2 the bare `[toc]` was NOT known to the frontmatter classification: after a key it became an unknown tag
-  (`MTL-S0100`), and alone on a standalone comment line it went through `reportUnknown`
-  (`MTL-S0100`). `[toc:depth:N]` and `[toc:from:N]` take the `family()` path once `tagFamily` gains
+  (`MDTLE-S100`), and alone on a standalone comment line it went through `reportUnknown`
+  (`MDTLE-S100`). `[toc:depth:N]` and `[toc:from:N]` take the `family()` path once `tagFamily` gains
   `TOC` (the line above), and need nothing else. `[toc:omit]` and a malformed `[toc:omit:x]` take
   that same `family()` path (they have a colon, so `tagFamily` `TOC` reaches them; path decision
-  of change C15): after a key the well-formed `[toc:omit]` is `wrong-region` (`MTL-S0103`) and the
-  malformed one is `MTL-S0102`; alone on a standalone comment line the `wrong-region` and the
+  of change C15): after a key the well-formed `[toc:omit]` is `wrong-region` (`MDTLE-S103`) and the
+  malformed one is `MDTLE-S102`; alone on a standalone comment line the `wrong-region` and the
   `malformed` findings are dropped by `reportUnknown` (inert, unreported). Only the bare `[toc]`
   needed the two bare-tag paths below, so `omit` needs no change in `src/tags/parser.ts`: the
   grammar, the AST form and the visitor are enough. T2 changed exactly two bare-tag paths in `src/tags/parser.ts` so that bare `[toc]` is
@@ -4314,7 +4314,7 @@ COLON tocLevel | COLON OMIT)?`. `[toc:omit:x]` and `[toc:omit:3]` do not parse (
     `frontmatterTag`, which rejects `[toc]` with a finding of reason `wrong-region` (the body
     grammar accepts it, `rejected()`); the branch must return that finding and keep mapping
     every other non-tag result (reason `malformed`, that is an unknown word) to the unknown
-    finding. On a key line `buildComment` then reports the `wrong-region` finding as `MTL-S0103`
+    finding. On a key line `buildComment` then reports the `wrong-region` finding as `MDTLE-S103`
     with the `Field '{key}'` message form (as `[pattern:...]`, 2.10), one per tag;
   - the standalone-line path: the `FmUniqueNamesLineContext` branch of `buildFrontmatter`
     (`# [word]` alone) and its local `reportUnknown`. The branch calls `classifyFrontmatter` and
@@ -4324,23 +4324,23 @@ COLON tocLevel | COLON OMIT)?`. `[toc:omit:x]` and `[toc:omit:3]` do not parse (
     special case to it and pins it with the pass fixtures below; the mixed-text path
     (`# note [toc]`, `FmCommentLineContext`) reaches `reportUnknown` the same way.
   - A malformed `[toc:...]` on a standalone comment line is not reported either: only unknown
-    tags are reported there, `MTL-S0102` only on key lines and headings (`# [toc:x]` goes through
+    tags are reported there, `MDTLE-S102` only on key lines and headings (`# [toc:x]` goes through
     `family()` to `frontmatterTag`, and the `malformed` finding is dropped by `reportUnknown`).
 - AST kind `toc` (body kind only), carrying the form (`bare`, `from`, `depth`, and since change
   C15 `omit`) and the level (none for `bare` and `omit`); visitor in its own family file of
   `src/tags/visitors/`, registered in `visitors/index.ts`. No tag regex outside the grammar.
 - The heading carries the parsed TOC tags; the engine derives per template heading the
-  effective range arguments (first copy of each form) and the `MTL-S0105` reasons. The `omit` form
+  effective range arguments (first copy of each form) and the `MDTLE-S105` reasons. The `omit` form
   takes no part in the range arguments (`tocBounds` ignores it) and a heading that carries only
-  `omit` is not a TOC heading (2.14 "Terms"); the `MTL-S0105` reasons use the first copy of the
+  `omit` is not a TOC heading (2.14 "Terms"); the `MDTLE-S105` reasons use the first copy of the
   form `omit` as written.
 - The omitted-by-tag lines (change C15, phase U2): ONE helper in the engine, given the matched
   template headings of a target, returns the set of target heading lines matched by a template
   heading with `[toc:omit]`; the TOC check and `--fix-toc` both call it and give its result to
   the rows builder (2.14 "TOC list builder", builder input). The helper is called only for a
   target whose template has an effective `[toc]`.
-- Engine modules (names are T3's choice): the settings reader of `toc:` (defaults, `MTL-E0003`,
-  `MTL-E0004`), the inline scanner, the slugger, the rows builder, the formatter, the block
+- Engine modules (names are T3's choice): the settings reader of `toc:` (defaults, `MDTLE-E003`,
+  `MDTLE-E004`), the inline scanner, the slugger, the rows builder, the formatter, the block
   selector. The check (T4) and the generator (T5) import the rows builder and the formatter;
   neither computes a slug or an entry text. No file is read from `.vscode/`.
 - The reader is called lazily and walks `parent` iteratively (2.13 "Cost").
@@ -4356,7 +4356,7 @@ Differences from the extension (all documented, none is a bug of this tool):
   heading here (2.6, "Known limitation, kept on purpose") and is blanked there; this tool reads
   an ATX heading at column 0 only and needs text after the `#` run (the extension reads up to
   three leading spaces and an empty heading). A list written by the extension for such a file
-  differs from the rows built here: dead entries (`MTL-H0303`) and unlisted headings (`MTL-H0302`).
+  differs from the rows built here: dead entries (`MDTLE-H303`) and unlisted headings (`MDTLE-H302`).
 - Not supported: `toc.plaintext`, `toc.omittedFromToc`, `<!-- no toc -->`, `toc.updateOnSave`
   and the CodeLens (an editor feature), `orderedList.marker` set to `one`, `list.indentationSize`
   `inherit`, tab indentation on write (the check accepts tabs), the `zola` slug mode. Several
@@ -4371,7 +4371,7 @@ Differences from the extension (all documented, none is a bug of this tool):
   other; its stored text is `Summary` (the comment is dropped, 2.6), so it still matches its
   template heading, and its raw content `Summary <!-- omit in toc -->` has the base slug
   `summary-`. A file that the extension updates with a trailing omit comment therefore gives
-  `MTL-H0302` (the list lacks the heading, which is named by its raw content), or the entry the
+  `MDTLE-H302` (the list lacks the heading, which is named by its raw content), or the entry the
   extension wrote is read as an ordinary entry of that heading. Fix: move the comment to its
   own line directly above the heading, or write `[toc:omit]` on the template heading.
   `[toc:omit]` has no counterpart in the extension.
@@ -4454,19 +4454,19 @@ Target `docs/guide.md`:
   texts `Setup`, `Install`, ``Usage `run` ``. Rows: the three lines 10 to 12. No finding: `PASS
 docs/guide.md`.
 - Variants of the list, each alone (`plain` format, errors anchored as in the table above):
-  - line 11 deleted: `MTL-H0302` `Heading: Section 'Summary': [toc] 1 heading(s) not listed:
+  - line 11 deleted: `MDTLE-H302` `Heading: Section 'Summary': [toc] 1 heading(s) not listed:
 ['Install']`, anchor line 8;
-  - line 10 `- [Setup](#setpu)`: `MTL-H0302` for `['Setup']` (anchor line 8) and `MTL-H0303` `entry
+  - line 10 `- [Setup](#setpu)`: `MDTLE-H302` for `['Setup']` (anchor line 8) and `MDTLE-H303` `entry
 'Setup' links to '#setpu', no listed heading has this anchor` (anchor line 10), in that order;
-  - line 11 without its two spaces: `MTL-H0306` `entry 'Install' is nested at depth 0, heading is at
+  - line 11 without its two spaces: `MDTLE-H306` `entry 'Install' is nested at depth 0, heading is at
 depth 1` (line 11);
-  - lines 10 to 12 in the order Usage, Setup, Install (Install indented): `MTL-H0305` `entry
+  - lines 10 to 12 in the order Usage, Setup, Install (Install indented): `MDTLE-H305` `entry
 'Setup' is not in document order after 'Usage `run`', 1 pair(s)` (line 11);
-  - line 10 `- [Set up](#setup)`: `MTL-H0304` `entry 'Set up' differs from heading 'Setup'` (line 10);
-  - the line `- [Setup](#setup)` added after line 12: `MTL-H0307` `heading 'Setup' is listed twice`
+  - line 10 `- [Set up](#setup)`: `MDTLE-H304` `entry 'Set up' differs from heading 'Setup'` (line 10);
+  - the line `- [Setup](#setup)` added after line 12: `MDTLE-H307` `heading 'Setup' is listed twice`
     (line 13);
-  - line 12 `- Usage run`: `MTL-H0301` (line 12) and `MTL-H0302` for ``['Usage `run`']`` (line 8);
-  - the whole list deleted: `MTL-H0300` `Section 'Summary': [toc] no table of contents entries found`
+  - line 12 `- Usage run`: `MDTLE-H301` (line 12) and `MDTLE-H302` for ``['Usage `run`']`` (line 8);
+  - the whole list deleted: `MDTLE-H300` `Section 'Summary': [toc] no table of contents entries found`
     (line 8).
 - `--fix-toc` on the first, second, third, fourth, fifth and sixth variants rewrites its block
   to the three rows above (lines 10 to 12 of the written file), and lints the result: `PASS`. The
@@ -4476,10 +4476,10 @@ depth 1` (line 11);
   writes nothing.
 - The omit comment must be ALONE on its line, directly before the heading. With the trailing
   form `## Summary <!-- omit in toc -->` (and no comment line) does not omit: the heading still
-  matches the template (its stored text is `Summary`, no `MTL-H0001`) and is listed, so the list
-  of lines 10 to 12 lacks it and `MTL-H0302` reports `['Summary <!-- omit in toc -->']`, the raw
+  matches the template (its stored text is `Summary`, no `MDTLE-H001`) and is listed, so the list
+  of lines 10 to 12 lacks it and `MDTLE-H302` reports `['Summary <!-- omit in toc -->']`, the raw
   content (see worked example 4). With a blank line between the comment and the heading, the
-  heading is not omitted either: it is listed and `MTL-H0302` reports `['Summary']`.
+  heading is not omitted either: it is listed and `MDTLE-H302` reports `['Summary']`.
 - A list with a `*` marker and a four-space indent for Install, or a tab, passes the check
   (lenient), and `--fix-toc` rewrites it to the canonical `-` and two spaces.
 
@@ -4493,7 +4493,7 @@ Worked example 2, the two quirks (levels `2..4`, headings only):
 
 Slugs `a`, `a-1`, `a-1` (the suffixed slug of the second heading is not registered), rows
 `- [A](#a)`, `- [A](#a-1)`, `- [A-1](#a-1)`. The entries pair by anchor and by position, so the
-list passes with no `MTL-H0307`. With `#### X` before `## A` (and `## A` listed), X has relative
+list passes with no `MDTLE-H307`. With `#### X` before `## A` (and `## A` listed), X has relative
 level 2 and is the first row: it is dropped, the list is `- [A](#a)` and no finding names X.
 
 Worked example 3, entry text and slugs (`github`, from the research, traced by reading the
@@ -4562,19 +4562,19 @@ Target, passing (the TOC heading is listed like any other heading):
   comment omits nothing) and the list `- [Setup](#setup)` and `- [Usage](#usage)` on lines 9 and
   10 (`## Setup` on line 12, `## Usage` on line 14): the stored text of the heading is `Summary`
   (the trailing comment is dropped, 2.6), so it matches the template heading `Summary` and there
-  is no `MTL-H0001`. The heading is listed like any other: its raw content is `Summary <!-- omit in
+  is no `MDTLE-H001`. The heading is listed like any other: its raw content is `Summary <!-- omit in
 toc -->` and its base slug is `summary-` (the KNOWN GAP reading). The list lacks it:
-  `MTL-H0302` `Heading: Section 'Summary': [toc] 1 heading(s) not listed: ['Summary <!-- omit in
+  `MDTLE-H302` `Heading: Section 'Summary': [toc] 1 heading(s) not listed: ['Summary <!-- omit in
 toc -->']`, anchor line 7. With the list of the first target (the entry `- [Summary](#summary)`
-  too) the entry is dead, because the heading's slug is `summary-`: `MTL-H0303` `entry 'Summary'
-links to '#summary', no listed heading has this anchor` and the same `MTL-H0302`. The spec does
+  too) the entry is dead, because the heading's slug is `summary-`: `MDTLE-H303` `entry 'Summary'
+links to '#summary', no listed heading has this anchor` and the same `MDTLE-H302`. The spec does
   not derive the list text that would make this heading pass; `--fix-toc` writes the rows of
   the builder.
 - The template `## Summary [toc] [toc:omit]` with the plain target `## Summary` (no comment) and
   the list `- [Setup](#setup)` and `- [Usage](#usage)`: no finding. The tag omits the target
   heading that the template heading matches; the heading still takes part in the slug map. With
-  the list of the first target (Summary listed) the entry `Summary` is dead: `MTL-H0303` `entry
-'Summary' links to '#summary', no listed heading has this anchor`, and `MTL-H0302` is not given
+  the list of the first target (Summary listed) the entry `Summary` is dead: `MDTLE-H303` `entry
+'Summary' links to '#summary', no listed heading has this anchor`, and `MDTLE-H302` is not given
   (no row is missing).
 - `--fix-toc` rewrites the list of each variant to its rows, from the same builder and the same
   omitted-by-tag lines as the check, so a second run writes nothing.
@@ -4593,14 +4593,14 @@ wrong>`; every code has at least one of each.
   the end of the heading line) and re-pins the line numbers of the expected findings.
 - Pair fixtures `tests/fixtures/pairs/<CODE>/<case>/template.md` and `target.md`, tests
   `tests/target/heading/<CODE>-<name>.test.ts`:
-  - `MTL-H0300`: `pass-list-after-heading`, `pass-list-written-by-extension`,
+  - `MDTLE-H300`: `pass-list-after-heading`, `pass-list-written-by-extension`,
     `pass-nothing-to-list` (every heading omitted, by comment above or by `[toc:omit]`, or out
     of range, no list), `fail-no-list`,
     `fail-list-after-next-heading`, `fail-list-only-in-fence`, `fail-list-before-heading`;
-  - `MTL-H0301`: `pass-all-items-links`, `pass-nested-links`, `fail-text-item`,
+  - `MDTLE-H301`: `pass-all-items-links`, `pass-nested-links`, `fail-text-item`,
     `fail-reference-link-item`, `fail-external-link-item`, `fail-task-box-item`,
     `fail-multi-line-item`;
-  - `MTL-H0302`: `pass-all-listed`, `pass-deeper-than-range-not-listed`, `pass-omitted-heading`
+  - `MDTLE-H302`: `pass-all-listed`, `pass-deeper-than-range-not-listed`, `pass-omitted-heading`
     (both omit comments, alone on the line above), `pass-omitted-by-comment-above` (the
     owner example: `<!-- omit in toc -->` above the TOC heading, list `Setup`, `Usage`),
     `pass-omitted-by-template-tag` (template `## Summary [toc] [toc:omit]`, plain `## Summary`
@@ -4611,55 +4611,55 @@ wrong>`; every code has at least one of each.
     `fail-heading-missing`, `fail-several-missing-one-finding`, `fail-toc-heading-not-omitted`,
     `fail-dead-entry-leaves-heading-unlisted`, `fail-trailing-omit-comment-does-not-omit` (a
     heading `### Hidden <!-- omit in toc -->` is listed, its stored text is `Hidden` and it
-    still matches; the list lacks it, so `MTL-H0302` names the raw content
+    still matches; the list lacks it, so `MDTLE-H302` names the raw content
     `Hidden <!-- omit in toc -->`), `fail-omit-comment-after-blank-line` (a blank line
-    between the comment and the heading breaks the omit: `MTL-H0302` names the plain raw
+    between the comment and the heading breaks the omit: `MDTLE-H302` names the plain raw
     content);
-  - `MTL-H0303`: `pass-code-span-and-emoji-slug`, `pass-duplicate-suffix-anchors` (Q-T2),
+  - `MDTLE-H303`: `pass-code-span-and-emoji-slug`, `pass-duplicate-suffix-anchors` (Q-T2),
     `pass-numbered-heading-slug`, `fail-anchor-typo`, `fail-entry-for-omitted-heading` (comment
     above), `fail-entry-for-heading-omitted-by-tag` (the entry `Summary` for a heading omitted
     by `[toc:omit]`), `fail-entry-for-heading-out-of-range`;
-  - `MTL-H0304`: `pass-escaped-text` (`A \& B`, `Foo\_bar`), `pass-code-span-and-emphasis`,
+  - `MDTLE-H304`: `pass-escaped-text` (`A \& B`, `Foo\_bar`), `pass-code-span-and-emphasis`,
     `pass-link-image-and-html-dropped`, `fail-renamed-heading`, `fail-unescaped-ampersand`,
     `fail-image-text-kept`;
-  - `MTL-H0305`: `pass-document-order`, `fail-two-entries-swapped`, `fail-reversed-list`
+  - `MDTLE-H305`: `pass-document-order`, `fail-two-entries-swapped`, `fail-reversed-list`
     (the count of pairs);
-  - `MTL-H0306`: `pass-two-space-nesting`, `pass-tab-nesting`, `pass-four-space-nesting`,
+  - `MDTLE-H306`: `pass-two-space-nesting`, `pass-tab-nesting`, `pass-four-space-nesting`,
     `pass-skipped-level`, `fail-flat-list`, `fail-child-too-deep`;
-  - `MTL-H0307`: `pass-same-name-twice-each-once`, `fail-heading-listed-twice`,
+  - `MDTLE-H307`: `pass-same-name-twice-each-once`, `fail-heading-listed-twice`,
     `fail-third-entry-for-two-same-slugs`.
-  - Common: a target where `D` has no match gives no TOC finding (only `MTL-H0001`); a trailing
+  - Common: a target where `D` has no match gives no TOC finding (only `MDTLE-H001`); a trailing
     omit comment on the TOC heading (`## Summary <!-- omit in toc -->`) does not stop the match
     (its stored text is `Summary`): the heading is listed and the usual findings apply; a
     `[toc:omit]` template heading with no match omits nothing and
     gives no finding; two `[toc]`
     headings; `[toc:depth:N]` and `[toc:from:N]`; `disable-line` on the TOC heading
-    (`MTL-H0300`, `MTL-H0302`) and a `begin disable` range around the list (`MTL-H0303`); CRLF input.
+    (`MDTLE-H300`, `MDTLE-H302`) and a `begin disable` range around the list (`MDTLE-H303`); CRLF input.
 - Template fixtures `tests/fixtures/templates/<CODE>/<case>.md`, tests under `tests/syntax/`:
-  - `MTL-S0102`: `fail-toc-depth-zero`, `fail-toc-depth-seven`, `fail-toc-depth-two-digits`,
+  - `MDTLE-S102`: `fail-toc-depth-zero`, `fail-toc-depth-seven`, `fail-toc-depth-two-digits`,
     `fail-toc-from-leading-zero`, `fail-toc-unknown-argument`, `fail-toc-depth-without-number`
     (on a heading), `fail-toc-malformed-on-key-line` (after a frontmatter key, with a numeric
-    argument such as `[toc:depth:0]`, which pins the predicate: it is `MTL-S0102`, not `MTL-S0103`),
+    argument such as `[toc:depth:0]`, which pins the predicate: it is `MDTLE-S102`, not `MDTLE-S103`),
     `fail-toc-omit-with-argument` (`[toc:omit:x]` and `[toc:omit:3]` on a heading, and after a
     key);
-  - `MTL-S0103`: `fail-toc-after-frontmatter-key` (bare `[toc]` after a key, one finding per tag,
+  - `MDTLE-S103`: `fail-toc-after-frontmatter-key` (bare `[toc]` after a key, one finding per tag,
     also with `[toc:depth:3]`), `fail-toc-omit-after-frontmatter-key` (`[toc:omit]` after a
     key, the `Field '{key}'` form), `pass-toc-standalone-frontmatter-line` (`# [toc]`, inert),
     `pass-toc-standalone-with-argument` (`# [toc:depth:3]`, inert),
     `pass-toc-in-mixed-comment-line` (`# note [toc]`, inert), `pass-toc-omit-standalone`
     (`# [toc:omit]` alone on a line, inert);
-  - `MTL-S0102` pass: `pass-toc-standalone-malformed-argument` (`# [toc:x]` and `# [toc:omit:3]` on
+  - `MDTLE-S102` pass: `pass-toc-standalone-malformed-argument` (`# [toc:x]` and `# [toc:omit:3]` on
     a standalone comment line are not reported);
-  - `MTL-S0100` pass: `pass-toc-bare-is-known` (no `MTL-S0100` for a bare `[toc]` anywhere in the
+  - `MDTLE-S100` pass: `pass-toc-bare-is-known` (no `MDTLE-S100` for a bare `[toc]` anywhere in the
     frontmatter);
-  - `MTL-S0105`: `fail-toc-on-template-only-heading`, `fail-toc-second-copy-of-form`,
+  - `MDTLE-S105`: `fail-toc-on-template-only-heading`, `fail-toc-second-copy-of-form`,
     `fail-toc-from-below-depth`, `fail-toc-omit-second-copy` (`[toc:omit] [toc:omit]`, reason
     `already set by [toc:omit]`), `fail-toc-omit-on-template-only-heading` (reason `the heading is
 [presence:template-only]`, also for a second copy); `pass-toc-omit-forms` (`[toc:omit]`
     alone, with `[toc]`, with `[toc:from:N]` and `[toc:depth:N]`, in both orders: no finding);
-  - `MTL-S0101`: `fail-toc-typo`; plus a pass case for the four forms (`pass-toc-forms` gains
+  - `MDTLE-S101`: `fail-toc-typo`; plus a pass case for the four forms (`pass-toc-forms` gains
     `[toc:omit]`), the case-insensitive spelling and `# note [toc]` (inert).
-- Unit tests (`tests/unit/`): the settings reader (defaults, each `MTL-E0003` and `MTL-E0004` case of
+- Unit tests (`tests/unit/`): the settings reader (defaults, each `MDTLE-E003` and `MDTLE-E004` case of
   "TOC settings"); the inline scanner (a table of the 9 rules and the examples above); entry text
   (the escape set, code spans, emphasis, links, images, HTML); the slugger (a table per mode,
   including `a--b`, `-launch`, `1-scope`, `use-foo_bar`); the duplicate map (`a`, `a-1`, `a-1`);
@@ -4677,7 +4677,7 @@ wrong>`; every code has at least one of each.
 - CLI fixtures `tests/fixtures/cli/fix-toc-<case>` (output compared in `plain` and `json`):
   rewrite, second run no-op (file bytes and mtime unchanged), refused for a NOT-LINK item,
   refused for no list, a file with CRLF, a file with a BOM, no final newline, two `[toc]`
-  headings in one file, file-list mode (lint-staged), `--fix-toc --verify` (`MTL-E0203`),
+  headings in one file, file-list mode (lint-staged), `--fix-toc --verify` (`MDTLE-E203`),
   `tocFixed` in JSON and the `fixed [toc] lines` row in text, `--quiet`, a `.vscode/settings.json`
   with other settings that changes nothing, a `toc:` block with each key, a config error per
   key; `--verify` of a template with `[toc]`, `[toc:from:2]`, `[toc:depth:3]` (text token order
@@ -4707,19 +4707,19 @@ wrong>`; every code has at least one of each.
 One opt-in template-wide tag, written as a standalone comment line in the template frontmatter,
 asks that the target headings carry decimal numbers by nesting depth: `## 1. Setup`, `### 1.1
 Install`, `### 1.2 Configure`, `## 2. Usage` (ADR 0019, change C16). The tool CHECKS the numbers
-(six target findings, `MTL-H0108` to `MTL-H0203`) and checks the numbers written in the TEMPLATE
-(one template error, `MTL-H0204`). It never WRITES them: numbering is report-only (below). The
+(six target findings, `MDTLE-H108` to `MDTLE-H203`) and checks the numbers written in the TEMPLATE
+(one template error, `MDTLE-H204`). It never WRITES them: numbering is report-only (below). The
 matcher is UNCHANGED (option C of the proposal): the template carries the numbers and still
 matches a heading on its exact text, so numbering adds findings and changes no match, run, tail,
 extra list or order list. Every other rule is unchanged by the tag.
 
 Status: IMPLEMENTED, the base tag (`decimal`, `dot`, `nodot`, `from:N`) and change C17. History:
 specified by phase N1 (docs only), implemented by N2 (grammar), N3 (engine), N4 (rules and
-fixtures; N4a registered `MTL-H0108` and `MTL-H0109`, N4b `MTL-H0200` to `MTL-H0202`, N4c `MTL-H0203` and
-`MTL-H0204`) and N5 (CLI and docs). Change C17 (owner decisions of 2026-11-12, plan Epic F) adds, in
+fixtures; N4a registered `MDTLE-H108` and `MDTLE-H109`, N4b `MDTLE-H200` to `MDTLE-H202`, N4c `MDTLE-H203` and
+`MDTLE-H204`) and N5 (CLI and docs). Change C17 (owner decisions of 2026-11-12, plan Epic F) adds, in
 this section only, specified by phase F1 (docs only) and implemented by F2 (grammar), F3 (engine)
 and F4 (rules, `--verify`, docs): the part `:start:N`, the heading tag `[numbering:skip]`, the
-hints of the messages `MTL-H0108` and `MTL-H0109`, the decisions of "Numbering small decisions" and the
+hints of the messages `MDTLE-H108` and `MDTLE-H109`, the decisions of "Numbering small decisions" and the
 nested `compare-numbering` rule of 2.11. The test phases of C17 (F2b, F3b, F4f) are the ones that
 pin it. The 4.3 table holds the rows of the seven codes (the table is read by `pnpm run check:rules`, which
 needs a registered rule per row). The allocation is in "Numbering output (`--verify`, JSON) and
@@ -4787,7 +4787,7 @@ exactly as `from:N` refuses `from:03` (`start:0` is the only form that begins wi
 the default and means the same as no `start` part. The check is a grammar semantic predicate
 like `numberingLevel` (a new `numberingStart`), so it holds after a key and on a standalone line
 as well as anywhere else the grammar reads the tag. A bad `N` (out of range, a non-digit, an
-empty argument, a leading zero) is `MTL-S0102`, the malformed row of the placement table below.
+empty argument, a leading zero) is `MDTLE-S102`, the malformed row of the placement table below.
 
 `start` changes only the numbers the walker EXPECTS; it adds no finding of its own and never
 changes the other parts of the tag:
@@ -4797,7 +4797,7 @@ changes the other parts of the tag:
   last part plus one. This holds for every level and every parent, the top run included, and a
   heading above `from` restarts the run at `N`.
 - A number part `0` is valid ONLY with `start:0`. Without a `start` part or with any other value
-  (`start:1` included), a `0` part is BAD (`MTL-H0109`, the hint of "Numbering messages and hints")
+  (`start:1` included), a `0` part is BAD (`MDTLE-H109`, the hint of "Numbering messages and hints")
   exactly as before change C17, so a template without `start:0` behaves byte for byte as it did.
   With `start:0` the parts are `part = 0 | [1-9][0-9]*` (still no leading zero: `00` and `01` are
   BAD).
@@ -4811,45 +4811,45 @@ changes the other parts of the tag:
   carry `0`, `1`, `2` (a heading above `from` restarts the run), and the H4 children of the H3
   `1` carry `1.0`, `1.1`.
 - A run that has no previous sibling is described by "is the first of its siblings, expected
-  `N`" (`MTL-H0202`); the walker keeps "no sibling yet" apart from "the last part is 0".
+  `N`" (`MDTLE-H202`); the walker keeps "no sibling yet" apart from "the last part is 0".
 
 The CANONICAL printed form of the tag (change C17, owner decision A, the rule of
 `numberingTagText`): `[numbering:decimal` + `:dot` or `:nodot` if written + `:from:N` unless `N`
 is 2 + `:start:N` unless `N` is 1 + `]`, lower case. So `[numbering:decimal:from:2:start:1]` prints
 as `[numbering:decimal]`, `[numbering:decimal:dot:from:3:start:0]` as itself; the written text of the tag is not stored. It
-applies to `{tag}` in every message (`MTL-H0109`, `MTL-H0203`, the `MTL-H0204` details), to the `--verify`
+applies to `{tag}` in every message (`MDTLE-H109`, `MDTLE-H203`, the `MDTLE-H204` details), to the `--verify`
 line `Numbering: [numbering:decimal:start:0]` and to the JSON member `numbering`
 (`"decimal:start:0"`, `"decimal:dot:from:3:start:0"`).
 
 Placement cases (one answer per case):
 
-| Written as                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Where                                 | Result                                                                                                                                                                                                                                                |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `# [numbering:decimal]` alone on a line (any form above)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | template frontmatter                  | the switch (the first such line); scope: every target heading of the file of level `from` or deeper                                                                                                                                                   |
-| a second or later numbering line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | template frontmatter                  | the FIRST WELL-FORMED line is the switch and a later numbering line is ignored without a diagnostic; see "Numbering small decisions", m3 (decided, no longer a gap)                                                                                   |
-| `title: "x" # [numbering:decimal]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | template frontmatter key line         | inert, not reported (as the filename tag on a key line, 2.5, and `[unique-headings-names]`, 2.11)                                                                                                                                                     |
-| `# note [numbering:decimal]` (other text or tags on the line)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | template frontmatter comment line     | inert, not reported (only a line holding the tag alone is the switch)                                                                                                                                                                                 |
-| `## Setup [numbering:decimal]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | template BODY, a heading of any level | inert; `MTL-S0103` `Heading 'Setup [numbering:decimal]': tag [numbering:decimal] is not valid in a heading` (the tag is frontmatter-only, 2.7; the label keeps the bracket, as `[frontmatter:optional]` in 2.12); no per-heading numbering exists     |
-| `# [numbering:decimal]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | template BODY                         | the same case on an H1 whose text is the bracket: `MTL-S0103`, and a required exact-text heading that no target has, so every lint run also reports `Missing required heading: '[numbering:decimal]'` (`MTL-H0001`) and the author sees the mistake   |
-| `[numbering]`, `[numbering:]`, `[numbering:roman]`, `[numbering:alpha]`, `[numbering:decimal:x]`, `[numbering:decimal:from:0]`, `[numbering:decimal:from:7]`, `[numbering:decimal:from:03]`, `[numbering:decimal:from:12]`, `[numbering:decimal:dot:nodot]`, `[numbering:decimal:from:3:dot]` (wrong order), `[numbering:decimal:start:100]`, `[numbering:decimal:start:-1]`, `[numbering:decimal:start:+1]`, `[numbering:decimal:start:00]`, `[numbering:decimal:start:01]`, `[numbering:decimal:start:x]`, `[numbering:decimal:start:1.5]`, `[numbering:decimal:start:]`, `[numbering:decimal:start]`, `[numbering:decimal:start:0:from:3]` (wrong order), `[numbering:decimal:start:0:dot]` (wrong order), `[numbering:decimal:start:1:start:2]` (twice), `[numbering:skip:x]`, `[numbering:skip:]` | a key line or a heading               | malformed (`MTL-S0102`, a known family with a bad argument): `Field '{key}': malformed tag {tag}` or `Heading '{text}': malformed tag {tag}`; the bracket stays in a heading text                                                                     |
-| the same malformed forms alone on a line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | template frontmatter                  | malformed; `MTL-S0102` `Filename comment: malformed tag {tag}` (the message of the standalone line, as `# [filename:case:bogus]`); no switch                                                                                                          |
-| `## Appendix [numbering:skip]` (change C17)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | template BODY, a heading of any level | the SKIP heading: the target heading M that it matches (every instance of a pattern or repeat heading) and the target headings inside the target section of M are skipped; see "Numbering skip" below                                                 |
-| `[numbering:skip]` twice on one heading                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | template BODY, a heading              | the first copy stays; the later copy gives `MTL-S0105` with the reason `already set by [numbering:skip]`; one warning per later copy (as `[toc:omit]`, 2.14)                                                                                          |
-| `[numbering:skip]` on a `[presence:template-only]` heading                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | template BODY                         | no effect; `MTL-S0105` with the reason `the heading is [presence:template-only]` (2.7). The template walk skips a template-only heading and its descendants anyway, so only the TARGET side is unchanged: a set-aside target text is numbered         |
-| `[numbering:skip]` on a heading that has no match in the target (an absent optional heading, an unchecked heading, a sibling taken as a mismatch)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | template BODY                         | nothing is skipped in the target, no finding; the template walk still skips it                                                                                                                                                                        |
-| `[numbering:skip]` in a template without a switch line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | template BODY                         | no effect and no diagnostic: no walk runs, so there is nothing to leave out (the `--verify` token is still printed)                                                                                                                                   |
-| `title: "x" # [numbering:skip]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | template frontmatter key line         | misplaced heading tag (as `[toc]`, 2.14): `MTL-S0103` `Field 'title': tag [numbering:skip] is not valid in frontmatter`; no effect. (A switch argument after a key, `# [numbering:decimal]`, stays inert: it is a frontmatter tag in a key position.) |
-| `# [numbering:skip]` alone on a line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | template frontmatter                  | misplaced: `MTL-S0103` `Filename comment: tag [numbering:skip] is not valid in frontmatter` (the label of the standalone numbering line); it is no switch and does not count as the first numbering line                                              |
-| `# note [numbering:skip]` (other text or tags on the line)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | template frontmatter comment line     | inert, not reported                                                                                                                                                                                                                                   |
-| `# [numbering:skip]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | template BODY                         | an H1 whose text is empty and which carries the tag: a required exact-text heading that no target has, `Missing required heading: ''` (`MTL-H0001`) on every lint run (as `# [unique-headings-names]`, 2.11)                                          |
-| `[numbering:skip]` on a template line that is not a heading (a paragraph, a list item, a table cell, inside a fence)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | template BODY                         | not a tag: only the end of a heading line and the frontmatter are read for tags (2.6, 2.7), so it is text, inert and not reported                                                                                                                     |
-| `[numbering:skip]` on a target heading or line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | a target file                         | inert and not reported (tags in a target are inert, 2.7); on a heading the recognized tag is peeled from the stored text (2.6). A target never declares a skip: only its template does                                                                |
-| `# [numberng:decimal]` (typo)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | template frontmatter                  | unknown tag; `MTL-S0100` `Comment line {line}: unknown tag {tag}` (2.1); no switch; on a key line `MTL-S0100`, on a heading `MTL-S0101`                                                                                                               |
-| any form                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | a target file                         | inert (tags in a target are inert, 2.7); a target never carries the switch                                                                                                                                                                            |
+| Written as                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Where                                 | Result                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `# [numbering:decimal]` alone on a line (any form above)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | template frontmatter                  | the switch (the first such line); scope: every target heading of the file of level `from` or deeper                                                                                                                                                    |
+| a second or later numbering line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | template frontmatter                  | the FIRST WELL-FORMED line is the switch and a later numbering line is ignored without a diagnostic; see "Numbering small decisions", m3 (decided, no longer a gap)                                                                                    |
+| `title: "x" # [numbering:decimal]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | template frontmatter key line         | inert, not reported (as the filename tag on a key line, 2.5, and `[unique-headings-names]`, 2.11)                                                                                                                                                      |
+| `# note [numbering:decimal]` (other text or tags on the line)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | template frontmatter comment line     | inert, not reported (only a line holding the tag alone is the switch)                                                                                                                                                                                  |
+| `## Setup [numbering:decimal]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | template BODY, a heading of any level | inert; `MDTLE-S103` `Heading 'Setup [numbering:decimal]': tag [numbering:decimal] is not valid in a heading` (the tag is frontmatter-only, 2.7; the label keeps the bracket, as `[frontmatter:optional]` in 2.12); no per-heading numbering exists     |
+| `# [numbering:decimal]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | template BODY                         | the same case on an H1 whose text is the bracket: `MDTLE-S103`, and a required exact-text heading that no target has, so every lint run also reports `Missing required heading: '[numbering:decimal]'` (`MDTLE-H001`) and the author sees the mistake  |
+| `[numbering]`, `[numbering:]`, `[numbering:roman]`, `[numbering:alpha]`, `[numbering:decimal:x]`, `[numbering:decimal:from:0]`, `[numbering:decimal:from:7]`, `[numbering:decimal:from:03]`, `[numbering:decimal:from:12]`, `[numbering:decimal:dot:nodot]`, `[numbering:decimal:from:3:dot]` (wrong order), `[numbering:decimal:start:100]`, `[numbering:decimal:start:-1]`, `[numbering:decimal:start:+1]`, `[numbering:decimal:start:00]`, `[numbering:decimal:start:01]`, `[numbering:decimal:start:x]`, `[numbering:decimal:start:1.5]`, `[numbering:decimal:start:]`, `[numbering:decimal:start]`, `[numbering:decimal:start:0:from:3]` (wrong order), `[numbering:decimal:start:0:dot]` (wrong order), `[numbering:decimal:start:1:start:2]` (twice), `[numbering:skip:x]`, `[numbering:skip:]` | a key line or a heading               | malformed (`MDTLE-S102`, a known family with a bad argument): `Field '{key}': malformed tag {tag}` or `Heading '{text}': malformed tag {tag}`; the bracket stays in a heading text                                                                     |
+| the same malformed forms alone on a line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | template frontmatter                  | malformed; `MDTLE-S102` `Filename comment: malformed tag {tag}` (the message of the standalone line, as `# [filename:case:bogus]`); no switch                                                                                                          |
+| `## Appendix [numbering:skip]` (change C17)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | template BODY, a heading of any level | the SKIP heading: the target heading M that it matches (every instance of a pattern or repeat heading) and the target headings inside the target section of M are skipped; see "Numbering skip" below                                                  |
+| `[numbering:skip]` twice on one heading                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | template BODY, a heading              | the first copy stays; the later copy gives `MDTLE-S105` with the reason `already set by [numbering:skip]`; one warning per later copy (as `[toc:omit]`, 2.14)                                                                                          |
+| `[numbering:skip]` on a `[presence:template-only]` heading                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | template BODY                         | no effect; `MDTLE-S105` with the reason `the heading is [presence:template-only]` (2.7). The template walk skips a template-only heading and its descendants anyway, so only the TARGET side is unchanged: a set-aside target text is numbered         |
+| `[numbering:skip]` on a heading that has no match in the target (an absent optional heading, an unchecked heading, a sibling taken as a mismatch)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | template BODY                         | nothing is skipped in the target, no finding; the template walk still skips it                                                                                                                                                                         |
+| `[numbering:skip]` in a template without a switch line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | template BODY                         | no effect and no diagnostic: no walk runs, so there is nothing to leave out (the `--verify` token is still printed)                                                                                                                                    |
+| `title: "x" # [numbering:skip]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | template frontmatter key line         | misplaced heading tag (as `[toc]`, 2.14): `MDTLE-S103` `Field 'title': tag [numbering:skip] is not valid in frontmatter`; no effect. (A switch argument after a key, `# [numbering:decimal]`, stays inert: it is a frontmatter tag in a key position.) |
+| `# [numbering:skip]` alone on a line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | template frontmatter                  | misplaced: `MDTLE-S103` `Filename comment: tag [numbering:skip] is not valid in frontmatter` (the label of the standalone numbering line); it is no switch and does not count as the first numbering line                                              |
+| `# note [numbering:skip]` (other text or tags on the line)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | template frontmatter comment line     | inert, not reported                                                                                                                                                                                                                                    |
+| `# [numbering:skip]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | template BODY                         | an H1 whose text is empty and which carries the tag: a required exact-text heading that no target has, `Missing required heading: ''` (`MDTLE-H001`) on every lint run (as `# [unique-headings-names]`, 2.11)                                          |
+| `[numbering:skip]` on a template line that is not a heading (a paragraph, a list item, a table cell, inside a fence)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | template BODY                         | not a tag: only the end of a heading line and the frontmatter are read for tags (2.6, 2.7), so it is text, inert and not reported                                                                                                                      |
+| `[numbering:skip]` on a target heading or line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | a target file                         | inert and not reported (tags in a target are inert, 2.7); on a heading the recognized tag is peeled from the stored text (2.6). A target never declares a skip: only its template does                                                                 |
+| `# [numberng:decimal]` (typo)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | template frontmatter                  | unknown tag; `MDTLE-S100` `Comment line {line}: unknown tag {tag}` (2.1); no switch; on a key line `MDTLE-S100`, on a heading `MDTLE-S101`                                                                                                             |
+| any form                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | a target file                         | inert (tags in a target are inert, 2.7); a target never carries the switch                                                                                                                                                                             |
 
-Column of the `MTL-S0102` finding of a malformed numbering tag. On a HEADING the body grammar has
+Column of the `MDTLE-S102` finding of a malformed numbering tag. On a HEADING the body grammar has
 no numbering alternative and refuses the tag at its first token, so the finding is at the word
-`numbering` (whatever the argument is; a well-formed `[numbering:decimal]` is `MTL-S0103`, not
+`numbering` (whatever the argument is; a well-formed `[numbering:decimal]` is `MDTLE-S103`, not
 malformed). After a key, or on a standalone line, the frontmatter grammar reads the tag and the
 finding is at the first argument token it refuses (for `[numbering]` and `[numbering:]` the
 closing `]`; for `[numbering:roman]` the word `roman`; for `from:0` the digit `0`; the
@@ -4867,11 +4867,11 @@ and the refused token becomes the next one. `[numbering:decimal:from:3:dot]` (wr
 now refused at `dot`, one position later: standalone 29, key 34 (F2 made the code give 29/34 and
 F2b updated, as a deliberate change, every existing assertion of the old column). Every numbering test and fixture was searched; the complete list of what moves:
 
-| File                                                  | Where                                                                                                                                                                | Old (standalone / key) | New (standalone / key) |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------- |
-| `tests/syntax/syntax/MTL-S0102-malformed-tag.test.ts` | the `NUMBERING_FORMS` row `["[numbering:decimal:from:3:dot]", 28, 33]` (line ~48), which also feeds `fail-numbering-malformed-on-key-line` and `-on-standalone-line` | 28 / 33                | 29 / 34                |
-| `tests/syntax/syntax/MTL-S0102-malformed-tag.test.ts` | case `fail-numbering-wrong-order` (`threePlaces(..., 28, 33)`, line ~250) and its comment "the `:` after the level is refused"                                       | 28 / 33                | 29 / 34                |
-| `tests/unit/tags/numbering-tag.test.ts`               | the `MALFORMED` row `["[numbering:decimal:from:3:dot]", 28, 33]` (line ~45)                                                                                          | 28 / 33                | 29 / 34                |
+| File                                                   | Where                                                                                                                                                                | Old (standalone / key) | New (standalone / key) |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------- |
+| `tests/syntax/syntax/MDTLE-S102-malformed-tag.test.ts` | the `NUMBERING_FORMS` row `["[numbering:decimal:from:3:dot]", 28, 33]` (line ~48), which also feeds `fail-numbering-malformed-on-key-line` and `-on-standalone-line` | 28 / 33                | 29 / 34                |
+| `tests/syntax/syntax/MDTLE-S102-malformed-tag.test.ts` | case `fail-numbering-wrong-order` (`threePlaces(..., 28, 33)`, line ~250) and its comment "the `:` after the level is refused"                                       | 28 / 33                | 29 / 34                |
+| `tests/unit/tags/numbering-tag.test.ts`                | the `MALFORMED` row `["[numbering:decimal:from:3:dot]", 28, 33]` (line ~45)                                                                                          | 28 / 33                | 29 / 34                |
 
 The heading column of the same fixture (`## A [numbering:decimal:from:3:dot]`) does not move.
 Tests with the same shape but no asserted column are unaffected in their assertions
@@ -4888,7 +4888,7 @@ is checked the same way (a predicate on the existing `NUMBER` token): 0 to 99 wi
 zero, so `start:0` and `start:99` are well formed and `start:00`, `start:01` and `start:100`
 are malformed.
 
-Exact columns of the `MTL-S0102` finding for the malformed `start` and `skip` forms (change C17).
+Exact columns of the `MDTLE-S102` finding for the malformed `start` and `skip` forms (change C17).
 The rule is the one above: the column of the FIRST TOKEN the grammar refuses, with the token
 named per row; the values are computed for the grammar shape of "Numbering grammar at spec level"
 (`NUMBERING COLON DECIMAL (COLON (DOT_WORD | NODOT))? (COLON FROM COLON numberingLevel)? (COLON
@@ -4897,7 +4897,7 @@ of those parts shifts the columns by its length, as for `from`). Line 2 of the t
 column counts from 1; "standalone" is `# [numbering:...]` alone (the `[` is at column 3, so the
 column is 3 plus the 0-based index `i` of the refused token in the tag text), "key" is
 `n: x # [numbering:...]` (the `[` is at column 8, so 8 plus `i`; compare `from:0` at 27 and 32,
-`decimal:x` at 22 and 27 in `tests/syntax/syntax/MTL-S0102-malformed-tag.test.ts`); on a heading
+`decimal:x` at 22 and 27 in `tests/syntax/syntax/MDTLE-S102-malformed-tag.test.ts`); on a heading
 every form below is at the word `numbering` (column 7 in `## A [numbering...`, as the existing
 forms), whatever the argument:
 
@@ -4918,7 +4918,7 @@ forms), whatever the argument:
 | `[numbering:skip:x]`, `[numbering:skip:]` | the word `skip` (the frontmatter grammar has no `skip` alternative: it is a heading form) | 11  | 14         | 19  |
 
 `[numbering:skip]` alone, with no argument, is not malformed after a key or on a standalone line:
-it is the misplaced heading tag, `MTL-S0103` (placement table), at the column of its `[`.
+it is the misplaced heading tag, `MDTLE-S103` (placement table), at the column of its `[`.
 
 #### Numbering prefix parser
 
@@ -4960,13 +4960,13 @@ For each target of a template with an effective numbering line the walker runs o
 headings of the file and gives each numbered heading at most ONE finding, the first cause in
 this order (ONE CAUSE PER HEADING; a later cause shows when the earlier one is fixed):
 
-1. missing (`MTL-H0108`): the prefix is NONE.
-2. malformed (`MTL-H0109`): the prefix is BAD.
-3. depth (`MTL-H0200`): the number has `k` parts and the depth is `d`, `k` is not `d`.
-4. parent (`MTL-H0201`): the parts before the last are not the reference number of the parent.
-5. sequence (`MTL-H0202`): the last part is not the previous sibling's last part plus one (START
+1. missing (`MDTLE-H108`): the prefix is NONE.
+2. malformed (`MDTLE-H109`): the prefix is BAD.
+3. depth (`MDTLE-H200`): the number has `k` parts and the depth is `d`, `k` is not `d`.
+4. parent (`MDTLE-H201`): the parts before the last are not the reference number of the parent.
+5. sequence (`MDTLE-H202`): the last part is not the previous sibling's last part plus one (START
    for the first sibling: 1 by default, `N` under `start:N`).
-6. form (`MTL-H0203`): the tag says `:dot` and DOT is false, or `:nodot` and DOT is true. Without
+6. form (`MDTLE-H203`): the tag says `:dot` and DOT is false, or `:nodot` and DOT is true. Without
    `:dot` or `:nodot` this step never runs.
 
 The walk keeps a stack of numbered ancestors; each frame holds the reference number of a
@@ -4994,7 +4994,7 @@ bottom with the reference number empty.
   number plus that part.
 - RESYNC, on the WRITTEN number. After the check the parent's last part is set to: the expected
   last part for missing, malformed and depth (there is no usable written part); the WRITTEN last
-  part for parent, sequence, form and a clean heading. So one deleted section is one `MTL-H0202`
+  part for parent, sequence, form and a clean heading. So one deleted section is one `MDTLE-H202`
   on the next heading, and the headings after it follow the written numbers without further
   findings. The same holds for a parent finding: the next sibling is judged by the last part,
   and by the corrected parent chain, not by the wrong prefix.
@@ -5012,31 +5012,31 @@ DIR6). `{text}` is the stored text of the heading as written, `{tag}` the number
 from the settings of the template line (`numberingTagText` in `src/engine/numbering.ts`: lower
 case; the defaults `:from:2` and `:start:1` are not echoed, so `[numbering:decimal:from:2:start:1]`
 prints as `[numbering:decimal]`; the written text is not stored). The detail is the part after the prefix
-and `'{text}': `, and it is shared with the template error `MTL-H0204` (below):
+and `'{text}': `, and it is shared with the template error `MDTLE-H204` (below):
 
-| Code        | Name                     | Message                                                                                                                                                                           | Anchor (DIR5)    |
-| ----------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| `MTL-H0108` | heading-number-missing   | `'{text}': no number (expected '{expected}')`                                                                                                                                     | the heading line |
-| `MTL-H0109` | heading-number-malformed | `'{text}': '{prefix}' is not a valid number for {tag}`                                                                                                                            | the heading line |
-| `MTL-H0200` | heading-number-depth     | `'{text}': number '{number}' has {k} part(s), expected {d}`                                                                                                                       | the heading line |
-| `MTL-H0201` | heading-number-parent    | `'{text}': number '{number}' does not extend the number '{parent}' of its parent '{ptext}'`                                                                                       | the heading line |
-| `MTL-H0202` | heading-number-sequence  | `'{text}': number '{number}' follows '{prev}', expected '{expected}'`, or `'{text}': number '{number}' is the first of its siblings, expected '{expected}'` (no previous sibling) | the heading line |
-| `MTL-H0203` | heading-number-form      | `'{text}': number '{number}' lacks the final dot required by {tag}` (`:dot`) or `'{text}': number '{number}' has a final dot, forbidden by {tag}` (`:nodot`)                      | the heading line |
+| Code         | Name                     | Message                                                                                                                                                                           | Anchor (DIR5)    |
+| ------------ | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `MDTLE-H108` | heading-number-missing   | `'{text}': no number (expected '{expected}')`                                                                                                                                     | the heading line |
+| `MDTLE-H109` | heading-number-malformed | `'{text}': '{prefix}' is not a valid number for {tag}`                                                                                                                            | the heading line |
+| `MDTLE-H200` | heading-number-depth     | `'{text}': number '{number}' has {k} part(s), expected {d}`                                                                                                                       | the heading line |
+| `MDTLE-H201` | heading-number-parent    | `'{text}': number '{number}' does not extend the number '{parent}' of its parent '{ptext}'`                                                                                       | the heading line |
+| `MDTLE-H202` | heading-number-sequence  | `'{text}': number '{number}' follows '{prev}', expected '{expected}'`, or `'{text}': number '{number}' is the first of its siblings, expected '{expected}'` (no previous sibling) | the heading line |
+| `MDTLE-H203` | heading-number-form      | `'{text}': number '{number}' lacks the final dot required by {tag}` (`:dot`) or `'{text}': number '{number}' has a final dot, forbidden by {tag}` (`:nodot`)                      | the heading line |
 
 - `{expected}` is the canonical expected number, `{number}` the number as written (the word `W`
   of the prefix parser, WITHOUT its final dot, as the worked examples 2 and 5 print `'3'` for
-  `3. Usage`; only `MTL-H0203` prints `W` whole, `'1.2.'`), `{k}` its number of parts, `{d}` the depth, `{parent}` the canonical
+  `3. Usage`; only `MDTLE-H203` prints `W` whole, `'1.2.'`), `{k}` its number of parts, `{d}` the depth, `{parent}` the canonical
   reference number of the parent and `{ptext}` the stored text of the parent heading,
   `{prev}` the canonical reference number of the previous sibling (its last part is the
   parent's last part before this heading), `{prefix}` the word of a BAD prefix.
-- `MTL-H0201` can only occur under a numbered parent: under the root a wrong prefix is a depth
+- `MDTLE-H201` can only occur under a numbered parent: under the root a wrong prefix is a depth
   finding first (the depth is 1).
 - One finding per heading, one finding per line: every anchor is the heading line, so
   `disable-line`, `disable-next-line`, a range and `disable-file` all work (DIR7). The `heading`
   member of a diagnostic (8.1, 8.5) is the stored text of that heading; as every anchor-only
   finding it has no JSON `line` and no `sourceLine` (8.5).
-- Emission order: inside step 5 of 4.1, after every other heading finding and after `MTL-H0103`,
-  before the TOC findings (`MTL-H0300` to `MTL-H0307`, 2.14): numbering findings in target line
+- Emission order: inside step 5 of 4.1, after every other heading finding and after `MDTLE-H103`,
+  before the TOC findings (`MDTLE-H300` to `MDTLE-H307`, 2.14): numbering findings in target line
   order. The six rules are registered separately and the pipeline appends unanchored findings
   in registry order (code order), so they are ordered with the side-table sort of
   `docs/architecture.md` (as for the TOC), not by registry order. One walker serves the six
@@ -5044,7 +5044,7 @@ and `'{text}': `, and it is shared with the template error `MTL-H0204` (below):
   rules are registered.
 - Where numbering findings arise (a consequence of option C, stated once): a heading that the
   template names with its number is pinned by exact text (a wrong number there is a missing
-  heading, `MTL-H0001`, and the template error `MTL-H0204` when the template itself is wrong), so the
+  heading, `MDTLE-H001`, and the template error `MDTLE-H204` when the template itself is wrong), so the
   six findings are about the headings the template does NOT pin: free detail below the template
   outline, extras in a tail, instances of a pattern or repeat heading, and every heading when
   the template names few of them. Inserting or removing a matched numbered section changes the
@@ -5052,40 +5052,40 @@ and `'{text}': `, and it is shared with the template error `MTL-H0204` (below):
   such headings as `[pattern:"{digits}. {text}"]`, below).
 - Under `start:N` (change C17) nothing in the table changes but the numbers it prints: the first
   sibling of every run is expected to carry `N`, so `{expected}` reads `N` (or `{parent}.N`,
-  with the final dot under `:dot`) and `MTL-H0202` for a first sibling written `N+1` is `number
+  with the final dot under `:dot`) and `MDTLE-H202` for a first sibling written `N+1` is `number
 'N+1' is the first of its siblings, expected 'N'`; `{prev}` of the second sibling is the
   number whose last part is `N`. `{tag}` is the canonical tag with `:start:N` (above).
 
 #### Numbering messages and hints (change C17)
 
 Four shapes of a bad number get a HINT: one fixed short sentence appended to the detail of
-`MTL-H0108` or `MTL-H0109`, after a semicolon: `{detail}; hint: {text}`. Rules:
+`MDTLE-H108` or `MDTLE-H109`, after a semicolon: `{detail}; hint: {text}`. Rules:
 
-- The hint is part of the shared detail (`numberingDetail`), so the template error `MTL-H0204`
+- The hint is part of the shared detail (`numberingDetail`), so the template error `MDTLE-H204`
   carries it too (`Heading '{text}': template number: {detail}; hint: {text}`), and the JSON
   `message` has it. It is decided from the stored text `T` of the heading, before the cause, so
-  it can only appear on a finding of the cause `missing` (`MTL-H0108`) or `malformed` (`MTL-H0109`),
-  never on `MTL-H0200` to `MTL-H0203`. A hint changes no code, no resync and no count.
+  it can only appear on a finding of the cause `missing` (`MDTLE-H108`) or `malformed` (`MDTLE-H109`),
+  never on `MDTLE-H200` to `MDTLE-H203`. A hint changes no code, no resync and no count.
 - At most one hint per finding. The four shapes are disjoint, so there is no precedence to
   state.
 - The texts below are normative (tests pin them verbatim); `{text}` is the sentence after
   `hint: `, without a final period.
 
-| Shape       | Code        | Condition on `T` (the stored text) and `W` (its word, 2.15 prefix parser)                                                                                                                                                                   | Appended text                                                 |
-| ----------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| parenthesis | `MTL-H0109` | `W` starts with an ASCII digit and the first character after its leading run of ASCII digits and dots is `)`: `1)`, `1)Setup`, `1) Setup`, `1.2) Setup`                                                                                     | `; hint: use a dot, not a parenthesis, after the number`      |
-| zero        | `MTL-H0109` | the effective numbering line does not say `start:0`, `W` reads as a number when a part may be `0` (`part = 0 \| [1-9][0-9]*`), at least one part is exactly `0`, and bare text follows `W`: `0. Intro`, `0 Intro`, `1.0 Intro`, `0.1 Intro` | `; hint: a number part 0 needs :start:0 in the numbering tag` |
-| non-ASCII   | `MTL-H0108` | the first character of `T` is a decimal digit (Unicode category `Nd`) that is not `0` to `9`: `１. Setup` (fullwidth), `٣. Setup` (Arabic-Indic), the prefix parser says NONE                                                               | `; hint: write the number with ASCII digits 0-9`              |
-| markup      | `MTL-H0108` | after a leading run of one or more of the characters `*`, `_`, `` ` `` and `~` the next character is an ASCII digit: `**1.** Setup`, `_2_ Usage`, `` `3.` Notes `` (the prefix parser says NONE: the first character is not a digit)        | `; hint: write the number first, before any inline markup`    |
+| Shape       | Code         | Condition on `T` (the stored text) and `W` (its word, 2.15 prefix parser)                                                                                                                                                                   | Appended text                                                 |
+| ----------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| parenthesis | `MDTLE-H109` | `W` starts with an ASCII digit and the first character after its leading run of ASCII digits and dots is `)`: `1)`, `1)Setup`, `1) Setup`, `1.2) Setup`                                                                                     | `; hint: use a dot, not a parenthesis, after the number`      |
+| zero        | `MDTLE-H109` | the effective numbering line does not say `start:0`, `W` reads as a number when a part may be `0` (`part = 0 \| [1-9][0-9]*`), at least one part is exactly `0`, and bare text follows `W`: `0. Intro`, `0 Intro`, `1.0 Intro`, `0.1 Intro` | `; hint: a number part 0 needs :start:0 in the numbering tag` |
+| non-ASCII   | `MDTLE-H108` | the first character of `T` is a decimal digit (Unicode category `Nd`) that is not `0` to `9`: `１. Setup` (fullwidth), `٣. Setup` (Arabic-Indic), the prefix parser says NONE                                                               | `; hint: write the number with ASCII digits 0-9`              |
+| markup      | `MDTLE-H108` | after a leading run of one or more of the characters `*`, `_`, `` ` `` and `~` the next character is an ASCII digit: `**1.** Setup`, `_2_ Usage`, `` `3.` Notes `` (the prefix parser says NONE: the first character is not a digit)        | `; hint: write the number first, before any inline markup`    |
 
 Complete messages (target form; the template form adds `Heading '{text}': template number: `
 and drops the prefix `Heading: `):
 
 ```text
-error MTL-H0109 Heading: '1)Setup': '1)Setup' is not a valid number for [numbering:decimal]; hint: use a dot, not a parenthesis, after the number
-error MTL-H0109 Heading: '0. Intro': '0.' is not a valid number for [numbering:decimal]; hint: a number part 0 needs :start:0 in the numbering tag
-error MTL-H0108 Heading: '**1.** Setup': no number (expected '1'); hint: write the number first, before any inline markup
-error MTL-H0108 Heading: '１. Setup': no number (expected '1'); hint: write the number with ASCII digits 0-9
+error MDTLE-H109 Heading: '1)Setup': '1)Setup' is not a valid number for [numbering:decimal]; hint: use a dot, not a parenthesis, after the number
+error MDTLE-H109 Heading: '0. Intro': '0.' is not a valid number for [numbering:decimal]; hint: a number part 0 needs :start:0 in the numbering tag
+error MDTLE-H108 Heading: '**1.** Setup': no number (expected '1'); hint: write the number first, before any inline markup
+error MDTLE-H108 Heading: '１. Setup': no number (expected '1'); hint: write the number with ASCII digits 0-9
 ```
 
 A lone `0.` (no bare text) and `01. Setup` get no hint: the zero is not the whole defect. The
@@ -5100,12 +5100,12 @@ Decided by the owner on 2026-11-12 and removed from the known gaps. One answer e
   template frontmatter that holds only a bracket of the family `numbering`, any case: a
   well-formed form of the table (`# [numbering:decimal:dot]`) or a malformed one
   (`# [numbering:roman]`, the bare `# [numbering]`). The FIRST WELL-FORMED numbering line in file
-  order is the switch. A malformed line is reported (`MTL-S0102`, once per line) and is never the
+  order is the switch. A malformed line is reported (`MDTLE-S102`, once per line) and is never the
   switch, and it does not stop a later well-formed line from becoming it. Every later
   well-formed numbering line, equal to the switch or different, is ignored without any
   diagnostic. A numbering word after a key (`title: x # [numbering:decimal]`), inside other
   comment text, in the template body or in a target is not a numbering line; `# [numbering:skip]`
-  alone is `MTL-S0103`, not a numbering line.
+  alone is `MDTLE-S103`, not a numbering line.
 - m5, WHICH `#` lines are headings. The numbering walks read the headings of the file defined
   under "Terms": ATX lines at column 0 outside fenced code. A `#` line inside a fenced block is
   not a heading: it takes no slot and restarts nothing. A `#` line inside a MULTI-LINE HTML
@@ -5117,7 +5117,7 @@ Decided by the owner on 2026-11-12 and removed from the known gaps. One answer e
 - m6, nested `compare-numbering` scopes (2.11). Each scope compares with the key of its OWN tag:
   the template-wide scope with the option of the first template-wide line, a region with the
   option of the first `[unique-headings-names]` tag of its heading D. A heading X gets at most
-  one `MTL-H0103`: it is reported when some scope that contains X, using that scope's own key for X
+  one `MDTLE-H103`: it is reported when some scope that contains X, using that scope's own key for X
   and for the earlier headings, holds an earlier heading with the same key; `{line}` is the line
   of the EARLIEST such heading over all those scopes. A region with the option inside a
   template-wide scope without it, or the reverse, therefore adds pairs of its own (it is not
@@ -5133,10 +5133,10 @@ Decided by the owner on 2026-11-12 and removed from the known gaps. One answer e
   under `:dot` write the dots into the pattern (`[pattern:"{digits}. {text}"]`, and
   `{digits}.{digits}. {text}` for two parts), under `:nodot` write `{digits} {text}`. The
   instances are then checked by the walker like any heading (an instance `007 Setup` of a
-  `{number}` pattern matches the pattern and is `MTL-H0109` for the walker).
+  `{number}` pattern matches the pattern and is `MDTLE-H109` for the walker).
 - A pattern heading after an unnumbered heading. Only the TEMPLATE walk knows pattern headings
   (a pattern heading of the template is an UNKNOWN GAP; a target has no such heading). The
-  engine rule, stated: an unnumbered heading (`MTL-H0108`/`MTL-H0204` `no number`) is a sibling like
+  engine rule, stated: an unnumbered heading (`MDTLE-H108`/`MDTLE-H204` `no number`) is a sibling like
   any other and takes the next slot (the expected last part, resynced); the pattern heading
   that follows sets the parent's last part to UNKNOWN and takes no slot of its own, whatever
   precedes it. The next sibling after the gap is therefore not checked for sequence, its
@@ -5152,12 +5152,12 @@ numbering walks (owner decision B). It answers the need to exempt a heading unde
 `Appendix`, `References`, a changelog, a heading that starts with a number by nature.
 
 - Placement. A suffix tag of a template heading of any level; the other placements are the
-  rows of the placement table (misplaced: `MTL-S0103`; bad argument: `MTL-S0102`).
+  rows of the placement table (misplaced: `MDTLE-S103`; bad argument: `MDTLE-S102`).
 - EFFECTIVE as the per-heading `[unique-headings-names]` switch (2.11): the heading D is
   checked, has a match M (each instance of a pattern or repeat heading, 2.10) and is not
-  `[presence:template-only]`. A template-only D gets `MTL-S0105` and no effect on the target side;
+  `[presence:template-only]`. A template-only D gets `MDTLE-S105` and no effect on the target side;
   an absent optional or conditional D, an unchecked D (a missing or unchecked parent, an
-  invalid pattern `MTL-S0104`) and a sibling taken as a mismatch (`MTL-H0006`) have no match and skip
+  invalid pattern `MDTLE-S104`) and a sibling taken as a mismatch (`MDTLE-H006`) have no match and skip
   nothing in the target.
 - TARGET walk (`walkNumbering`). The target headings that M and the target section of M cover
   are SKIPPED: M itself and every target heading inside its target section (the next heading of
@@ -5167,10 +5167,10 @@ numbering walks (owner decision B). It answers the need to exempt a heading unde
   does not match anything itself. A skipped heading is not walked (see "Numbering check and
   findings"): no finding, no slot, not a parent, no restart. A target heading that no effective
   skip heading covers is walked as before, so an extra heading in the same run is numbered and
-  can raise `MTL-H0108` (its unlisted siblings are not skipped by a neighbour).
-- TEMPLATE walk (`walkTemplateNumbering`, `MTL-H0204`). A heading with the tag, and its template
+  can raise `MDTLE-H108` (its unlisted siblings are not skipped by a neighbour).
+- TEMPLATE walk (`walkTemplateNumbering`, `MDTLE-H204`). A heading with the tag, and its template
   descendants (the template headings after it up to the next heading of its level or lower), are
-  left out like a template-only heading: no `MTL-H0204` for them (so `## Appendix [numbering:skip]`
+  left out like a template-only heading: no `MDTLE-H204` for them (so `## Appendix [numbering:skip]`
   needs no number), no slot, no restart. The test is textual on the template and does not need
   a match, so it holds for an optional heading that is absent from the target. It is NOT an
   unknown gap: the next template sibling is still checked for sequence against the heading
@@ -5184,14 +5184,14 @@ numbering walks (owner decision B). It answers the need to exempt a heading unde
 - TOC. A skipped heading is still listed (numbering reads headings and never the list, and skip
   is not an omission: `[toc:omit]` is the omit tag, 2.14). Entry text and slug are built from
   the raw content as before.
-- `unique-headings-names`. A skipped heading is compared like any other (`MTL-H0103` reads texts
+- `unique-headings-names`. A skipped heading is compared like any other (`MDTLE-H103` reads texts
   and regions, not walks); with `compare-numbering` a skipped `3. Notes` is the name `Notes`,
   because the key strips an OK prefix whether or not the heading is walked.
 - `--verify`. The heading prints the token `numbering:skip` (the first tag of the kind; below).
 - Suppression. A skipped heading has no numbering finding, so there is nothing to suppress; a
   `disable-line` comment on it is harmless.
 
-#### Numbering template numbers (`MTL-H0204`)
+#### Numbering template numbers (`MDTLE-H204`)
 
 The numbers written in the template headings are checked by the same walker (prefix parser,
 order of causes, resync), so a template that cannot state a clean numbering is reported once
@@ -5204,7 +5204,7 @@ linted with the template as it is. In `--verify` the template FAILS (7.3, 7.5) a
 section `Template heading numbers:` lists the findings in template line order (8.3).
 
 - Message: `Heading '{text}': template number: {detail}`, `{detail}` the detail of the six
-  findings above (`MTL-H0108` to `MTL-H0203`), `{text}` the template heading text without its
+  findings above (`MDTLE-H108` to `MDTLE-H203`), `{text}` the template heading text without its
   recognized tags, `{tag}` the numbering tag rebuilt from its settings (as above). One finding
   per template heading, the first cause.
 - Headings that take part: the template body headings of level `from` or deeper, in template
@@ -5220,15 +5220,15 @@ section `Template heading numbers:` lists the findings in template line order (8
   sequence check (their reference number is unknown) but keep the depth check. A
   `[presence:template-only]` heading is not counted as a sibling: the headings around it are
   consecutive siblings. Change C17: a heading with `[numbering:skip]` and its template
-  descendants are skipped the same way (not counted as a sibling, no `MTL-H0204` for them) and,
+  descendants are skipped the same way (not counted as a sibling, no `MDTLE-H204` for them) and,
   unlike a pattern heading, it is no gap, also when it carries a `[pattern:"..."]` tag; see
   "Numbering skip". The first sibling of every run is expected to carry START (`start:N`), so
-  under `start:0` a template whose first H2 reads `1. Setup` is `MTL-H0204` `number '1' is the
+  under `start:0` a template whose first H2 reads `1. Setup` is `MDTLE-H204` `number '1' is the
 first of its siblings, expected '0'`, and a template number `0. Intro` is valid only then.
 - A template without the numbering line is never checked. A template with the line and no
   heading of level `from` or deeper has nothing to report.
-- An unnumbered template heading under the switch is `MTL-H0204` (`no number`): the template then
-  matches only an unnumbered target heading, which `MTL-H0108` reports. The author numbers the
+- An unnumbered template heading under the switch is `MDTLE-H204` (`no number`): the template then
+  matches only an unnumbered target heading, which `MDTLE-H108` reports. The author numbers the
   template headings, or writes them as patterns.
 
 #### Numbering and the other rules
@@ -5254,7 +5254,7 @@ per case:
 - (c) Report-only. There is no `--fix-numbering`, so there is no fixer order, no second write
   per file and no generic fixed-report member. Renumbering by hand changes the slug of every
   later numbered heading (`2-scope` becomes `3-scope`): the TOC then reports the dead anchors
-  and the changed texts (`MTL-H0303`, `MTL-H0304`) and `--fix-toc` rewrites it, in that order, as
+  and the changed texts (`MDTLE-H303`, `MDTLE-H304`) and `--fix-toc` rewrites it, in that order, as
   the tool never writes a number. A link to such a heading from outside the TOC is not read
   by any rule, so a dead link there is not reported. Why: a fixer needs a decision for every
   deleted or inserted section, and that is the author's.
@@ -5270,14 +5270,14 @@ per case:
   by this section as numbered siblings. `[order:...]` keeps reading the heading text: the
   first-number key of `[order:first:number:ascending]` reads the number prefix of `1.1 Step 10`
   as its key; write the key in a pattern placeholder that names the intended number.
-- `MTL-H0103` (2.11). Independent; with the option `[unique-headings-names:compare-numbering]`
+- `MDTLE-H103` (2.11). Independent; with the option `[unique-headings-names:compare-numbering]`
   the duplicate test ignores the number prefix of both headings. A skipped heading is compared
   like any other (change C17), and the nested-scope rule is m6 of "Numbering small decisions".
-- `MTL-H0003`, `MTL-H0102`, `MTL-H0105`, `MTL-H0106`, `MTL-H0107`. A set-aside template-only text (`MTL-H0003`),
+- `MDTLE-H003`, `MDTLE-H102`, `MDTLE-H105`, `MDTLE-H106`, `MDTLE-H107`. A set-aside template-only text (`MDTLE-H003`),
   an unlisted heading, an undeclared child and an extra are target headings: they are numbered
-  siblings, and a numbering finding on an extra does not remove it from the `MTL-H0106` list
-  (independent, as 2.11 decided for `MTL-H0103`).
-- Content tags (`MTL-C0001` to `MTL-C0003`) and filename, field rules: unchanged.
+  siblings, and a numbering finding on an extra does not remove it from the `MDTLE-H106` list
+  (independent, as 2.11 decided for `MDTLE-H103`).
+- Content tags (`MDTLE-C001` to `MDTLE-C003`) and filename, field rules: unchanged.
 - `[frontmatter:optional]` (2.12): a target without frontmatter is numbered like any other.
 - Disable directives (4.4). A finding anchors on the heading line (a trailing directive
   comment on that line, as for every heading code); a suppressed finding still moves the
@@ -5293,9 +5293,9 @@ per case:
   none of them is printed), then the one blank line before the table (8.3). The only
   per-heading numbering token is `numbering:skip` (change C17: printed after
   `unique-headings-names` and before the TOC tokens, the first tag of the kind, once however
-  often it is written; a copy ignored by `MTL-S0105` and a malformed tag print as written, as
-  every heading token). The `MTL-S0102`, `MTL-S0103` and `MTL-S0100` items use the existing
-  sections; `MTL-H0204` has its own section `Template heading numbers:` after `Order tags without
+  often it is written; a copy ignored by `MDTLE-S105` and a malformed tag print as written, as
+  every heading token). The `MDTLE-S102`, `MDTLE-S103` and `MDTLE-S100` items use the existing
+  sections; `MDTLE-H204` has its own section `Template heading numbers:` after `Order tags without
 repeat:` (8.3), with the excerpt of the template line.
 - JSON verify (8.5): each template gains the member `numbering`, always present, a string
   (the tag body after `numbering:` in lower case, canonical: `decimal`, `decimal:dot`,
@@ -5303,27 +5303,27 @@ repeat:` (8.3), with the excerpt of the template line.
   `decimal:dot:from:3:start:0`; `from:2` and `start:1` are never printed) or `null` without the switch. Position: right after
   `frontmatterOptional`, so it follows `uniqueHeadingNames` and no existing member moves;
   pinned by the template key-order test of `tests/unit/reporters/json.test.ts`. A verify
-  template with `MTL-H0204` has `status` `fail` (8.5). `schemaVersion` stays 1. A lint JSON
-  `heading` member of `MTL-H0108` to `MTL-H0203` is the stored text.
+  template with `MDTLE-H204` has `status` `fail` (8.5). `schemaVersion` stays 1. A lint JSON
+  `heading` member of `MDTLE-H108` to `MDTLE-H203` is the stored text.
 - The heading tokens that this feature adds are `compare-numbering` of 2.11 (the token
   `unique-headings-names:compare-numbering`) and, with change C17, `numbering:skip`. The
   verify JSON heading `rules` array carries `numbering:skip` as a string, in the same place.
-- Codes (allocated on 2026-11-12 after a check that `MTL-H0108`, `MTL-H0109` and `MTL-H0200` to `MTL-H0299` were free in 4.2, the
+- Codes (allocated on 2026-11-12 after a check that `MDTLE-H108`, `MDTLE-H109` and `MDTLE-H200` to `MDTLE-H299` were free in 4.2, the
   4.3 tables, `src/` and `tests/`). Allocation, all in the `heading` range and rule file
   `src/rules/heading.ts`; the last column is the phase that registered the rule (history):
 
-| Code        | Name                     | Severity | Phase    | Suppressible | Registered by |
-| ----------- | ------------------------ | -------- | -------- | ------------ | ------------- |
-| `MTL-H0108` | heading-number-missing   | error    | target   | yes          | N4a           |
-| `MTL-H0109` | heading-number-malformed | error    | target   | yes          | N4a           |
-| `MTL-H0200` | heading-number-depth     | error    | target   | yes          | N4b           |
-| `MTL-H0201` | heading-number-parent    | error    | target   | yes          | N4b           |
-| `MTL-H0202` | heading-number-sequence  | error    | target   | yes          | N4b           |
-| `MTL-H0203` | heading-number-form      | error    | target   | yes          | N4c           |
-| `MTL-H0204` | heading-number-template  | error    | template | no           | N4c           |
+| Code         | Name                     | Severity | Phase    | Suppressible | Registered by |
+| ------------ | ------------------------ | -------- | -------- | ------------ | ------------- |
+| `MDTLE-H108` | heading-number-missing   | error    | target   | yes          | N4a           |
+| `MDTLE-H109` | heading-number-malformed | error    | target   | yes          | N4a           |
+| `MDTLE-H200` | heading-number-depth     | error    | target   | yes          | N4b           |
+| `MDTLE-H201` | heading-number-parent    | error    | target   | yes          | N4b           |
+| `MDTLE-H202` | heading-number-sequence  | error    | target   | yes          | N4b           |
+| `MDTLE-H203` | heading-number-form      | error    | target   | yes          | N4c           |
+| `MDTLE-H204` | heading-number-template  | error    | template | no           | N4c           |
 
-`MTL-H0205` to `MTL-H0299` stay free, kept for numbering. `MTL-S0102`, `MTL-S0103`, `MTL-S0100`, `MTL-S0101` and
-`MTL-H0001` exist and are reused. The 4.3 code pin was 93 rows before N4a, 95 after N4a, 98 after
+`MDTLE-H205` to `MDTLE-H299` stay free, kept for numbering. `MDTLE-S102`, `MDTLE-S103`, `MDTLE-S100`, `MDTLE-S101` and
+`MDTLE-H001` exist and are reused. The 4.3 code pin was 93 rows before N4a, 95 after N4a, 98 after
 N4b and is 100 since N4c.
 
 #### Numbering grammar at spec level and engine contract
@@ -5342,19 +5342,19 @@ Names are normative where written; `grammar/*.g4` stays normative for the shape.
 COLON numberingLevel)? (COLON START COLON numberingStart)? ;` (the last group is change C17),
   and the digit rule is `numberingLevel` (the predicate). Change C17 also adds the body
   alternative `bodyNumberingTag : NUMBERING COLON SKIP_WORD ;` to `bodyTagBody` (the heading tag
-  `[numbering:skip]`), whose frontmatter counterpart is a wrong-region tag (`MTL-S0103`, as
+  `[numbering:skip]`), whose frontmatter counterpart is a wrong-region tag (`MDTLE-S103`, as
   `bodyTocTag` of 2.14); a numbering bracket on a heading that is not `skip` keeps being refused
-  at its first token (`MTL-S0103` when it is a well-formed switch argument, `MTL-S0102` when it is
+  at its first token (`MDTLE-S103` when it is a well-formed switch argument, `MDTLE-S102` when it is
   not). The entry
   rule `tagNumberingWordEntry : LBRACK NUMBERING RBRACK EOF ;` recognises the bare `[numbering]`:
   a family word with no argument is normally an unknown tag, but `[numbering]` is a bracket of a
-  known family with a bad argument, so it is malformed (`MTL-S0102`) and not unknown (`MTL-S0100`).
+  known family with a bad argument, so it is malformed (`MDTLE-S102`) and not unknown (`MDTLE-S100`).
   There is NO `bodyTagBody` alternative for the SWITCH: in a heading the switch is the wrong
-  region (`MTL-S0103`); the only heading form is `skip` (change C17, above). There is no new
+  region (`MDTLE-S103`); the only heading form is `skip` (change C17, above). There is no new
   `fmLine` alternative either: a standalone
   `# [numbering:decimal]` parses as `fmFilenameLine` (2.12, "Grammar at spec level") and the
-  family of the candidate decides what the line is. A standalone malformed line is `MTL-S0102`
-  like the filename line, a standalone typo `MTL-S0100`.
+  family of the candidate decides what the line is. A standalone malformed line is `MDTLE-S102`
+  like the filename line, a standalone typo `MDTLE-S100`.
 - AST kind `numbering`, frontmatter only (`FRONTMATTER_KIND_SET`), carrying the form (`none`,
   `dot`, `nodot`), `from` (default 2) and, with change C17, `start` (default 1); after a key it
   is an inert tag. Visitor in its own family file of `src/tags/visitors/`, registered in
@@ -5364,7 +5364,7 @@ COLON numberingLevel)? (COLON START COLON numberingStart)? ;` (the last group is
   the loaded document model; the first well-formed standalone line wins (m3, above).
 - Engine: the prefix parser and the walker (one module, `src/engine/numbering.ts`; the template
   walk is `src/engine/numbering-template.ts`), used by the six target rules, by the template
-  check (`MTL-H0204`) and by `MTL-H0103` for `compare-numbering`. No rule computes a number or a
+  check (`MDTLE-H204`) and by `MDTLE-H103` for `compare-numbering`. No rule computes a number or a
   depth anywhere else (drift between the target check and the template check is the risk, as
   for the TOC builder). Change C17 widens the contract of that module only: the prefix parser
   and the walkers take the effective numbering line (the zero part and START), the walker takes
@@ -5418,7 +5418,7 @@ Target:
 ```
 
 - Template phase: `# Guide` is above `from` (2) and not checked; `1. Setup` and `2. Usage` are
-  the first and second siblings, `2.1 Options` is the first child of `2`: no `MTL-H0204`.
+  the first and second siblings, `2.1 Options` is the first child of `2`: no `MDTLE-H204`.
 - Target walk: `Guide` is not numbered; `1. Setup` is 1, `1.1 Install` and `1.2 Configure` are
   `1.1` and `1.2` (the template has no H3 under Setup, so they are free detail), `2. Usage` is
   2, `2.1 Options` is `2.1`. No finding: `✓ notes/guide.md`.
@@ -5463,21 +5463,21 @@ Target `notes/guide.md` without `Notes`:
 ```
 
 - The matcher is unchanged: `2. Notes` is optional and absent, `3. Usage` matches by text.
-- Numbers: `1. Setup` is 1 (parent's last part 1). `3. Usage` is written 3, expected 2: `MTL-H0202`,
+- Numbers: `1. Setup` is 1 (parent's last part 1). `3. Usage` is written 3, expected 2: `MDTLE-H202`,
   and the last part resyncs to 3. `3.1 Options` is judged against the reference `3` and passes;
   `3.1.1 Detail` is `3.1.1` under `3.1` and passes (free detail). One finding in all.
 - Expected text output (exit 1):
 
 ```text
   ✗ notes/guide.md
-      error MTL-H0202 Heading: '3. Usage': number '3' follows '1', expected '2'
+      error MDTLE-H202 Heading: '3. Usage': number '3' follows '1', expected '2'
         9 | ## 3. Usage
 ```
 
-- Variant, `Notes` is required: `MTL-H0001` `Missing required heading: '2. Notes'` as well; still
+- Variant, `Notes` is required: `MDTLE-H001` `Missing required heading: '2. Notes'` as well; still
   one numbering finding. A strict (no resync) alternative would also report `3.1 Options` and
   `3.1.1 Detail`; it was rejected (below).
-- Variant, `disable-line MTL-H0202` on line 9: the finding is removed (`Suppressed:   1`) and the
+- Variant, `disable-line MDTLE-H202` on line 9: the finding is removed (`Suppressed:   1`) and the
   following numbers are still judged against 3.
 
 Worked example 3, a level skip (depth counts nesting). Template:
@@ -5510,14 +5510,14 @@ Target:
 ```
 
 - `Details` is an H4 straight under the H2: its depth is 2 (one numbered ancestor), the number
-  `1.1.1` has 3 parts: `MTL-H0200`, and the last part resyncs to the expected 1. `1.2 Install` is an
+  `1.1.1` has 3 parts: `MDTLE-H200`, and the last part resyncs to the expected 1. `1.2 Install` is an
   H3: the H4 is popped, the parent is `1. Setup`, the depth is 2, the expected last part is 2
   (the resynced 1 plus one): it passes.
 - Output (exit 1):
 
 ```text
   ✗ notes/guide.md
-      error MTL-H0200 Heading: '1.1.1 Details': number '1.1.1' has 3 part(s), expected 2
+      error MDTLE-H200 Heading: '1.1.1 Details': number '1.1.1' has 3 part(s), expected 2
         9 | #### 1.1.1 Details
 ```
 
@@ -5549,7 +5549,7 @@ Worked example 4, the wrong form with `:dot` (a free detail heading). Template l
 
 ```text
   ✗ notes/guide.md
-      error MTL-H0203 Heading: '1.1 Install': number '1.1' lacks the final dot required by [numbering:decimal:dot]
+      error MDTLE-H203 Heading: '1.1 Install': number '1.1' lacks the final dot required by [numbering:decimal:dot]
         9 | ### 1.1 Install
 ```
 
@@ -5559,7 +5559,7 @@ Worked example 4, the wrong form with `:dot` (a free detail heading). Template l
 - Variant, a wrong number and a wrong form on one heading: only the number is reported (one
   cause per heading); the form shows after the number is fixed.
 
-Worked example 5, a template number error (`MTL-H0204`). Template `templates/guide.template.md`:
+Worked example 5, a template number error (`MDTLE-H204`). Template `templates/guide.template.md`:
 
 ```text
 1  ---
@@ -5589,10 +5589,10 @@ Target `notes/guide.md`, written as the template says:
 ```
 
 - Template phase: `1. Setup` is the first sibling; `3. Usage` follows `1`, expected `2`:
-  `MTL-H0204` on template line 10, column 4 (the `3` of its text). Template headings of level 2
+  `MDTLE-H204` on template line 10, column 4 (the `3` of its text). Template headings of level 2
   take part because `from` is 2.
 - Lint phase: the template is used as it is, so the target matches both headings by text.
-  The walker reads the target numbers: `3. Usage` follows `1`, expected `2`: `MTL-H0202` on line 9.
+  The walker reads the target numbers: `3. Usage` follows `1`, expected `2`: `MDTLE-H202` on line 9.
   One cause, two codes in two files: it is fixed in the template (`## 2. Usage`), and a
   target written as the template says fails until then.
 - Expected output of `md-template-lint --format plain` (exit 1):
@@ -5602,20 +5602,20 @@ Template: templates/guide.template.md
 Target:   notes/*.md (1 file(s))
 
   FAIL templates/guide.template.md (template)
-      error MTL-H0204 Heading '3. Usage': template number: number '3' follows '1', expected '2'
+      error MDTLE-H204 Heading '3. Usage': template number: number '3' follows '1', expected '2'
         10 | ## 3. Usage
            |    ^
   FAIL notes/guide.md
-      error MTL-H0202 Heading: '3. Usage': number '3' follows '1', expected '2'
+      error MDTLE-H202 Heading: '3. Usage': number '3' follows '1', expected '2'
         9 | ## 3. Usage
 ```
 
 - `--verify` of the template: `FAIL`, the section `Template heading numbers:` with the item and
   its excerpt, `Errors:       1`, exit 1.
-- Variant, `## Usage` in the template (no number): `MTL-H0204` `Heading 'Usage': template number:
+- Variant, `## Usage` in the template (no number): `MDTLE-H204` `Heading 'Usage': template number:
 no number (expected '2')`.
 - Variant, a pattern heading: `## [pattern:"{digits}. {text}"] [repeat-rules:same-level]`
-  between the two is an unknown gap: no `MTL-H0204` for it, and `## 3. Usage` after it is not
+  between the two is an unknown gap: no `MDTLE-H204` for it, and `## 3. Usage` after it is not
   checked for sequence.
 
 Worked example 6, `from:3`: each H2 restarts the numbering. Template line 2 reads
@@ -5643,18 +5643,18 @@ Worked example 6, `from:3`: each H2 restarts the numbering. Template line 2 read
   restarts the numbering, so `1. Install` is the first sibling again. The template walk finds
   nothing.
 - `2.1 Notes` is an H4 under `1. Install` (reference `1`): depth 2, two parts, but the first
-  part 2 is not `1`: `MTL-H0201`.
+  part 2 is not `1`: `MDTLE-H201`.
 
 ```text
   ✗ notes/guide.md
-      error MTL-H0201 Heading: '2.1 Notes': number '2.1' does not extend the number '1' of its parent '1. Install'
+      error MDTLE-H201 Heading: '2.1 Notes': number '2.1' does not extend the number '1' of its parent '1. Install'
         17 | #### 2.1 Notes
 ```
 
-- Variant, `from:2`: the two H2 headings are numbered too and carry no number: `MTL-H0204`
+- Variant, `from:2`: the two H2 headings are numbered too and carry no number: `MDTLE-H204`
   `no number (expected '1')` for `Part one` and `(expected '2')` for `Part two`, and a target
-  that copies them gets `MTL-H0108` on both; their H3 children are then judged under them
-  (`Part one` has the reference `1`, so `### 1. Setup` is `MTL-H0200`, depth 2).
+  that copies them gets `MDTLE-H108` on both; their H3 children are then judged under them
+  (`Part one` has the reference `1`, so `### 1. Setup` is `MDTLE-H200`, depth 2).
 
 Worked examples of change C17 (`start` and `skip`; specified by phase F1, built by F2 to F4; the
 target files carry the usual four frontmatter lines, so `# Guide` is line 5 as above, and the
@@ -5663,7 +5663,7 @@ line numbers shown are those of the file).
 Worked example 7, `start:0`, a clean document with the zero part. Template line 2 reads
 `# [numbering:decimal:start:0]`; template headings `# Guide`, `## 0. Intro`, `## 1. Setup`,
 `## 2. Usage` (no H3: the H3 headings of the target are free detail, so there is no run and no
-`MTL-H0106`; the H2 run of the template is exactly the three target H2 headings, so no tail
+`MDTLE-H106`; the H2 run of the template is exactly the three target H2 headings, so no tail
 either). Target:
 
 ```text
@@ -5678,21 +5678,21 @@ either). Target:
 ```
 
 - Template walk: `0. Intro` is the first sibling and expected `0` (a part `0` is valid under
-  `start:0`), `1. Setup` the second, `2. Usage` the third: no `MTL-H0204`. Target walk: every run
+  `start:0`), `1. Setup` the second, `2. Usage` the third: no `MDTLE-H204`. Target walk: every run
   starts at 0, so `0.0 Why` and `0.1 Scope` are the children of `0`, `1.0` and `1.1` those of
   `1`, and `2. Usage` follows `1`: no finding, `✓ notes/guide.md`.
 - Variant, the tag without `start:0` (`# [numbering:decimal]`). The complete list, by walk
   (each heading has its first cause only; the BAD heading still takes the next slot):
-  - Template walk (`MTL-H0204`, 2 findings): `0. Intro` is BAD, `Heading '0. Intro': template
+  - Template walk (`MDTLE-H204`, 2 findings): `0. Intro` is BAD, `Heading '0. Intro': template
 number: '0.' is not a valid number for [numbering:decimal]; hint: a number part 0 needs
 :start:0 in the numbering tag` (it takes slot 1); `1. Setup` is then the second slot,
     `Heading '1. Setup': template number: number '1' follows '1', expected '2'`; `2. Usage`
     follows the written 1 and passes.
-  - Target walk (6 findings, in line order): `MTL-H0109` on `0. Intro` (`'0.'`), on `0.0 Why`
+  - Target walk (6 findings, in line order): `MDTLE-H109` on `0. Intro` (`'0.'`), on `0.0 Why`
     (`'0.0'`), on `0.1 Scope` (`'0.1'`) and on `1.0 Install` (`'1.0'`), each with the same
-    zero hint; `MTL-H0202` on `1. Setup` (`number '1' follows '1', expected '2'`) and on
+    zero hint; `MDTLE-H202` on `1. Setup` (`number '1' follows '1', expected '2'`) and on
     `1.1 Configure` (`number '1.1' follows '1.1', expected '1.2'`, because the BAD
-    `1.0 Install` took slot 1 of the children of `1`); `2. Usage` passes. `MTL-H0106` and `MTL-H0001`
+    `1.0 Install` took slot 1 of the children of `1`); `2. Usage` passes. `MDTLE-H106` and `MDTLE-H001`
     do not arise (the template text of the headings is unchanged by the tag).
     A template without `start` behaves as before change C17 except for the hint.
 
@@ -5707,7 +5707,7 @@ Worked example 8, `start:0`, the first sibling written 1. Template line 2 reads
 
 ```text
   ✗ notes/guide.md
-      error MTL-H0202 Heading: '1. Setup': number '1' is the first of its siblings, expected '0'
+      error MDTLE-H202 Heading: '1. Setup': number '1' is the first of its siblings, expected '0'
         7 | ## 1. Setup
 ```
 
@@ -5732,7 +5732,7 @@ template headings `# Guide` only. Target:
 
 ```text
   ✗ notes/guide.md
-      error MTL-H0203 Heading: '6.5 Options': number '6.5' lacks the final dot required by [numbering:decimal:dot:start:5]
+      error MDTLE-H203 Heading: '6.5 Options': number '6.5' lacks the final dot required by [numbering:decimal:dot:start:5]
         15 | ### 6.5 Options
 ```
 
@@ -5754,7 +5754,7 @@ Worked example 10, `from:3` with `start:0`: each H2 restarts at 0. Template line
 
 ```text
   ✗ notes/guide.md
-      error MTL-H0202 Heading: '1. Install': number '1' is the first of its siblings, expected '0'
+      error MDTLE-H202 Heading: '1. Install': number '1' is the first of its siblings, expected '0'
         15 | ### 1. Install
 ```
 
@@ -5763,15 +5763,15 @@ Worked example 10, `from:3` with `start:0`: each H2 restarts at 0. Template line
   `start:0` (neither is a default).
 - Variant, the same document with `### 0. Install`: no finding. Variant,
   `# [numbering:decimal:from:3:start:0]` written as `# [numbering:decimal:start:0:from:3]`
-  (wrong order): `MTL-S0102` `Filename comment: malformed tag [numbering:decimal:start:0:from:3]`
+  (wrong order): `MDTLE-S102` `Filename comment: malformed tag [numbering:decimal:start:0:from:3]`
   at line 2, column 29 (the `:` after the `0`, see the column table).
 
 Worked example 11, the errors of `start`. Template line 2 reads `# [numbering:decimal:start:100]`:
-`MTL-S0102` at line 2, column 28 (the number token `100`), message
+`MDTLE-S102` at line 2, column 28 (the number token `100`), message
 `Filename comment: malformed tag [numbering:decimal:start:100]`, no switch, so the targets are
 not checked for numbering. The same code and message form for `start:00`, `start:01`,
 `start:-1`, `start:+1`, `start:x`, `start:1.5` and `start:` (columns: the table "Exact columns of
-the `MTL-S0102` finding": 28, 29 for `start:1.5`, 27 for a bare `start`), and `Field 'title': malformed tag
+the `MDTLE-S102` finding": 28, 29 for `start:1.5`, 27 for a bare `start`), and `Field 'title': malformed tag
 [numbering:decimal:start:100]` after a key (column 33 on the line `n: x # [numbering:decimal:start:100]`). A later
 well-formed numbering line becomes the switch (m3). `--verify` of a template with
 `# [numbering:decimal:from:2:start:1]` prints `Numbering: [numbering:decimal]` and the JSON
@@ -5805,13 +5805,13 @@ Target:
 ```
 
 - Template walk: `1. Setup` is the first sibling, `Appendix` and its descendants are left out
-  (no `MTL-H0204`, no slot), `2. Usage` is the second sibling: nothing to report. Target walk:
+  (no `MDTLE-H204`, no slot), `2. Usage` is the second sibling: nothing to report. Target walk:
   `Appendix` is the match of the skip heading and `Notes` is inside its section, both skipped;
   `2. Usage` follows `1`: no finding.
-- Variant, no `[numbering:skip]`: the template gets `MTL-H0204` `Heading 'Appendix': template
+- Variant, no `[numbering:skip]`: the template gets `MDTLE-H204` `Heading 'Appendix': template
 number: no number (expected '2')` and `Heading '2. Usage': template number: number '2'
-follows '2', expected '3'`; the target gets `MTL-H0108` on `Appendix` (`no number (expected
-'2')`), `MTL-H0108` on `Notes` (`no number (expected '2.1')`) and `MTL-H0202` on `2. Usage`
+follows '2', expected '3'`; the target gets `MDTLE-H108` on `Appendix` (`no number (expected
+'2')`), `MDTLE-H108` on `Notes` (`no number (expected '2.1')`) and `MDTLE-H202` on `2. Usage`
   (`number '2' follows '2', expected '3'`).
 - Variant, the TOC: a `[toc]` heading over this file lists `Appendix` and `Notes` like any
   other heading; to hide them, add `[toc:omit]` as well.
@@ -5830,14 +5830,14 @@ Template line 2 reads `# [numbering:decimal:start:0]`; template headings `# Guid
 
 - No finding: `Changelog` and `2026 plans` are skipped (the second would be read as the number
   2026), and `1. Usage` is the second sibling after `0. Intro`.
-- Variant, no skip tag. Complete list, by walk: template walk (`MTL-H0204`, 2 findings) `Heading
+- Variant, no skip tag. Complete list, by walk: template walk (`MDTLE-H204`, 2 findings) `Heading
 'Changelog': template number: no number (expected '1')` and `Heading '1. Usage': template
-number: number '1' follows '1', expected '2'`; target walk (3 findings) `MTL-H0108` on `Changelog`
-  (`no number (expected '1')`), `MTL-H0200` on `2026 plans` (`number '2026' has 1 part(s),
-expected 2`) and `MTL-H0202` on `1. Usage` (`number '1' follows '1', expected '2'`).
-- Variant, `disable-line MTL-H0202` on the `1. Usage` line instead of the skip tag: only that target
+number: number '1' follows '1', expected '2'`; target walk (3 findings) `MDTLE-H108` on `Changelog`
+  (`no number (expected '1')`), `MDTLE-H200` on `2026 plans` (`number '2026' has 1 part(s),
+expected 2`) and `MDTLE-H202` on `1. Usage` (`number '1' follows '1', expected '2'`).
+- Variant, `disable-line MDTLE-H202` on the `1. Usage` line instead of the skip tag: only that target
   finding goes (a suppressed finding still moves the reference), the other two target findings
-  stay, and the two template errors stay too (`MTL-H0204` is not suppressible); the skip tag is the
+  stay, and the two template errors stay too (`MDTLE-H204` is not suppressible); the skip tag is the
   remedy for a heading the template names.
 
 Worked example 14, `skip` on a pattern and repeat heading (no gap). Template lines:
@@ -5851,28 +5851,28 @@ Worked example 14, `skip` on a pattern and repeat heading (no gap). Template lin
 ```
 
 Target `# Guide`, `## 1. Setup`, `## Release 1.2.0`, `### Added`, `## Release 1.1.0`,
-`## 2. Usage` (the template has no H3, so `### Added` is free detail and there is no `MTL-H0106`;
+`## 2. Usage` (the template has no H3, so `### Added` is free detail and there is no `MDTLE-H106`;
 the H2 run is the setup, the two release instances and the usage, no tail):
 
 - The instances and `### Added` (inside the section of the first instance) are skipped, take no
   slot, and `2. Usage` follows `1`: no finding. The pattern, the repeat set and the order are
   matched as without the tag.
 - Template walk: the skip heading is not a gap, so `2. Usage` IS checked for sequence: a template
-  that wrote `## 3. Usage` gets `MTL-H0204` `number '3' follows '1', expected '2'`; without the skip
+  that wrote `## 3. Usage` gets `MDTLE-H204` `number '3' follows '1', expected '2'`; without the skip
   tag the pattern heading is a gap and `3. Usage` is not checked.
-- Variant, no skip tag: the template gives no `MTL-H0204` (the pattern heading is a gap) and the
-  target gives 4 findings: `MTL-H0108` on `Release 1.2.0` (`no number (expected '2')`), on
+- Variant, no skip tag: the template gives no `MDTLE-H204` (the pattern heading is a gap) and the
+  target gives 4 findings: `MDTLE-H108` on `Release 1.2.0` (`no number (expected '2')`), on
   `Added` (`no number (expected '2.1')`) and on `Release 1.1.0` (`no number (expected '3')`),
-  then `MTL-H0202` on `2. Usage` (`number '2' follows '3', expected '4'`). The pattern
+  then `MDTLE-H202` on `2. Usage` (`number '2' follows '3', expected '4'`). The pattern
   `[pattern:"{digits}. {text}"]` is the way to number the instances.
 
 Worked example 15, `skip` above `from`. Template line 2 reads `# [numbering:decimal]`; template
 headings `# Guide`, `## 1. Setup`, `# Credits [numbering:skip]`, `## Thanks`. Target: the same
 four headings, in the same order (the H1 run is `Guide`, `Credits` and the H2 run `1. Setup`,
-`Thanks`: no tail, no `MTL-H0106`). No finding: `Credits` is not walked, so it does not restart the
+`Thanks`: no tail, no `MDTLE-H106`). No finding: `Credits` is not walked, so it does not restart the
 numbering, and `Thanks`, inside its section, is skipped too. Variant, no skip tag: `# Credits`
-restarts the scope and `Thanks` is `MTL-H0204` `Heading 'Thanks': template number: no number
-(expected '1')` in the template and `MTL-H0108` `'Thanks': no number (expected '1')` in the target
+restarts the scope and `Thanks` is `MDTLE-H204` `Heading 'Thanks': template number: no number
+(expected '1')` in the template and `MDTLE-H108` `'Thanks': no number (expected '1')` in the target
 (2 findings in all).
 
 Worked example 16, `skip` where it has no effect. A template with a numbering line holds, at
@@ -5883,9 +5883,9 @@ Conflicting tags:
   - Heading 'Draft notes': tag [numbering:skip] has no effect (the heading is [presence:template-only]) (line 10, column 41)
 ```
 
-A target that holds the set-aside text `## Draft notes` gets `MTL-H0003` as before, and that heading
+A target that holds the set-aside text `## Draft notes` gets `MDTLE-H003` as before, and that heading
 is numbered like any other (the skip is ignored on the target side). Template line
-`title: "x" # [numbering:skip]`: `MTL-S0103` `Field 'title': tag [numbering:skip] is not valid in
+`title: "x" # [numbering:skip]`: `MDTLE-S103` `Field 'title': tag [numbering:skip] is not valid in
 frontmatter`.
 
 #### Numbering fixtures and tests
@@ -5896,59 +5896,59 @@ not the one that wrote the code). Names are `pass-<what is true>` and
 `tests/fixtures/pairs/<CODE>/<case>/template.md` and `target.md`, tests
 `tests/target/heading/<CODE>-<name>.test.ts`:
 
-- `MTL-H0108`: `pass-all-numbered`, `pass-h1-title-not-numbered`, `fail-heading-without-number`,
+- `MDTLE-H108`: `pass-all-numbered`, `pass-h1-title-not-numbered`, `fail-heading-without-number`,
   `fail-first-child-without-number`, `fail-pattern-instance-without-number`,
-  `fail-extra-in-tail-without-number` (also in the `MTL-H0106` list), `fail-expected-form-under-dot`;
-- `MTL-H0109`: `fail-parenthesis-no-space` (`1)Setup`), `fail-dot-no-space` (`1.Setup`),
+  `fail-extra-in-tail-without-number` (also in the `MDTLE-H106` list), `fail-expected-form-under-dot`;
+- `MDTLE-H109`: `fail-parenthesis-no-space` (`1)Setup`), `fail-dot-no-space` (`1.Setup`),
   `fail-leading-zero`, `fail-double-dot`, `fail-number-without-text` (`1.`),
   `fail-digit-then-letter` (`3D models`), `pass-year-reads-as-number` (`2026 plans`, reported as
-  sequence by `MTL-H0202`, not as malformed);
-- `MTL-H0200`: `fail-too-many-parts`, `fail-too-few-parts`, `fail-level-skip`
+  sequence by `MDTLE-H202`, not as malformed);
+- `MDTLE-H200`: `fail-too-many-parts`, `fail-too-few-parts`, `fail-level-skip`
   (worked example 3), `pass-all-numbered` (the level skip written with two parts), `pass-from-three-root-depth-one`;
-- `MTL-H0201`: `fail-wrong-parent-prefix` (worked example 6), `pass-parent-chain-resynced` (a wrong
+- `MDTLE-H201`: `fail-wrong-parent-prefix` (worked example 6), `pass-parent-chain-resynced` (a wrong
   parent gives one finding and its children pass), `pass-root-has-no-parent-check`;
-- `MTL-H0202`: `fail-gap`, `fail-duplicate-number`, `fail-first-sibling-not-one`,
+- `MDTLE-H202`: `fail-gap`, `fail-duplicate-number`, `fail-first-sibling-not-one`,
   `fail-deleted-section` (worked example 2), `fail-restart-after-lower-level-heading`
   (`from:3`), `pass-resync-no-cascade`, `pass-trailing-dot-variants-unchecked-form`,
   `pass-two-h1-restart` (`from:2`), `pass-suppressed-finding-still-resyncs`;
-- `MTL-H0203`: `fail-dot-required` (worked example 4), `fail-nodot-required`,
+- `MDTLE-H203`: `fail-dot-required` (worked example 4), `fail-nodot-required`,
   `pass-form-unchecked` (no argument; a mix of `1.` and `2`), `pass-form-dot-all-dotted`,
   `pass-wrong-number-hides-form` (one cause per heading);
 - common: headings in fences ignored, CRLF input, a heading with a trailing directive comment,
   a setext heading ignored, a `#` line in a multi-line HTML comment (counted), `from:1`,
   `from:3`, `disable-line`, `disable-next-line` and a `begin disable` range for each code,
-  `disable-file`, an extra in a tail (`MTL-H0106` kept), a pattern and repeat heading
+  `disable-file`, an extra in a tail (`MDTLE-H106` kept), a pattern and repeat heading
   `[pattern:"{digits}. {text}"]`, `[order:...]`, `[unique-headings-names]` with and without
   `compare-numbering`, a target without frontmatter (`[frontmatter:optional]`), a TOC over
   numbered headings (slug `1-scope`; `--fix-toc` round trip; a TOC-omitted heading still
   numbered), a template without the switch (the same findings as before: parity run over every
   existing fixture, the verify JSON gaining `numbering: null`).
 - Template fixtures `tests/fixtures/templates/<CODE>/<case>.md`, tests under `tests/syntax/`:
-  - `MTL-H0204` (test `tests/syntax/heading/MTL-H0204-heading-number-template.test.ts`): `fail-gap`,
+  - `MDTLE-H204` (test `tests/syntax/heading/MDTLE-H204-heading-number-template.test.ts`): `fail-gap`,
     `fail-no-number`, `fail-malformed`, `fail-depth`, `fail-parent`, `fail-form-dot`,
     `fail-nodot-form`, `fail-from-2-unnumbered-parts`, `pass-clean-template`,
     `pass-pattern-heading-is-a-gap`, `pass-template-only-heading-skipped`,
     `pass-heading-above-from-not-checked`, `pass-from-1-title-numbered`,
     `pass-from-3-parts-and-numbers`, `pass-no-switch-no-check`; the lint-run behaviour (exit 1,
     the targets still linted, `--quiet` keeps it) is in the same test file, and the pair
-    fixture `tests/fixtures/pairs/MTL-H0202/fail-template-number-error-target-follows-template`
-    (run by `tests/target/heading/MTL-H0202-heading-number-sequence.test.ts`) holds worked
+    fixture `tests/fixtures/pairs/MDTLE-H202/fail-template-number-error-target-follows-template`
+    (run by `tests/target/heading/MDTLE-H202-heading-number-sequence.test.ts`) holds worked
     example 5 (the target finding follows the template);
-  - `MTL-S0102`: `fail-numbering-roman`, `fail-numbering-alpha`, `fail-numbering-no-style`,
+  - `MDTLE-S102`: `fail-numbering-roman`, `fail-numbering-alpha`, `fail-numbering-no-style`,
     `fail-numbering-from-zero`, `fail-numbering-from-seven`, `fail-numbering-from-two-digits`,
     `fail-numbering-from-leading-zero`, `fail-numbering-dot-and-nodot`,
     `fail-numbering-wrong-order`, `fail-numbering-malformed-on-key-line`,
     `fail-numbering-malformed-on-standalone-line` (the `Filename comment:` form); and for 2.11
     `fail-unique-names-unknown-option`, `fail-unique-names-option-with-extra-argument`;
-  - `MTL-S0103`: `fail-numbering-in-heading`, `fail-numbering-in-body-h1`;
-  - `MTL-S0100` / `MTL-S0101`: `fail-numbering-typo` (comment line, key line, heading);
+  - `MDTLE-S103`: `fail-numbering-in-heading`, `fail-numbering-in-body-h1`;
+  - `MDTLE-S100` / `MDTLE-S101`: `fail-numbering-typo` (comment line, key line, heading);
   - passes: `pass-numbering-forms` (every form of the table, upper case too),
     `pass-numbering-on-key-line-inert`, `pass-numbering-in-mixed-comment-inert`,
     `pass-numbering-second-line-ignored`, `pass-unique-names-compare-numbering-heading`,
     `pass-unique-names-compare-numbering-frontmatter`.
 - Unit tests (`tests/unit/`): the prefix parser (a table of the examples above and of the four
   steps); the walker (stack and depth, resync for each cause, restart on a heading above
-  `from`, `from` values, a level skip, unknown gaps of the template walk); the `MTL-H0103`
+  `from`, `from` values, a level skip, unknown gaps of the template walk); the `MDTLE-H103`
   comparison key (OK prefix stripped, NONE and BAD kept whole, the example `1. Notes` and
   `Notes`); the verify text lines and tokens; the JSON key-order pin with `numbering` after
   `frontmatterOptional`.
@@ -5962,14 +5962,14 @@ not the one that wrote the code). Names are `pass-<what is true>` and
     `Numbering:` line, JSON `numbering` null);
   - `schema-fail-numbering-template-number` (the `Template heading numbers:` section, `Errors:`
     count, exit 1; `--quiet` keeps the fail header and the section);
-  - `schema-fail-numbering-with-other-template-errors` (`MTL-S0300` and `MTL-H0204` together, `MTL-H0204`
+  - `schema-fail-numbering-with-other-template-errors` (`MDTLE-S300` and `MDTLE-H204` together, `MDTLE-H204`
     last).
-    The lint-run behaviour of `MTL-H0204` (exit 1, targets linted, `--quiet` keeps it) is not a CLI
-    fixture: see the `MTL-H0204` test and the pair fixture above.
+    The lint-run behaviour of `MDTLE-H204` (exit 1, targets linted, `--quiet` keeps it) is not a CLI
+    fixture: see the `MDTLE-H204` test and the pair fixture above.
 - Change C17 tests (written by F2b, F3b and F4f, not by the agents that wrote the code;
   names chosen then, one pass and one fail case per row at least): every row of the placement
-  table for `start` and `skip` (template fixtures under `tests/fixtures/templates/MTL-S0102/`,
-  `MTL-S0103/`, `MTL-S0105/`, with the columns above); the worked examples 7 to 16 as pair fixtures;
+  table for `start` and `skip` (template fixtures under `tests/fixtures/templates/MDTLE-S102/`,
+  `MDTLE-S103/`, `MDTLE-S105/`, with the columns above); the worked examples 7 to 16 as pair fixtures;
   the prefix parser table for the zero part (`0.`, `1.0`, `00`, `01`, with and without
   `start:0`); the walker for START (first sibling, restart, resync, `none yet` against `0`),
   for the skip mark (subtree, no slot, no restart above `from`) and for the template walk (skip
@@ -5977,7 +5977,7 @@ not the one that wrote the code). Names are `pass-<what is true>` and
   hints"); the m3, m5, m6 and `{number}` decisions; the canonical printed tag with `start`
   (messages, `--verify` text, JSON `numbering`); the `numbering:skip` verify token; a parity
   run over every existing fixture (templates without the new forms are byte-identical, except
-  that a `MTL-H0108`/`MTL-H0109`/`MTL-H0204` message gains a hint where the stored text has one of the
+  that a `MDTLE-H108`/`MDTLE-H109`/`MDTLE-H204` message gains a hint where the stored text has one of the
   four shapes).
 
 #### Numbering known gaps and why this design
@@ -6001,14 +6001,14 @@ KNOWN GAPS (decided, accepted, listed so that a later change is a conscious one)
   `uniqueHeadingNames` stays a boolean.
 - Option C: the template pins the numbers of the headings it names (above). A matched optional
   section in the middle shifts every later template number; the target without it gets one
-  `MTL-H0202` (worked example 2). Alpha and roman styles, a per-heading scope and the proposal's
+  `MDTLE-H202` (worked example 2). Alpha and roman styles, a per-heading scope and the proposal's
   bare-text matching view are not built.
-- A heading in the template walk below an UNKNOWN gap is skipped (no `MTL-H0204` for a numbered
+- A heading in the template walk below an UNKNOWN gap is skipped (no `MDTLE-H204` for a numbered
   child of a pattern heading).
 - Decided (owner decision of 2026-11-12, kept): a heading without a number takes a sibling
   slot, and a suppressed finding still moves the reference. The idea that a suppressed finding
   takes no slot is not adopted. With `## Overview` followed by `## 1. Intro`, `Overview` is the
-  first sibling (no number: `MTL-H0108`) and `1. Intro` is then the second (`MTL-H0202`, expected
+  first sibling (no number: `MDTLE-H108`) and `1. Intro` is then the second (`MDTLE-H202`, expected
   `2`). `disable-line` removes only the finding of its own heading, never the follow-on one,
   so it is not a full remedy for a heading that has no number by nature. Remedies: number the
   heading, `[numbering:skip]` on the template heading that names it, or `disable-line` on both
@@ -6016,27 +6016,27 @@ KNOWN GAPS (decided, accepted, listed so that a later change is a conscious one)
 - Known limitation: numbering and optional or conditional numbered sections do not combine well.
   When an optional (or conditional) numbered template section is absent from a target, the next
   template number is pinned in the template and the target walk expects the sibling slot of the
-  missing section: one `MTL-H0202` on the next heading (worked example 2). Workaround: write such
+  missing section: one `MDTLE-H202` on the next heading (worked example 2). Workaround: write such
   headings as patterns (`[pattern:"{digits}. {text}"]`), or `disable-line` on that one heading.
   This limitation stays.
 - The template exempts a heading under the switch with `[numbering:skip]` (change C17, "Numbering
   skip"; this replaces the former limitation that every template heading at level `from` or
-  deeper needed a number or `MTL-H0204` `no number`). Any other template heading at level `from` or
+  deeper needed a number or `MDTLE-H204` `no number`). Any other template heading at level `from` or
   deeper (outside a template-only heading and a pattern heading) still needs a number, and
-  `MTL-H0204` is not suppressible.
+  `MDTLE-H204` is not suppressible.
 - `from` details: `from:N` leaves the levels above `N` unnumbered and each heading above `N`
   restarts the numbering; `from:2` is the default and is not echoed in the printed tag (see the
   printed-tag gap above); the digit is one character from 1 to 6. `start:N` is the first last
   part of every run, 0 to 99 (the zero part exists only with `start:0`); `start:1` is the
   default and is not echoed.
 - A skip heading whose match is lost skips nothing in the target ("A D without match skips
-  nothing", "Numbering skip"): a mismatch (`MTL-H0006`), an unmatched or unchecked parent and an
-  invalid pattern (`MTL-S0104`) leave its target headings walked. One structural defect can then
-  give the finding of the template (`MTL-H0001`, `MTL-H0006`) plus `MTL-H0108` for each unnumbered
-  heading of the subtree and an `MTL-H0202` on the next sibling, because the unmatched heading took
+  nothing", "Numbering skip"): a mismatch (`MDTLE-H006`), an unmatched or unchecked parent and an
+  invalid pattern (`MDTLE-S104`) leave its target headings walked. One structural defect can then
+  give the finding of the template (`MDTLE-H001`, `MDTLE-H006`) plus `MDTLE-H108` for each unnumbered
+  heading of the subtree and an `MDTLE-H202` on the next sibling, because the unmatched heading took
   a slot. Spec-conformant; fix the structural defect first and the numbering findings go.
 - `compare-numbering` strips an OK number prefix from a skipped heading too (2.11, "Numbering
-  skip"): `2026 plans` and `plans` are duplicates for `MTL-H0103`. Intended: the key reads texts and
+  skip"): `2026 plans` and `plans` are duplicates for `MDTLE-H103`. Intended: the key reads texts and
   regions, not the walk.
 - `start` applies to every sibling run (the top run, each restart above `from`, each parent).
   There is no form for a different first number at the top level only, such as `0. Preface`
@@ -6044,7 +6044,7 @@ KNOWN GAPS (decided, accepted, listed so that a later change is a conscious one)
 - `[numbering:skip]` on the template H1 title covers the whole file (its target section ends at
   the next heading of level 1 or lower), so it turns the numbering of that document off, in the
   target and in the template, without a warning.
-- The `markup` hint of `MTL-H0108` follows the text only: it is added whenever a heading without a
+- The `markup` hint of `MDTLE-H108` follows the text only: it is added whenever a heading without a
   number starts with `*`, `_`, a backtick or `~` followed by an ASCII digit, such as
   `*3D* printing`, where the advice to write the number first may not fit the heading.
 
@@ -6116,7 +6116,7 @@ Step C, no hint, from the value alone:
 
 Kept quirk (Q01): a step A hint that is not one of the 17 types (`[foo]`) becomes the type
 name. Such a type is never validated, and the bracket is also reported as an unknown tag
-(`MTL-S0100`).
+(`MDTLE-S100`).
 
 ### 3.3 Loose inference predicates
 
@@ -6145,37 +6145,37 @@ Each type has one rule and one stable code. The message is
 mismatch (`expected a scalar, got a list`), not a format failure on its text. `<shape>` is one
 of `a list`, `a mapping`, `a scalar`.
 
-| Type                 | Valid when (strict)                                                                                                                                                                  | Code        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
-| `string`             | Not a list and not a mapping.                                                                                                                                                        | `MTL-T0001` |
-| `list`               | A YAML list (items unchecked).                                                                                                                                                       | `MTL-T0002` |
-| `nested-map`         | A mapping. Sub-keys are never checked.                                                                                                                                               | `MTL-T0003` |
-| `date`               | Trimmed value is the ongoing marker, or one of the four shapes AND a real calendar date (`2025-02-29`, `2026-13-40`, `31/02/2020` fail; year `0000` fails; no lenient zero padding). | `MTL-T0004` |
-| `url`                | See "url predicate".                                                                                                                                                                 | `MTL-T0005` |
-| `path`               | See "path predicate".                                                                                                                                                                | `MTL-T0006` |
-| `path-alias`         | Trimmed value matches `^@[A-Za-z0-9_-]+/\S+$`.                                                                                                                                       | `MTL-T0007` |
-| `int`                | Trimmed value matches `^-?\d+$`. A decimal gets `got a decimal, expected an integer: '<value>'`.                                                                                     | `MTL-T0008` |
-| `float`              | Trimmed value matches `^-?\d+(\.\d+)?$` (no exponent).                                                                                                                               | `MTL-T0009` |
-| `bool`               | Trimmed value is `true` or `false`, case-insensitive.                                                                                                                                | `MTL-T0100` |
-| `list-of-string`     | A list whose items are not lists or mappings.                                                                                                                                        | `MTL-T0101` |
-| `list-of-int`        | A list, every item a valid `int`.                                                                                                                                                    | `MTL-T0102` |
-| `list-of-date`       | A list, every item a valid `date`.                                                                                                                                                   | `MTL-T0103` |
-| `list-of-path`       | A list, every item a valid `path`.                                                                                                                                                   | `MTL-T0104` |
-| `list-of-url`        | A list, every item a valid `url`.                                                                                                                                                    | `MTL-T0105` |
-| `list-of-path-alias` | A list, every item a valid `path-alias`.                                                                                                                                             | `MTL-T0106` |
-| `enum`               | Membership in the option list (see below). Not a type check.                                                                                                                         | `MTL-T0107` |
+| Type                 | Valid when (strict)                                                                                                                                                                  | Code         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| `string`             | Not a list and not a mapping.                                                                                                                                                        | `MDTLE-T001` |
+| `list`               | A YAML list (items unchecked).                                                                                                                                                       | `MDTLE-T002` |
+| `nested-map`         | A mapping. Sub-keys are never checked.                                                                                                                                               | `MDTLE-T003` |
+| `date`               | Trimmed value is the ongoing marker, or one of the four shapes AND a real calendar date (`2025-02-29`, `2026-13-40`, `31/02/2020` fail; year `0000` fails; no lenient zero padding). | `MDTLE-T004` |
+| `url`                | See "url predicate".                                                                                                                                                                 | `MDTLE-T005` |
+| `path`               | See "path predicate".                                                                                                                                                                | `MDTLE-T006` |
+| `path-alias`         | Trimmed value matches `^@[A-Za-z0-9_-]+/\S+$`.                                                                                                                                       | `MDTLE-T007` |
+| `int`                | Trimmed value matches `^-?\d+$`. A decimal gets `got a decimal, expected an integer: '<value>'`.                                                                                     | `MDTLE-T008` |
+| `float`              | Trimmed value matches `^-?\d+(\.\d+)?$` (no exponent).                                                                                                                               | `MDTLE-T009` |
+| `bool`               | Trimmed value is `true` or `false`, case-insensitive.                                                                                                                                | `MDTLE-T100` |
+| `list-of-string`     | A list whose items are not lists or mappings.                                                                                                                                        | `MDTLE-T101` |
+| `list-of-int`        | A list, every item a valid `int`.                                                                                                                                                    | `MDTLE-T102` |
+| `list-of-date`       | A list, every item a valid `date`.                                                                                                                                                   | `MDTLE-T103` |
+| `list-of-path`       | A list, every item a valid `path`.                                                                                                                                                   | `MDTLE-T104` |
+| `list-of-url`        | A list, every item a valid `url`.                                                                                                                                                    | `MDTLE-T105` |
+| `list-of-path-alias` | A list, every item a valid `path-alias`.                                                                                                                                             | `MDTLE-T106` |
+| `enum`               | Membership in the option list (see below). Not a type check.                                                                                                                         | `MDTLE-T107` |
 
 A list type given a non-list value fails with `expected a YAML list of <things>, got <shape>`.
 Block and flow YAML lists are both valid. A comma separated scalar is NOT a list.
 
 The `date` and `list-of-date` checks above are the default date parsing of 2.9. A
 `[format:date]` or `[format:elements:date]` tag narrows the accepted shape to `YYYY-MM-DD`
-through its own codes (`MTL-F0007`, `MTL-F0009`); `MTL-T0004` and `MTL-T0103` keep this predicate and
+through its own codes (`MDTLE-F007`, `MDTLE-F009`); `MDTLE-T004` and `MDTLE-T103` keep this predicate and
 their messages (change C11).
 
 Enum: the options come from the TEMPLATE field value, split on `|`, each trimmed, empty ones
 dropped. A target holds one option. With no options (a hint without a pipe list) there is no
-check. A value not in the list is the error `MTL-T0107` when the field is required, and a WARNING
+check. A value not in the list is the error `MDTLE-T107` when the field is required, and a WARNING
 when it is optional or conditional. An enum field skips the type check afterwards.
 
 Url predicate (strict): the value is trimmed and has no whitespace, a scheme matching
@@ -6183,12 +6183,12 @@ Url predicate (strict): the value is trimmed and has no whitespace, a scheme mat
 the first `/`, `?` or `#`), and no `<>"{}|\^` inside the authority. That is all.
 
 - The `[format:scheme:...]` allow-list is NOT part of this predicate. The scheme check belongs
-  to `MTL-F0004` and `MTL-F0005` only, and those run only on a value that passes this predicate.
+  to `MDTLE-F004` and `MDTLE-F005` only, and those run only on a value that passes this predicate.
 - The split is per value, and per item for lists. A valid URL with a disallowed scheme gives
-  `MTL-F0004` (`MTL-F0005` for a list item) and never `MTL-T0005` (`MTL-T0105`). An invalid URL gives
-  `MTL-T0005` (`MTL-T0105`) and never `MTL-F0004` (`MTL-F0005`).
+  `MDTLE-F004` (`MDTLE-F005` for a list item) and never `MDTLE-T005` (`MDTLE-T105`). An invalid URL gives
+  `MDTLE-T005` (`MDTLE-T105`) and never `MDTLE-F004` (`MDTLE-F005`).
 - So a `list-of-url` with one valid but disallowed item and one invalid item gets both
-  `MTL-F0005` (naming the first item) and `MTL-T0105` (naming the second).
+  `MDTLE-F005` (naming the first item) and `MDTLE-T105` (naming the second).
 
 Path predicate (shared by inference and validation): a value is a path when all of these hold:
 
@@ -6211,34 +6211,34 @@ List text in messages (Q02): messages print a list in bracket form with quoted i
 
 ### 4.1 Order of checks for one target
 
-1. Parse the target. A parse failure (`MTL-S0001` to `MTL-S0004`) is the only diagnostic; the file
+1. Parse the target. A parse failure (`MDTLE-S001` to `MDTLE-S004`) is the only diagnostic; the file
    is not checked further. Message prefix: `Parse error: `. A target without a frontmatter
    block is not a parse failure when its template carries `# [frontmatter:optional]` (2.12);
    a `---` block that is never closed still is.
-2. Filename case (`MTL-N0001`).
+2. Filename case (`MDTLE-N001`).
 3. For each template field, in template order. A target that has no frontmatter block (only
    possible under `[frontmatter:optional]`, 2.12) skips this whole step. Otherwise, if the
    target value of the field is missing or empty:
-   required gives `MTL-P0001`; optional and conditional are silent; then go to the next field.
-   Otherwise run, in this order: constant (`MTL-F0001`), count (`MTL-B0001`, `MTL-B0002`), range
-   (`MTL-B0003` to `MTL-B0006`), order (`MTL-B0007`), scheme (`MTL-F0004`, `MTL-F0005`), `[io:exists]`
-   (`MTL-I`), value-filename (`MTL-N0002`), case (`MTL-F0002`), elements case (`MTL-F0003`), then
-   enum (`MTL-T0107`) or the type rule (`MTL-T0001` to `MTL-T0106`), then shape (`MTL-F0006` to
-   `MTL-F0009`, 2.9; step `shape`, appended last by change C11).
-4. Unknown keys, in target key order (`MTL-P0002`, warning).
-5. Heading presence, order and sub-headings (`MTL-H0001`, `MTL-H0003`, `MTL-H0004`, `MTL-H0100` to
-   `MTL-H0102`, `MTL-H0105`; `MTL-H0002` is retired), heading patterns, repeat rules and order
-   (`MTL-H0005` to `MTL-H0009`, `MTL-H0104`, `MTL-H0107`, 2.10, change C12), the extra warning
-   (`MTL-H0106`), all on the positional match of 2.10 (ADR 0012), then the unique heading
-   names (`MTL-H0103`, 2.11; last of the heading findings but the numbering and TOC findings
+   required gives `MDTLE-P001`; optional and conditional are silent; then go to the next field.
+   Otherwise run, in this order: constant (`MDTLE-F001`), count (`MDTLE-B001`, `MDTLE-B002`), range
+   (`MDTLE-B003` to `MDTLE-B006`), order (`MDTLE-B007`), scheme (`MDTLE-F004`, `MDTLE-F005`), `[io:exists]`
+   (`MDTLE-I`), value-filename (`MDTLE-N002`), case (`MDTLE-F002`), elements case (`MDTLE-F003`), then
+   enum (`MDTLE-T107`) or the type rule (`MDTLE-T001` to `MDTLE-T106`), then shape (`MDTLE-F006` to
+   `MDTLE-F009`, 2.9; step `shape`, appended last by change C11).
+4. Unknown keys, in target key order (`MDTLE-P002`, warning).
+5. Heading presence, order and sub-headings (`MDTLE-H001`, `MDTLE-H003`, `MDTLE-H004`, `MDTLE-H100` to
+   `MDTLE-H102`, `MDTLE-H105`; `MDTLE-H002` is retired), heading patterns, repeat rules and order
+   (`MDTLE-H005` to `MDTLE-H009`, `MDTLE-H104`, `MDTLE-H107`, 2.10, change C12), the extra warning
+   (`MDTLE-H106`), all on the positional match of 2.10 (ADR 0012), then the unique heading
+   names (`MDTLE-H103`, 2.11; last of the heading findings but the numbering and TOC findings
    below, in target line order), message prefix `Heading: `, then the numbering findings of a
-   target whose template has an effective `# [numbering:decimal]` line (`MTL-H0108` to `MTL-H0203`,
-   2.15; after `MTL-H0103`, in target line order, one per heading), then the TOC findings of a
-   target whose template has an effective `[toc]` (`MTL-H0300` to `MTL-H0307`, 2.14; after the
+   target whose template has an effective `# [numbering:decimal]` line (`MDTLE-H108` to `MDTLE-H203`,
+   2.15; after `MDTLE-H103`, in target line order, one per heading), then the TOC findings of a
+   target whose template has an effective `[toc]` (`MDTLE-H300` to `MDTLE-H307`, 2.14; after the
    numbering findings).
-6. Section content (`MTL-C0001` to `MTL-C0003`).
-7. Directive diagnostics of the target (`MTL-S0200` to `MTL-S0205`, warnings, 4.4), in directive
-   source order, `MTL-S0204` last (DIR8).
+6. Section content (`MDTLE-C001` to `MDTLE-C003`).
+7. Directive diagnostics of the target (`MDTLE-S200` to `MDTLE-S205`, warnings, 4.4), in directive
+   source order, `MDTLE-S204` last (DIR8).
 8. Suppression (engine core, 4.4): every diagnostic of steps 2 to 6 that a directive covers
    (DIR7: a line directive or range on its anchor line, or a `disable-file` for its code)
    is removed and counted as suppressed. Step 7 diagnostics are never removed.
@@ -6248,99 +6248,101 @@ to 6 stay valid. A target without directives gives the same diagnostics and the 
 output as without directive support; JSON only gains the always present `summary.suppressed` key (8.5).
 Errors are printed first, then warnings, each list in emission order.
 
-Template-side diagnostics (`MTL-S0001` to `MTL-S0004` fatal, `MTL-S0100` to `MTL-S0106` and `MTL-S0301` warnings,
-`MTL-S0107` to `MTL-S0109`, `MTL-S0300` and `MTL-H0204` errors) come from the template parse, once per template, before any
-target. `MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300` and `MTL-H0204` (change C16, 2.15) are the non-fatal TEMPLATE ERRORS (2.7): a lint run prints
+Template-side diagnostics (`MDTLE-S001` to `MDTLE-S004` fatal, `MDTLE-S100` to `MDTLE-S106` and `MDTLE-S301` warnings,
+`MDTLE-S107` to `MDTLE-S109`, `MDTLE-S300` and `MDTLE-H204` errors) come from the template parse, once per template, before any
+target. `MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109`, `MDTLE-S300` and `MDTLE-H204` (change C16, 2.15) are the non-fatal TEMPLATE ERRORS (2.7): a lint run prints
 them on the template file and exits 1, and still runs steps 1 to 8 on every target with
 the template as written; `--verify` fails the template, exit 1 (7.3, 7.5, 8.2). The
-template warnings `MTL-S0100` to `MTL-S0106` and `MTL-S0301` stay `--verify` output.
+template warnings `MDTLE-S100` to `MDTLE-S106` and `MDTLE-S301` stay `--verify` output.
 
 ### 4.2 Code ranges
 
-A code is `MTL-CTTRR`: `C` the category letter, `TT` two digits for the type or sub-range inside
-the category, `RR` two digits for the rule. The categories are listed in this order everywhere
+A code is `MDTLE-CTRR`: the prefix `MDTLE-`, `C` the category letter, `T` one digit for the type or
+sub-range inside the category, `RR` two digits for the rule. The prefix is `MDTLE-` and not `MTL-`
+because `MTL-n` are OpenProject ticket keys. The categories are listed in this order everywhere
 (this table, the 4.3 blocks, the sort of the findings of one target): S, E, P, T, N, F, B, I, H, C.
 
-| Range                   | Category (file in `src/rules/`) | Scope                                                                               |
-| ----------------------- | ------------------------------- | ----------------------------------------------------------------------------------- |
-| `MTL-S0000`-`MTL-S9999` | `syntax`                        | parsing, template tag and target directive diagnostics                              |
-| `MTL-E0000`-`MTL-E9999` | none (engine)                   | run diagnostics: config, CLI, missing inputs (errors; `MTL-E0103` may be a warning) |
-| `MTL-P0000`-`MTL-P9999` | `presence`                      | field presence, unknown keys                                                        |
-| `MTL-T0000`-`MTL-T9999` | `type`                          | type validation, enum                                                               |
-| `MTL-N0000`-`MTL-N9999` | `filename`                      | rules on the target file name                                                       |
-| `MTL-F0000`-`MTL-F9999` | `format`                        | value shape rules from tags                                                         |
-| `MTL-B0000`-`MTL-B9999` | `bounds`                        | count, range, order                                                                 |
-| `MTL-I0000`-`MTL-I9999` | `io`                            | `[io:exists]` warnings; the reserved `path-exists` and `url-exists` rules           |
-| `MTL-H0000`-`MTL-H9999` | `heading`                       | heading presence and order                                                          |
-| `MTL-C0000`-`MTL-C9999` | `content`                       | section body rules                                                                  |
+| Range                     | Category (file in `src/rules/`) | Scope                                                                                |
+| ------------------------- | ------------------------------- | ------------------------------------------------------------------------------------ |
+| `MDTLE-S000`-`MDTLE-S999` | `syntax`                        | parsing, template tag and target directive diagnostics                               |
+| `MDTLE-E000`-`MDTLE-E999` | none (engine)                   | run diagnostics: config, CLI, missing inputs (errors; `MDTLE-E103` may be a warning) |
+| `MDTLE-P000`-`MDTLE-P999` | `presence`                      | field presence, unknown keys                                                         |
+| `MDTLE-T000`-`MDTLE-T999` | `type`                          | type validation, enum                                                                |
+| `MDTLE-N000`-`MDTLE-N999` | `filename`                      | rules on the target file name                                                        |
+| `MDTLE-F000`-`MDTLE-F999` | `format`                        | value shape rules from tags                                                          |
+| `MDTLE-B000`-`MDTLE-B999` | `bounds`                        | count, range, order                                                                  |
+| `MDTLE-I000`-`MDTLE-I999` | `io`                            | `[io:exists]` warnings; the reserved `path-exists` and `url-exists` rules            |
+| `MDTLE-H000`-`MDTLE-H999` | `heading`                       | heading presence and order                                                           |
+| `MDTLE-C000`-`MDTLE-C999` | `content`                       | section body rules                                                                   |
 
 Sub-ranges, in prose on purpose (the table above is read by `pnpm run check:rules`, one row per
 category).
 
 Inside `syntax`:
 
-- `MTL-S0001`-`MTL-S0004`: parse errors.
-- `MTL-S0100`-`MTL-S0109`: template tag diagnostics. The sub-range is full. `MTL-S0104` is used by
-  C12, `MTL-S0105` by C10 and `MTL-S0106` by C11. `MTL-S0107` is the template error
-  heading-pattern-duplicate, `MTL-S0108` the template error heading-optional-min-conflict and
-  `MTL-S0109` the template error heading-child-order-conflict.
-- `MTL-S0200`-`MTL-S0205`: target directive warnings (4.4). `MTL-S0206`-`MTL-S0299` are free, kept
+- `MDTLE-S001`-`MDTLE-S004`: parse errors.
+- `MDTLE-S100`-`MDTLE-S109`: template tag diagnostics. The sub-range is full. `MDTLE-S104` is used by
+  C12, `MDTLE-S105` by C10 and `MDTLE-S106` by C11. `MDTLE-S107` is the template error
+  heading-pattern-duplicate, `MDTLE-S108` the template error heading-optional-min-conflict and
+  `MDTLE-S109` the template error heading-child-order-conflict.
+- `MDTLE-S200`-`MDTLE-S205`: target directive warnings (4.4). `MDTLE-S206`-`MDTLE-S299` are free, kept
   for directives.
-- `MTL-S0300`-`MTL-S0399`: template tag diagnostics, continued. `MTL-S0300`
-  heading-order-without-repeat is a template error (AS17). `MTL-S0301` frontmatter-tag-conflict is
-  a template warning (C14, ADR 0015). `MTL-S0302`-`MTL-S0399` are free.
-- `MTL-S0400`-`MTL-S0499`: a malformed or unknown tag in a body comment. `MTL-S0401`
-  unknown-comment-tag and `MTL-S0402` malformed-comment-tag are template warnings (2.6).
-  `MTL-S0403`-`MTL-S0499` are free. `MTL-S0500` and above are free.
+- `MDTLE-S300`-`MDTLE-S399`: template tag diagnostics, continued. `MDTLE-S300`
+  heading-order-without-repeat is a template error (AS17). `MDTLE-S301` frontmatter-tag-conflict is
+  a template warning (C14, ADR 0015). `MDTLE-S302`-`MDTLE-S399` are free.
+- `MDTLE-S400`-`MDTLE-S499`: a malformed or unknown tag in a body comment. `MDTLE-S401`
+  unknown-comment-tag and `MDTLE-S402` malformed-comment-tag are template warnings (2.6).
+  `MDTLE-S403`-`MDTLE-S499` are free. `MDTLE-S500` and above are free.
 
-Inside `format`: `MTL-F0001`-`MTL-F0005` are the original codes and `MTL-F0006`-`MTL-F0009` the
+Inside `format`: `MDTLE-F001`-`MDTLE-F005` are the original codes and `MDTLE-F006`-`MDTLE-F009` the
 field formats (C11).
 
 Inside `heading`:
 
-- `MTL-H0001`-`MTL-H0004`: the original codes. `MTL-H0002` heading-level-missing is RETIRED with the
+- `MDTLE-H001`-`MDTLE-H004`: the original codes. `MDTLE-H002` heading-level-missing is RETIRED with the
   dropped `exist` tag: it is reserved, never reused, and has no 4.3 row and no rule.
-- `MTL-H0005`-`MTL-H0009`: heading patterns, repeat rules and order (C12, 2.10).
-- `MTL-H0100`-`MTL-H0102`: all levels (C10).
-- `MTL-H0103`: heading-unique-names, the rule the code was reserved for (the next free code of the
-  heading range after `MTL-H0102`; 2.11, ADR 0013). It has its row in the `heading` table of 4.3 and
+- `MDTLE-H005`-`MDTLE-H009`: heading patterns, repeat rules and order (C12, 2.10).
+- `MDTLE-H100`-`MDTLE-H102`: all levels (C10).
+- `MDTLE-H103`: heading-unique-names, the rule the code was reserved for (the next free code of the
+  heading range after `MDTLE-H102`; 2.11, ADR 0013). It has its row in the `heading` table of 4.3 and
   is an implemented rule (not pending in `tests/consistency/pending-rules.json`).
-- `MTL-H0104` heading-repeat-miss and `MTL-H0105` heading-subheadings-only-declared (ADR 0012).
-- `MTL-H0106` heading-extra (the only heading warning) and `MTL-H0107` heading-order-key-missing.
-- `MTL-H0108`, `MTL-H0109` and `MTL-H0200`-`MTL-H0204`: the heading numbering findings
+- `MDTLE-H104` heading-repeat-miss and `MDTLE-H105` heading-subheadings-only-declared (ADR 0012).
+- `MDTLE-H106` heading-extra (the only heading warning) and `MDTLE-H107` heading-order-key-missing.
+- `MDTLE-H108`, `MDTLE-H109` and `MDTLE-H200`-`MDTLE-H204`: the heading numbering findings
   heading-number-missing, heading-number-malformed, heading-number-depth, heading-number-parent,
   heading-number-sequence, heading-number-form and the template error heading-number-template
   (2.15, ADR 0019, C16). All seven have their rows in the `heading` table of 4.3 and an implemented
-  rule (history: registered by phases N4a to N4c). `MTL-H0205`-`MTL-H0299` are free, kept for
+  rule (history: registered by phases N4a to N4c). `MDTLE-H205`-`MDTLE-H299` are free, kept for
   heading numbering.
-- `MTL-H0300`-`MTL-H0307`: the TOC findings toc-empty, toc-entry-not-link, toc-heading-unlisted,
+- `MDTLE-H300`-`MDTLE-H307`: the TOC findings toc-empty, toc-entry-not-link, toc-heading-unlisted,
   toc-entry-dead, toc-entry-text, toc-entry-order, toc-entry-depth and toc-entry-duplicate (2.14,
   ADR 0018, C15). All eight are registered with their rows in the `heading` table of 4.3 (phases T4a
-  to T4c). `MTL-H0308`-`MTL-H0399` are free, kept for the TOC; `MTL-H0400` and above are free.
+  to T4c). `MDTLE-H308`-`MDTLE-H399` are free, kept for the TOC; `MDTLE-H400` and above are free.
 
-Inside `io`, `MTL-I0001`-`MTL-I0005` are the `[io:exists]` warnings. The `path-exists` and
-`url-exists` rules of the body-tag proposal are io rules and take their codes in `MTL-I` (reserved,
+Inside `io`, `T` is the io type. `MDTLE-I001`-`MDTLE-I005` (type `0`) are the `[io:exists]` warnings.
+Type `1` (`MDTLE-I1xx`) is reserved for the path style (no rule yet). The `path-exists` and
+`url-exists` rules of the body-tag proposal are io rules and take their codes in `MDTLE-I` (reserved,
 no rule yet).
 
-Inside `content`, `TT` is the content type. Only `00` to `03` hold rules; `04` to `10` are reserved:
+Inside `content`, `T` is the content type. Only `0` to `3` hold rules; `4` to `9` are reserved
+(path style is not a content type: it is `MDTLE-I1xx`):
 
-| TT   | Content type                                                                       |
-| ---- | ---------------------------------------------------------------------------------- |
-| `00` | section-wide (`MTL-C0001` non-empty, `MTL-C0002` min-lines, `MTL-C0003` max-lines) |
-| `01` | general next-block: target errors of a tag comment (`MTL-C0101`, `MTL-C0102`)      |
-| `02` | table (`MTL-C0201` content-table)                                                  |
-| `03` | list (`MTL-C0301` content-list)                                                    |
-| `04` | paragraph (reserved)                                                               |
-| `05` | code (reserved)                                                                    |
-| `06` | hr (reserved)                                                                      |
-| `07` | quote (reserved)                                                                   |
-| `08` | alert (reserved)                                                                   |
-| `09` | link (reserved)                                                                    |
-| `10` | path style (reserved)                                                              |
+| T   | Content type                                                                          |
+| --- | ------------------------------------------------------------------------------------- |
+| `0` | section-wide (`MDTLE-C001` non-empty, `MDTLE-C002` min-lines, `MDTLE-C003` max-lines) |
+| `1` | general next-block: target errors of a tag comment (`MDTLE-C101`, `MDTLE-C102`)       |
+| `2` | table (`MDTLE-C201` content-table)                                                    |
+| `3` | list (`MDTLE-C301` content-list)                                                      |
+| `4` | paragraph (reserved)                                                                  |
+| `5` | code (reserved)                                                                       |
+| `6` | hr (reserved)                                                                         |
+| `7` | quote (reserved)                                                                      |
+| `8` | alert (reserved)                                                                      |
+| `9` | link (reserved)                                                                       |
 
-`MTL-C01xx` holds the next-block target errors: `MTL-C0101` a dangling tag comment (a heading, the
-end of the section or the end of the file follows) and `MTL-C0102` a tag comment whose next block
-has the wrong kind (2.6). `MTL-C0103`-`MTL-C0199` are free.
+`MDTLE-C1xx` holds the next-block target errors: `MDTLE-C101` a dangling tag comment (a heading, the
+end of the section or the end of the file follows) and `MDTLE-C102` a tag comment whose next block
+has the wrong kind (2.6). `MDTLE-C103`-`MDTLE-C199` are free.
 
 ### 4.3 Code table
 
@@ -6354,39 +6356,39 @@ after the code in the output; codes that keep the text of the earlier linter are
 
 #### syntax (`src/rules/syntax.ts`)
 
-| Code        | Name                            | Severity | Message                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Origin                                                  |
-| ----------- | ------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `MTL-S0001` | frontmatter-missing             | error    | `File must have YAML frontmatter (---...---)`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | baseline                                                |
-| `MTL-S0002` | yaml-invalid                    | error    | `YAML parse error: {detail}` (`{detail}` is the `yaml` package message, not the parser text of the earlier linter; accepted deviation)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | baseline                                                |
-| `MTL-S0003` | frontmatter-not-mapping         | error    | `YAML frontmatter must be a mapping of 'key: value' pairs`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | baseline                                                |
-| `MTL-S0004` | file-unreadable                 | error    | `{detail}` (read or UTF-8 decode failure)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | baseline                                                |
-| `MTL-S0100` | unknown-field-tag               | warning  | `Field '{key}': unknown tag {tag}` or `Comment line {line}: unknown tag {tag}` (on a standalone frontmatter comment line, 2.1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | baseline                                                |
-| `MTL-S0101` | unknown-heading-tag             | warning  | `Heading '{text}': unknown tag {tag}`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | baseline                                                |
-| `MTL-S0102` | malformed-tag                   | warning  | `Field '{key}': malformed tag {tag}`, `Heading '{text}': malformed tag {tag}` or `Filename comment: malformed tag {tag}`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | new (located tag errors)                                |
-| `MTL-S0103` | misplaced-tag                   | warning  | `Field '{key}': tag {tag} is not valid in frontmatter` or `Heading '{text}': tag {tag} is not valid in a heading`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | new (change C05)                                        |
-| `MTL-S0104` | heading-pattern-invalid         | warning  | `Heading '{text}': invalid pattern [pattern:"{pattern}"] ({reason})` (`{text}` the template heading label; reasons and column in 2.10: unknown placeholder, malformed placeholder, unknown format, format argument (needs an argument, bad argument, takes no argument), unmatched brace, adjacent placeholders, invalid escape, empty pattern)                                                                                                                                                                                                                                                                                  | new (change C12; reasons extended by ADR 0012 and AS17) |
-| `MTL-S0105` | heading-tag-conflict            | warning  | `Heading '{text}': tag {tag} has no effect ({reason})` (template line and column of the tag; reasons in 2.7)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | new (change C10)                                        |
-| `MTL-S0106` | date-format-missing             | warning  | `Field '{key}' (type={type}): no {tag}, default date formats apply` (`{tag}` is `[format:date]` or `[format:elements:date]`; template key line, column 1; 2.9)                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | new (change C11)                                        |
-| `MTL-S0107` | heading-pattern-duplicate       | error    | `Heading '{text}': same pattern [pattern:"{pattern}"] as the previous heading '{prev}' (line {prevLine})` when the later heading is a pattern heading, or `Heading '{text}': matches the same headings as the previous heading '{prev}' (line {prevLine})` when it is an exact-text heading (`{text}` and `{prev}` template heading labels or texts, `{prevLine}` the template line of the earlier heading; phase `template`, template line and column of the later pattern tag's `[`, or of the first character of the later heading's text; template error: lint exit 1 with targets still linted, `--verify` FAIL; 2.7, 2.10) | new (ADR 0012; exact-text headings and lint runs: AS17) |
-| `MTL-S0108` | heading-optional-min-conflict   | error    | `Heading '{text}': tag {tag} contradicts [presence:optional] (a minimum of {min} requires the heading)` (`{text}` the template heading label, `{tag}` the explicit `min` tag as written, `{min}` its `N`; phase `template`, template line of the heading and column of that tag's `[`; template error like `MTL-S0107`; 2.10 "Repeat rules")                                                                                                                                                                                                                                                                                     | new (AS17)                                              |
-| `MTL-S0109` | heading-child-order-conflict    | error    | `Heading '{text}' (H{n}): comes after the deeper child '{prev}' (H{m}, line {prevLine}) under '{parent}'` (`{text}` the first offending child of P, `{prev}` the first earlier child of P with a higher level, `{parent}` P, as template texts or labels; `{n}`, `{m}` their levels, `{prevLine}` the template line of `{prev}`; phase `template`, template line of the offending child, column 1; one per parent; template error like `MTL-S0107`; 2.7)                                                                                                                                                                         | new (AS17, first revision)                              |
-| `MTL-S0200` | directive-malformed             | warning  | `Directive on line {line}: unknown directive '{word}' (expected disable, disable-line, disable-next-line, disable-file, begin disable or end disable)` or `Directive on line {line}: '{directive}' needs at least one rule code`                                                                                                                                                                                                                                                                                                                                                                                                 | new (C08)                                               |
-| `MTL-S0201` | directive-unknown-code          | warning  | `Directive on line {line}: unknown rule code '{token}'`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | new (C08)                                               |
-| `MTL-S0202` | directive-code-not-suppressible | warning  | `Directive on line {line}: rule code {code} cannot be disabled`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | new (C08)                                               |
-| `MTL-S0203` | directive-end-without-begin     | warning  | `Directive on line {line}: 'end disable {code}' has no open 'disable' or 'begin disable' for {code}`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | new (C08)                                               |
-| `MTL-S0204` | directive-begin-unclosed        | warning  | `Directive on line {line}: 'begin disable {code}' is never closed, it runs to the end of the file`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | new (C08)                                               |
-| `MTL-S0205` | directive-already-disabled      | warning  | `Directive on line {line}: '{directive} {code}' while {code} is already disabled since line {open}`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | new (C08)                                               |
-| `MTL-S0300` | heading-order-without-repeat    | error    | `Heading '{text}': tag {tag} needs [repeat-rules:same-level] (an order compares the repeats of one heading)` (`{text}` the template heading label, `{tag}` the effective order tag as written; phase `template`, template line of the heading and column of that tag's `[`; an order tag on a pattern heading without any repeat tag; template error like `MTL-S0107`; 2.7)                                                                                                                                                                                                                                                      | new (AS17, second revision)                             |
-| `MTL-S0301` | frontmatter-tag-conflict        | warning  | `Comment line {line}: tag [frontmatter:optional] has no effect (already set on line {first})`, `Field '{key}': tag [frontmatter:optional] has no effect (it must be alone on its comment line)` or `Comment line {line}: tag [frontmatter:optional] has no effect (it must be alone on its comment line)` (`{first}` the line of the first standalone `# [frontmatter:optional]` line; phase `template`, template line and column of the tag's `[`; one per offending tag; template warning, `--verify` output; 2.7, 2.12)                                                                                                       | new (C14, ADR 0015)                                     |
-| `MTL-S0401` | unknown-comment-tag             | warning  | `Comment at line {line}: unknown tag {tag}` (an unknown tag in a body tag comment `<!-- [nope:x] -->`; phase `template`, template line and column of the tag's `[`; template warning, `--verify` output; the heading form is `MTL-S0101`; 2.6)                                                                                                                                                                                                                                                                                                                                                                                   | new (content tags refactor)                             |
-| `MTL-S0402` | malformed-comment-tag           | warning  | `Comment at line {line}: malformed tag {tag}` (a known family with bad syntax in a body tag comment `<!-- [content:nope] -->`; phase `template`, template line and column of the tag's `[`; template warning, `--verify` output; the heading form is `MTL-S0102`; 2.6)                                                                                                                                                                                                                                                                                                                                                           | new (content tags refactor)                             |
+| Code         | Name                            | Severity | Message                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Origin                                                  |
+| ------------ | ------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `MDTLE-S001` | frontmatter-missing             | error    | `File must have YAML frontmatter (---...---)`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | baseline                                                |
+| `MDTLE-S002` | yaml-invalid                    | error    | `YAML parse error: {detail}` (`{detail}` is the `yaml` package message, not the parser text of the earlier linter; accepted deviation)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | baseline                                                |
+| `MDTLE-S003` | frontmatter-not-mapping         | error    | `YAML frontmatter must be a mapping of 'key: value' pairs`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | baseline                                                |
+| `MDTLE-S004` | file-unreadable                 | error    | `{detail}` (read or UTF-8 decode failure)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | baseline                                                |
+| `MDTLE-S100` | unknown-field-tag               | warning  | `Field '{key}': unknown tag {tag}` or `Comment line {line}: unknown tag {tag}` (on a standalone frontmatter comment line, 2.1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | baseline                                                |
+| `MDTLE-S101` | unknown-heading-tag             | warning  | `Heading '{text}': unknown tag {tag}`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | baseline                                                |
+| `MDTLE-S102` | malformed-tag                   | warning  | `Field '{key}': malformed tag {tag}`, `Heading '{text}': malformed tag {tag}` or `Filename comment: malformed tag {tag}`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | new (located tag errors)                                |
+| `MDTLE-S103` | misplaced-tag                   | warning  | `Field '{key}': tag {tag} is not valid in frontmatter` or `Heading '{text}': tag {tag} is not valid in a heading`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | new (change C05)                                        |
+| `MDTLE-S104` | heading-pattern-invalid         | warning  | `Heading '{text}': invalid pattern [pattern:"{pattern}"] ({reason})` (`{text}` the template heading label; reasons and column in 2.10: unknown placeholder, malformed placeholder, unknown format, format argument (needs an argument, bad argument, takes no argument), unmatched brace, adjacent placeholders, invalid escape, empty pattern)                                                                                                                                                                                                                                                                                  | new (change C12; reasons extended by ADR 0012 and AS17) |
+| `MDTLE-S105` | heading-tag-conflict            | warning  | `Heading '{text}': tag {tag} has no effect ({reason})` (template line and column of the tag; reasons in 2.7)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | new (change C10)                                        |
+| `MDTLE-S106` | date-format-missing             | warning  | `Field '{key}' (type={type}): no {tag}, default date formats apply` (`{tag}` is `[format:date]` or `[format:elements:date]`; template key line, column 1; 2.9)                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | new (change C11)                                        |
+| `MDTLE-S107` | heading-pattern-duplicate       | error    | `Heading '{text}': same pattern [pattern:"{pattern}"] as the previous heading '{prev}' (line {prevLine})` when the later heading is a pattern heading, or `Heading '{text}': matches the same headings as the previous heading '{prev}' (line {prevLine})` when it is an exact-text heading (`{text}` and `{prev}` template heading labels or texts, `{prevLine}` the template line of the earlier heading; phase `template`, template line and column of the later pattern tag's `[`, or of the first character of the later heading's text; template error: lint exit 1 with targets still linted, `--verify` FAIL; 2.7, 2.10) | new (ADR 0012; exact-text headings and lint runs: AS17) |
+| `MDTLE-S108` | heading-optional-min-conflict   | error    | `Heading '{text}': tag {tag} contradicts [presence:optional] (a minimum of {min} requires the heading)` (`{text}` the template heading label, `{tag}` the explicit `min` tag as written, `{min}` its `N`; phase `template`, template line of the heading and column of that tag's `[`; template error like `MDTLE-S107`; 2.10 "Repeat rules")                                                                                                                                                                                                                                                                                    | new (AS17)                                              |
+| `MDTLE-S109` | heading-child-order-conflict    | error    | `Heading '{text}' (H{n}): comes after the deeper child '{prev}' (H{m}, line {prevLine}) under '{parent}'` (`{text}` the first offending child of P, `{prev}` the first earlier child of P with a higher level, `{parent}` P, as template texts or labels; `{n}`, `{m}` their levels, `{prevLine}` the template line of `{prev}`; phase `template`, template line of the offending child, column 1; one per parent; template error like `MDTLE-S107`; 2.7)                                                                                                                                                                        | new (AS17, first revision)                              |
+| `MDTLE-S200` | directive-malformed             | warning  | `Directive on line {line}: unknown directive '{word}' (expected disable, disable-line, disable-next-line, disable-file, begin disable or end disable)` or `Directive on line {line}: '{directive}' needs at least one rule code`                                                                                                                                                                                                                                                                                                                                                                                                 | new (C08)                                               |
+| `MDTLE-S201` | directive-unknown-code          | warning  | `Directive on line {line}: unknown rule code '{token}'`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | new (C08)                                               |
+| `MDTLE-S202` | directive-code-not-suppressible | warning  | `Directive on line {line}: rule code {code} cannot be disabled`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | new (C08)                                               |
+| `MDTLE-S203` | directive-end-without-begin     | warning  | `Directive on line {line}: 'end disable {code}' has no open 'disable' or 'begin disable' for {code}`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | new (C08)                                               |
+| `MDTLE-S204` | directive-begin-unclosed        | warning  | `Directive on line {line}: 'begin disable {code}' is never closed, it runs to the end of the file`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | new (C08)                                               |
+| `MDTLE-S205` | directive-already-disabled      | warning  | `Directive on line {line}: '{directive} {code}' while {code} is already disabled since line {open}`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | new (C08)                                               |
+| `MDTLE-S300` | heading-order-without-repeat    | error    | `Heading '{text}': tag {tag} needs [repeat-rules:same-level] (an order compares the repeats of one heading)` (`{text}` the template heading label, `{tag}` the effective order tag as written; phase `template`, template line of the heading and column of that tag's `[`; an order tag on a pattern heading without any repeat tag; template error like `MDTLE-S107`; 2.7)                                                                                                                                                                                                                                                     | new (AS17, second revision)                             |
+| `MDTLE-S301` | frontmatter-tag-conflict        | warning  | `Comment line {line}: tag [frontmatter:optional] has no effect (already set on line {first})`, `Field '{key}': tag [frontmatter:optional] has no effect (it must be alone on its comment line)` or `Comment line {line}: tag [frontmatter:optional] has no effect (it must be alone on its comment line)` (`{first}` the line of the first standalone `# [frontmatter:optional]` line; phase `template`, template line and column of the tag's `[`; one per offending tag; template warning, `--verify` output; 2.7, 2.12)                                                                                                       | new (C14, ADR 0015)                                     |
+| `MDTLE-S401` | unknown-comment-tag             | warning  | `Comment at line {line}: unknown tag {tag}` (an unknown tag in a body tag comment `<!-- [nope:x] -->`; phase `template`, template line and column of the tag's `[`; template warning, `--verify` output; the heading form is `MDTLE-S101`; 2.6)                                                                                                                                                                                                                                                                                                                                                                                  | new (content tags refactor)                             |
+| `MDTLE-S402` | malformed-comment-tag           | warning  | `Comment at line {line}: malformed tag {tag}` (a known family with bad syntax in a body tag comment `<!-- [content:nope] -->`; phase `template`, template line and column of the tag's `[`; template warning, `--verify` output; the heading form is `MDTLE-S102`; 2.6)                                                                                                                                                                                                                                                                                                                                                          | new (content tags refactor)                             |
 
-`MTL-S0200` to `MTL-S0205` are the target directive warnings; their placeholders and rules are
-under "Directive warnings" below (4.3) and in 4.4. `MTL-S0300` and `MTL-S0301` are
-template tag diagnostics like `MTL-S0100` to `MTL-S0109`, numbered after the directive sub-range
+`MDTLE-S200` to `MDTLE-S205` are the target directive warnings; their placeholders and rules are
+under "Directive warnings" below (4.3) and in 4.4. `MDTLE-S300` and `MDTLE-S301` are
+template tag diagnostics like `MDTLE-S100` to `MDTLE-S109`, numbered after the directive sub-range
 (4.2).
 
-`MTL-S0001` to `MTL-S0004` on a target print `Parse error: <message>`. On a template the same
+`MDTLE-S001` to `MDTLE-S004` on a target print `Parse error: <message>`. On a template the same
 diagnostic makes the template "broken" and is printed in ONE form everywhere (text, verify and
 JSON `error`): `TEMPLATE ERROR: <template> - <message>`, where `<message>` is the message of
 the code, for example `YAML parse error: ...` (8.2). The text output prints the full line.
@@ -6398,44 +6400,44 @@ template with the same `TEMPLATE ERROR` line instead of its table (7.3, 8.3). Th
 Template file checks. A configured template path goes through three checks, in this order,
 and each outcome has one code:
 
-1. The path does not exist: `MTL-E0100`, run error, exit 2.
+1. The path does not exist: `MDTLE-E100`, run error, exit 2.
 2. The path exists but is not a regular file (a directory, a device; a symbolic link to a
-   regular file counts as a file): `MTL-E0101`, run error, exit 2. It says nothing about
+   regular file counts as a file): `MDTLE-E101`, run error, exit 2. It says nothing about
    readability.
 3. The path is a regular file but reading or UTF-8 decoding fails, or its content does not
-   parse: `MTL-S0004` or `MTL-S0001` to `MTL-S0003`. The template is "broken", exit 1, as before.
+   parse: `MDTLE-S004` or `MDTLE-S001` to `MDTLE-S003`. The template is "broken", exit 1, as before.
 
-`MTL-E0100` and `MTL-E0101` skip only the pairs that use that template. Other pairs still run (D14).
-The `MTL-E0101` outcome is a change from the earlier linter, recorded as C04.
+`MDTLE-E100` and `MDTLE-E101` skip only the pairs that use that template. Other pairs still run (D14).
+The `MDTLE-E101` outcome is a change from the earlier linter, recorded as C04.
 
 #### run errors (engine, no rule file)
 
 Not rules. They describe a problem with the run itself. All are errors (exit code 2) except
-`MTL-E0103`, whose severity comes from `onEmpty` (see 7.4). Details of each are in sections 6
+`MDTLE-E103`, whose severity comes from `onEmpty` (see 7.4). Details of each are in sections 6
 and 7.
 
-| Code        | Name                 | Message (shape)                                                                                                | Origin                                 |
-| ----------- | -------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `MTL-E0001` | config-not-found     | `config file not found: {path}` or `no md-template-lint.yml found from {dir} upward`                           | new (replaces the wrapper scripts)     |
-| `MTL-E0002` | config-yaml-invalid  | `cannot parse {path}: {detail}`                                                                                | baseline                               |
-| `MTL-E0003` | config-unknown-key   | `{keyPath}: unknown key '{key}'`                                                                               | new                                    |
-| `MTL-E0004` | config-invalid-value | `{keyPath}: expected {expected}, got {actual}`; missing required keys use `{keyPath}: required key is missing` | baseline (alias entry checks)          |
-| `MTL-E0005` | config-invalid-name  | `{keyPath}: invalid name '{name}'`, reserved or duplicate names                                                | new                                    |
-| `MTL-E0006` | config-unknown-root  | `{keyPath}: root '{name}' is not declared`                                                                     | new                                    |
-| `MTL-E0007` | config-invalid-glob  | `{keyPath}: invalid glob '{glob}': {detail}`                                                                   | baseline (invalid regex)               |
-| `MTL-E0008` | config-bad-version   | `unsupported config version {n}`                                                                               | new                                    |
-| `MTL-E0009` | root-not-found       | `root '{name}' directory not found: {path}`                                                                    | baseline                               |
-| `MTL-E0100` | template-not-found   | `template not found: {path} (pair '{name}')`                                                                   | baseline                               |
-| `MTL-E0101` | template-not-a-file  | `template path is not a regular file (for example a directory): {path} (pair '{name}')`                        | new (see "Template file checks" below) |
-| `MTL-E0102` | target-not-found     | `target not found: {path}`                                                                                     | baseline                               |
-| `MTL-E0103` | empty-target-set     | `no files matched pair '{name}' in root '{root}'` (changed, C03; severity warning or error from `onEmpty`)     | baseline                               |
-| `MTL-E0104` | fix-write-failed     | `cannot write fixed TOC: {path} ({detail})` (`--fix-toc`, 2.14; the file is linted as it is on disk)           | new                                    |
-| `MTL-E0200` | unknown-option       | `unknown option: {flag}`                                                                                       | baseline                               |
-| `MTL-E0201` | option-missing-arg   | `{flag} requires an argument`                                                                                  | baseline                               |
-| `MTL-E0202` | option-bad-value     | `invalid value '{value}' for {flag} (expected {expected})`                                                     | new                                    |
-| `MTL-E0203` | usage-conflict       | e.g. `--verify needs a config or at least one template path`                                                   | baseline                               |
+| Code         | Name                 | Message (shape)                                                                                                | Origin                                 |
+| ------------ | -------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `MDTLE-E001` | config-not-found     | `config file not found: {path}` or `no md-template-lint.yml found from {dir} upward`                           | new (replaces the wrapper scripts)     |
+| `MDTLE-E002` | config-yaml-invalid  | `cannot parse {path}: {detail}`                                                                                | baseline                               |
+| `MDTLE-E003` | config-unknown-key   | `{keyPath}: unknown key '{key}'`                                                                               | new                                    |
+| `MDTLE-E004` | config-invalid-value | `{keyPath}: expected {expected}, got {actual}`; missing required keys use `{keyPath}: required key is missing` | baseline (alias entry checks)          |
+| `MDTLE-E005` | config-invalid-name  | `{keyPath}: invalid name '{name}'`, reserved or duplicate names                                                | new                                    |
+| `MDTLE-E006` | config-unknown-root  | `{keyPath}: root '{name}' is not declared`                                                                     | new                                    |
+| `MDTLE-E007` | config-invalid-glob  | `{keyPath}: invalid glob '{glob}': {detail}`                                                                   | baseline (invalid regex)               |
+| `MDTLE-E008` | config-bad-version   | `unsupported config version {n}`                                                                               | new                                    |
+| `MDTLE-E009` | root-not-found       | `root '{name}' directory not found: {path}`                                                                    | baseline                               |
+| `MDTLE-E100` | template-not-found   | `template not found: {path} (pair '{name}')`                                                                   | baseline                               |
+| `MDTLE-E101` | template-not-a-file  | `template path is not a regular file (for example a directory): {path} (pair '{name}')`                        | new (see "Template file checks" below) |
+| `MDTLE-E102` | target-not-found     | `target not found: {path}`                                                                                     | baseline                               |
+| `MDTLE-E103` | empty-target-set     | `no files matched pair '{name}' in root '{root}'` (changed, C03; severity warning or error from `onEmpty`)     | baseline                               |
+| `MDTLE-E104` | fix-write-failed     | `cannot write fixed TOC: {path} ({detail})` (`--fix-toc`, 2.14; the file is linted as it is on disk)           | new                                    |
+| `MDTLE-E200` | unknown-option       | `unknown option: {flag}`                                                                                       | baseline                               |
+| `MDTLE-E201` | option-missing-arg   | `{flag} requires an argument`                                                                                  | baseline                               |
+| `MDTLE-E202` | option-bad-value     | `invalid value '{value}' for {flag} (expected {expected})`                                                     | new                                    |
+| `MDTLE-E203` | usage-conflict       | e.g. `--verify needs a config or at least one template path`                                                   | baseline                               |
 
-#### Directive warnings (`MTL-S0200` to `MTL-S0205`, rows in the `syntax` table above)
+#### Directive warnings (`MDTLE-S200` to `MDTLE-S205`, rows in the `syntax` table above)
 
 Target directive warnings (4.4, change C08), category `syntax`, `src/rules/syntax.ts`, phase
 `target`, step `directives`. All are warnings, never change the exit code and
@@ -6448,11 +6450,11 @@ disable`, `end disable`). `{code}` is a rule code in upper case. `{token}` and `
 written (control characters escaped as in 8.2). One diagnostic per offending code token; a
 token written twice in one directive (compared in upper case) counts once, like a code.
 
-`{word}` of `MTL-S0200` is the first word after the keyword (leading commas and spaces are skipped,
-so `,MTL-P0001` gives `MTL-P0001`), or empty (`''`) when the keyword is alone; for a two-word verb that is broken (`begin disabel`, `end` alone) it is the first word
-(`begin` or `end`) when the second word is not `disable`, else the verb is valid. `{open}` of `MTL-S0205` is the line of the directive that opened the active range.
-`disable-file` never opens a range, so it never takes part in `MTL-S0203`, `MTL-S0204` or
-`MTL-S0205` (DIR8); it can give `MTL-S0200` (no code), `MTL-S0201` and `MTL-S0202` like every verb.
+`{word}` of `MDTLE-S200` is the first word after the keyword (leading commas and spaces are skipped,
+so `,MDTLE-P001` gives `MDTLE-P001`), or empty (`''`) when the keyword is alone; for a two-word verb that is broken (`begin disabel`, `end` alone) it is the first word
+(`begin` or `end`) when the second word is not `disable`, else the verb is valid. `{open}` of `MDTLE-S205` is the line of the directive that opened the active range.
+`disable-file` never opens a range, so it never takes part in `MDTLE-S203`, `MDTLE-S204` or
+`MDTLE-S205` (DIR8); it can give `MDTLE-S200` (no code), `MDTLE-S201` and `MDTLE-S202` like every verb.
 
 The six rows live in the `syntax` table because `pnpm run check:rules` reads only the rows
 under a heading whose first word is a category (`tests/consistency/rules.test.ts` pins the
@@ -6460,233 +6462,233 @@ row count). This heading holds the prose only.
 
 #### presence (`src/rules/presence.ts`)
 
-| Code        | Name             | Severity | Message                                        | Origin   |
-| ----------- | ---------------- | -------- | ---------------------------------------------- | -------- |
-| `MTL-P0001` | required-missing | error    | `Field '{key}': required but empty or missing` | baseline |
-| `MTL-P0002` | unknown-key      | warning  | `Unknown key '{key}' not present in template`  | baseline |
+| Code         | Name             | Severity | Message                                        | Origin   |
+| ------------ | ---------------- | -------- | ---------------------------------------------- | -------- |
+| `MDTLE-P001` | required-missing | error    | `Field '{key}': required but empty or missing` | baseline |
+| `MDTLE-P002` | unknown-key      | warning  | `Unknown key '{key}' not present in template`  | baseline |
 
 #### type (`src/rules/type.ts`)
 
 All messages are `Field '{key}' (type={type}): {detail}`; every detail text is `baseline`
 (the text of the earlier linter, ADR 0014).
 
-| Code        | Name                    | Severity         | Detail text                                                                                                                                 |
-| ----------- | ----------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MTL-T0001` | type-string             | error            | `expected a plain string, got {shape}`                                                                                                      |
-| `MTL-T0002` | type-list               | error            | `expected a YAML list, got {shape}`                                                                                                         |
-| `MTL-T0003` | type-nested-map         | error            | `expected a mapping (nested-map), got {shape}`                                                                                              |
-| `MTL-T0004` | type-date               | error            | `value is not a valid calendar date in an accepted format (YYYY-MM-DD / YYYY-MM / YYYY / DD/MM/YYYY / present / présent)`                   |
-| `MTL-T0005` | type-url                | error            | `value is not syntactically a valid URL (expected scheme://host/...)`                                                                       |
-| `MTL-T0006` | type-path               | error            | `value does not look like a valid path`                                                                                                     |
-| `MTL-T0007` | type-path-alias         | error            | `value is not a valid path alias (expected @<name>/<rest>)`                                                                                 |
-| `MTL-T0008` | type-int                | error            | `value is not a valid integer` or `got a decimal, expected an integer: '{value}'`                                                           |
-| `MTL-T0009` | type-float              | error            | `value is not a valid float`                                                                                                                |
-| `MTL-T0100` | type-bool               | error            | `value is not 'true' or 'false'`                                                                                                            |
-| `MTL-T0101` | type-list-of-string     | error            | `expected a YAML list of strings, got {shape}` or `list contains non-scalar entries: {pylist}` (items like `item 0 is a list`)              |
-| `MTL-T0102` | type-list-of-int        | error            | `expected a YAML list of integers, got {shape}` or `list contains non-integer entries: {pylist}`                                            |
-| `MTL-T0103` | type-list-of-date       | error            | `expected a YAML list of dates, got {shape}` or `list contains invalid date entries (expected a real calendar date in <formats>): {pylist}` |
-| `MTL-T0104` | type-list-of-path       | error            | `expected a YAML list of paths, got {shape}` or `list contains non-path entries: {pylist}`                                                  |
-| `MTL-T0105` | type-list-of-url        | error            | `expected a YAML list of URLs, got {shape}` or `list contains non-URL entries: {pylist}`                                                    |
-| `MTL-T0106` | type-list-of-path-alias | error            | `expected a YAML list of path aliases, got {shape}` or `list contains non-alias entries (expected @<name>/<rest>): {pylist}`                |
-| `MTL-T0107` | enum-option             | error or warning | `value '{value}' is not one of the allowed options {pylist}` (error when the field is required, warning when optional or conditional)       |
+| Code         | Name                    | Severity         | Detail text                                                                                                                                 |
+| ------------ | ----------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MDTLE-T001` | type-string             | error            | `expected a plain string, got {shape}`                                                                                                      |
+| `MDTLE-T002` | type-list               | error            | `expected a YAML list, got {shape}`                                                                                                         |
+| `MDTLE-T003` | type-nested-map         | error            | `expected a mapping (nested-map), got {shape}`                                                                                              |
+| `MDTLE-T004` | type-date               | error            | `value is not a valid calendar date in an accepted format (YYYY-MM-DD / YYYY-MM / YYYY / DD/MM/YYYY / present / présent)`                   |
+| `MDTLE-T005` | type-url                | error            | `value is not syntactically a valid URL (expected scheme://host/...)`                                                                       |
+| `MDTLE-T006` | type-path               | error            | `value does not look like a valid path`                                                                                                     |
+| `MDTLE-T007` | type-path-alias         | error            | `value is not a valid path alias (expected @<name>/<rest>)`                                                                                 |
+| `MDTLE-T008` | type-int                | error            | `value is not a valid integer` or `got a decimal, expected an integer: '{value}'`                                                           |
+| `MDTLE-T009` | type-float              | error            | `value is not a valid float`                                                                                                                |
+| `MDTLE-T100` | type-bool               | error            | `value is not 'true' or 'false'`                                                                                                            |
+| `MDTLE-T101` | type-list-of-string     | error            | `expected a YAML list of strings, got {shape}` or `list contains non-scalar entries: {pylist}` (items like `item 0 is a list`)              |
+| `MDTLE-T102` | type-list-of-int        | error            | `expected a YAML list of integers, got {shape}` or `list contains non-integer entries: {pylist}`                                            |
+| `MDTLE-T103` | type-list-of-date       | error            | `expected a YAML list of dates, got {shape}` or `list contains invalid date entries (expected a real calendar date in <formats>): {pylist}` |
+| `MDTLE-T104` | type-list-of-path       | error            | `expected a YAML list of paths, got {shape}` or `list contains non-path entries: {pylist}`                                                  |
+| `MDTLE-T105` | type-list-of-url        | error            | `expected a YAML list of URLs, got {shape}` or `list contains non-URL entries: {pylist}`                                                    |
+| `MDTLE-T106` | type-list-of-path-alias | error            | `expected a YAML list of path aliases, got {shape}` or `list contains non-alias entries (expected @<name>/<rest>): {pylist}`                |
+| `MDTLE-T107` | enum-option             | error or warning | `value '{value}' is not one of the allowed options {pylist}` (error when the field is required, warning when optional or conditional)       |
 
 For scalar types a list or mapping gives `expected a scalar, got {shape}` under the same code.
 `<formats>` is `YYYY-MM-DD / YYYY-MM / YYYY / DD/MM/YYYY / present / présent`.
 
 #### filename (`src/rules/filename.ts`)
 
-| Code        | Name           | Severity | Message                                                                                      | Origin   |
-| ----------- | -------------- | -------- | -------------------------------------------------------------------------------------------- | -------- |
-| `MTL-N0001` | filename-case  | error    | `Filename '{stem}' does not match required case [filename:case:{convention}]`                | baseline |
-| `MTL-N0002` | value-filename | error    | `Field '{key}': expected value to equal filename '{stem}' ([value:filename]), got '{value}'` | baseline |
+| Code         | Name           | Severity | Message                                                                                      | Origin   |
+| ------------ | -------------- | -------- | -------------------------------------------------------------------------------------------- | -------- |
+| `MDTLE-N001` | filename-case  | error    | `Filename '{stem}' does not match required case [filename:case:{convention}]`                | baseline |
+| `MDTLE-N002` | value-filename | error    | `Field '{key}': expected value to equal filename '{stem}' ([value:filename]), got '{value}'` | baseline |
 
 #### format (`src/rules/format.ts`)
 
-| Code        | Name                     | Severity | Message                                                                                         | Origin           |
-| ----------- | ------------------------ | -------- | ----------------------------------------------------------------------------------------------- | ---------------- |
-| `MTL-F0001` | constant-mismatch        | error    | `Field '{key}': expected constant value '{constant}', got '{value}'`                            | baseline         |
-| `MTL-F0002` | case-mismatch            | error    | `Field '{key}': value '{value}' does not match required format [{case}]`                        | baseline         |
-| `MTL-F0003` | elements-case-mismatch   | error    | `Field '{key}': list contains entries not matching [format:elements:{case}]: {pylist}`          | baseline         |
-| `MTL-F0004` | scheme-disallowed        | error    | `Field '{key}': URL scheme of '{value}' is not allowed [format:scheme:{schemes}]`               | baseline         |
-| `MTL-F0005` | scheme-disallowed-item   | error    | `Field '{key}': list contains URLs with a disallowed scheme {pylist} [format:scheme:{schemes}]` | baseline         |
-| `MTL-F0006` | semver-mismatch          | error    | `Field '{key}': value '{value}' is not a semantic version [format:semver]`                      | new (change C11) |
-| `MTL-F0007` | date-format-mismatch     | error    | `Field '{key}': value '{value}' is not a YYYY-MM-DD date [format:date]`                         | new (change C11) |
-| `MTL-F0008` | elements-semver-mismatch | error    | `Field '{key}': list contains entries not matching [format:elements:semver]: {pylist}`          | new (change C11) |
-| `MTL-F0009` | elements-date-mismatch   | error    | `Field '{key}': list contains entries not matching [format:elements:date]: {pylist}`            | new (change C11) |
+| Code         | Name                     | Severity | Message                                                                                         | Origin           |
+| ------------ | ------------------------ | -------- | ----------------------------------------------------------------------------------------------- | ---------------- |
+| `MDTLE-F001` | constant-mismatch        | error    | `Field '{key}': expected constant value '{constant}', got '{value}'`                            | baseline         |
+| `MDTLE-F002` | case-mismatch            | error    | `Field '{key}': value '{value}' does not match required format [{case}]`                        | baseline         |
+| `MDTLE-F003` | elements-case-mismatch   | error    | `Field '{key}': list contains entries not matching [format:elements:{case}]: {pylist}`          | baseline         |
+| `MDTLE-F004` | scheme-disallowed        | error    | `Field '{key}': URL scheme of '{value}' is not allowed [format:scheme:{schemes}]`               | baseline         |
+| `MDTLE-F005` | scheme-disallowed-item   | error    | `Field '{key}': list contains URLs with a disallowed scheme {pylist} [format:scheme:{schemes}]` | baseline         |
+| `MDTLE-F006` | semver-mismatch          | error    | `Field '{key}': value '{value}' is not a semantic version [format:semver]`                      | new (change C11) |
+| `MDTLE-F007` | date-format-mismatch     | error    | `Field '{key}': value '{value}' is not a YYYY-MM-DD date [format:date]`                         | new (change C11) |
+| `MDTLE-F008` | elements-semver-mismatch | error    | `Field '{key}': list contains entries not matching [format:elements:semver]: {pylist}`          | new (change C11) |
+| `MDTLE-F009` | elements-date-mismatch   | error    | `Field '{key}': list contains entries not matching [format:elements:date]: {pylist}`            | new (change C11) |
 
-`{schemes}` is the allow-list, lowercased, sorted, comma joined. `MTL-F0006` to `MTL-F0009` (2.9)
+`{schemes}` is the allow-list, lowercased, sorted, comma joined. `MDTLE-F006` to `MDTLE-F009` (2.9)
 run in field step `shape`, anchor on the target key line (DIR5) and are suppressible (DIR6).
-`MTL-F0007` is silent for a value that fails the type `date` (`MTL-T0004` reports it), and
-`MTL-F0009` does not list the items that fail the type `list-of-date` (`MTL-T0103` lists them).
+`MDTLE-F007` is silent for a value that fails the type `date` (`MDTLE-T004` reports it), and
+`MDTLE-F009` does not list the items that fail the type `list-of-date` (`MDTLE-T103` lists them).
 `{pylist}` holds the bad items in list order, as their text (Q02).
 
 #### bounds (`src/rules/bounds.ts`)
 
-| Code        | Name            | Severity | Message                                                                                              | Origin   |
-| ----------- | --------------- | -------- | ---------------------------------------------------------------------------------------------------- | -------- |
-| `MTL-B0001` | count-min       | error    | `Field '{key}': list has {n} item(s), minimum is {min}`                                              | baseline |
-| `MTL-B0002` | count-max       | error    | `Field '{key}': list has {n} item(s), maximum is {max}`                                              | baseline |
-| `MTL-B0003` | range-min       | error    | `Field '{key}': value {value} is below range:min {min}`                                              | baseline |
-| `MTL-B0004` | range-max       | error    | `Field '{key}': value {value} is above range:max {max}`                                              | baseline |
-| `MTL-B0005` | range-min-item  | error    | `Field '{key}': item(s) {pylist} are below range:min {min}`                                          | baseline |
-| `MTL-B0006` | range-max-item  | error    | `Field '{key}': item(s) {pylist} are above range:max {max}`                                          | baseline |
-| `MTL-B0007` | order-ascending | error    | `Field '{key}': dates are not in ascending order ('{prev}' comes before '{item}') [order:ascending]` | baseline |
+| Code         | Name            | Severity | Message                                                                                              | Origin   |
+| ------------ | --------------- | -------- | ---------------------------------------------------------------------------------------------------- | -------- |
+| `MDTLE-B001` | count-min       | error    | `Field '{key}': list has {n} item(s), minimum is {min}`                                              | baseline |
+| `MDTLE-B002` | count-max       | error    | `Field '{key}': list has {n} item(s), maximum is {max}`                                              | baseline |
+| `MDTLE-B003` | range-min       | error    | `Field '{key}': value {value} is below range:min {min}`                                              | baseline |
+| `MDTLE-B004` | range-max       | error    | `Field '{key}': value {value} is above range:max {max}`                                              | baseline |
+| `MDTLE-B005` | range-min-item  | error    | `Field '{key}': item(s) {pylist} are below range:min {min}`                                          | baseline |
+| `MDTLE-B006` | range-max-item  | error    | `Field '{key}': item(s) {pylist} are above range:max {max}`                                          | baseline |
+| `MDTLE-B007` | order-ascending | error    | `Field '{key}': dates are not in ascending order ('{prev}' comes before '{item}') [order:ascending]` | baseline |
 
-The bound `{min}` / `{max}` of `MTL-B0003` to `MTL-B0006` is printed as the PARSED number, not as
+The bound `{min}` / `{max}` of `MDTLE-B003` to `MDTLE-B006` is printed as the PARSED number, not as
 written: a tag bound without `.` is an integer printed in plain decimal (`007` prints `7`,
 `-0` prints `0`); a bound with `.` is a float printed in its shortest round-trip form with at
 least one decimal (`2.50` prints `2.5`, `2.0` prints `2.0`). Very small and very large floats
 (decimal exponent below -4, or 16 and above) print in exponent form with a signed exponent of
 at least two digits (`0.00001` prints `1e-05`, `15000000000000000.0` prints `1.5e+16`), the
 same output as before; JavaScript number formatting must not be used, it differs. `{value}`
-in `MTL-B0003` and `MTL-B0004` is the raw text of the target value. `MTL-B0001` and `MTL-B0002` print the integer bound of `[count:...]` the same way.
-One `MTL-B0007` per decreasing adjacent pair.
+in `MDTLE-B003` and `MDTLE-B004` is the raw text of the target value. `MDTLE-B001` and `MDTLE-B002` print the integer bound of `[count:...]` the same way.
+One `MDTLE-B007` per decreasing adjacent pair.
 
 #### io (`src/rules/io.ts`)
 
 All warnings. Paths in messages are printed with `/`. The pair root is joined with a
 relative value as before, so a real run prints an absolute path, as the earlier linter did. The path separator normalisation is D15.
 
-| Code        | Name               | Severity | Message                                                                                                                           | Origin   |
-| ----------- | ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| `MTL-I0001` | alias-unapproved   | warning  | `Field '{key}': alias '@{name}/...' has no entry in config aliases, not checked` (changed: said `approved_path.yml`)              | baseline |
-| `MTL-I0002` | alias-path-missing | warning  | `Field '{key}': aliased path '@{name}/{rest}' resolved to {resolved} — does not exist`                                            | baseline |
-| `MTL-I0003` | absolute-skipped   | warning  | `Field '{key}': absolute path '{value}' skipped by [io:exists] (not checked); add it under approvedPaths in the config` (changed) | baseline |
-| `MTL-I0004` | path-missing       | warning  | `Field '{key}': path '{value}' does not exist (resolved: {resolved})`                                                             | baseline |
-| `MTL-I0005` | url-unreachable    | warning  | `Field '{key}': URL '{value}' not reachable ({reason})`                                                                           | baseline |
+| Code         | Name               | Severity | Message                                                                                                                           | Origin   |
+| ------------ | ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `MDTLE-I001` | alias-unapproved   | warning  | `Field '{key}': alias '@{name}/...' has no entry in config aliases, not checked` (changed: said `approved_path.yml`)              | baseline |
+| `MDTLE-I002` | alias-path-missing | warning  | `Field '{key}': aliased path '@{name}/{rest}' resolved to {resolved} — does not exist`                                            | baseline |
+| `MDTLE-I003` | absolute-skipped   | warning  | `Field '{key}': absolute path '{value}' skipped by [io:exists] (not checked); add it under approvedPaths in the config` (changed) | baseline |
+| `MDTLE-I004` | path-missing       | warning  | `Field '{key}': path '{value}' does not exist (resolved: {resolved})`                                                             | baseline |
+| `MDTLE-I005` | url-unreachable    | warning  | `Field '{key}': URL '{value}' not reachable ({reason})`                                                                           | baseline |
 
 #### heading (`src/rules/heading.ts`)
 
 All messages carry the prefix `Heading: `.
 
-| Code        | Name                              | Severity | Message                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Origin                     |
-| ----------- | --------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `MTL-H0001` | heading-missing                   | error    | `Missing required heading: '{text}'`, or `Missing required heading: '{text}' (found later at line {line}, out of order)` when a sibling with that text comes later in the run (changed: the hint of 2.10 step 3b, AS17)                                                                                                                                                                                                                                                                                   | baseline                   |
-| `MTL-H0003` | heading-template-only             | error    | `Heading '{text}' is marked [presence:template-only] and must not appear in the linted file`                                                                                                                                                                                                                                                                                                                                                                                                              | baseline                   |
-| `MTL-H0004` | heading-order                     | error    | `Heading order mismatch: template order {pylist} vs target order {pylist}`                                                                                                                                                                                                                                                                                                                                                                                                                                | baseline                   |
-| `MTL-H0005` | heading-pattern-missing           | error    | `{in}missing required heading matching [pattern:"{pattern}"] (H{n})`                                                                                                                                                                                                                                                                                                                                                                                                                                      | new (change C12)           |
-| `MTL-H0006` | heading-pattern-mismatch          | error    | `{in}heading '{text}' does not match [pattern:"{pattern}"] at {piece}` (changed by ADR 0012)                                                                                                                                                                                                                                                                                                                                                                                                              | new (change C12)           |
-| `MTL-H0007` | heading-repeat-min                | error    | `{in}{count} heading(s) match [pattern:"{pattern}"], minimum is {min}` (`{count}` may be 0, ADR 0012)                                                                                                                                                                                                                                                                                                                                                                                                     | new (change C12)           |
-| `MTL-H0008` | heading-repeat-max                | error    | `{in}{count} heading(s) match [pattern:"{pattern}"], maximum is {max}`                                                                                                                                                                                                                                                                                                                                                                                                                                    | new (change C12)           |
-| `MTL-H0009` | heading-pattern-order             | error    | `{in}heading '{text}' is not in {direction} order after '{prev}', {count} pair(s) out of order {tag}` (changed by ADR 0012: one per repeat set; changed by the first revision of AS17: `{tag}` is the order tag, 2.10 "Order")                                                                                                                                                                                                                                                                            | new (change C12)           |
-| `MTL-H0100` | heading-missing-in-section        | error    | `Section '{parent}': missing required heading '{text}' (H{n})` (the second form, for the dropped `exist` tag, is gone)                                                                                                                                                                                                                                                                                                                                                                                    | new (change C10)           |
-| `MTL-H0101` | heading-order-in-section          | error    | `Section '{parent}': heading order mismatch: template order {pylist} vs target order {pylist}`                                                                                                                                                                                                                                                                                                                                                                                                            | new (change C10)           |
-| `MTL-H0102` | heading-unlisted                  | error    | `Section '{parent}': heading '{text}' at level H{n} is not in the template [content:subheadings:disallow]`                                                                                                                                                                                                                                                                                                                                                                                                | new (change C10)           |
-| `MTL-H0103` | heading-unique-names              | error    | `duplicate heading name '{text}' (first at line {line})` (category `heading`, prefix `Heading: `; phase `target`, step `headings`; `{text}` the stored text of the later duplicate target heading as written, `{line}` the target line of the first heading with the same folded text in the scope; one finding per later duplicate, anchored on its line, suppressible; emitted after every other heading finding of step 5 except the TOC findings (2.14), which follow it, in target line order; 2.11) | new (ADR 0013)             |
-| `MTL-H0104` | heading-repeat-miss               | error    | `{in}{count} heading(s) match [pattern:"{pattern}"] after the end of its run [repeat-rules:same-level]: {pylist}`                                                                                                                                                                                                                                                                                                                                                                                         | new (ADR 0012)             |
-| `MTL-H0105` | heading-subheadings-only-declared | error    | `Section '{parent}': heading '{text}' at level H{n} is not declared at this position [content:subheadings:no-extra]`                                                                                                                                                                                                                                                                                                                                                                                      | new (ADR 0012)             |
-| `MTL-H0106` | heading-extra                     | warning  | `{in}{count} extra heading(s) at level H{n} after the template headings: {pylist}`                                                                                                                                                                                                                                                                                                                                                                                                                        | new (AS17)                 |
-| `MTL-H0107` | heading-order-key-missing         | error    | `{in}{count} heading(s) have no {kind} to order by {tag}, use a [pattern:...] with {placeholder}: {pylist}` (2.10 "Order")                                                                                                                                                                                                                                                                                                                                                                                | new (AS17, first revision) |
-| `MTL-H0108` | heading-number-missing            | error    | `'{text}': no number (expected '{expected}')` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                                                                            | new (ADR 0019)             |
-| `MTL-H0109` | heading-number-malformed          | error    | `'{text}': '{prefix}' is not a valid number for {tag}` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                                                                   | new (ADR 0019)             |
-| `MTL-H0200` | heading-number-depth              | error    | `'{text}': number '{number}' has {k} part(s), expected {d}` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                                                              | new (ADR 0019)             |
-| `MTL-H0201` | heading-number-parent             | error    | `'{text}': number '{number}' does not extend the number '{parent}' of its parent '{ptext}'` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                              | new (ADR 0019)             |
-| `MTL-H0202` | heading-number-sequence           | error    | `'{text}': number '{number}' follows '{prev}', expected '{expected}'`, or `'{text}': number '{number}' is the first of its siblings, expected '{expected}'` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                              | new (ADR 0019)             |
-| `MTL-H0203` | heading-number-form               | error    | `'{text}': number '{number}' lacks the final dot required by {tag}`, or `'{text}': number '{number}' has a final dot, forbidden by {tag}` (2.15; anchor: the heading line; the first form under `:dot`, the second under `:nodot`, never without the argument)                                                                                                                                                                                                                                            | new (ADR 0019)             |
-| `MTL-H0204` | heading-number-template           | error    | `Heading '{text}': template number: {detail}` (`{text}` the template heading text without its recognized tags, `{detail}` the detail of `MTL-H0108` to `MTL-H0203`; phase `template`, template line of the heading and column of the first character of its text; one per template heading at most; template error like `MTL-S0107`, lint exit 1 with targets still linted, `--verify` FAIL, never suppressible; 2.15 "Numbering template numbers")                                                       | new (ADR 0019)             |
-| `MTL-H0300` | toc-empty                         | error    | `{label}: [toc] no table of contents entries found` (2.14; anchor: the line of M)                                                                                                                                                                                                                                                                                                                                                                                                                         | new (ADR 0018)             |
-| `MTL-H0301` | toc-entry-not-link                | error    | `{label}: [toc] list item is not a link to a heading` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                                          | new (ADR 0018)             |
-| `MTL-H0302` | toc-heading-unlisted              | error    | `{label}: [toc] {count} heading(s) not listed: {pylist}` (2.14; anchor: the line of M)                                                                                                                                                                                                                                                                                                                                                                                                                    | new (ADR 0018)             |
-| `MTL-H0303` | toc-entry-dead                    | error    | `{label}: [toc] entry '{text}' links to '#{anchor}', no listed heading has this anchor` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                        | new (ADR 0018)             |
-| `MTL-H0304` | toc-entry-text                    | error    | `{label}: [toc] entry '{text}' differs from heading '{heading}'` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                               | new (ADR 0018)             |
-| `MTL-H0305` | toc-entry-order                   | error    | `{label}: [toc] entry '{text}' is not in document order after '{prev}', {count} pair(s)` (2.14; anchor: the first line of the later entry)                                                                                                                                                                                                                                                                                                                                                                | new (ADR 0018)             |
-| `MTL-H0306` | toc-entry-depth                   | error    | `{label}: [toc] entry '{text}' is nested at depth {k}, heading is at depth {d}` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                | new (ADR 0018)             |
-| `MTL-H0307` | toc-entry-duplicate               | error    | `{label}: [toc] heading '{heading}' is listed twice` (2.14; anchor: the first line of the repeated item)                                                                                                                                                                                                                                                                                                                                                                                                  | new (ADR 0018)             |
+| Code         | Name                              | Severity | Message                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Origin                     |
+| ------------ | --------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `MDTLE-H001` | heading-missing                   | error    | `Missing required heading: '{text}'`, or `Missing required heading: '{text}' (found later at line {line}, out of order)` when a sibling with that text comes later in the run (changed: the hint of 2.10 step 3b, AS17)                                                                                                                                                                                                                                                                                   | baseline                   |
+| `MDTLE-H003` | heading-template-only             | error    | `Heading '{text}' is marked [presence:template-only] and must not appear in the linted file`                                                                                                                                                                                                                                                                                                                                                                                                              | baseline                   |
+| `MDTLE-H004` | heading-order                     | error    | `Heading order mismatch: template order {pylist} vs target order {pylist}`                                                                                                                                                                                                                                                                                                                                                                                                                                | baseline                   |
+| `MDTLE-H005` | heading-pattern-missing           | error    | `{in}missing required heading matching [pattern:"{pattern}"] (H{n})`                                                                                                                                                                                                                                                                                                                                                                                                                                      | new (change C12)           |
+| `MDTLE-H006` | heading-pattern-mismatch          | error    | `{in}heading '{text}' does not match [pattern:"{pattern}"] at {piece}` (changed by ADR 0012)                                                                                                                                                                                                                                                                                                                                                                                                              | new (change C12)           |
+| `MDTLE-H007` | heading-repeat-min                | error    | `{in}{count} heading(s) match [pattern:"{pattern}"], minimum is {min}` (`{count}` may be 0, ADR 0012)                                                                                                                                                                                                                                                                                                                                                                                                     | new (change C12)           |
+| `MDTLE-H008` | heading-repeat-max                | error    | `{in}{count} heading(s) match [pattern:"{pattern}"], maximum is {max}`                                                                                                                                                                                                                                                                                                                                                                                                                                    | new (change C12)           |
+| `MDTLE-H009` | heading-pattern-order             | error    | `{in}heading '{text}' is not in {direction} order after '{prev}', {count} pair(s) out of order {tag}` (changed by ADR 0012: one per repeat set; changed by the first revision of AS17: `{tag}` is the order tag, 2.10 "Order")                                                                                                                                                                                                                                                                            | new (change C12)           |
+| `MDTLE-H100` | heading-missing-in-section        | error    | `Section '{parent}': missing required heading '{text}' (H{n})` (the second form, for the dropped `exist` tag, is gone)                                                                                                                                                                                                                                                                                                                                                                                    | new (change C10)           |
+| `MDTLE-H101` | heading-order-in-section          | error    | `Section '{parent}': heading order mismatch: template order {pylist} vs target order {pylist}`                                                                                                                                                                                                                                                                                                                                                                                                            | new (change C10)           |
+| `MDTLE-H102` | heading-unlisted                  | error    | `Section '{parent}': heading '{text}' at level H{n} is not in the template [content:subheadings:disallow]`                                                                                                                                                                                                                                                                                                                                                                                                | new (change C10)           |
+| `MDTLE-H103` | heading-unique-names              | error    | `duplicate heading name '{text}' (first at line {line})` (category `heading`, prefix `Heading: `; phase `target`, step `headings`; `{text}` the stored text of the later duplicate target heading as written, `{line}` the target line of the first heading with the same folded text in the scope; one finding per later duplicate, anchored on its line, suppressible; emitted after every other heading finding of step 5 except the TOC findings (2.14), which follow it, in target line order; 2.11) | new (ADR 0013)             |
+| `MDTLE-H104` | heading-repeat-miss               | error    | `{in}{count} heading(s) match [pattern:"{pattern}"] after the end of its run [repeat-rules:same-level]: {pylist}`                                                                                                                                                                                                                                                                                                                                                                                         | new (ADR 0012)             |
+| `MDTLE-H105` | heading-subheadings-only-declared | error    | `Section '{parent}': heading '{text}' at level H{n} is not declared at this position [content:subheadings:no-extra]`                                                                                                                                                                                                                                                                                                                                                                                      | new (ADR 0012)             |
+| `MDTLE-H106` | heading-extra                     | warning  | `{in}{count} extra heading(s) at level H{n} after the template headings: {pylist}`                                                                                                                                                                                                                                                                                                                                                                                                                        | new (AS17)                 |
+| `MDTLE-H107` | heading-order-key-missing         | error    | `{in}{count} heading(s) have no {kind} to order by {tag}, use a [pattern:...] with {placeholder}: {pylist}` (2.10 "Order")                                                                                                                                                                                                                                                                                                                                                                                | new (AS17, first revision) |
+| `MDTLE-H108` | heading-number-missing            | error    | `'{text}': no number (expected '{expected}')` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                                                                            | new (ADR 0019)             |
+| `MDTLE-H109` | heading-number-malformed          | error    | `'{text}': '{prefix}' is not a valid number for {tag}` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                                                                   | new (ADR 0019)             |
+| `MDTLE-H200` | heading-number-depth              | error    | `'{text}': number '{number}' has {k} part(s), expected {d}` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                                                              | new (ADR 0019)             |
+| `MDTLE-H201` | heading-number-parent             | error    | `'{text}': number '{number}' does not extend the number '{parent}' of its parent '{ptext}'` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                                                                                              | new (ADR 0019)             |
+| `MDTLE-H202` | heading-number-sequence           | error    | `'{text}': number '{number}' follows '{prev}', expected '{expected}'`, or `'{text}': number '{number}' is the first of its siblings, expected '{expected}'` (2.15; anchor: the heading line)                                                                                                                                                                                                                                                                                                              | new (ADR 0019)             |
+| `MDTLE-H203` | heading-number-form               | error    | `'{text}': number '{number}' lacks the final dot required by {tag}`, or `'{text}': number '{number}' has a final dot, forbidden by {tag}` (2.15; anchor: the heading line; the first form under `:dot`, the second under `:nodot`, never without the argument)                                                                                                                                                                                                                                            | new (ADR 0019)             |
+| `MDTLE-H204` | heading-number-template           | error    | `Heading '{text}': template number: {detail}` (`{text}` the template heading text without its recognized tags, `{detail}` the detail of `MDTLE-H108` to `MDTLE-H203`; phase `template`, template line of the heading and column of the first character of its text; one per template heading at most; template error like `MDTLE-S107`, lint exit 1 with targets still linted, `--verify` FAIL, never suppressible; 2.15 "Numbering template numbers")                                                    | new (ADR 0019)             |
+| `MDTLE-H300` | toc-empty                         | error    | `{label}: [toc] no table of contents entries found` (2.14; anchor: the line of M)                                                                                                                                                                                                                                                                                                                                                                                                                         | new (ADR 0018)             |
+| `MDTLE-H301` | toc-entry-not-link                | error    | `{label}: [toc] list item is not a link to a heading` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                                          | new (ADR 0018)             |
+| `MDTLE-H302` | toc-heading-unlisted              | error    | `{label}: [toc] {count} heading(s) not listed: {pylist}` (2.14; anchor: the line of M)                                                                                                                                                                                                                                                                                                                                                                                                                    | new (ADR 0018)             |
+| `MDTLE-H303` | toc-entry-dead                    | error    | `{label}: [toc] entry '{text}' links to '#{anchor}', no listed heading has this anchor` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                        | new (ADR 0018)             |
+| `MDTLE-H304` | toc-entry-text                    | error    | `{label}: [toc] entry '{text}' differs from heading '{heading}'` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                               | new (ADR 0018)             |
+| `MDTLE-H305` | toc-entry-order                   | error    | `{label}: [toc] entry '{text}' is not in document order after '{prev}', {count} pair(s)` (2.14; anchor: the first line of the later entry)                                                                                                                                                                                                                                                                                                                                                                | new (ADR 0018)             |
+| `MDTLE-H306` | toc-entry-depth                   | error    | `{label}: [toc] entry '{text}' is nested at depth {k}, heading is at depth {d}` (2.14; anchor: the first line of the item)                                                                                                                                                                                                                                                                                                                                                                                | new (ADR 0018)             |
+| `MDTLE-H307` | toc-entry-duplicate               | error    | `{label}: [toc] heading '{heading}' is listed twice` (2.14; anchor: the first line of the repeated item)                                                                                                                                                                                                                                                                                                                                                                                                  | new (ADR 0018)             |
 
 Since change C10 (2.6) and the positional match (2.10, ADR 0012): the baseline messages of
-`MTL-H0001`, `MTL-H0003` and `MTL-H0004` are unchanged (except the "found later" hint that `MTL-H0001`
-gains, AS17), but their matches are positional and exact-level. `MTL-H0001` (exact-text
-heading) fires when the heading's position has no match (2.10 step 3b; `MTL-H0002`, the check
-of the dropped `exist` tag, is retired); `MTL-H0001` and `MTL-H0004` apply to file-scope template
+`MDTLE-H001`, `MDTLE-H003` and `MDTLE-H004` are unchanged (except the "found later" hint that `MDTLE-H001`
+gains, AS17), but their matches are positional and exact-level. `MDTLE-H001` (exact-text
+heading) fires when the heading's position has no match (2.10 step 3b; `MDTLE-H002`, the check
+of the dropped `exist` tag, is retired); `MDTLE-H001` and `MDTLE-H004` apply to file-scope template
 headings only (H1, H2, and a deeper heading without template parent).
-The `MTL-H0001` hint (decision 6 of the open questions in AS17): `{line}` is the target line of
+The `MDTLE-H001` hint (decision 6 of the open questions in AS17): `{line}` is the target line of
 the first sibling, from the cursor of step 3b onward, whose text equals `{text}`; without
-such a sibling the baseline message is printed. The line is message text only: `MTL-H0001`
+such a sibling the baseline message is printed. The line is message text only: `MDTLE-H001`
 keeps no anchor and no excerpt (DIR5, DIR7).
-`MTL-H0003` applies in both scopes: the first sibling (same level, same scope: the whole file,
+`MDTLE-H003` applies in both scopes: the first sibling (same level, same scope: the whole file,
 or the target section matched by the template parent) with the text of a checked
 `[presence:template-only]` template heading is reported with the message above unchanged
 (the text and line name the heading, no `Section '{parent}'` form), and every such sibling
-is set aside from the run (2.10 step 1). `MTL-H0100` to `MTL-H0102` and `MTL-H0105` are the other
+is set aside from the run (2.10 step 1). `MDTLE-H100` to `MDTLE-H102` and `MDTLE-H105` are the other
 section-scope findings:
 
-- `MTL-H0100`: a checked section-scope required exact-text template heading is missing.
+- `MDTLE-H100`: a checked section-scope required exact-text template heading is missing.
   `{parent}` is the text of the target heading matched
   by the template parent, `{text}` and `{n}` the text and level of the missing template
   heading. Anchor: the line of that target parent heading.
-- `MTL-H0101`: the order check of 2.6 for the direct children of one template heading; the two
+- `MDTLE-H101`: the order check of 2.6 for the direct children of one template heading; the two
   lists as defined in 2.6. Anchor: the line of the target parent heading.
-- `MTL-H0102`: the topmost unlisted target heading under `[content:subheadings:disallow]` (2.6).
+- `MDTLE-H102`: the topmost unlisted target heading under `[content:subheadings:disallow]` (2.6).
   `{text}` and `{n}` are the text and level of that target heading, `{parent}` the text of
   the target heading matched by the tagged template heading. Anchor: the unlisted heading's
   line. Suppressible (DIR6).
-- `MTL-H0105` (ADR 0012, 2.6): a direct target child of the match M of a heading D tagged
+- `MDTLE-H105` (ADR 0012, 2.6): a direct target child of the match M of a heading D tagged
   `[content:subheadings:no-extra]` that no position of D's children took. `{text}` and `{n}`
   are the text and level of that child, `{parent}` the text of M. Anchor: the child's line.
   Suppressible (DIR6).
-- `MTL-H0005` to `MTL-H0009`, `MTL-H0104` and `MTL-H0107` (change C12, ADR 0012, 2.10) are about one
+- `MDTLE-H005` to `MDTLE-H009`, `MDTLE-H104` and `MDTLE-H107` (change C12, ADR 0012, 2.10) are about one
   pattern heading T. `{in}` is empty
   when T has file scope and `Section '{parent}': ` when T has section scope, `{parent}` being
   the text of the target heading matched by T's template parent (the parent instance under a
   repeat parent). `{n}` is T's level. `{text}` is the text of the reported target heading.
   `{piece}` is the failing piece of 2.10 (a placeholder as written, or a literal in single
-  quotes). `{count}` is the number of instances of one repeat set (`MTL-H0007`, `MTL-H0008`; 0 is
-  possible for `MTL-H0007`), the number of pairs out of order (`MTL-H0009`) or the number of
-  listed headings (`MTL-H0104`, `MTL-H0107`); `{min}` and `{max}` the bound of the explicit `min`
+  quotes). `{count}` is the number of instances of one repeat set (`MDTLE-H007`, `MDTLE-H008`; 0 is
+  possible for `MDTLE-H007`), the number of pairs out of order (`MDTLE-H009`) or the number of
+  listed headings (`MDTLE-H104`, `MDTLE-H107`); `{min}` and `{max}` the bound of the explicit `min`
   or `max` tag, `{direction}` `ascending` or `descending`, `{tag}` the effective order tag
   in its canonical lowercase form (2.10 "Order"), `{prev}` the text of the earlier instance
   of the first pair out of order, `{pylist}` the texts of the listed headings in file order
-  (the tail headings for `MTL-H0104`, the instances without order key for `MTL-H0107`), `{kind}`
+  (the tail headings for `MDTLE-H104`, the instances without order key for `MDTLE-H107`), `{kind}`
   `number`, `date` or `semver` and `{placeholder}` the literal text `{number}`, `{date}` or
-  `{semver}` (`MTL-H0107`). `MTL-H0005`: a required pattern heading whose position has no sibling
-  left (or, for a literal pattern, a different sibling), no anchor. `MTL-H0006`: the sibling a
-  required placeholder position took as a mismatch, anchored on it. `MTL-H0007`: fewer
+  `{semver}` (`MDTLE-H107`). `MDTLE-H005`: a required pattern heading whose position has no sibling
+  left (or, for a literal pattern, a different sibling), no anchor. `MDTLE-H006`: the sibling a
+  required placeholder position took as a mismatch, anchored on it. `MDTLE-H007`: fewer
   instances than an explicit `min`, anchored on the first instance (no anchor at zero
-  instances; then it replaces `MTL-H0005`). `MTL-H0008`: more instances than `max`, anchored on
-  the instance number `max + 1`. `MTL-H0009`: one per repeat set out of order, anchored on the
-  later instance of the first pair out of order. `MTL-H0104`: one per repeat set with matching
-  tail headings, anchored on the first listed heading. `MTL-H0107`: one per repeat set under a
+  instances; then it replaces `MDTLE-H005`). `MDTLE-H008`: more instances than `max`, anchored on
+  the instance number `max + 1`. `MDTLE-H009`: one per repeat set out of order, anchored on the
+  later instance of the first pair out of order. `MDTLE-H104`: one per repeat set with matching
+  tail headings, anchored on the first listed heading. `MDTLE-H107`: one per repeat set under a
   `first:` order tag with at least one instance without order key, anchored on the first
   such instance. All suppressible (DIR6).
-- `MTL-H0106` (grammar.md "Extra", 2.10 step 4), the only WARNING of the category: one per run
-  (one sequence in one scope) whose tail holds headings that no error names (`MTL-H0102`,
-  `MTL-H0104`, `MTL-H0105`, 2.10 "Interplay"). `{in}` as above (empty in file scope,
+- `MDTLE-H106` (grammar.md "Extra", 2.10 step 4), the only WARNING of the category: one per run
+  (one sequence in one scope) whose tail holds headings that no error names (`MDTLE-H102`,
+  `MDTLE-H104`, `MDTLE-H105`, 2.10 "Interplay"). `{in}` as above (empty in file scope,
   `Section '{parent}': ` in section scope, `{parent}` the text of the target heading matched
   by the template parent of the sequence, or the instance text under a repeat parent), `{n}`
   the level of the run, `{count}` the number of listed headings, `{pylist}` their texts in
   file order. Anchor: the first listed heading. Suppressible (DIR6); a warning never changes
   the exit code (7.5).
-- `MTL-H0103` (2.11): one per later duplicate name in a scope of
+- `MDTLE-H103` (2.11): one per later duplicate name in a scope of
   `[unique-headings-names]` (the whole file, or the region of each match or instance of an
   effective tagged heading), at most one per heading. `{text}` the text of that heading as
   written, `{line}` the target line of the earliest heading with the same folded text over
   the scopes that contain it. Anchor: the duplicate's line. Suppressible (DIR6). It has no
   template heading to sort by.
-- `MTL-H0108` to `MTL-H0204` (change C16, 2.15; all seven have their rows above, and `pnpm run
+- `MDTLE-H108` to `MDTLE-H204` (change C16, 2.15; all seven have their rows above, and `pnpm run
 check:rules` needs a registered rule for every row; history: registered by phases N4a to
-  N4c). `MTL-H0108` to `MTL-H0203` are the numbering findings
+  N4c). `MDTLE-H108` to `MDTLE-H203` are the numbering findings
   heading-number-missing, heading-number-malformed, heading-number-depth,
   heading-number-parent, heading-number-sequence and heading-number-form of a target whose
   template has an effective `# [numbering:decimal]` line: errors, one per heading at most,
-  suppressible (DIR6), each anchored on the heading line (DIR5), emitted after `MTL-H0103` and
-  before the TOC findings. `MTL-H0204` heading-number-template is the template error (phase
+  suppressible (DIR6), each anchored on the heading line (DIR5), emitted after `MDTLE-H103` and
+  before the TOC findings. `MDTLE-H204` heading-number-template is the template error (phase
   `template`, not suppressible) for a wrong number written in a template heading. Messages,
   placeholders and anchors are in 2.15 "Numbering check and findings".
-- `MTL-H0300` to `MTL-H0307` (change C15; all eight have their rows above since phases T4a to T4c,
+- `MDTLE-H300` to `MDTLE-H307` (change C15; all eight have their rows above since phases T4a to T4c,
   4.2): the TOC findings toc-empty, toc-entry-not-link, toc-heading-unlisted,
   toc-entry-dead, toc-entry-text, toc-entry-order, toc-entry-depth and toc-entry-duplicate of a
   target whose template has an effective `[toc]`. All errors, all suppressible (DIR6), each
-  anchored on a target line (DIR5), emitted after `MTL-H0103`. The messages, anchors, `{label}`,
+  anchored on a target line (DIR5), emitted after `MDTLE-H103`. The messages, anchors, `{label}`,
   the pairing and the emission order are in 2.14 "TOC check and findings".
 - Emission order inside step 5: findings sort by the template line of the template heading
-  they are about (`MTL-H0001`, `MTL-H0003`, `MTL-H0100`: that heading; `MTL-H0101`: the parent;
-  `MTL-H0102` and `MTL-H0105`: the tagged heading; `MTL-H0005` to `MTL-H0009`, `MTL-H0104`, `MTL-H0107`: the
-  pattern heading; `MTL-H0106`: the last position of its sequence), then by code, then by
-  target line (for `MTL-H0005` and an anchorless `MTL-H0007`, the line of the target parent
+  they are about (`MDTLE-H001`, `MDTLE-H003`, `MDTLE-H100`: that heading; `MDTLE-H101`: the parent;
+  `MDTLE-H102` and `MDTLE-H105`: the tagged heading; `MDTLE-H005` to `MDTLE-H009`, `MDTLE-H104`, `MDTLE-H107`: the
+  pattern heading; `MDTLE-H106`: the last position of its sequence), then by code, then by
+  target line (for `MDTLE-H005` and an anchorless `MDTLE-H007`, the line of the target parent
   heading in section scope; two such file-scope findings sort by template line only);
-  `MTL-H0004` comes after them, then `MTL-H0103` in target line order, then the numbering findings
-  (`MTL-H0108` to `MTL-H0203`, 2.15) in target line order, then the TOC findings
-  (`MTL-H0300` to `MTL-H0307`, 2.14). A template
+  `MDTLE-H004` comes after them, then `MDTLE-H103` in target line order, then the numbering findings
+  (`MDTLE-H108` to `MDTLE-H203`, 2.15) in target line order, then the TOC findings
+  (`MDTLE-H300` to `MDTLE-H307`, 2.14). A template
   without H3 to H6 headings and without the new tags gives the baseline order.
 
 #### content (`src/rules/content.ts`)
@@ -6696,21 +6698,21 @@ for a section-scope heading (change C10, 2.6); for a pattern heading `{text}` is
 target heading's text and the label gains ` (pattern "{pattern}")`, `{pattern}` as written in
 its tag (changed by decision 3 of the first revision in AS17, 2.6 "Content tags").
 
-| Code        | Name                 | Severity | Message                                                                                                                                                                                                  | Origin                      |
-| ----------- | -------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `MTL-C0001` | content-non-empty    | error    | `{label}: [content:non-empty] section body is empty`                                                                                                                                                     | baseline                    |
-| `MTL-C0002` | content-min-lines    | error    | `{label}: [content:min-lines:{n}] only {count} non-blank line(s)`                                                                                                                                        | baseline                    |
-| `MTL-C0003` | content-max-lines    | error    | `{label}: [content:max-lines:{n}] {count} non-blank line(s)`                                                                                                                                             | baseline                    |
-| `MTL-C0101` | content-dangling-tag | error    | `{label}: [content:{kind}] tag comment on line {line} has no block after it ({next})` (`{next}` is `a heading follows` or `the file ends`; `{label}` is `Template line {line}` before the first heading) | new (content tags refactor) |
-| `MTL-C0102` | content-wrong-block  | error    | `{label}: [content:{kind}] tag comment on line {line} is followed by {block}, not {expected}` (`{block}` and `{expected}` are `a table`, `a list`, `a fenced code block` or `a paragraph`)               | new (content tags refactor) |
-| `MTL-C0201` | content-table        | error    | `{label}: [content:table] no markdown table row found`                                                                                                                                                   | baseline                    |
-| `MTL-C0301` | content-list         | error    | `{label}: [content:list] no markdown list item found`                                                                                                                                                    | baseline                    |
+| Code         | Name                 | Severity | Message                                                                                                                                                                                                  | Origin                      |
+| ------------ | -------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `MDTLE-C001` | content-non-empty    | error    | `{label}: [content:non-empty] section body is empty`                                                                                                                                                     | baseline                    |
+| `MDTLE-C002` | content-min-lines    | error    | `{label}: [content:min-lines:{n}] only {count} non-blank line(s)`                                                                                                                                        | baseline                    |
+| `MDTLE-C003` | content-max-lines    | error    | `{label}: [content:max-lines:{n}] {count} non-blank line(s)`                                                                                                                                             | baseline                    |
+| `MDTLE-C101` | content-dangling-tag | error    | `{label}: [content:{kind}] tag comment on line {line} has no block after it ({next})` (`{next}` is `a heading follows` or `the file ends`; `{label}` is `Template line {line}` before the first heading) | new (content tags refactor) |
+| `MDTLE-C102` | content-wrong-block  | error    | `{label}: [content:{kind}] tag comment on line {line} is followed by {block}, not {expected}` (`{block}` and `{expected}` are `a table`, `a list`, `a fenced code block` or `a paragraph`)               | new (content tags refactor) |
+| `MDTLE-C201` | content-table        | error    | `{label}: [content:table] no markdown table row found`                                                                                                                                                   | baseline                    |
+| `MDTLE-C301` | content-list         | error    | `{label}: [content:list] no markdown list item found`                                                                                                                                                    | baseline                    |
 
 ### 4.4 Disable directives in target files
 
 A target file may silence rule codes locally with comments. This is the only way a target
 changes which diagnostics are reported (change C08). The grammar and parser read the
-directives, the engine applies the suppression and reports `MTL-S0200` to `MTL-S0205`, and the
+directives, the engine applies the suppression and reports `MDTLE-S200` to `MDTLE-S205`, and the
 README documents them (section 9). Each decision below is numbered (DIR1 to DIR10, cited from other sections) with its rationale; the global
 assumptions are AS9 to AS13 (section 10).
 
@@ -6728,7 +6730,7 @@ DIR1. Six directive words give four behaviours (inline, open disable, block, who
 | `end disable <codes>`       | closes the open range (`disable` or `begin disable`) of each listed code, on its own line             |
 
 `disable` and `begin disable` open the same kind of range. The only difference: an unclosed
-`begin disable` is a mistake (`MTL-S0204`, the range still runs to the end of the file), while an
+`begin disable` is a mistake (`MDTLE-S204`, the range still runs to the end of the file), while an
 unclosed `disable` is the normal, intended use. Rationale: both an open
 `disable` and a `begin`/`end` block are needed; ESLint users also know `disable-line` and
 `disable-next-line`, and the next-line form keeps a busy line clean (a YAML key with a long
@@ -6740,7 +6742,7 @@ key, a missing heading, the heading order, the file name; DIR5, DIR7). It opens 
 finding about the whole file has no line a line directive could point at; a dedicated verb
 states the whole-file intent explicitly, in one place, instead of inferring it from where a
 range happens to end. There is no alias: a draft name, `disable-document`, was never
-released and is an unknown verb (`MTL-S0200`) like any other.
+released and is an unknown verb (`MDTLE-S200`) like any other.
 
 DIR2. Syntax. A directive is the content of one comment (carriers in DIR3):
 
@@ -6757,31 +6759,31 @@ reason     = "--" (WS any text)?                  ; free text, ignored
 
 Each `item` is checked after parsing, never by the grammar: it is a code when it matches
 `MTL` and three digits (case-insensitive) and names a code of the 4.3 tables. A suppressible
-code (DIR6) is kept; a known code that is not suppressible gives `MTL-S0202`; any other item
-(`MTL2O1`, `201`, `MTL-S0050`) gives `MTL-S0201`. Example: `disable-line MTL-H0001 -- x` parses as
-verb, SEP, item `MTL-H0001`, SEP, reason `-- x`.
+code (DIR6) is kept; a known code that is not suppressible gives `MDTLE-S202`; any other item
+(`MTL2O1`, `201`, `MDTLE-S050`) gives `MDTLE-S201`. Example: `disable-line MDTLE-H001 -- x` parses as
+verb, SEP, item `MDTLE-H001`, SEP, reason `-- x`.
 
 - The comment content, after leading spaces and tabs, must START with the keyword followed by
   a space, a tab or the end of the content. Otherwise the comment is plain prose, silently
   (`<!-- see md-template-lint docs -->` is not a directive).
-- Keyword, verbs and codes are case-insensitive (`MD-Template-Lint Disable mtl-p0002` is valid);
+- Keyword, verbs and codes are case-insensitive (`MD-Template-Lint Disable mdtle-p002` is valid);
   codes are normalized to upper case. Rationale: tag keywords are case-insensitive too (section 2 intro).
-- Codes are separated by commas, spaces or tabs, in any mix: `MTL-P0001, MTL-P0002`,
-  `MTL-P0001,MTL-P0002` and `MTL-P0001 MTL-P0002` are equal. Empty items (`MTL-P0001,,MTL-P0002`, a trailing
+- Codes are separated by commas, spaces or tabs, in any mix: `MDTLE-P001, MDTLE-P002`,
+  `MDTLE-P001,MDTLE-P002` and `MDTLE-P001 MDTLE-P002` are equal. Empty items (`MDTLE-P001,,MDTLE-P002`, a trailing
   comma) are ignored. A code listed twice in one directive counts once.
 - The code list ends at the end of the content or at a word that is exactly `--` (preceded
   by a separator, followed by whitespace, a comma or the end); the rest, without that one
-  leading comma, is a free-text reason (`<!-- md-template-lint disable-line MTL-P0002 -- kept for import -->`).
+  leading comma, is a free-text reason (`<!-- md-template-lint disable-line MDTLE-P002 -- kept for import -->`).
   Rationale: a reason documents why, and `--` inside an HTML comment is valid HTML5.
-- There is no wildcard and no "disable everything": a directive without a code is `MTL-S0200`.
+- There is no wildcard and no "disable everything": a directive without a code is `MDTLE-S200`.
   Rationale: explicit codes keep each suppression reviewable.
 - Error cases (warnings, 4.3 `syntax` table and "Directive warnings"): an unknown verb or a keyword alone is
-  `MTL-S0200`; a verb with no item is `MTL-S0200`; an item that is not a code of the 4.3 tables
-  (`MTL2O1`, `201`, `MTL-S0050`) is `MTL-S0201`; a known code that is not suppressible (DIR6) is
-  `MTL-S0202`. A bad item is dropped; the valid codes of the same directive still apply. A
-  malformed verb (`MTL-S0200`) makes the whole directive inert.
-- When every item of a directive is dropped (all `MTL-S0201` or `MTL-S0202`), there is no extra
-  `MTL-S0200`: those warnings already explain the problem. The directive is inert (it opens,
+  `MDTLE-S200`; a verb with no item is `MDTLE-S200`; an item that is not a code of the 4.3 tables
+  (`MTL2O1`, `201`, `MDTLE-S050`) is `MDTLE-S201`; a known code that is not suppressible (DIR6) is
+  `MDTLE-S202`. A bad item is dropped; the valid codes of the same directive still apply. A
+  malformed verb (`MDTLE-S200`) makes the whole directive inert.
+- When every item of a directive is dropped (all `MDTLE-S201` or `MDTLE-S202`), there is no extra
+  `MDTLE-S200`: those warnings already explain the problem. The directive is inert (it opens,
   closes and covers nothing). Rationale: one warning per mistake, no duplicate.
 - A code that never fires in this file is fine: no warning (no "unused directive" check).
   Rationale: a directive may guard a value that is only sometimes wrong; an unused check
@@ -6794,7 +6796,7 @@ DIR3. Carriers. Only in a TARGET file, in two forms:
 - Body (after the frontmatter): an HTML comment `<!--` ... `-->` that opens and closes on the
   same line. Its content is the text between `<!--` and the first following `-->`. The
   comment may stand anywhere on the line, also after text or on a heading line
-  (`## Notes <!-- md-template-lint disable-line MTL-C0001 -->`; heading extraction already drops
+  (`## Notes <!-- md-template-lint disable-line MDTLE-C001 -->`; heading extraction already drops
   a trailing HTML comment, 2.6, so the heading still matches). Several directive comments on
   one line are read left to right. A multi-line HTML comment is never a directive.
 - Frontmatter: a YAML comment. Its content is the text after the `#`. Two places only: the
@@ -6818,11 +6820,11 @@ DIR4. Not read:
 - inside a fenced code block (the fences of 2.6, the lexer fence modes);
 - inside an inline code span: a `<!--` that lies between a pair of equal backtick runs on the
   same line;
-- after a target parse failure (`MTL-S0001` to `MTL-S0004`): the file is not linted (4.1 step 1).
+- after a target parse failure (`MDTLE-S001` to `MDTLE-S004`): the file is not linted (4.1 step 1).
 
 Known limitation, accepted: indented code blocks (four spaces) are not detected, as for
 headings (2.6). Directive comments stay part of the section body text, so a directive line
-counts as a non-blank line for `MTL-C0001`, `MTL-C0002` and `MTL-C0003`. Put a directive about a
+counts as a non-blank line for `MDTLE-C001`, `MDTLE-C002` and `MDTLE-C003`. Put a directive about a
 section on its heading line to keep the body unchanged. Rationale: the body text is the
 established contract (2.6, HTML comments are prose); stripping comments would change content
 results for files without directives.
@@ -6840,29 +6842,29 @@ always present `summary.suppressed` key, 8.5). The text formats quote the anchor
 below the diagnostic (source line, 8.1; excerpt, 8.2), which is the one intended change of
 the text output (change C09).
 
-| Codes                                                                                                                        | Anchor                                                                                                                                                                                                                  |
-| ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MTL-N0001`                                                                                                                  | none (the file name)                                                                                                                                                                                                    |
-| `MTL-P0001`                                                                                                                  | the target key line when the key is present with an empty value; none when the key is missing                                                                                                                           |
-| `MTL-P0002`                                                                                                                  | the target key line                                                                                                                                                                                                     |
-| field steps: `MTL-N0002`, `MTL-F0001`-`MTL-F0009`, `MTL-B0001`-`MTL-B0007`, `MTL-T0001`-`MTL-T0107`, `MTL-I0001`-`MTL-I0005` | the target key line of that field (`MTL-F0006`-`MTL-F0009`: change C11)                                                                                                                                                 |
-| `MTL-H0001`, `MTL-H0004`, `MTL-H0005`                                                                                        | none (missing heading, order of the whole file; `MTL-H0005`: change C12, also in section scope; the "found later" line of the `MTL-H0001` hint is message text, not an anchor; the retired `MTL-H0002` had none either) |
-| `MTL-H0006`, `MTL-H0009`                                                                                                     | the line of the reported target heading (the sibling taken as a mismatch; for `MTL-H0009` the later instance of the first pair out of order; 2.10, change C12, ADR 0012)                                                |
-| `MTL-H0007`                                                                                                                  | the line of the first instance of the repeat set; none when the set has no instance (2.10, change C12, ADR 0012)                                                                                                        |
-| `MTL-H0008`                                                                                                                  | the line of the instance number `max + 1` of the repeat set (2.10, change C12)                                                                                                                                          |
-| `MTL-H0104`                                                                                                                  | the line of the first tail heading the finding lists (2.10, ADR 0012)                                                                                                                                                   |
-| `MTL-H0107`                                                                                                                  | the line of the first instance without order key the finding lists (2.10 "Order")                                                                                                                                       |
-| `MTL-H0106`                                                                                                                  | the line of the first tail heading the warning lists (grammar.md "Extra", 2.10 step 4)                                                                                                                                  |
-| `MTL-H0003`                                                                                                                  | the line of the first set-aside sibling with that text (the one that fired, 2.10 step 1)                                                                                                                                |
-| `MTL-H0100`, `MTL-H0101`                                                                                                     | the line of the target parent heading (the match of the template parent, 2.6; change C10)                                                                                                                               |
-| `MTL-H0102`                                                                                                                  | the line of the unlisted target heading that is reported (2.6; change C10)                                                                                                                                              |
-| `MTL-H0103`                                                                                                                  | the line of the later duplicate target heading that is reported (2.11)                                                                                                                                                  |
-| `MTL-H0108`-`MTL-H0203`                                                                                                      | the heading line of the numbered target heading that is reported (2.15; change C16)                                                                                                                                     |
-| `MTL-H0204`                                                                                                                  | none: a template-phase error, anchored on a template line, not a target line (2.15)                                                                                                                                     |
-| `MTL-H0105`                                                                                                                  | the line of the undeclared direct child that is reported (2.6; ADR 0012)                                                                                                                                                |
-| `MTL-H0300`, `MTL-H0302`                                                                                                     | the line of the target heading matched by the TOC heading (2.14; change C15)                                                                                                                                            |
-| `MTL-H0301`, `MTL-H0303`-`MTL-H0307`                                                                                         | the first line of the list item reported (`MTL-H0305`: the later entry; 2.14; change C15)                                                                                                                               |
-| `MTL-C0001`-`MTL-C0003`                                                                                                      | the line of the target heading whose section was checked (the positional match or instance, 2.6, 2.10)                                                                                                                  |
+| Codes                                                                                                                                 | Anchor                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MDTLE-N001`                                                                                                                          | none (the file name)                                                                                                                                                                                                       |
+| `MDTLE-P001`                                                                                                                          | the target key line when the key is present with an empty value; none when the key is missing                                                                                                                              |
+| `MDTLE-P002`                                                                                                                          | the target key line                                                                                                                                                                                                        |
+| field steps: `MDTLE-N002`, `MDTLE-F001`-`MDTLE-F009`, `MDTLE-B001`-`MDTLE-B007`, `MDTLE-T001`-`MDTLE-T107`, `MDTLE-I001`-`MDTLE-I005` | the target key line of that field (`MDTLE-F006`-`MDTLE-F009`: change C11)                                                                                                                                                  |
+| `MDTLE-H001`, `MDTLE-H004`, `MDTLE-H005`                                                                                              | none (missing heading, order of the whole file; `MDTLE-H005`: change C12, also in section scope; the "found later" line of the `MDTLE-H001` hint is message text, not an anchor; the retired `MDTLE-H002` had none either) |
+| `MDTLE-H006`, `MDTLE-H009`                                                                                                            | the line of the reported target heading (the sibling taken as a mismatch; for `MDTLE-H009` the later instance of the first pair out of order; 2.10, change C12, ADR 0012)                                                  |
+| `MDTLE-H007`                                                                                                                          | the line of the first instance of the repeat set; none when the set has no instance (2.10, change C12, ADR 0012)                                                                                                           |
+| `MDTLE-H008`                                                                                                                          | the line of the instance number `max + 1` of the repeat set (2.10, change C12)                                                                                                                                             |
+| `MDTLE-H104`                                                                                                                          | the line of the first tail heading the finding lists (2.10, ADR 0012)                                                                                                                                                      |
+| `MDTLE-H107`                                                                                                                          | the line of the first instance without order key the finding lists (2.10 "Order")                                                                                                                                          |
+| `MDTLE-H106`                                                                                                                          | the line of the first tail heading the warning lists (grammar.md "Extra", 2.10 step 4)                                                                                                                                     |
+| `MDTLE-H003`                                                                                                                          | the line of the first set-aside sibling with that text (the one that fired, 2.10 step 1)                                                                                                                                   |
+| `MDTLE-H100`, `MDTLE-H101`                                                                                                            | the line of the target parent heading (the match of the template parent, 2.6; change C10)                                                                                                                                  |
+| `MDTLE-H102`                                                                                                                          | the line of the unlisted target heading that is reported (2.6; change C10)                                                                                                                                                 |
+| `MDTLE-H103`                                                                                                                          | the line of the later duplicate target heading that is reported (2.11)                                                                                                                                                     |
+| `MDTLE-H108`-`MDTLE-H203`                                                                                                             | the heading line of the numbered target heading that is reported (2.15; change C16)                                                                                                                                        |
+| `MDTLE-H204`                                                                                                                          | none: a template-phase error, anchored on a template line, not a target line (2.15)                                                                                                                                        |
+| `MDTLE-H105`                                                                                                                          | the line of the undeclared direct child that is reported (2.6; ADR 0012)                                                                                                                                                   |
+| `MDTLE-H300`, `MDTLE-H302`                                                                                                            | the line of the target heading matched by the TOC heading (2.14; change C15)                                                                                                                                               |
+| `MDTLE-H301`, `MDTLE-H303`-`MDTLE-H307`                                                                                               | the first line of the list item reported (`MDTLE-H305`: the later entry; 2.14; change C15)                                                                                                                                 |
+| `MDTLE-C001`-`MDTLE-C003`                                                                                                             | the line of the target heading whose section was checked (the positional match or instance, 2.6, 2.10)                                                                                                                     |
 
 A key line is the line of the key itself (for a duplicate key, the last occurrence, Q06),
 never the lines of a multi-line value. Rationale: the key line is what the user sees as the
@@ -6870,51 +6872,51 @@ field, and it is already known to the engine (`Field.line`).
 
 DIR6. Suppressible codes: the file diagnostics of a parsed target, the categories P, T, N, F, B, I, H and C
 (categories filename, presence, format, bounds, type, heading, content, io). NOT
-suppressible, and named in a directive they give `MTL-S0202`:
+suppressible, and named in a directive they give `MDTLE-S202`:
 
-- `MTL-S0001` to `MTL-S0004`, on a target or a template: a file that does not parse is not linted
+- `MDTLE-S001` to `MDTLE-S004`, on a target or a template: a file that does not parse is not linted
   and its directives are not read; a broken template is never suppressed;
-- `MTL-S0100` to `MTL-S0109`, `MTL-S0300` and `MTL-S0301`: template tag diagnostics (warnings, and the template
-  errors `MTL-S0107`, `MTL-S0108`, `MTL-S0109` and `MTL-S0300`); they are never
+- `MDTLE-S100` to `MDTLE-S109`, `MDTLE-S300` and `MDTLE-S301`: template tag diagnostics (warnings, and the template
+  errors `MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109` and `MDTLE-S300`); they are never
   emitted for a target (tags in a target are inert, 2.7; in a lint run the template errors
   are printed on the template file, not on a target, 8.2), and the template cannot carry
-  directives (DIR4). `MTL-S0105` (change C10), `MTL-S0106` (change C11), `MTL-S0104` (change C12),
-  `MTL-S0107`, `MTL-S0108`, `MTL-S0109` and `MTL-S0300` (ADR 0011, ADR 0012) are in this list for the
+  directives (DIR4). `MDTLE-S105` (change C10), `MDTLE-S106` (change C11), `MDTLE-S104` (change C12),
+  `MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109` and `MDTLE-S300` (ADR 0011, ADR 0012) are in this list for the
   same reason;
-- `MTL-H0204` (change C16, 2.15): the template error heading-number-template. It lies in
+- `MDTLE-H204` (change C16, 2.15): the template error heading-number-template. It lies in
   the categories P, T, N, F, B, I, H and C, but it is a template-phase diagnostic of the template, printed on the
   template file, which carries no directives (DIR4): an exception to the range rule above;
-- `MTL-S0200` to `MTL-S0205`: directive warnings; a directive cannot silence its own diagnostics;
-- `MTL-E0000` to `MTL-E9999`: run diagnostics; they belong to the run, not to a file line.
+- `MDTLE-S200` to `MDTLE-S205`: directive warnings; a directive cannot silence its own diagnostics;
+- `MDTLE-E000` to `MDTLE-E999`: run diagnostics; they belong to the run, not to a file line.
 
 Rationale: only findings about the content of one target are local to that file; the others
 describe the template, the run or the directives themselves. The new heading codes
-`MTL-H0100` to `MTL-H0102` (change C10) are in the categories P, T, N, F, B, I, H and C, so they are suppressible;
+`MDTLE-H100` to `MDTLE-H102` (change C10) are in the categories P, T, N, F, B, I, H and C, so they are suppressible;
 all three have an anchor (DIR5), so a line directive covers them per heading. In particular
-`MTL-H0102` is suppressible and `MTL-S0105` is not. Likewise the field format codes `MTL-F0006` to
-`MTL-F0009` (change C11) are suppressible and anchor on the target key line, while `MTL-S0106`
-is not suppressible. The heading pattern codes `MTL-H0005` to `MTL-H0009` (change C12),
-`MTL-H0104`, `MTL-H0105`, the warning `MTL-H0106` and `MTL-H0107` (ADR 0011, ADR 0012) are
-suppressible: `MTL-H0006`, `MTL-H0008`, `MTL-H0009`, `MTL-H0104`, `MTL-H0105`, `MTL-H0106`, `MTL-H0107` per
-heading line (for `MTL-H0104`, `MTL-H0106` and `MTL-H0107` the line of the first listed heading,
-which removes the whole finding), `MTL-H0007` per
-heading line when it has an anchor, `MTL-H0005` and an anchorless `MTL-H0007` (no instance) only
-by `disable-file`. `MTL-H0103` (2.11) is suppressible per later duplicate heading line
-(`disable-line`, `disable-next-line`, a range over it, or `disable-file MTL-H0103`); `MTL-S0104`,
-`MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300` and `MTL-S0301` (C14) and `MTL-H0204` (2.15, C16) are not
+`MDTLE-H102` is suppressible and `MDTLE-S105` is not. Likewise the field format codes `MDTLE-F006` to
+`MDTLE-F009` (change C11) are suppressible and anchor on the target key line, while `MDTLE-S106`
+is not suppressible. The heading pattern codes `MDTLE-H005` to `MDTLE-H009` (change C12),
+`MDTLE-H104`, `MDTLE-H105`, the warning `MDTLE-H106` and `MDTLE-H107` (ADR 0011, ADR 0012) are
+suppressible: `MDTLE-H006`, `MDTLE-H008`, `MDTLE-H009`, `MDTLE-H104`, `MDTLE-H105`, `MDTLE-H106`, `MDTLE-H107` per
+heading line (for `MDTLE-H104`, `MDTLE-H106` and `MDTLE-H107` the line of the first listed heading,
+which removes the whole finding), `MDTLE-H007` per
+heading line when it has an anchor, `MDTLE-H005` and an anchorless `MDTLE-H007` (no instance) only
+by `disable-file`. `MDTLE-H103` (2.11) is suppressible per later duplicate heading line
+(`disable-line`, `disable-next-line`, a range over it, or `disable-file MDTLE-H103`); `MDTLE-S104`,
+`MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109`, `MDTLE-S300` and `MDTLE-S301` (C14) and `MDTLE-H204` (2.15, C16) are not
 suppressible. The TOC codes
-`MTL-H0300` to `MTL-H0307` (2.14, change C15) are in the categories P, T, N, F, B, I, H and C, so they are
-suppressible, and all eight have an anchor: `MTL-H0300` and `MTL-H0302` on the line of the TOC
+`MDTLE-H300` to `MDTLE-H307` (2.14, change C15) are in the categories P, T, N, F, B, I, H and C, so they are
+suppressible, and all eight have an anchor: `MDTLE-H300` and `MDTLE-H302` on the line of the TOC
 heading, the other six per list item (a directive comment inside the list closes it, so an
-item is suppressed by a range around the list or by `disable-file`, 2.14); `MTL-S0102`, `MTL-S0103`
-and `MTL-S0105` about `[toc]` stay not suppressible. The numbering codes `MTL-H0108` to `MTL-H0203`
+item is suppressed by a range around the list or by `disable-file`, 2.14); `MDTLE-S102`, `MDTLE-S103`
+and `MDTLE-S105` about `[toc]` stay not suppressible. The numbering codes `MDTLE-H108` to `MDTLE-H203`
 (2.15, change C16) are in the categories P, T, N, F, B, I, H and C, so they are suppressible, and all six have an
 anchor: the heading line, so `disable-line`, `disable-next-line`, a range and `disable-file`
 cover them per heading (a suppressed finding still moves the numbering reference, 2.15);
-`MTL-H0204` is not suppressible (above). `MTL-H0001` with its
-"found later" hint stays anchorless (DIR7). The retired `MTL-H0002` (its rule is removed) is
+`MDTLE-H204` is not suppressible (above). `MDTLE-H001` with its
+"found later" hint stays anchorless (DIR7). The retired `MDTLE-H002` (its rule is removed) is
 no registered code and has no 4.3 row, so a directive naming it
-gives `MTL-S0201` (DIR2).
+gives `MDTLE-S201` (DIR2).
 
 DIR7. Coverage rule. A suppressible diagnostic with code C is removed when:
 
@@ -6926,14 +6928,14 @@ DIR7. Coverage rule. A suppressible diagnostic with code C is removed when:
   that starts at or before A and is not closed before A; the `end disable` line itself is
   covered).
 
-A diagnostic without anchor (`MTL-N0001`, `MTL-P0001` for a missing key, `MTL-H0001` with or without
-its "found later" hint, `MTL-H0004`, `MTL-H0005`, `MTL-H0007` with no instance; DIR5) is
-covered ONLY by `disable-file`. A finding that lists several headings (`MTL-H0104`, `MTL-H0106`,
-`MTL-H0107`)
+A diagnostic without anchor (`MDTLE-N001`, `MDTLE-P001` for a missing key, `MDTLE-H001` with or without
+its "found later" hint, `MDTLE-H004`, `MDTLE-H005`, `MDTLE-H007` with no instance; DIR5) is
+covered ONLY by `disable-file`. A finding that lists several headings (`MDTLE-H104`, `MDTLE-H106`,
+`MDTLE-H107`)
 is one diagnostic with one anchor: a line directive on its anchor removes it whole, a directive on
 another listed line removes nothing. `disable`, `begin disable`,
 `disable-line` and `disable-next-line` never cover it, whether their range is closed or runs
-to the end of the file. The match is by code only: a `disable-file MTL-H0001` silences every
+to the end of the file. The match is by code only: a `disable-file MDTLE-H001` silences every
 missing heading of the file, not one named heading.
 
 Rationale: a finding without anchor (missing field, missing heading, heading order, file
@@ -6941,34 +6943,34 @@ name) concerns the whole file and has no line; any line-based rule (first lines,
 directive, a range that happens to stay open) would be arbitrary and easy to trigger by
 accident. One explicit whole-file verb keeps the intent reviewable. Consequence, documented
 in the README: a missing key or a missing heading is silenced with
-`disable-file <code>` (for example `<!-- md-template-lint disable-file MTL-H0001 -->`
-in the body or `# md-template-lint disable-file MTL-P0001` in the frontmatter), never with
-an open `disable`. Likewise, a body `disable MTL-P0002` does not cover the frontmatter keys
-(they come before its range); use `disable-file MTL-P0002` or a frontmatter directive.
+`disable-file <code>` (for example `<!-- md-template-lint disable-file MDTLE-H001 -->`
+in the body or `# md-template-lint disable-file MDTLE-P001` in the frontmatter), never with
+an open `disable`. Likewise, a body `disable MDTLE-P002` does not cover the frontmatter keys
+(they come before its range); use `disable-file MDTLE-P002` or a frontmatter directive.
 
 #### Range bookkeeping (DIR8)
 
 DIR8. Directives are processed in source order (line, then column). Per code:
 
 - `disable C` or `begin disable C` while C is not open: opens a range at this line.
-- `disable C` or `begin disable C` while C is open: `MTL-S0205`, no effect (the first range
+- `disable C` or `begin disable C` while C is open: `MDTLE-S205`, no effect (the first range
   keeps its start). Rationale: no nested counting; one open range per code is easy to reason
   about.
 - `end disable C` while C is open: closes the range at this line (inclusive).
-- `end disable C` while C is not open: `MTL-S0203`, no effect.
-- End of file with C still open from `begin disable`: `MTL-S0204`, emitted once per open code,
+- `end disable C` while C is not open: `MDTLE-S203`, no effect.
+- End of file with C still open from `begin disable`: `MDTLE-S204`, emitted once per open code,
   ordered by the source position (line, then column) of the `begin disable`, and for several
   codes opened by one directive by the order of the codes in that directive, first to last;
   the range runs to the end of the file. Still
   open from `disable`: silent.
 - `disable-line` and `disable-next-line` never open or close a range and never conflict with
-  one (no `MTL-S0205`).
-- `disable-file C` never opens or closes a range: no `MTL-S0203`, `MTL-S0204` or `MTL-S0205` for
+  one (no `MDTLE-S205`).
+- `disable-file C` never opens or closes a range: no `MDTLE-S203`, `MDTLE-S204` or `MDTLE-S205` for
   it, also when C is open or already named by another `disable-file` (repeating it is
   harmless, no warning). `disable C` after it opens a range as usual, and `end disable C`
-  does not end its effect (with no open range for C, that `end disable` is `MTL-S0203`).
+  does not end its effect (with no open range for C, that `end disable` is `MDTLE-S203`).
 
-Step 7 of 4.1 emits the directive diagnostics in directive order, `MTL-S0204` last. A file that
+Step 7 of 4.1 emits the directive diagnostics in directive order, `MDTLE-S204` last. A file that
 is linted against two pairs is processed once per pair, so its directive warnings appear in
 both blocks, like any other warning.
 
@@ -6982,7 +6984,7 @@ DIR9. A suppressed diagnostic is removed before anything counts it:
   (7.5);
 - it is counted per pair-file lint in the text summary line `Suppressed:` (shown only when
   greater than 0, 8.2) and in JSON `summary.suppressed` (always present, 0 when none, 8.5);
-- the directive warnings `MTL-S0200` to `MTL-S0205` are normal file warnings: printed, counted in
+- the directive warnings `MDTLE-S200` to `MDTLE-S205` are normal file warnings: printed, counted in
   `Warnings:`, hidden by `--quiet`, never in `Suppressed:`.
 
 Rationale: the count keeps suppression visible in CI without listing what was hidden; listing
@@ -6994,9 +6996,9 @@ suppressed findings would need a new output section for little gain. JSON stays
 DIR10.
 
 - Presence, value and content tags: no interaction. The rules still run in full; suppression
-  only filters their output (4.1 step 8). Suppressing `MTL-P0001` does not run the value checks
-  of an empty field, and does not change the `MTL-T0107` severity. A `disable-file MTL-H0001`
-  hides a missing heading but does not make it present: the order check (`MTL-H0004`) still
+  only filters their output (4.1 step 8). Suppressing `MDTLE-P001` does not run the value checks
+  of an empty field, and does not change the `MDTLE-T107` severity. A `disable-file MDTLE-H001`
+  hides a missing heading but does not make it present: the order check (`MDTLE-H004`) still
   see it as absent.
 - File-list mode (7.2): no difference. Directives belong to the target file, whatever pair or
   mode selected it.
@@ -7023,29 +7025,29 @@ Example 1, `disable-line` and `disable-next-line` in the frontmatter and on a he
 ---
 title: Notes
 status: draft
-owner: alice # md-template-lint disable-line MTL-P0002
-# md-template-lint disable-next-line MTL-F0001, MTL-F0002
+owner: alice # md-template-lint disable-line MDTLE-P002
+# md-template-lint disable-next-line MDTLE-F001, MDTLE-F002
 reviewer: Bob
 draft: yes
 ---
 
 # Notes
 
-## Overview <!-- md-template-lint disable-line MTL-C0001 -->
+## Overview <!-- md-template-lint disable-line MDTLE-C001 -->
 
 ## Details
 
 ## Context
 ```
 
-- Line 4 `owner`: `MTL-P0002` anchored on line 4, covered by its `disable-line`. Suppressed.
-- Line 6 `reviewer`: `MTL-F0001` (not the constant `alice`) and `MTL-F0002` (not snake_case) anchored on
+- Line 4 `owner`: `MDTLE-P002` anchored on line 4, covered by its `disable-line`. Suppressed.
+- Line 6 `reviewer`: `MDTLE-F001` (not the constant `alice`) and `MDTLE-F002` (not snake_case) anchored on
   line 6, both covered by the `disable-next-line` of line 5 (multi-code list). Two suppressed.
-- Line 7 `draft`: `MTL-P0002` anchored on line 7, no directive. Reported (negative case).
-- Line 12 `## Overview`: `MTL-C0001` anchored on line 12, covered. Suppressed.
-- Line 14 `## Details`: `MTL-C0001` anchored on line 14, no directive. Reported (negative case).
-- Negative variant: `# md-template-lint disable-line MTL-P0002` alone on line 5 covers line 5
-  only, so `reviewer` would still report `MTL-F0001` and `MTL-F0002`.
+- Line 7 `draft`: `MDTLE-P002` anchored on line 7, no directive. Reported (negative case).
+- Line 12 `## Overview`: `MDTLE-C001` anchored on line 12, covered. Suppressed.
+- Line 14 `## Details`: `MDTLE-C001` anchored on line 14, no directive. Reported (negative case).
+- Negative variant: `# md-template-lint disable-line MDTLE-P002` alone on line 5 covers line 5
+  only, so `reviewer` would still report `MDTLE-F001` and `MDTLE-F002`.
 - Summary: `Suppressed:   4`.
 
 Example 2, a `begin disable` / `end disable` block over several keys, with a multi-code list
@@ -7056,20 +7058,20 @@ Example 2, a `begin disable` / `end disable` block over several keys, with a mul
 ---
 title: Notes
 status: draft
-# md-template-lint begin disable MTL-P0002, MTL-F0001
+# md-template-lint begin disable MDTLE-P002, MDTLE-F001
 import_id: 42
 import_owner: alice
-# md-template-lint end disable MTL-P0002 MTL-F0001
+# md-template-lint end disable MDTLE-P002 MDTLE-F001
 extra: x
 ---
 ```
 
-- Range for `MTL-P0002` and `MTL-F0001`: lines 4 to 7. `import_id` (line 5, value `42` is not the
-  constant `7`): `MTL-F0001` suppressed. `import_owner` (line 6): `MTL-P0002` suppressed.
-- `extra` (line 8): after the block, `MTL-P0002` reported (negative case).
+- Range for `MDTLE-P002` and `MDTLE-F001`: lines 4 to 7. `import_id` (line 5, value `42` is not the
+  constant `7`): `MDTLE-F001` suppressed. `import_owner` (line 6): `MDTLE-P002` suppressed.
+- `extra` (line 8): after the block, `MDTLE-P002` reported (negative case).
 - Without line 7, both ranges run to the end of the file: `extra` is suppressed too, and two
-  `MTL-S0204` warnings are printed, `Directive on line 4: 'begin disable MTL-P0002' is never
-closed, it runs to the end of the file` and the same for `MTL-F0001`.
+  `MDTLE-S204` warnings are printed, `Directive on line 4: 'begin disable MDTLE-P002' is never
+closed, it runs to the end of the file` and the same for `MDTLE-F001`.
 
 Example 3, `disable-file` and diagnostics without anchor (file `notes/draft.md`):
 
@@ -7079,7 +7081,7 @@ Example 3, `disable-file` and diagnostics without anchor (file `notes/draft.md`)
 title: Draft
 ---
 
-<!-- md-template-lint disable-file MTL-P0001, MTL-H0001 -- filled in later -->
+<!-- md-template-lint disable-file MDTLE-P001, MDTLE-H001 -- filled in later -->
 
 # Notes
 
@@ -7088,14 +7090,14 @@ title: Draft
 Text.
 ```
 
-- `status` is missing: `MTL-P0001` without anchor, covered by the `disable-file MTL-P0001` of
+- `status` is missing: `MDTLE-P001` without anchor, covered by the `disable-file MDTLE-P001` of
   line 5. Suppressed.
-- `## Details` and `## Context` are missing: two `MTL-H0001` without anchor, covered by
-  `disable-file MTL-H0001`. Suppressed.
+- `## Details` and `## Context` are missing: two `MDTLE-H001` without anchor, covered by
+  `disable-file MDTLE-H001`. Suppressed.
 - Expected text output: the file passes, its block is `✓ notes/draft.md` with no diagnostic
   line, and the summary shows `Suppressed:   3`.
 - The same result with the directive in the frontmatter, for example
-  `# md-template-lint disable-file MTL-P0001, MTL-H0001` as line 2, or at the end of the file:
+  `# md-template-lint disable-file MDTLE-P001, MDTLE-H001` as line 2, or at the end of the file:
   the position does not matter.
 - Negative variant: replace `disable-file` by `disable`. The range runs to the end of the
   file, but a range never covers a diagnostic without anchor, so all three are reported, no
@@ -7103,12 +7105,12 @@ Text.
 
 ```text
   ✗ notes/draft.md
-      error MTL-P0001 Field 'status': required but empty or missing
-      error MTL-H0001 Heading: Missing required heading: 'Details'
-      error MTL-H0001 Heading: Missing required heading: 'Context'
+      error MDTLE-P001 Field 'status': required but empty or missing
+      error MDTLE-H001 Heading: Missing required heading: 'Details'
+      error MDTLE-H001 Heading: Missing required heading: 'Context'
 ```
 
-- Negative variant: `disable-file MTL-P0001` only. The two `MTL-H0001` are reported, the file
+- Negative variant: `disable-file MDTLE-P001` only. The two `MDTLE-H001` are reported, the file
   fails, `Suppressed:   1`.
 
 Example 4, `disable-file` on anchored diagnostics (file `notes/imported.md`):
@@ -7134,28 +7136,28 @@ Text.
 
 ## Context
 
-<!-- md-template-lint disable-file MTL-P0002 -- imported keys -->
-<!-- md-template-lint end disable MTL-P0002 -->
+<!-- md-template-lint disable-file MDTLE-P002 -- imported keys -->
+<!-- md-template-lint end disable MDTLE-P002 -->
 ```
 
-- `import_id` (line 4) and `import_owner` (line 5): `MTL-P0002` anchored on lines 4 and 5. The
-  `disable-file MTL-P0002` on line 20 comes after them but covers the whole document.
+- `import_id` (line 4) and `import_owner` (line 5): `MDTLE-P002` anchored on lines 4 and 5. The
+  `disable-file MDTLE-P002` on line 20 comes after them but covers the whole document.
   Suppressed.
-- Line 21: `end disable` does not end a `disable-file`, and no range for `MTL-P0002` is open,
-  so it gives `MTL-S0203`; the two keys stay suppressed.
+- Line 21: `end disable` does not end a `disable-file`, and no range for `MDTLE-P002` is open,
+  so it gives `MDTLE-S203`; the two keys stay suppressed.
 - Expected text output:
 
 ```text
   ✓ notes/imported.md
-      warn  MTL-S0203 Directive on line 21: 'end disable MTL-P0002' has no open 'disable' or 'begin disable' for MTL-P0002
-        21 | <!-- md-template-lint end disable MTL-P0002 -->
+      warn  MDTLE-S203 Directive on line 21: 'end disable MDTLE-P002' has no open 'disable' or 'begin disable' for MDTLE-P002
+        21 | <!-- md-template-lint end disable MDTLE-P002 -->
            | ^
 ```
 
 and the summary shows `Warnings:     1 (in 1 file(s))` and `Suppressed:   2`.
 
 - Negative variant: replace `disable-file` by `disable` on line 20. Its range starts on
-  line 20 (and ends on line 21), after both key lines, so the two `MTL-P0002` are reported.
+  line 20 (and ends on line 21), after both key lines, so the two `MDTLE-P002` are reported.
 
 Example 5, ignored places and directive warnings:
 
@@ -7167,29 +7169,29 @@ status: draft
 ---
 
 ```text
-<!-- md-template-lint disable MTL-H0001 -->
+<!-- md-template-lint disable MDTLE-H001 -->
 ```
 
-Inline code is prose: `<!-- md-template-lint disable MTL-H0001 -->`.
+Inline code is prose: `<!-- md-template-lint disable MDTLE-H001 -->`.
 
-<!-- md-template-lint disabel MTL-H0001 -->
-<!-- md-template-lint disable MTL2O1, MTL-E0100 -->
-<!-- md-template-lint end disable MTL-P0002 -->
+<!-- md-template-lint disabel MDTLE-H001 -->
+<!-- md-template-lint disable MTL2O1, MDTLE-E100 -->
+<!-- md-template-lint end disable MDTLE-P002 -->
 <!-- md-template-lint begin disable -->
 ````
 
 - Lines 7 and 10: inside a fence and inside a code span. Not directives, no warning.
-- Line 12: `MTL-S0200` `Directive on line 12: unknown directive 'disabel' (expected disable,
+- Line 12: `MDTLE-S200` `Directive on line 12: unknown directive 'disabel' (expected disable,
 disable-line, disable-next-line, disable-file, begin disable or end disable)`.
-- Line 13: `MTL-S0201` `Directive on line 13: unknown rule code 'MTL2O1'` (letter O) and
-  `MTL-S0202` `Directive on line 13: rule code MTL-E0100 cannot be disabled`. Both items are
-  dropped, so the directive is inert (no range opens) and there is no extra `MTL-S0200`.
-- Line 14: `MTL-S0203` `Directive on line 14: 'end disable MTL-P0002' has no open 'disable' or
-'begin disable' for MTL-P0002`.
-- Line 15: `MTL-S0200` `Directive on line 15: 'begin disable' needs at least one rule code`.
-- The missing headings still give `MTL-H0001`: no `disable-file MTL-H0001` is read, and the
-  `disable MTL-H0001` lines would not cover them even if read (DIR7).
-- Variant: `<!-- md-template-lint disable-file -->` added as line 16 gives `MTL-S0200`
+- Line 13: `MDTLE-S201` `Directive on line 13: unknown rule code 'MTL2O1'` (letter O) and
+  `MDTLE-S202` `Directive on line 13: rule code MDTLE-E100 cannot be disabled`. Both items are
+  dropped, so the directive is inert (no range opens) and there is no extra `MDTLE-S200`.
+- Line 14: `MDTLE-S203` `Directive on line 14: 'end disable MDTLE-P002' has no open 'disable' or
+'begin disable' for MDTLE-P002`.
+- Line 15: `MDTLE-S200` `Directive on line 15: 'begin disable' needs at least one rule code`.
+- The missing headings still give `MDTLE-H001`: no `disable-file MDTLE-H001` is read, and the
+  `disable MDTLE-H001` lines would not cover them even if read (DIR7).
+- Variant: `<!-- md-template-lint disable-file -->` added as line 16 gives `MDTLE-S200`
   `Directive on line 16: 'disable-file' needs at least one rule code`.
 
 ## 5. Defect decisions (D01 to D18)
@@ -7198,26 +7200,26 @@ Decisions are fix, keep or drop. The defects are those of the earlier linter and
 scripts, catalogued in [ADR 0014](adr/0014-legacy-behaviour-catalogue.md). Defect ids are
 never renumbered.
 
-| ID  | Defect (short)                                                                                                        | Decision | Reason and how                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| --- | --------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D01 | Wrappers ask for template names that do not exist; agent and skill pairs never linted, run exits 0                    | fix      | The wrappers are gone. The config names real files, and a missing template is always an error (`MTL-E0100`, exit 2), never a silent skip. Migration: use the installed names (`agent.template.md`, `skill.template.md`).                                                                                                                                                                                                                                                                                       |
-| D02 | Missing template, missing dir or empty file set is a warning; zero files still prints "All files passed!" with exit 0 | fix      | Missing template: `MTL-E0100`, exit 2. Missing root: `MTL-E0009`, exit 2. Empty file set: `MTL-E0103`, severity from `onEmpty` (default `warn`, config global or per pair, values `warn`, `error`, `ignore`; effects in 7.4). A run with zero files linted, no broken template and no run error prints `No files linted.` and never `All files passed!`; with a broken template or a run error the failure summary shows instead (8.2). In file-list mode (lint-staged) unmatched files are normal and silent. |
-| D03 | Multi-project run order is random                                                                                     | fix      | Fixed order (8.4): roots in declaration order, pairs in config order, files sorted. Output is deterministic.                                                                                                                                                                                                                                                                                                                                                                                                   |
-| D04 | Absolute path test misses `C:/x`; `~/` never expanded                                                                 | fix      | One path resolver for config values: `~` and `~/` expand to the home directory; absolute means a drive letter with either slash, a leading `/` or `\`, or `~`; `\` is read as `/` in config paths and globs; relative paths resolve against the config directory (6.2).                                                                                                                                                                                                                                        |
-| D05 | One process per file, template re-parsed every time                                                                   | fix      | One process. Each distinct template is parsed once per run and cached by resolved path. Each target is read and parsed once per pair.                                                                                                                                                                                                                                                                                                                                                                          |
-| D06 | `Warnings:` counts files with warnings                                                                                | fix      | Summary `Warnings:` counts warning diagnostics. Files with warnings are shown next to it: `Warnings:     7 (in 4 file(s))`. JSON has both counts.                                                                                                                                                                                                                                                                                                                                                              |
-| D07 | `--pattern` regex and recursive vs wrapper wildcard and optional recursion                                            | fix      | One dialect: globs in config (`include`, `exclude`), recursion explicit with `**`. The flags `--pattern`, `--dir`, `--ignore` are dropped. Regex `exclude` becomes a glob (6.5).                                                                                                                                                                                                                                                                                                                               |
-| D08 | Output shows file name only; same names collide                                                                       | fix      | Every printed and JSON path is relative to its root with `/` separators. Multi-root output also prints the root in the block header.                                                                                                                                                                                                                                                                                                                                                                           |
-| D09 | Usage error, missing input and lint failure all exit 1                                                                | fix      | Exit 0 clean, 1 lint failure or broken template, 2 usage, config or missing-input error (7.5). `--help` and `--version` are exit 0 wherever they appear. No arguments is NOT an error: it lints the whole config.                                                                                                                                                                                                                                                                                              |
-| D10 | Double error for one cause (bad regex or dir, then "no files matched")                                                | fix      | One cause, one diagnostic. An invalid glob is `MTL-E0007` and that pair is not evaluated for an empty set. A missing root is `MTL-E0009` and its pairs report nothing more.                                                                                                                                                                                                                                                                                                                                    |
-| D11 | `[io:exists]` relative paths depend on the working directory                                                          | fix      | Resolved against the pair ROOT, never the working directory. `--base-dir` is dropped.                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| D12 | `approved_path.yml` is global, holds absolute machine paths                                                           | fix      | Replaced by `aliases` and `approvedPaths` in the per-project config. Values may be relative to the config directory, or `~`. The old `approved_path.yml` file is not read. Invalid entries are config errors (`MTL-E0004`) instead of silent warnings.                                                                                                                                                                                                                                                         |
-| D13 | Wrappers need a fixed global skill folder, a separate interpreter, Windows paths                                      | fix      | Installed from npm (Node >=22.18). No fixed location, no wrapper, no separate interpreter. Config paths are relative, `~` based or absolute; separators are normalized.                                                                                                                                                                                                                                                                                                                                        |
-| D14 | Multi-project wrapper aborts on the first missing root, no partial run                                                | fix      | A missing root is `MTL-E0009` for that root only. Other roots are still linted. Exit code is 2 at the end. Nothing is lost silently.                                                                                                                                                                                                                                                                                                                                                                           |
-| D15 | Mixed `/` and `\` in printed lines                                                                                    | fix      | Every printed path (text and JSON, including inside `MTL-I` messages) uses `/` on every OS.                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| D16 | Broken template detected by matching the linter output text                                                           | fix      | No text matching. The engine returns a structured template status (`ok` or `broken`, with the `MTL-S0001` to `MTL-S0004` diagnostic; an unreadable or non-UTF-8 template is broken too, as before). Text output is rendered from it. JSON carries it.                                                                                                                                                                                                                                                          |
-| D17 | Prompt sidecar data fails the prompt template (data drift)                                                            | drop     | Not a tool defect. md-template-lint reports such failures as normal lint errors. Any fixture note belongs in the comparison report of ADR 0014, not in the tool.                                                                                                                                                                                                                                                                                                                                               |
-| D18 | `Error:` lines of the earlier linter print OS-specific paths                                                          | fix      | Same as D15: forward slashes everywhere. Comparisons with the earlier output are made after normalizing separators.                                                                                                                                                                                                                                                                                                                                                                                            |
+| ID  | Defect (short)                                                                                                        | Decision | Reason and how                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --- | --------------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D01 | Wrappers ask for template names that do not exist; agent and skill pairs never linted, run exits 0                    | fix      | The wrappers are gone. The config names real files, and a missing template is always an error (`MDTLE-E100`, exit 2), never a silent skip. Migration: use the installed names (`agent.template.md`, `skill.template.md`).                                                                                                                                                                                                                                                                                         |
+| D02 | Missing template, missing dir or empty file set is a warning; zero files still prints "All files passed!" with exit 0 | fix      | Missing template: `MDTLE-E100`, exit 2. Missing root: `MDTLE-E009`, exit 2. Empty file set: `MDTLE-E103`, severity from `onEmpty` (default `warn`, config global or per pair, values `warn`, `error`, `ignore`; effects in 7.4). A run with zero files linted, no broken template and no run error prints `No files linted.` and never `All files passed!`; with a broken template or a run error the failure summary shows instead (8.2). In file-list mode (lint-staged) unmatched files are normal and silent. |
+| D03 | Multi-project run order is random                                                                                     | fix      | Fixed order (8.4): roots in declaration order, pairs in config order, files sorted. Output is deterministic.                                                                                                                                                                                                                                                                                                                                                                                                      |
+| D04 | Absolute path test misses `C:/x`; `~/` never expanded                                                                 | fix      | One path resolver for config values: `~` and `~/` expand to the home directory; absolute means a drive letter with either slash, a leading `/` or `\`, or `~`; `\` is read as `/` in config paths and globs; relative paths resolve against the config directory (6.2).                                                                                                                                                                                                                                           |
+| D05 | One process per file, template re-parsed every time                                                                   | fix      | One process. Each distinct template is parsed once per run and cached by resolved path. Each target is read and parsed once per pair.                                                                                                                                                                                                                                                                                                                                                                             |
+| D06 | `Warnings:` counts files with warnings                                                                                | fix      | Summary `Warnings:` counts warning diagnostics. Files with warnings are shown next to it: `Warnings:     7 (in 4 file(s))`. JSON has both counts.                                                                                                                                                                                                                                                                                                                                                                 |
+| D07 | `--pattern` regex and recursive vs wrapper wildcard and optional recursion                                            | fix      | One dialect: globs in config (`include`, `exclude`), recursion explicit with `**`. The flags `--pattern`, `--dir`, `--ignore` are dropped. Regex `exclude` becomes a glob (6.5).                                                                                                                                                                                                                                                                                                                                  |
+| D08 | Output shows file name only; same names collide                                                                       | fix      | Every printed and JSON path is relative to its root with `/` separators. Multi-root output also prints the root in the block header.                                                                                                                                                                                                                                                                                                                                                                              |
+| D09 | Usage error, missing input and lint failure all exit 1                                                                | fix      | Exit 0 clean, 1 lint failure or broken template, 2 usage, config or missing-input error (7.5). `--help` and `--version` are exit 0 wherever they appear. No arguments is NOT an error: it lints the whole config.                                                                                                                                                                                                                                                                                                 |
+| D10 | Double error for one cause (bad regex or dir, then "no files matched")                                                | fix      | One cause, one diagnostic. An invalid glob is `MDTLE-E007` and that pair is not evaluated for an empty set. A missing root is `MDTLE-E009` and its pairs report nothing more.                                                                                                                                                                                                                                                                                                                                     |
+| D11 | `[io:exists]` relative paths depend on the working directory                                                          | fix      | Resolved against the pair ROOT, never the working directory. `--base-dir` is dropped.                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| D12 | `approved_path.yml` is global, holds absolute machine paths                                                           | fix      | Replaced by `aliases` and `approvedPaths` in the per-project config. Values may be relative to the config directory, or `~`. The old `approved_path.yml` file is not read. Invalid entries are config errors (`MDTLE-E004`) instead of silent warnings.                                                                                                                                                                                                                                                           |
+| D13 | Wrappers need a fixed global skill folder, a separate interpreter, Windows paths                                      | fix      | Installed from npm (Node >=22.18). No fixed location, no wrapper, no separate interpreter. Config paths are relative, `~` based or absolute; separators are normalized.                                                                                                                                                                                                                                                                                                                                           |
+| D14 | Multi-project wrapper aborts on the first missing root, no partial run                                                | fix      | A missing root is `MDTLE-E009` for that root only. Other roots are still linted. Exit code is 2 at the end. Nothing is lost silently.                                                                                                                                                                                                                                                                                                                                                                             |
+| D15 | Mixed `/` and `\` in printed lines                                                                                    | fix      | Every printed path (text and JSON, including inside `MDTLE-I` messages) uses `/` on every OS.                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| D16 | Broken template detected by matching the linter output text                                                           | fix      | No text matching. The engine returns a structured template status (`ok` or `broken`, with the `MDTLE-S001` to `MDTLE-S004` diagnostic; an unreadable or non-UTF-8 template is broken too, as before). Text output is rendered from it. JSON carries it.                                                                                                                                                                                                                                                           |
+| D17 | Prompt sidecar data fails the prompt template (data drift)                                                            | drop     | Not a tool defect. md-template-lint reports such failures as normal lint errors. Any fixture note belongs in the comparison report of ADR 0014, not in the tool.                                                                                                                                                                                                                                                                                                                                                  |
+| D18 | `Error:` lines of the earlier linter print OS-specific paths                                                          | fix      | Same as D15: forward slashes everywhere. Comparisons with the earlier output are made after normalizing separators.                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ## 6. Configuration: `md-template-lint.yml`
 
@@ -7226,9 +7228,9 @@ YAML, parsed with the `yaml` library and validated strictly: unknown keys are er
 
 ### 6.1 Discovery
 
-- `--config <path>`: use that file. Missing: `MTL-E0001`.
+- `--config <path>`: use that file. Missing: `MDTLE-E001`.
 - Otherwise search for `md-template-lint.yml` in the current directory, then each parent up to
-  the file system root. First match wins. None found: `MTL-E0001` (except `--verify` with explicit
+  the file system root. First match wins. None found: `MDTLE-E001` (except `--verify` with explicit
   template paths, which needs no config).
 - The config directory (the folder holding the file) is the implicit root `project`.
 
@@ -7241,7 +7243,7 @@ Every path in the config (roots, aliases, approved paths, templates) follows one
 3. Otherwise relative to the config directory.
 4. `\` is read as `/`. Printed paths always use `/`.
 5. The result is not required to exist at validation time (existence is checked at run time:
-   `MTL-E0009`, `MTL-E0100`, `MTL-E0101`).
+   `MDTLE-E009`, `MDTLE-E100`, `MDTLE-E101`).
 
 ### 6.3 Schema
 
@@ -7279,36 +7281,36 @@ pairs: # required, at least one
     onEmpty: warn # optional, overrides the global value
 ```
 
-| Key                    | Type                      | Required | Default           | Rules                                                                                                                                                                                                         |
-| ---------------------- | ------------------------- | -------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `version`              | integer                   | no       | `1`               | Must be `1`, else `MTL-E0008`.                                                                                                                                                                                |
-| `onEmpty`              | `warn`, `error`, `ignore` | no       | `warn`            | Policy when a pair matches no file (7.4).                                                                                                                                                                     |
-| `roots`                | map name to path          | no       | empty             | Names match `^[A-Za-z0-9_-]+$`. `project` is reserved (`MTL-E0005`). Order is kept (it fixes output order).                                                                                                   |
-| `aliases`              | map name to path          | no       | empty             | Names as above. The name is written WITHOUT `@` (changed: a leading `@` used to be stripped, now it is rejected with `MTL-E0005`). Value is a non-empty string, else `MTL-E0004`.                             |
-| `approvedPaths`        | list of path              | no       | empty             | Non-empty strings. An absolute value in a document is probed only inside one of these folders.                                                                                                                |
-| `allowPrivateNetworks` | boolean                   | no       | `false`           | When `true`, URL probes of `[io:exists]` may reach RFC 1918, 100.64.0.0/10 and fc00::/7 addresses. Loopback, link-local, cloud metadata and IPv4-mapped IPv6 stay blocked (AS8). Other types are `MTL-E0004`. |
-| `toc`                  | map                       | no       | defaults below    | Settings of the `[toc]` tag and of `--fix-toc` (2.14, ADR 0018); global, not per pair. Not a map: `MTL-E0004`; unknown key under it: `MTL-E0003`. `.vscode/settings.json` is never read.                      |
-| `toc.levels`           | string `A..B`             | no       | `2..4`            | `A` and `B` from 1 to 6, `A` at most `B`, else `MTL-E0004`. `[toc:from:N]` and `[toc:depth:N]` replace the start and the end of it for one TOC.                                                               |
-| `toc.slugifyMode`      | enum                      | no       | `github`          | `github`, `azureDevops`, `bitbucket-cloud`, `gitea`, `gitlab` or `vscode`, else `MTL-E0004` (`zola` is not supported).                                                                                        |
-| `toc.marker`           | `-`, `*` or `+`           | no       | `-`               | Bullet of an unordered list. Quote `"*"` in YAML. Else `MTL-E0004`.                                                                                                                                           |
-| `toc.indentSize`       | integer                   | no       | `2` or `3`        | Spaces per nesting level, 1 to 8, else `MTL-E0004`. Absent: 2 for a bullet list, 3 for an ordered list.                                                                                                       |
-| `toc.orderedList`      | boolean                   | no       | `false`           | `true` writes `N.` markers. Other types are `MTL-E0004`.                                                                                                                                                      |
-| `pairs`                | list of pair              | yes      | none              | Non-empty list, else `MTL-E0004`.                                                                                                                                                                             |
-| `pairs[].name`         | string                    | no       | generated (below) | Explicit names match `^[A-Za-z0-9_.-]+$` and are unique, else `MTL-E0005`.                                                                                                                                    |
-| `pairs[].template`     | path                      | yes      | none              | Resolved by 6.2, but a relative path is relative to `templateRoot`.                                                                                                                                           |
-| `pairs[].templateRoot` | root name                 | no       | `project`         | Must be `project` or a declared root (`MTL-E0006`).                                                                                                                                                           |
-| `pairs[].roots`        | root name, list, or `"*"` | no       | `project`         | Each name is `project` or declared (`MTL-E0006`). `"*"` means every root declared under `roots` (not `project`); `"*"` with no declared root is `MTL-E0004`. A pair runs once per listed root.                |
-| `pairs[].include`      | glob or list of globs     | yes      | none              | Non-empty. Each glob per 6.4, else `MTL-E0007`.                                                                                                                                                               |
-| `pairs[].exclude`      | glob or list of globs     | no       | empty             | Same glob rules. A file is a target when it matches an include and no exclude.                                                                                                                                |
-| `pairs[].description`  | string                    | no       | none              | Shown in the `Target:` line.                                                                                                                                                                                  |
-| `pairs[].onEmpty`      | `warn`, `error`, `ignore` | no       | global            | Overrides the global value for this pair.                                                                                                                                                                     |
+| Key                    | Type                      | Required | Default           | Rules                                                                                                                                                                                                          |
+| ---------------------- | ------------------------- | -------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version`              | integer                   | no       | `1`               | Must be `1`, else `MDTLE-E008`.                                                                                                                                                                                |
+| `onEmpty`              | `warn`, `error`, `ignore` | no       | `warn`            | Policy when a pair matches no file (7.4).                                                                                                                                                                      |
+| `roots`                | map name to path          | no       | empty             | Names match `^[A-Za-z0-9_-]+$`. `project` is reserved (`MDTLE-E005`). Order is kept (it fixes output order).                                                                                                   |
+| `aliases`              | map name to path          | no       | empty             | Names as above. The name is written WITHOUT `@` (changed: a leading `@` used to be stripped, now it is rejected with `MDTLE-E005`). Value is a non-empty string, else `MDTLE-E004`.                            |
+| `approvedPaths`        | list of path              | no       | empty             | Non-empty strings. An absolute value in a document is probed only inside one of these folders.                                                                                                                 |
+| `allowPrivateNetworks` | boolean                   | no       | `false`           | When `true`, URL probes of `[io:exists]` may reach RFC 1918, 100.64.0.0/10 and fc00::/7 addresses. Loopback, link-local, cloud metadata and IPv4-mapped IPv6 stay blocked (AS8). Other types are `MDTLE-E004`. |
+| `toc`                  | map                       | no       | defaults below    | Settings of the `[toc]` tag and of `--fix-toc` (2.14, ADR 0018); global, not per pair. Not a map: `MDTLE-E004`; unknown key under it: `MDTLE-E003`. `.vscode/settings.json` is never read.                     |
+| `toc.levels`           | string `A..B`             | no       | `2..4`            | `A` and `B` from 1 to 6, `A` at most `B`, else `MDTLE-E004`. `[toc:from:N]` and `[toc:depth:N]` replace the start and the end of it for one TOC.                                                               |
+| `toc.slugifyMode`      | enum                      | no       | `github`          | `github`, `azureDevops`, `bitbucket-cloud`, `gitea`, `gitlab` or `vscode`, else `MDTLE-E004` (`zola` is not supported).                                                                                        |
+| `toc.marker`           | `-`, `*` or `+`           | no       | `-`               | Bullet of an unordered list. Quote `"*"` in YAML. Else `MDTLE-E004`.                                                                                                                                           |
+| `toc.indentSize`       | integer                   | no       | `2` or `3`        | Spaces per nesting level, 1 to 8, else `MDTLE-E004`. Absent: 2 for a bullet list, 3 for an ordered list.                                                                                                       |
+| `toc.orderedList`      | boolean                   | no       | `false`           | `true` writes `N.` markers. Other types are `MDTLE-E004`.                                                                                                                                                      |
+| `pairs`                | list of pair              | yes      | none              | Non-empty list, else `MDTLE-E004`.                                                                                                                                                                             |
+| `pairs[].name`         | string                    | no       | generated (below) | Explicit names match `^[A-Za-z0-9_.-]+$` and are unique, else `MDTLE-E005`.                                                                                                                                    |
+| `pairs[].template`     | path                      | yes      | none              | Resolved by 6.2, but a relative path is relative to `templateRoot`.                                                                                                                                            |
+| `pairs[].templateRoot` | root name                 | no       | `project`         | Must be `project` or a declared root (`MDTLE-E006`).                                                                                                                                                           |
+| `pairs[].roots`        | root name, list, or `"*"` | no       | `project`         | Each name is `project` or declared (`MDTLE-E006`). `"*"` means every root declared under `roots` (not `project`); `"*"` with no declared root is `MDTLE-E004`. A pair runs once per listed root.               |
+| `pairs[].include`      | glob or list of globs     | yes      | none              | Non-empty. Each glob per 6.4, else `MDTLE-E007`.                                                                                                                                                               |
+| `pairs[].exclude`      | glob or list of globs     | no       | empty             | Same glob rules. A file is a target when it matches an include and no exclude.                                                                                                                                 |
+| `pairs[].description`  | string                    | no       | none              | Shown in the `Target:` line.                                                                                                                                                                                   |
+| `pairs[].onEmpty`      | `warn`, `error`, `ignore` | no       | global            | Overrides the global value for this pair.                                                                                                                                                                      |
 
 Default pair name: after all explicit names are read, each unnamed pair, in config order,
 gets the file name of its `template` without the last extension (`adr.template.md` gives
 `adr.template`), with every character outside `[A-Za-z0-9_.-]` replaced by `-`; an empty
 result becomes `pair`. If that name is already taken (an explicit name or an earlier
 generated one), `-2`, `-3`, and so on is appended until it is free. A generated name never
-raises `MTL-E0005`; only two explicit names that are equal do. The name appears in messages
+raises `MDTLE-E005`; only two explicit names that are equal do. The name appears in messages
 (`pair '<name>'`) and in JSON.
 
 ### 6.4 Globs
@@ -7321,7 +7323,7 @@ raises `MTL-E0005`; only two explicit names that are equal do. The name appears 
   included).
 - Invalid globs: empty string, absolute (`/` first or a drive letter), containing `..`,
   starting with `!` (use `exclude`), unbalanced `[`, `{` or `}`, a character class with a reversed
-  range (`[z-a]`, detail `invalid character class`). Error `MTL-E0007`.
+  range (`[z-a]`, detail `invalid character class`). Error `MDTLE-E007`.
 - Symlinked directories are not traversed. Only files are targets.
 
 ### 6.5 Multi-root, external root and migration
@@ -7381,20 +7383,20 @@ Conversion of a pair of the earlier PowerShell wrapper scripts (their keys to co
 
 Errors are collected (not first-fail) and printed together, sorted by key path in config
 order. Any config error stops the run before linting (exit 2). Root and template file
-errors are run-time errors (exit 2 at the end) and do not stop other roots or pairs: `MTL-E0009`
-(root directory missing), `MTL-E0100` (template path missing) and `MTL-E0101` (template path exists
+errors are run-time errors (exit 2 at the end) and do not stop other roots or pairs: `MDTLE-E009`
+(root directory missing), `MDTLE-E100` (template path missing) and `MDTLE-E101` (template path exists
 but is not a regular file). A template that is a regular file but cannot be read or parsed is
-not a run error: it is a broken template (`MTL-S0001` to `MTL-S0004`, exit 1).
+not a run error: it is a broken template (`MDTLE-S001` to `MDTLE-S004`, exit 1).
 
-| Case                                                                                                             | Code        | Example message                                                    |
-| ---------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------ |
-| YAML syntax error, empty file, root not a map, duplicate key, non-UTF-8 input, multi-document file, read failure | `MTL-E0002` | `cannot parse md-template-lint.yml: <detail>`                      |
-| Unknown key at any level                                                                                         | `MTL-E0003` | `pairs[0].inlcude: unknown key 'inlcude'`                          |
-| Wrong type, missing required key, bad enum value                                                                 | `MTL-E0004` | `pairs[1].include: expected string or list of strings, got number` |
-| Bad name, reserved `project`, duplicate pair name                                                                | `MTL-E0005` | `roots.project: invalid name 'project' (reserved)`                 |
-| Pair references an undeclared root                                                                               | `MTL-E0006` | `pairs[0].roots: root 'app-c' is not declared`                     |
-| Bad glob                                                                                                         | `MTL-E0007` | `pairs[0].include[1]: invalid glob '../x': contains '..'`          |
-| Bad `version`                                                                                                    | `MTL-E0008` | `unsupported config version 2`                                     |
+| Case                                                                                                             | Code         | Example message                                                    |
+| ---------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------ |
+| YAML syntax error, empty file, root not a map, duplicate key, non-UTF-8 input, multi-document file, read failure | `MDTLE-E002` | `cannot parse md-template-lint.yml: <detail>`                      |
+| Unknown key at any level                                                                                         | `MDTLE-E003` | `pairs[0].inlcude: unknown key 'inlcude'`                          |
+| Wrong type, missing required key, bad enum value                                                                 | `MDTLE-E004` | `pairs[1].include: expected string or list of strings, got number` |
+| Bad name, reserved `project`, duplicate pair name                                                                | `MDTLE-E005` | `roots.project: invalid name 'project' (reserved)`                 |
+| Pair references an undeclared root                                                                               | `MDTLE-E006` | `pairs[0].roots: root 'app-c' is not declared`                     |
+| Bad glob                                                                                                         | `MDTLE-E007` | `pairs[0].include[1]: invalid glob '../x': contains '..'`          |
+| Bad `version`                                                                                                    | `MDTLE-E008` | `unsupported config version 2`                                     |
 
 ## 7. CLI
 
@@ -7408,15 +7410,15 @@ md-template-lint --verify [options] [templates...]
 | Flag              | Meaning                                                                                                                                                                          |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--config <path>` | Config file. Also `--config=<path>`. Default: discovery (6.1).                                                                                                                   |
-| `--format <name>` | `text` (default, same as `pretty`), `plain` or `json` (8.2). Other value: `MTL-E0202`.                                                                                           |
+| `--format <name>` | `text` (default, same as `pretty`), `plain` or `json` (8.2). Other value: `MDTLE-E202`.                                                                                          |
 | `--quiet`         | Text only: print only failing files, broken templates, templates with template errors and run errors. No headers, no OK lines, no warnings, no summary. JSON is always complete. |
 | `--verify`        | Template-syntax check only. No target is read (7.3).                                                                                                                             |
-| `--fix-toc`       | Before linting, rewrite the list of each `[toc]` section of every target, then lint (2.14, ADR 0018). Not with `--verify`: `MTL-E0203`. No value.                                |
+| `--fix-toc`       | Before linting, rewrite the list of each `[toc]` section of every target, then lint (2.14, ADR 0018). Not with `--verify`: `MDTLE-E203`. No value.                               |
 | `--version`       | Print the package version and exit 0.                                                                                                                                            |
 | `--help`, `-h`    | Print usage and exit 0.                                                                                                                                                          |
 
 `--help` and `--version` win over everything else on the command line. `--` ends options.
-An unknown flag is `MTL-E0200`, a missing argument `MTL-E0201`, exit 2, followed by the usage hint.
+An unknown flag is `MDTLE-E200`, a missing argument `MDTLE-E201`, exit 2, followed by the usage hint.
 A flag that takes a value (`--config`, `--format`) is missing its argument only when it is last or
 when the next argument starts with `--`; `--config -x` takes `-x` as the path.
 The flags `--pattern`, `--dir`, `--ignore`, `--base-dir` of the earlier linter do not exist
@@ -7430,7 +7432,7 @@ The flags `--pattern`, `--dir`, `--ignore`, `--base-dir` of the earlier linter d
    the file is a target when its path relative to the root matches an include and no exclude.
    A file matching no pair is ignored silently (lint-staged passes every staged `.md`). A file
    matching several pairs is linted once per pair. A file that matches a pair but does not exist
-   is `MTL-E0102` (a missing file matching no pair is ignored like any other; the other files are
+   is `MDTLE-E102` (a missing file matching no pair is ignored like any other; the other files are
    still linted, change C01). Output order follows 8.4, not the argument
    order. Disable directives (4.4) apply the same in both modes: they belong to the target
    file, not to the mode or the pair.
@@ -7454,58 +7456,58 @@ lint-staged config:
 - Each template is parsed and its schema printed (field, inferred type, rules, headings,
   unknown and malformed tags). No target file is read, no `[io:exists]` check runs, no
   network access.
-- Exit 0 when every template parses and has no template error (warnings `MTL-S0100` to
-  `MTL-S0106` and `MTL-S0301` do not fail). A template that does not parse or cannot be read (`MTL-S0001` to
-  `MTL-S0004`, including a file that is not UTF-8) is broken: exit 1, as before. A template
-  that parses but has a template ERROR (`MTL-S0107` heading-pattern-duplicate;
-  `MTL-S0108` heading-optional-min-conflict; `MTL-S0109` heading-child-order-conflict;
-  `MTL-S0300` heading-order-without-repeat) FAILS: exit 1; it is not broken (its table
+- Exit 0 when every template parses and has no template error (warnings `MDTLE-S100` to
+  `MDTLE-S106` and `MDTLE-S301` do not fail). A template that does not parse or cannot be read (`MDTLE-S001` to
+  `MDTLE-S004`, including a file that is not UTF-8) is broken: exit 1, as before. A template
+  that parses but has a template ERROR (`MDTLE-S107` heading-pattern-duplicate;
+  `MDTLE-S108` heading-optional-min-conflict; `MDTLE-S109` heading-child-order-conflict;
+  `MDTLE-S300` heading-order-without-repeat) FAILS: exit 1; it is not broken (its table
   and sections are printed, it counts in `Errors:`, not in `broken`, 8.3). A lint run gives
   exit 1 for the same template too (7.5, 2.7). Rationale: the template cannot state what
   its author meant, so CI must stop; keeping it out of `broken` keeps "broken" meaning
-  "cannot be read". A template path that does not exist is `MTL-E0100` and
-  one that is not a regular file is `MTL-E0101`: exit 2 (checks in 4.3, "Template file checks").
-  No config and no template path: `MTL-E0203`.
+  "cannot be read". A template path that does not exist is `MDTLE-E100` and
+  one that is not a regular file is `MDTLE-E101`: exit 2 (checks in 4.3, "Template file checks").
+  No config and no template path: `MDTLE-E203`.
 - Disable directives (4.4) play no role: no target is read, and a directive-like comment in a
   template is inert prose (not listed, no warning, no effect on the exit code).
 
 ### 7.4 Empty target sets
 
-A pair-root combination that matches no file (full run only) raises `MTL-E0103` according to
+A pair-root combination that matches no file (full run only) raises `MDTLE-E103` according to
 `onEmpty`. The message is always `no files matched pair '{name}' in root '{root}'` (change
 C03). It is a run-level diagnostic, never a file diagnostic.
 
-| `onEmpty` | Severity | Text output                              | Counts                                                                                                                                                                | JSON                                 | Exit |
-| --------- | -------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ---- |
-| `warn`    | warning  | stdout line `ℹ MTL-E0103 <message>`      | `Run warnings:` and `summary.runWarnings` +1. NOT in `Warnings:` / `summary.warnings` (those count file diagnostics only), NOT in `Run errors:` / `summary.runErrors` | `runWarnings` array, not `runErrors` | 0    |
-| `error`   | error    | stderr line `error MTL-E0103: <message>` | `Run errors:` and `summary.runErrors` +1                                                                                                                              | `runErrors` array                    | 2    |
-| `ignore`  | none     | nothing                                  | nothing                                                                                                                                                               | nothing                              | 0    |
+| `onEmpty` | Severity | Text output                               | Counts                                                                                                                                                                | JSON                                 | Exit |
+| --------- | -------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ---- |
+| `warn`    | warning  | stdout line `ℹ MDTLE-E103 <message>`      | `Run warnings:` and `summary.runWarnings` +1. NOT in `Warnings:` / `summary.warnings` (those count file diagnostics only), NOT in `Run errors:` / `summary.runErrors` | `runWarnings` array, not `runErrors` | 0    |
+| `error`   | error    | stderr line `error MDTLE-E103: <message>` | `Run errors:` and `summary.runErrors` +1                                                                                                                              | `runErrors` array                    | 2    |
+| `ignore`  | none     | nothing                                   | nothing                                                                                                                                                               | nothing                              | 0    |
 
 Closing line, one rule (also in 8.2): when the whole run lints zero files AND there is no
 broken template AND no error-severity run diagnostic, the summary prints `No files linted.`
-instead of `All files passed!`. Run warnings (`MTL-E0103` with `warn`) do not change this. With
+instead of `All files passed!`. Run warnings (`MDTLE-E103` with `warn`) do not change this. With
 zero files and a broken template or a run error, the failure summary shows (`Broken
 templates:`, `Run errors:`) and `No files linted.` is not printed.
 
 ### 7.5 Exit codes
 
-| Code | Meaning                                                                                                                                                                                                                      |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0    | No file with errors, no broken template, no run error. Warnings may exist. Also `--help`, `--version`.                                                                                                                       |
-| 1    | At least one target has an error, or a template is broken, or a template has a template error (`MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300`, `MTL-H0204`; in a lint run and in `--verify`), and there is no run error. |
-| 2    | A run error occurred (usage, config, missing root, template or file). Takes precedence over 1.                                                                                                                               |
+| Code | Meaning                                                                                                                                                                                                                           |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | No file with errors, no broken template, no run error. Warnings may exist. Also `--help`, `--version`.                                                                                                                            |
+| 1    | At least one target has an error, or a template is broken, or a template has a template error (`MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109`, `MDTLE-S300`, `MDTLE-H204`; in a lint run and in `--verify`), and there is no run error. |
+| 2    | A run error occurred (usage, config, missing root, template or file). Takes precedence over 1.                                                                                                                                    |
 
 The engine keeps going after a run error when the remaining work is independent (D14), and
 reports exit 2 at the end. A usage or config validation error stops before any lint.
 
-A template error in a lint run (decision 2 of the open questions in AS17): the `MTL-S0107`, `MTL-S0108`,
-`MTL-S0109`, `MTL-S0300` and `MTL-H0204` errors of a template are printed on the template file in each pair block that uses it (8.2), every
+A template error in a lint run (decision 2 of the open questions in AS17): the `MDTLE-S107`, `MDTLE-S108`,
+`MDTLE-S109`, `MDTLE-S300` and `MDTLE-H204` errors of a template are printed on the template file in each pair block that uses it (8.2), every
 target of the pair is still linted, and the run exits 1 even when every target passes
 (exit 2 still wins on a run error). No directive can hide it (DIR6).
 
 Suppressed diagnostics (4.4) are removed before the exit code is computed: a target whose
 only errors are suppressed counts as passed (exit 0 when nothing else fails). The directive
-warnings `MTL-S0200` to `MTL-S0205` and the extra warning `MTL-H0106` never change the exit code. Run diagnostics (`MTL-E`) are never
+warnings `MDTLE-S200` to `MDTLE-S205` and the extra warning `MDTLE-H106` never change the exit code. Run diagnostics (`MDTLE-E`) are never
 suppressible, so exit 2 is never hidden.
 
 ## 8. Output
@@ -7515,21 +7517,21 @@ suppressible, so exit 2 is never hidden.
 Every finding is `{ code, severity, message }`, plus optional `heading`, `line`, `column`
 (1-based, only where known, for example tag errors) and, in JSON only, `sourceLine` (the
 source line, below and 8.5). `heading` is set for heading and content
-findings (MTL-H0001, MTL-H0003, MTL-H0005 to MTL-H0107, the content codes MTL-C; MTL-H0004 has no anchor and
-gets no heading; the retired MTL-H0002 had one while it was emitted).
-For `MTL-H0100` it is the text of the missing template heading, for `MTL-H0101` the text of the
-target parent heading, for `MTL-H0102` the text of the unlisted target heading (change C10).
-For `MTL-H0005`, `MTL-H0007` and `MTL-H0008` it is the label of the pattern heading, for `MTL-H0006` and
-`MTL-H0009` the text of the reported target heading (change C12, 2.10), for `MTL-H0104` the text of
-the first listed tail heading and for `MTL-H0105` the text of the undeclared child (ADR 0012),
-for `MTL-H0106` the text of the first listed tail heading, for `MTL-H0107` the text of the first
-listed instance without order key, for `MTL-H0103` the text of the later duplicate heading
-(2.11), for `MTL-H0300` to `MTL-H0307` the stored text of the target heading matched by the TOC
-heading (2.14); for `MTL-H0001` it stays the text of the missing template heading, with or without the
-hint. The template diagnostics `MTL-S0100` to `MTL-S0109`, `MTL-S0300`, `MTL-S0301` and `MTL-H0204` carry no `heading` member.
+findings (MDTLE-H001, MDTLE-H003, MDTLE-H005 to MDTLE-H107, the content codes MDTLE-C; MDTLE-H004 has no anchor and
+gets no heading; the retired MDTLE-H002 had one while it was emitted).
+For `MDTLE-H100` it is the text of the missing template heading, for `MDTLE-H101` the text of the
+target parent heading, for `MDTLE-H102` the text of the unlisted target heading (change C10).
+For `MDTLE-H005`, `MDTLE-H007` and `MDTLE-H008` it is the label of the pattern heading, for `MDTLE-H006` and
+`MDTLE-H009` the text of the reported target heading (change C12, 2.10), for `MDTLE-H104` the text of
+the first listed tail heading and for `MDTLE-H105` the text of the undeclared child (ADR 0012),
+for `MDTLE-H106` the text of the first listed tail heading, for `MDTLE-H107` the text of the first
+listed instance without order key, for `MDTLE-H103` the text of the later duplicate heading
+(2.11), for `MDTLE-H300` to `MDTLE-H307` the stored text of the target heading matched by the TOC
+heading (2.14); for `MDTLE-H001` it stays the text of the missing template heading, with or without the
+hint. The template diagnostics `MDTLE-S100` to `MDTLE-S109`, `MDTLE-S300`, `MDTLE-S301` and `MDTLE-H204` carry no `heading` member.
 A `field` member is NOT emitted (change C07). `message` is the message text of 4.3 without
 the code. Comparisons with the output of the earlier linter (ADR 0014) use
-`(path, severity, code, message)` after normalizing separators (D18). The directive warnings `MTL-S0200` to `MTL-S0205` carry `line` and `column` of
+`(path, severity, code, message)` after normalizing separators (D18). The directive warnings `MDTLE-S200` to `MDTLE-S205` carry `line` and `column` of
 the directive in the target (4.4). The anchor line used for suppression (4.4, DIR5) is
 internal: its number is never emitted as `line` (it can be quoted in the text output, see
 the source line below). A suppressed diagnostic is never emitted at all.
@@ -7544,9 +7546,9 @@ resolved once per diagnostic, by the runner, in this order:
 
 The source file is the file the diagnostic belongs to: the TARGET file for a target
 diagnostic (the field, filename, heading, content and directive codes), the TEMPLATE file for
-a template-phase diagnostic (`MTL-S0100` to `MTL-S0109`, `MTL-S0300`, `MTL-S0301` and `MTL-H0204`, shown by `--verify`, 8.3;
-the template errors `MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300` and `MTL-H0204` also in a lint run, 8.2). `MTL-S0001` to
-`MTL-S0004` (no position, no anchor) and the run diagnostics `MTL-E` have no source line. A line
+a template-phase diagnostic (`MDTLE-S100` to `MDTLE-S109`, `MDTLE-S300`, `MDTLE-S301` and `MDTLE-H204`, shown by `--verify`, 8.3;
+the template errors `MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109`, `MDTLE-S300` and `MDTLE-H204` also in a lint run, 8.2). `MDTLE-S001` to
+`MDTLE-S004` (no position, no anchor) and the run diagnostics `MDTLE-E` have no source line. A line
 number outside the file (below 1 or above its line count) gives no source line. Line numbers
 and text follow the line-ending normalization of 1.1: CRLF and a lone CR are line ends, a
 leading BOM is dropped, so a `\r` never appears in a source line and `line` and `column` agree
@@ -7555,18 +7557,18 @@ read again. What the runner keeps while matching, and what stays on a diagnostic
 (8.2, EX8).
 
 Rationale for step 2: most findings concern one key or heading and have no column, so a
-position-only excerpt would show almost nothing (in a lint run only `MTL-S0200` to `MTL-S0205`
-and the template errors `MTL-S0107` to `MTL-S0109`, `MTL-S0300` and `MTL-H0204` have a position). The anchor is already known, cheap (a table lookup) and unambiguous (DIR5 gives
+position-only excerpt would show almost nothing (in a lint run only `MDTLE-S200` to `MDTLE-S205`
+and the template errors `MDTLE-S107` to `MDTLE-S109`, `MDTLE-S300` and `MDTLE-H204` have a position). The anchor is already known, cheap (a table lookup) and unambiguous (DIR5 gives
 one target line per code, or none), and it is the line a user must edit: the key line of a
-field, the heading line of a section. A diagnostic about the whole file (`MTL-N0001`, a missing
-key, `MTL-H0001`, `MTL-H0004`, `MTL-H0005`, `MTL-H0007` with no instance) has no anchor and
+field, the heading line of a section. A diagnostic about the whole file (`MDTLE-N001`, a missing
+key, `MDTLE-H001`, `MDTLE-H004`, `MDTLE-H005`, `MDTLE-H007` with no instance) has no anchor and
 no excerpt: showing line 1 or the first heading would point at a line that did not cause it.
 
 ### 8.2 Text format
 
 Modelled on the layout of the earlier wrapper scripts. Glyphs are UTF-8: `✓` pass, `✗` fail, `⚠` problem, `ℹ` note.
 Color only on a terminal, disabled by `NO_COLOR`. Run errors go to stderr as
-`error MTL-Exxxx: <message>`, with a ` (file:line:col)` suffix for config errors; everything
+`error MDTLE-Exxx: <message>`, with a ` (file:line:col)` suffix for config errors; everything
 else to stdout.
 
 Two renderings exist (change C07): `pretty` is the layout below with glyphs and optional
@@ -7575,7 +7577,7 @@ and never colored. The CLI format `text` maps to `pretty`. Control characters,
 bidi controls and invisible format characters in echoed document values are replaced by
 visible escapes in every format (the set is listed in EX3). `Templates:` counts distinct
 template paths. A failed file of a non-project root is listed as `path (root 'name')`.
-A pair with no files raises `MTL-E0103` before its template is parsed, so a broken template
+A pair with no files raises `MDTLE-E103` before its template is parsed, so a broken template
 of an empty pair is not reported.
 
 ```text
@@ -7588,13 +7590,13 @@ Target:   docs/adr/*.md (3 file(s)) - architecture decision records
 
   ✓ docs/adr/0001-first.md
   ✗ docs/adr/0002-second.md
-      error MTL-P0001 Field 'status': required but empty or missing
+      error MDTLE-P001 Field 'status': required but empty or missing
         3 | status:
-      error MTL-H0001 Heading: Missing required heading: 'Context'
-      warn  MTL-P0002 Unknown key 'authors' not present in template
+      error MDTLE-H001 Heading: Missing required heading: 'Context'
+      warn  MDTLE-P002 Unknown key 'authors' not present in template
         4 | authors: bob
   ✓ docs/adr/0003-third.md
-      warn  MTL-P0002 Unknown key 'reviewer' not present in template
+      warn  MDTLE-P002 Unknown key 'reviewer' not present in template
         4 | reviewer: alice
 
 Template: templates/x.md
@@ -7602,7 +7604,7 @@ Target:   notes/*.md (2 file(s))
 
   TEMPLATE ERROR: templates/x.md - YAML parse error: ...
 
-ℹ MTL-E0103 no files matched pair 'bugs' in root 'project'
+ℹ MDTLE-E103 no files matched pair 'bugs' in root 'project'
 
 ========================
 Summary
@@ -7645,7 +7647,7 @@ Rules:
   The extra line `(skipping remaining N target file(s) for this template)` of the earlier
   wrapper is not printed (change C02). The template is counted once in `checked` and once in `broken`, and is listed
   under `Broken templates:`.
-- Template with a template error (`MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300`, 2.7, and `MTL-H0204`, 2.15; decision 2 of the open questions in AS17): under
+- Template with a template error (`MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109`, `MDTLE-S300`, 2.7, and `MDTLE-H204`, 2.15; decision 2 of the open questions in AS17): under
   its `Template:` and `Target:` lines, before the files of the pair, one entry
   `✗ <template> (template)` (`FAIL <template> (template)` in `plain`), then one `error` line
   per template error, in template line order then code, each with the excerpt of its
@@ -7653,7 +7655,7 @@ Rules:
   broken: the files of the pair are then linted and printed as usual. The entry is printed
   in every block of a pair that uses the template; the template is counted once in
   `Templates:` `checked` (not in `broken`, not in `Total files`, `Passed` or `Failed`) and
-  listed once, by path, under `Failed templates:`. Template warnings (`MTL-S0100` to `MTL-S0106`, `MTL-S0301`)
+  listed once, by path, under `Failed templates:`. Template warnings (`MDTLE-S100` to `MDTLE-S106`, `MDTLE-S301`)
   are never printed in a lint run. Worked example 5 of 2.10.
 - `Run errors:` and `Run warnings:` are shown only when greater than 0 (never as `0`).
   `Broken templates:`, `Failed templates:` and `Failed files:` lists appear only when
@@ -7663,7 +7665,7 @@ Rules:
   `No files linted.` replaces it only when zero files were linted, there is no broken
   template and no error-severity run diagnostic (same single rule as 7.4); otherwise the
   failure summary shows and `No files linted.` is not printed.
-- A `MTL-E0103` line is printed where the pair would have been (`ℹ MTL-E0103 <message>` on stdout
+- A `MDTLE-E103` line is printed where the pair would have been (`ℹ MDTLE-E103 <message>` on stdout
   for `warn`). Its counting rules are in 7.4.
 - `Total files` counts pair-file lints (a file in two pairs counts twice, as in the earlier wrapper scripts).
 - `Suppressed:` (4.4, DIR9) follows `Warnings:` and counts the diagnostics removed by
@@ -7726,8 +7728,8 @@ Rows added under a diagnostic line, in `pretty` and `plain` alike:
   string is a copy that owns its characters, so a diagnostic never keeps the line, nor the
   file text, alive. The prepared lines live only while the diagnostics of one file are
   matched. In a lint run the template text is not retained after it is parsed: the only
-  template lines quoted in lint mode are those of the template errors (`MTL-S0107`, `MTL-S0108`,
-  `MTL-S0109`, `MTL-S0300`, `MTL-H0204`), whose excerpts are built from the parsed text before it is dropped, at the same
+  template lines quoted in lint mode are those of the template errors (`MDTLE-S107`, `MDTLE-S108`,
+  `MDTLE-S109`, `MDTLE-S300`, `MDTLE-H204`), whose excerpts are built from the parsed text before it is dropped, at the same
   bounded cost per diagnostic; `--verify` holds a template text only until its tag
   diagnostics have their excerpts. A source line is therefore never held per diagnostic, and a
   report of N diagnostics holds O(N x 100) characters of source, not O(N x line length).
@@ -7738,14 +7740,14 @@ Rows added under a diagnostic line, in `pretty` and `plain` alike:
   content should not write it into lines that lint messages can quote.
 
 Example (a caret row exists only for a diagnostic with a column: in a lint run
-`MTL-S0200` to `MTL-S0205` and the template errors `MTL-S0107` to `MTL-S0109`, `MTL-S0300` and `MTL-H0204`):
+`MDTLE-S200` to `MDTLE-S205` and the template errors `MDTLE-S107` to `MDTLE-S109`, `MDTLE-S300` and `MDTLE-H204`):
 
 ```text
   ✗ docs/adr/0004-fourth.md
-      error MTL-P0001 Field 'status': required but empty or missing
+      error MDTLE-P001 Field 'status': required but empty or missing
         3 | status:
-      warn  MTL-S0201 Directive on line 9: unknown rule code 'MTL-E9999'
-        9 | <!-- md-template-lint disable-line MTL-E9999 -->
+      warn  MDTLE-S201 Directive on line 9: unknown rule code 'MDTLE-E999'
+        9 | <!-- md-template-lint disable-line MDTLE-E999 -->
           | ^
 ```
 
@@ -7803,31 +7805,31 @@ Unknown tags found (typo or unimplemented feature):
   `repeat-rules:same-level:min:N`, `repeat-rules:same-level:max:N`, then the order tag in
   its canonical lowercase form (`order:ascending`, `order:descending`,
   `order:first:number:ascending` and the other `first:` forms of 2.10, `semver` ones
-  included). A tag ignored by `MTL-S0105` or a pattern that is invalid (`MTL-S0104`) still
+  included). A tag ignored by `MDTLE-S105` or a pattern that is invalid (`MDTLE-S104`) still
   prints as written: the table shows the template, the sections below say what is wrong.
   The presence token of the dropped `exist` tag no longer exists: such a heading
   prints with `presence:required` and its text keeps the malformed bracket (2.6).
-- The unknown tags section lists fields first, then headings. Malformed tags (`MTL-S0102`) are
-  listed in a section `Malformed tags:` with line and column. Misplaced tags (`MTL-S0103`) are
-  listed in a section `Misplaced tags:` with line and column. Invalid patterns (`MTL-S0104`,
+- The unknown tags section lists fields first, then headings. Malformed tags (`MDTLE-S102`) are
+  listed in a section `Malformed tags:` with line and column. Misplaced tags (`MDTLE-S103`) are
+  listed in a section `Misplaced tags:` with line and column. Invalid patterns (`MDTLE-S104`,
   2.10, change C12) are listed in a section `Invalid patterns:` with line and column, after
-  `Misplaced tags:` (sections follow code order). Tags without effect (`MTL-S0105`,
+  `Misplaced tags:` (sections follow code order). Tags without effect (`MDTLE-S105`,
   2.7) are listed in a section `Conflicting tags:` with line and column. Missing date formats
-  (`MTL-S0106`, 2.9, change C11) are listed in a section `Date fields without format:`
+  (`MDTLE-S106`, 2.9, change C11) are listed in a section `Date fields without format:`
   with line and column (worked example 2 of 2.9). Frontmatter tags without effect
-  (`MTL-S0301`, 2.12, change C14) are listed in a section `Conflicting frontmatter tags:` with
+  (`MDTLE-S301`, 2.12, change C14) are listed in a section `Conflicting frontmatter tags:` with
   line and column, after `Date fields without format:` (and so before the error sections).
-  Duplicate patterns (`MTL-S0107`, 2.10)
+  Duplicate patterns (`MDTLE-S107`, 2.10)
   follow, in a section `Duplicate patterns:`, one item per finding,
   `  - <message> (line L, column C)` with its excerpt, like the other sections (worked
-  example 3 of 2.10). Contradictory minimums (`MTL-S0108`, 2.10) follow, in a section
+  example 3 of 2.10). Contradictory minimums (`MDTLE-S108`, 2.10) follow, in a section
   `Optional headings with a minimum:`, in the same item form. Child order conflicts
-  (`MTL-S0109`, 2.7) follow, in a section `Child headings out of level order:`, in the same
-  item form (worked example 3 of 2.6). Order tags without repeat (`MTL-S0300`, 2.7) are listed
+  (`MDTLE-S109`, 2.7) follow, in a section `Child headings out of level order:`, in the same
+  item form (worked example 3 of 2.6). Order tags without repeat (`MDTLE-S300`, 2.7) are listed
   in a section `Order tags without repeat:`, in the same item form (worked example 7
-  J of 2.10). Template heading number errors (`MTL-H0204`, 2.15) are listed last, in a section
+  J of 2.10). Template heading number errors (`MDTLE-H204`, 2.15) are listed last, in a section
   `Template heading numbers:`, in the same item form, in template line order.
-- A template with at least one template error (`MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300`, `MTL-H0204`) prints its header line with the
+- A template with at least one template error (`MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109`, `MDTLE-S300`, `MDTLE-H204`) prints its header line with the
   fail word (`✗ <path>` in `pretty`, `FAIL <path>` in `plain`) instead of `✓` / `PASS`, then
   its table as usual. The summary gains the line `Errors:       <n>` (the number of template
   errors of the run) right after `Templates:`, shown only when greater than 0, and the
@@ -7844,12 +7846,12 @@ Unknown tags found (typo or unimplemented feature):
   `unique-headings-names:compare-numbering`, change C16), then `numbering:skip` (2.15, change
   C17; the first tag of the kind, once), then the TOC tokens last: `toc`,
   `toc:from:N`, `toc:depth:N`, `toc:omit`, the first tag of each form, canonical lower case (2.14,
-  change C15; an ignored copy and a malformed tag print as written). The `MTL-S0102`, `MTL-S0103`
-  and `MTL-S0105` items of `[toc]` use the sections above.
+  change C15; an ignored copy and a malformed tag print as written). The `MDTLE-S102`, `MDTLE-S103`
+  and `MDTLE-S105` items of `[toc]` use the sections above.
 - A broken template prints `TEMPLATE ERROR: <template> - <message>` instead of its table.
 - Source excerpt (change C09, AS14). Every item of the tag sections above is followed by
-  the excerpt of its TEMPLATE line (the tag diagnostics `MTL-S0100` to `MTL-S0109`, `MTL-S0300` and `MTL-S0301`, and
-  the template error `MTL-H0204`, all carry line and column), with the rules EX2 to EX6 of 8.2 except that the rows are indented 6 spaces
+  the excerpt of its TEMPLATE line (the tag diagnostics `MDTLE-S100` to `MDTLE-S109`, `MDTLE-S300` and `MDTLE-S301`, and
+  the template error `MDTLE-H204`, all carry line and column), with the rules EX2 to EX6 of 8.2 except that the rows are indented 6 spaces
   instead of 8 (the item text starts at column 5, the excerpt sits 2 columns to the right of
   it, as in 8.2). The caret is under the character the `column` names (for a malformed tag,
   the bad part). An item whose line does not exist has no excerpt. Example:
@@ -7900,10 +7902,10 @@ it, nothing goes to stderr). Keys are stable, arrays follow 8.4.
           "path": "docs/adr/0002-second.md",
           "status": "fail",
           "errors": [
-            { "code": "MTL-P0001", "severity": "error", "message": "Field 'status': required but empty or missing" },
-            { "code": "MTL-H0001", "severity": "error", "message": "Heading: Missing required heading: 'Context'", "heading": "Context" }
+            { "code": "MDTLE-P001", "severity": "error", "message": "Field 'status': required but empty or missing" },
+            { "code": "MDTLE-H001", "severity": "error", "message": "Heading: Missing required heading: 'Context'", "heading": "Context" }
           ],
-          "warnings": [{ "code": "MTL-P0002", "severity": "warning", "message": "Unknown key 'authors' not present in template" }]
+          "warnings": [{ "code": "MDTLE-P002", "severity": "warning", "message": "Unknown key 'authors' not present in template" }]
         }
       ]
     },
@@ -7913,13 +7915,13 @@ it, nothing goes to stderr). Keys are stable, arrays follow 8.4.
       "template": {
         "path": "templates/x.md",
         "status": "broken",
-        "error": { "code": "MTL-S0002", "severity": "error", "message": "YAML parse error: ..." }
+        "error": { "code": "MDTLE-S002", "severity": "error", "message": "YAML parse error: ..." }
       },
       "files": []
     }
   ],
   "runErrors": [],
-  "runWarnings": [{ "code": "MTL-E0103", "severity": "warning", "message": "no files matched pair 'bugs' in root 'project'", "pair": "bugs", "root": "project" }],
+  "runWarnings": [{ "code": "MDTLE-E103", "severity": "warning", "message": "no files matched pair 'bugs' in root 'project'", "pair": "bugs", "root": "project" }],
   "unmatched": [],
   "summary": {
     "files": 3,
@@ -7956,22 +7958,22 @@ sample.
   it, right after `frontmatterOptional` (so it follows `uniqueHeadingNames` and no existing
   member moves); additive, same pin. The `compare-numbering` option of 2.11 has no member.
   A verify template `status` is `ok`, `broken`, or `fail` (`fail`: it parses and has a
-  template error, `MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300` or `MTL-H0204`, in its `diagnostics` with
+  template error, `MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109`, `MDTLE-S300` or `MDTLE-H204`, in its `diagnostics` with
   `severity` `error`). The verify
   `summary` gains `errors` (the number of template errors, always present, 0 when none),
   right after `broken`: `templates`, `broken`, `errors`, `warnings`, `suppressed`,
   `runErrors`, `exitCode`. Both are additive, so `schemaVersion` stays 1.
 - `template.status` is `ok`, `broken` or `fail`; a broken template carries `error` (a
-  diagnostic) and an empty `files` array. A lint template with template errors (`MTL-S0107`,
-  `MTL-S0108`, `MTL-S0109`, `MTL-S0300`, `MTL-H0204`) has `status` `fail` and carries `diagnostics`, the array of those errors
+  diagnostic) and an empty `files` array. A lint template with template errors (`MDTLE-S107`,
+  `MDTLE-S108`, `MDTLE-S109`, `MDTLE-S300`, `MDTLE-H204`) has `status` `fail` and carries `diagnostics`, the array of those errors
   (each with `line`, `column` and `sourceLine` of its template line, 8.1), and its `files`
   array as usual (the targets are linted). `summary.exitCode` is 1 for it (7.5). No summary
   key is added (the failed templates are the results with `status` `fail`), so
   `schemaVersion` stays 1.
 - `unmatched` lists the file-list arguments that matched no pair (paths as normalized
   strings). It is empty in a full run.
-- `runErrors` holds the error-severity `MTL-E` diagnostics with their `pair` or `root` when
-  known. `runWarnings` holds the warning-severity ones (today only `MTL-E0103` with
+- `runErrors` holds the error-severity `MDTLE-E` diagnostics with their `pair` or `root` when
+  known. `runWarnings` holds the warning-severity ones (today only `MDTLE-E103` with
   `onEmpty: warn`). `summary.runErrors` and `summary.runWarnings` are the lengths of these two
   arrays. Neither is added to `summary.warnings`, which counts file diagnostics only (D06).
   Both arrays are always present, empty when there is nothing.
@@ -8005,7 +8007,7 @@ sample.
   affected by `--quiet`. Example (a directive warning):
 
   ```json
-  { "code": "MTL-S0201", "severity": "warning", "message": "Directive on line 9: unknown rule code 'MTL-E9999'", "line": 9, "column": 1, "sourceLine": "<!-- md-template-lint disable-line MTL-E9999 -->" }
+  { "code": "MDTLE-S201", "severity": "warning", "message": "Directive on line 9: unknown rule code 'MDTLE-E999'", "line": 9, "column": 1, "sourceLine": "<!-- md-template-lint disable-line MDTLE-E999 -->" }
   ```
 
 ## 9. Rule categories
@@ -8030,28 +8032,28 @@ pending, ADR 0002). A negated-set lexer token needs a `TOKEN_SAMPLES` entry in
 `tests/consistency/consistency.ts`. Each registered code needs a pass and a fail fixture, and
 the tests of a rule are written by someone other than its author.
 
-| File                    | Codes                                                                                                                                            | Tags and checks                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/rules/syntax.ts`   | `MTL-S0001`-`MTL-S0004`, `MTL-S0100`-`MTL-S0109`, `MTL-S0200`-`MTL-S0205`, `MTL-S0300`-`MTL-S0301`, `MTL-S0401`-`MTL-S0402`                      | Frontmatter and YAML parse errors, unknown, malformed, misplaced and conflicting tags, invalid heading patterns, date fields without format, duplicate heading patterns, optional repeat headings with a minimum, child headings out of level order, order tags without repeat, `[frontmatter:optional]` copies without effect (2.12); target disable directive warnings (4.4).                                                                                                                                                                                                                                                   |
-| `src/rules/filename.ts` | `MTL-N0001`, `MTL-N0002`                                                                                                                         | `[filename:case:<convention>]`, `[value:filename]`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `src/rules/presence.ts` | `MTL-P0001`, `MTL-P0002`                                                                                                                         | `[presence:required]`, `[presence:optional]`, `[presence:conditional:<text>]` on fields; unknown keys.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `src/rules/format.ts`   | `MTL-F0001`-`MTL-F0009`                                                                                                                          | `[format:constant:...]`, `[format:snake_case]`, `[format:kebab-case]`, `[format:elements:...]`, `[format:scheme:...]`, `[format:semver]`, `[format:date]`, `[format:elements:semver]`, `[format:elements:date]`.                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `src/rules/bounds.ts`   | `MTL-B0001`-`MTL-B0007`                                                                                                                          | `[count:min:N]`, `[count:max:N]`, `[range:min:N]`, `[range:max:N]`, `[order:ascending]`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `src/rules/type.ts`     | `MTL-T0001`-`MTL-T0107`                                                                                                                          | The 17 types and enum membership; type inference lives in the engine core.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `src/rules/heading.ts`  | `MTL-H0001`-`MTL-H0107` (`MTL-H0002` retired: no rule, reserved), `MTL-H0108`-`MTL-H0204` (numbering, 2.15), `MTL-H0300`-`MTL-H0307` (TOC, 2.14) | Heading suffix presence tags (required, optional, conditional, template-only) and order, at every level and per parent section, on the positional match; `[content:subheadings:disallow]`, `[content:subheadings:no-extra]`; `[pattern:"..."]`, `[repeat-rules:same-level...]` and the eight `[order:...]` forms on headings (2.10); the extra-heading warning of every run's tail; `[unique-headings-names]`, template-wide and per heading, with the option `compare-numbering` (2.11); the numbering findings and the template number error of the template-wide `# [numbering:decimal]` line (2.15); the TOC findings (2.14). |
-| `src/rules/content.ts`  | `MTL-C0001`-`MTL-C0003`, `MTL-C0101`-`MTL-C0102`, `MTL-C0201`, `MTL-C0301`                                                                       | `[content:non-empty]`, `[content:min-lines:N]`, `[content:max-lines:N]`, and the next-block tag comments `<!-- [content:table] -->` and `<!-- [content:list] -->` with the line classifier of `src/tags/line-kind.ts` (2.6).                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `src/rules/io.ts`       | `MTL-I0001`-`MTL-I0005`                                                                                                                          | `[io:exists]`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| File                    | Codes                                                                                                                                                   | Tags and checks                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/rules/syntax.ts`   | `MDTLE-S001`-`MDTLE-S004`, `MDTLE-S100`-`MDTLE-S109`, `MDTLE-S200`-`MDTLE-S205`, `MDTLE-S300`-`MDTLE-S301`, `MDTLE-S401`-`MDTLE-S402`                   | Frontmatter and YAML parse errors, unknown, malformed, misplaced and conflicting tags, invalid heading patterns, date fields without format, duplicate heading patterns, optional repeat headings with a minimum, child headings out of level order, order tags without repeat, `[frontmatter:optional]` copies without effect (2.12); target disable directive warnings (4.4).                                                                                                                                                                                                                                                   |
+| `src/rules/filename.ts` | `MDTLE-N001`, `MDTLE-N002`                                                                                                                              | `[filename:case:<convention>]`, `[value:filename]`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `src/rules/presence.ts` | `MDTLE-P001`, `MDTLE-P002`                                                                                                                              | `[presence:required]`, `[presence:optional]`, `[presence:conditional:<text>]` on fields; unknown keys.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `src/rules/format.ts`   | `MDTLE-F001`-`MDTLE-F009`                                                                                                                               | `[format:constant:...]`, `[format:snake_case]`, `[format:kebab-case]`, `[format:elements:...]`, `[format:scheme:...]`, `[format:semver]`, `[format:date]`, `[format:elements:semver]`, `[format:elements:date]`.                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `src/rules/bounds.ts`   | `MDTLE-B001`-`MDTLE-B007`                                                                                                                               | `[count:min:N]`, `[count:max:N]`, `[range:min:N]`, `[range:max:N]`, `[order:ascending]`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `src/rules/type.ts`     | `MDTLE-T001`-`MDTLE-T107`                                                                                                                               | The 17 types and enum membership; type inference lives in the engine core.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `src/rules/heading.ts`  | `MDTLE-H001`-`MDTLE-H107` (`MDTLE-H002` retired: no rule, reserved), `MDTLE-H108`-`MDTLE-H204` (numbering, 2.15), `MDTLE-H300`-`MDTLE-H307` (TOC, 2.14) | Heading suffix presence tags (required, optional, conditional, template-only) and order, at every level and per parent section, on the positional match; `[content:subheadings:disallow]`, `[content:subheadings:no-extra]`; `[pattern:"..."]`, `[repeat-rules:same-level...]` and the eight `[order:...]` forms on headings (2.10); the extra-heading warning of every run's tail; `[unique-headings-names]`, template-wide and per heading, with the option `compare-numbering` (2.11); the numbering findings and the template number error of the template-wide `# [numbering:decimal]` line (2.15); the TOC findings (2.14). |
+| `src/rules/content.ts`  | `MDTLE-C001`-`MDTLE-C003`, `MDTLE-C101`-`MDTLE-C102`, `MDTLE-C201`, `MDTLE-C301`                                                                        | `[content:non-empty]`, `[content:min-lines:N]`, `[content:max-lines:N]`, and the next-block tag comments `<!-- [content:table] -->` and `<!-- [content:list] -->` with the line classifier of `src/tags/line-kind.ts` (2.6).                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `src/rules/io.ts`       | `MDTLE-I001`-`MDTLE-I005`                                                                                                                               | `[io:exists]`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 Outside `src/rules/`: the engine core (frontmatter and heading extraction, comment
-binding, type inference), config loader, runner, reporters and CLI own `MTL-E`.
+binding, type inference), config loader, runner, reporters and CLI own `MDTLE-E`.
 
 The paragraphs below map each feature to the files that implement it and to its tests.
 
 Disable directives (4.4, change C08). The grammar lexes the directive comments (body HTML
 comments outside fences and code spans, frontmatter YAML comments) and exposes them on the
 target `DocumentModel` with line, column and the raw word and code tokens; the lexer and
-parser accept the six verbs of DIR2, `disable-file` included. The six rules `MTL-S0200` to
-`MTL-S0205` live in `src/rules/syntax.ts` as phase `target`, step `directives` (the last entry
+parser accept the six verbs of DIR2, `disable-file` included. The six rules `MDTLE-S200` to
+`MDTLE-S205` live in `src/rules/syntax.ts` as phase `target`, step `directives` (the last entry
 of `TARGET_STEPS`, 4.1 step 7); the validation and range bookkeeping they share is
 `src/engine/directives.ts`. The engine core (`src/engine/pipeline.ts`) records the anchor
 line of each diagnostic (DIR5), applies the coverage rule (DIR7, 4.1 step 8) and returns the
@@ -8061,37 +8063,37 @@ anchor line, and never a diagnostic without anchor. The JSON reporter has
 `summary.suppressed` between `filesWithWarnings` and `templatesChecked` (8.5). The README
 documents the directives.
 
-All heading levels (change C10, ADR 0009). It adds the codes `MTL-S0105`, `MTL-H0100`, `MTL-H0101`
-and `MTL-H0102`.
+All heading levels (change C10, ADR 0009). It adds the codes `MDTLE-S105`, `MDTLE-H100`, `MDTLE-H101`
+and `MDTLE-H102`.
 
-- Grammar and tags: every level peels tags and reports `MTL-S0101` to `MTL-S0103`
+- Grammar and tags: every level peels tags and reports `MDTLE-S101` to `MDTLE-S103`
   (`src/tags/parser.ts` has no level filter). The `TAG_STRICT` keywords `SUBHEADINGS`
   (`subheadings`) and `DISALLOW` (`disallow`) and one `bodyContentTag` alternative
   `SUBHEADINGS COLON DISALLOW` add no `bodyTagBody` alternative. The AST `content` tag of
   `src/tags/ast.ts` has a `check` value for the tag.
 - Engine and rules: `buildSections` keeps every level, `Section.level` is 1 to 6 and holds
-  the parent; scope, match and "checked" as in 2.6; `MTL-H0001`, `MTL-H0003`, `MTL-H0004` and
-  `MTL-C0001` to `MTL-C0003` use the exact-level match; `MTL-H0100` to `MTL-H0102` are in
-  `src/rules/heading.ts` (phase `target`, step `headings`) and `MTL-S0105` in
+  the parent; scope, match and "checked" as in 2.6; `MDTLE-H001`, `MDTLE-H003`, `MDTLE-H004` and
+  `MDTLE-C001` to `MDTLE-C003` use the exact-level match; `MDTLE-H100` to `MDTLE-H102` are in
+  `src/rules/heading.ts` (phase `target`, step `headings`) and `MDTLE-S105` in
   `src/rules/syntax.ts` (phase `template`); emission order and anchors as in 4.3 and DIR5.
 - Tests: `tests/unit/engine/document.test.ts` and `tests/unit/tags/regions.test.ts` (H3 to H6 lose
-  their tags; `MTL-S0102` for `[content:subheadings]`, `MTL-S0103` for the tag in frontmatter).
-  Pass and fail cases for `MTL-H0100` (H3 missing, parent missing gives no `MTL-H0100`),
-  `MTL-H0101`, `MTL-H0102` (unlisted H3 and H4 under the tag, topmost only, listed descendant does
-  not reset, allowed without the tag, `disable-line MTL-H0102`), `MTL-H0003` in section scope (a
+  their tags; `MDTLE-S102` for `[content:subheadings]`, `MDTLE-S103` for the tag in frontmatter).
+  Pass and fail cases for `MDTLE-H100` (H3 missing, parent missing gives no `MDTLE-H100`),
+  `MDTLE-H101`, `MDTLE-H102` (unlisted H3 and H4 under the tag, topmost only, listed descendant does
+  not reset, allowed without the tag, `disable-line MDTLE-H102`), `MDTLE-H003` in section scope (a
   checked `[presence:template-only]` H3 under a matched H2: fail when the target has it
   under that H2, pass when it is absent or sits under another H2), template cases for
-  `MTL-S0105`, the fixtures of 2.6 (`MTL-H0001/fail-same-text-at-other-level-still-matches`,
-  `MTL-H0003/fail-template-only-heading-at-other-level`) and the worked examples of 2.6.
-- `--verify` reads every level (8.3, section `Conflicting tags:` for `MTL-S0105`).
+  `MDTLE-S105`, the fixtures of 2.6 (`MDTLE-H001/fail-same-text-at-other-level-still-matches`,
+  `MDTLE-H003/fail-template-only-heading-at-other-level`) and the worked examples of 2.6.
+- `--verify` reads every level (8.3, section `Conflicting tags:` for `MDTLE-S105`).
   [ADR 0014](adr/0014-legacy-behaviour-catalogue.md) section "H3 and deeper headings are
   checked" (fix: add `[presence:optional]` or remove the heading from the template; levels
   are matched exactly), README and `docs/architecture.md` (free code ranges, heading model)
   describe it. It ships in the breaking release 0.2.0; the CHANGELOG release note points to
   the migration section.
 
-Field formats (change C11, ADR 0010, AS16). It adds the codes `MTL-S0106`, `MTL-F0006`, `MTL-F0007`,
-`MTL-F0008` and `MTL-F0009`.
+Field formats (change C11, ADR 0010, AS16). It adds the codes `MDTLE-S106`, `MDTLE-F006`, `MDTLE-F007`,
+`MDTLE-F008` and `MDTLE-F009`.
 
 - Grammar and tags: lexer mode `TAG_STRICT` has the keywords `SEMVER` (`semver`) and `DATE`
   (`date`); parser rule `fmFormatTag` has the alternatives `fmShape` and
@@ -8099,42 +8101,42 @@ Field formats (change C11, ADR 0010, AS16). It adds the codes `MTL-S0106`, `MTL-
   `fmTagBody` alternative. AST (`src/tags/ast.ts`): two frontmatter kinds for the scalar and
   the `elements:` form with `shape: "semver" | "date"`, in `FRONTMATTER_KIND_SET`, built by
   the visitor `src/tags/visitors/format.ts`. Tests: `[format:semver]`, `[format:DATE]`
-  (case-insensitive), `[format:elements:date]` parse; `[format:dates]` is `MTL-S0102`;
-  `[format:semver]` on a heading is `MTL-S0103`.
-- `MTL-F0006` semver-mismatch: the SEMVER predicate in `src/engine/values.ts` (value pattern,
+  (case-insensitive), `[format:elements:date]` parse; `[format:dates]` is `MDTLE-S102`;
+  `[format:semver]` on a heading is `MDTLE-S103`.
+- `MDTLE-F006` semver-mismatch: the SEMVER predicate in `src/engine/values.ts` (value pattern,
   2.9); `FIELD_STEPS` of `src/engine/rule.ts` has `shape` after `type` (11 present-value
   steps, spelled out in `tests/unit/engine/pipeline.test.ts`); the rule in `src/rules/format.ts`;
   `--verify` rule token `format:semver` in `src/runner/schema.ts` (rule order of 8.3).
-  Fixtures `tests/fixtures/pairs/MTL-F0006/`, test
-  `tests/target/format/MTL-F0006-semver-mismatch.test.ts`.
-- `MTL-F0007` date-format-mismatch: the ISO DATE predicate in `src/engine/values.ts` (it reuses
+  Fixtures `tests/fixtures/pairs/MDTLE-F006/`, test
+  `tests/target/format/MDTLE-F006-semver-mismatch.test.ts`.
+- `MDTLE-F007` date-format-mismatch: the ISO DATE predicate in `src/engine/values.ts` (it reuses
   `DATE_PARTS` and the calendar test of `isValidDateValue`); the rule in
   `src/rules/format.ts`, silent when the field type is `date` and `isValidDateValue` fails;
-  token `format:date`. Fixtures `tests/fixtures/pairs/MTL-F0007/` (pass: ISO date; fail:
+  token `format:date`. Fixtures `tests/fixtures/pairs/MDTLE-F007/` (pass: ISO date; fail:
   `2026-10`, `present`, a `string` field with `soon`; pass for this code: `2026-1-5` on a
-  `date` field gives only `MTL-T0004`), test
-  `tests/target/format/MTL-F0007-date-format-mismatch.test.ts`.
-- `MTL-F0008` elements-semver-mismatch: rule in `src/rules/format.ts`, items as text (as
-  `MTL-F0003`); token `format:elements:semver`. Fixtures `tests/fixtures/pairs/MTL-F0008/`, test
-  `tests/target/format/MTL-F0008-elements-semver-mismatch.test.ts`.
-- `MTL-F0009` elements-date-mismatch: rule in `src/rules/format.ts`, skips the items that
+  `date` field gives only `MDTLE-T004`), test
+  `tests/target/format/MDTLE-F007-date-format-mismatch.test.ts`.
+- `MDTLE-F008` elements-semver-mismatch: rule in `src/rules/format.ts`, items as text (as
+  `MDTLE-F003`); token `format:elements:semver`. Fixtures `tests/fixtures/pairs/MDTLE-F008/`, test
+  `tests/target/format/MDTLE-F008-elements-semver-mismatch.test.ts`.
+- `MDTLE-F009` elements-date-mismatch: rule in `src/rules/format.ts`, skips the items that
   fail `isValidDateValue` when the field type is `list-of-date`; token
-  `format:elements:date`. Fixtures `tests/fixtures/pairs/MTL-F0009/` (worked example 1 of 2.9),
-  test `tests/target/format/MTL-F0009-elements-date-mismatch.test.ts`.
-- `MTL-S0106` date-format-missing: rule in `src/rules/syntax.ts`, phase `template`, position
+  `format:elements:date`. Fixtures `tests/fixtures/pairs/MDTLE-F009/` (worked example 1 of 2.9),
+  test `tests/target/format/MDTLE-F009-elements-date-mismatch.test.ts`.
+- `MDTLE-S106` date-format-missing: rule in `src/rules/syntax.ts`, phase `template`, position
   key line and column 1; `--verify` section `Date fields without format:` after
   `Conflicting tags:` in `src/cli/verify-report.ts`. Fixtures
-  `tests/fixtures/templates/MTL-S0106/` (fail: `date` and `list-of-date` without format, the
+  `tests/fixtures/templates/MDTLE-S106/` (fail: `date` and `list-of-date` without format, the
   scalar tag on a list; pass: both tags present, a `string` field), test
-  `tests/syntax/syntax/MTL-S0106-date-format-missing.test.ts`; CLI fixture for worked example 2.
+  `tests/syntax/syntax/MDTLE-S106-date-format-missing.test.ts`; CLI fixture for worked example 2.
   Every `--verify` expectation with a `date` field has the section.
 - README rule syntax and `docs/architecture.md` (free code ranges) describe the tags; the
   date fields of `templates/**/*.template.md` (including `templates/generic/ai/AGENTS.template.md`) carry
   `[format:date]`. Minor release: no existing target changes its findings without a new tag.
 
 Heading patterns, repeat rules and order (change C12, ADR 0011, AS17) and positional heading
-matching (ADR 0012). It adds the codes `MTL-S0104`, `MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300`,
-`MTL-H0005` to `MTL-H0009` and `MTL-H0104` to `MTL-H0107`, and retires `MTL-H0002`. The positional matcher
+matching (ADR 0012). It adds the codes `MDTLE-S104`, `MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109`, `MDTLE-S300`,
+`MDTLE-H005` to `MDTLE-H009` and `MDTLE-H104` to `MDTLE-H107`, and retires `MDTLE-H002`. The positional matcher
 changes every heading rule, so it is the base of the other parts. Fixtures where two
 patterns compete for one heading ("the earlier pattern owns the heading") do not exist:
 under the positional run there is no owner, only the position; examples A to H of 2.10
@@ -8145,14 +8147,14 @@ disagreeing.
 
 - Positional matcher: `matchHeadings` and `HeadingMatch` in `src/engine/model.ts` implement
   the positional run of 2.10 steps 1 to 4: sequences per level and scope (grammar.md
-  "Sequence"), the cursor, set-aside template-only siblings (step 1, `MTL-H0003` on the
+  "Sequence"), the cursor, set-aside template-only siblings (step 1, `MDTLE-H003` on the
   first), literal positions (step 3b), placeholder positions, the tail. `HeadingMatch`
   exposes, per position, the match (or none) and per scope the tail, plus the mismatch,
   repeat and instance data. Callers: `src/rules/heading.ts` and `src/rules/content.ts`
-  (`MTL-C0001` to `MTL-C0003` read the positional match, 2.6). A swapped same-level pair gives
-  `MTL-H0001` and no `MTL-H0004`; a duplicate target heading is a tail extra. The worked examples
-  of 2.6 are regression fixtures (`tests/fixtures/pairs/MTL-H0004/`, `MTL-H0101/`, `MTL-H0001/`,
-  `MTL-H0003/`, `MTL-H0100/`, `MTL-C0201/` and the `tests/target/heading/` and
+  (`MDTLE-C001` to `MDTLE-C003` read the positional match, 2.6). A swapped same-level pair gives
+  `MDTLE-H001` and no `MDTLE-H004`; a duplicate target heading is a tail extra. The worked examples
+  of 2.6 are regression fixtures (`tests/fixtures/pairs/MDTLE-H004/`, `MDTLE-H101/`, `MDTLE-H001/`,
+  `MDTLE-H003/`, `MDTLE-H100/`, `MDTLE-C201/` and the `tests/target/heading/` and
   `tests/target/content/` tests that pin them); examples B, C and E (exact-text parts) of
   2.10 worked example 4 are fixtures too.
 - Grammar and tags. Lexer `TAG_STRICT` keywords `PATTERN` (`pattern`), `REPEAT_RULES`
@@ -8184,48 +8186,48 @@ disagreeing.
   `tests/unit/engine/document.test.ts`): the tags parse at every level, case-insensitive, with a
   `]` and a `\"` inside the quotes; the eight order forms parse; `[pattern:x]`, an unclosed
   quote, `min:0`, `[order:sideways]`, the malformed order forms of 2.10 and
-  `[content:subheadings:no-extras]` are `MTL-S0102`; the four tags and every `first:` order
-  form in frontmatter are `MTL-S0103`; `[order:ascending]` on a heading is not `MTL-S0103`;
-  `[presence:exist]` on a heading is `MTL-S0102` and stays in the heading text (the heading is
-  then missing, `MTL-H0001`), and in frontmatter it is `MTL-S0102`.
-- `MTL-S0104` heading-pattern-invalid: rule in `src/rules/syntax.ts`, phase `template`,
+  `[content:subheadings:no-extras]` are `MDTLE-S102`; the four tags and every `first:` order
+  form in frontmatter are `MDTLE-S103`; `[order:ascending]` on a heading is not `MDTLE-S103`;
+  `[presence:exist]` on a heading is `MDTLE-S102` and stays in the heading text (the heading is
+  then missing, `MDTLE-H001`), and in frontmatter it is `MDTLE-S102`.
+- `MDTLE-S104` heading-pattern-invalid: rule in `src/rules/syntax.ts`, phase `template`,
   position and the reasons of 2.10 (format argument reasons included); `--verify` section
   `Invalid patterns:` between `Misplaced tags:` and `Conflicting tags:` in
   `src/cli/verify-report.ts`; the heading rule tokens of 8.3 in `src/runner/schema.ts`; a
   heading with an invalid pattern is "not checked, not a position" in `matchHeadings`.
-  Fixtures `tests/fixtures/templates/MTL-S0104/` (fail: unknown placeholder, `{}`, malformed
+  Fixtures `tests/fixtures/templates/MDTLE-S104/` (fail: unknown placeholder, `{}`, malformed
   placeholder, unknown format (`{text:format:full}`, `{char:format:upper}`,
   `{digits:format:decimal}`), `{int}` as an unknown placeholder, the three argument reasons
   (`{digits:format:padding}`, `{digits:format:padding:0}`, `{date:format:year:2}`),
   unmatched `{` and `}`, adjacent placeholders (`{char}{text}`), invalid escape, empty
   pattern, first problem only; pass: `{{semver}}` literal, `{SemVer}`, every placeholder
   (`{char}` included) and every format of the table, `padding:3` and `precision:2`, `\"`
-  and `\\`), test `tests/syntax/syntax/MTL-S0104-heading-pattern-invalid.test.ts`; CLI fixture
+  and `\\`), test `tests/syntax/syntax/MDTLE-S104-heading-pattern-invalid.test.ts`; CLI fixture
   for worked example 2 of 2.10.
-- `MTL-H0005` heading-pattern-missing: the pattern matcher `src/engine/pattern.ts` (match of
+- `MDTLE-H005` heading-pattern-missing: the pattern matcher `src/engine/pattern.ts` (match of
   2.10 on the parsed pieces, shortest-first cuts, values, the failing piece; the value
   patterns of the placeholder formats in `src/engine/values.ts`, `{semver}` and `{date}`
   `full` through `isSemver` and `isIsoDate`); placeholder and literal pattern positions
   (steps 3b, 3c) in `matchHeadings`; the rule in `src/rules/heading.ts` (phase `target`,
-  step `headings`, no anchor, emission order of 4.3); `MTL-H0001` and `MTL-H0100` skip pattern
-  headings; content rules read the pattern match; `MTL-S0105` reason
+  step `headings`, no anchor, emission order of 4.3); `MDTLE-H001` and `MDTLE-H100` skip pattern
+  headings; content rules read the pattern match; `MDTLE-S105` reason
   `the heading is [presence:template-only]` for the pattern tag (`src/rules/syntax.ts`).
-  Fixtures `tests/fixtures/pairs/MTL-H0005/` (file and section scope, optional absent passes,
-  example D, a literal pattern whose next sibling differs, `disable-file MTL-H0005`), test
-  `tests/target/heading/MTL-H0005-heading-pattern-missing.test.ts`; `MTL-S0105` cases in
-  `tests/fixtures/templates/MTL-S0105/`.
-- `MTL-H0006` heading-pattern-mismatch: the mismatch of steps 3c and 3d1 (a required
+  Fixtures `tests/fixtures/pairs/MDTLE-H005/` (file and section scope, optional absent passes,
+  example D, a literal pattern whose next sibling differs, `disable-file MDTLE-H005`), test
+  `tests/target/heading/MDTLE-H005-heading-pattern-missing.test.ts`; `MDTLE-S105` cases in
+  `tests/fixtures/templates/MDTLE-S105/`.
+- `MDTLE-H006` heading-pattern-mismatch: the mismatch of steps 3c and 3d1 (a required
   placeholder position takes a non-matching sibling), the message with `{piece}`; repeat
   runs and instances (step 3d2): `HeadingMatch` has one entry per instance so
   section-scope descendants, content tags and `[content:subheadings:disallow]` run per
   instance (`src/engine/model.ts`, `src/rules/heading.ts`, `src/rules/content.ts`); a
-  mismatch is not a match and not also `MTL-H0102`; `MTL-S0105` reason
+  mismatch is not a match and not also `MDTLE-H102`; `MDTLE-S105` reason
   `the heading has no [pattern:...]` for a repeat tag. Fixtures
-  `tests/fixtures/pairs/MTL-H0006/` (examples A, E second target, F with a full SemVer, the
+  `tests/fixtures/pairs/MDTLE-H006/` (examples A, E second target, F with a full SemVer, the
   bracketed `Unreleased` variant of worked example 1, an optional placeholder position takes
-  nothing, no sibling left gives no `MTL-H0006`, `disable-line MTL-H0006`), test
-  `tests/target/heading/MTL-H0006-heading-pattern-mismatch.test.ts`; regression fixtures for
-  `MTL-H0100`, `MTL-C0301` and `MTL-H0102` per instance and for examples B, C, G and H (a matching
+  nothing, no sibling left gives no `MDTLE-H006`, `disable-line MDTLE-H006`), test
+  `tests/target/heading/MDTLE-H006-heading-pattern-mismatch.test.ts`; regression fixtures for
+  `MDTLE-H100`, `MDTLE-C301` and `MDTLE-H102` per instance and for examples B, C, G and H (a matching
   sibling is always taken).
 - Placeholder formats (no code of their own): the non-default formats of the 2.10 table in
   `src/engine/values.ts` and `src/engine/pattern.ts`: `{text}` `snakecase`, `camelcase`,
@@ -8234,7 +8236,7 @@ disagreeing.
   and `uppercase`; `{number}` `scientific` and `precision:N`; `{digits}` `signed`, `hex`,
   `uid` and `padding:N` (the argument read from the AST piece); `{semver}` `core` and
   `major-minor`, `{date}` `year-month` and `year`; default names written explicitly
-  (`{text:format:human}`) equal no format. Fixtures in `tests/fixtures/pairs/MTL-H0006/` and
+  (`{text:format:human}`) equal no format. Fixtures in `tests/fixtures/pairs/MDTLE-H006/` and
   `tests/fixtures/positional/` (each format: one accepted and one rejected value of the
   2.10 list, example F, `## 007` under `{digits:format:padding:3}` and under `{number}`,
   `## 2026` refused by `{text:format:snakecase}`), unit tests of the predicates in
@@ -8242,58 +8244,58 @@ disagreeing.
 - Content label (no code of its own): `src/rules/content.ts` prints
   `Section '{text}' (pattern "{pattern}")` (and the section-scope form) for a pattern
   heading, 2.6 "Content tags"; exact-text labels unchanged. Fixtures: worked example 7 J of
-  2.10 and the content variant of worked example 1, in `tests/fixtures/pairs/MTL-C0001/` and
-  `MTL-C0201/`.
-- `MTL-H0007` heading-repeat-min: count per repeat set, explicit `min` only, also at zero
-  (then no anchor and no `MTL-H0005`), anchor on the first instance otherwise. Fixtures
-  `tests/fixtures/pairs/MTL-H0007/` (below `min`, zero with `min` required and optional,
-  default minimum gives no `MTL-H0007`), test
-  `tests/target/heading/MTL-H0007-heading-repeat-min.test.ts`.
-- `MTL-H0008` heading-repeat-max: anchor on the instance `max + 1`; the bound does not stop
-  the run. Fixtures `tests/fixtures/pairs/MTL-H0008/`, test
-  `tests/target/heading/MTL-H0008-heading-repeat-max.test.ts`.
-- `MTL-H0009` heading-pattern-order: the order keys of 2.10 "Order" in
+  2.10 and the content variant of worked example 1, in `tests/fixtures/pairs/MDTLE-C001/` and
+  `MDTLE-C201/`.
+- `MDTLE-H007` heading-repeat-min: count per repeat set, explicit `min` only, also at zero
+  (then no anchor and no `MDTLE-H005`), anchor on the first instance otherwise. Fixtures
+  `tests/fixtures/pairs/MDTLE-H007/` (below `min`, zero with `min` required and optional,
+  default minimum gives no `MDTLE-H007`), test
+  `tests/target/heading/MDTLE-H007-heading-repeat-min.test.ts`.
+- `MDTLE-H008` heading-repeat-max: anchor on the instance `max + 1`; the bound does not stop
+  the run. Fixtures `tests/fixtures/pairs/MDTLE-H008/`, test
+  `tests/target/heading/MDTLE-H008-heading-repeat-max.test.ts`.
+- `MDTLE-H009` heading-pattern-order: the order keys of 2.10 "Order" in
   `src/engine/pattern.ts`: the whole text in code-unit order, the FIRST NUMBER scan, the
   FIRST DATE scan and the FIRST SEMVER scan with SemVer precedence of the `first:` forms
-  (instances without key skipped in the pairs; `MTL-H0107` reports them); one finding per
+  (instances without key skipped in the pairs; `MDTLE-H107` reports them); one finding per
   repeat set on the first pair out of order with the count, message ending in `{tag}`;
-  `MTL-S0105` reason `the heading has no [pattern:...]` for an order tag (an order tag on a
-  pattern heading without repeat tag is `MTL-S0300`); `--verify` order tokens of 8.3. Fixtures
-  `tests/fixtures/pairs/MTL-H0009/` (worked example 1 of 2.10 and its date and version
+  `MDTLE-S105` reason `the heading has no [pattern:...]` for an order tag (an order tag on a
+  pattern heading without repeat tag is `MDTLE-S300`); `--verify` order tokens of 8.3. Fixtures
+  `tests/fixtures/pairs/MDTLE-H009/` (worked example 1 of 2.10 and its date and version
   variants, two pairs out of order give one finding with `2 pair(s)`, equal keys pass,
   example K and its string-order variant, `Epic A` / `Epic B` of example J, a negative and a
   scientific first number, a skipped invalid date, `1.10.0` against `1.9.0` under
   `[order:descending]`, `[order:first:date:descending]` and
   `[order:first:semver:descending]`, a pre-release below its release, build metadata
   ignored, `v2.0.0` read as 2.0.0), test
-  `tests/target/heading/MTL-H0009-heading-pattern-order.test.ts`.
-- `MTL-H0107` heading-order-key-missing: the rule in `src/rules/heading.ts` (phase `target`,
+  `tests/target/heading/MDTLE-H009-heading-pattern-order.test.ts`.
+- `MDTLE-H107` heading-order-key-missing: the rule in `src/rules/heading.ts` (phase `target`,
   step `headings`), one per repeat set, anchor on the first instance without key, `{kind}`,
-  `{placeholder}` and `{tag}` of 4.3, emission order with `MTL-H0009` by code. Fixtures
-  `tests/fixtures/pairs/MTL-H0107/` (example K and its `semver` variant, a set of one instance
+  `{placeholder}` and `{tag}` of 4.3, emission order with `MDTLE-H009` by code. Fixtures
+  `tests/fixtures/pairs/MDTLE-H107/` (example K and its `semver` variant, a set of one instance
   without number, a date form without date, a `semver` form on `Release 1.2` (two parts, no
   key), every instance keyed passes, the whole-text forms never give it,
-  `disable-line MTL-H0107` on the anchor), test
-  `tests/target/heading/MTL-H0107-heading-order-key-missing.test.ts`.
-- `MTL-H0104` heading-repeat-miss: the tail (step 4) in `matchHeadings`, the listing rule
+  `disable-line MDTLE-H107` on the anchor), test
+  `tests/target/heading/MDTLE-H107-heading-order-key-missing.test.ts`.
+- `MDTLE-H104` heading-repeat-miss: the tail (step 4) in `matchHeadings`, the listing rule
   (first repeat heading whose pattern matches), the rule in `src/rules/heading.ts`, anchor on
-  the first listed heading. Fixtures `tests/fixtures/pairs/MTL-H0104/` (worked example 1 of
+  the first listed heading. Fixtures `tests/fixtures/pairs/MDTLE-H104/` (worked example 1 of
   2.10, example G second target, a tail heading matching two repeat patterns is listed once,
-  a non-matching tail heading gets no `MTL-H0104` (`MTL-H0106` lists it), zero instances with a
-  matching tail heading, `disable-line MTL-H0104`), test
-  `tests/target/heading/MTL-H0104-heading-repeat-miss.test.ts`.
-- `MTL-H0105` heading-subheadings-only-declared: the region (direct target children of each
+  a non-matching tail heading gets no `MDTLE-H104` (`MDTLE-H106` lists it), zero instances with a
+  matching tail heading, `disable-line MDTLE-H104`), test
+  `tests/target/heading/MDTLE-H104-heading-repeat-miss.test.ts`.
+- `MDTLE-H105` heading-subheadings-only-declared: the region (direct target children of each
   match or instance of D) and the declared test (taken by a position of D's children, match
   or mismatch) in `src/rules/heading.ts` on the data of `matchHeadings`; a heading that gets
-  `MTL-H0003`, `MTL-H0102` or `MTL-H0104` is skipped; `MTL-S0105` reason
+  `MDTLE-H003`, `MDTLE-H102` or `MDTLE-H104` is skipped; `MDTLE-S105` reason
   `the heading is [presence:template-only]` for the tag; `--verify` rule token
   `content:subheadings:no-extra` in `src/runner/schema.ts`. Fixtures
-  `tests/fixtures/pairs/MTL-H0105/` (the no-extra variants of worked example 2 of 2.6, a direct
+  `tests/fixtures/pairs/MDTLE-H105/` (the no-extra variants of worked example 2 of 2.6, a direct
   child at an undeclared level, a deeper heading is not reported, both tags on one heading,
-  per instance of a repeat heading, `disable-line MTL-H0105`), test
-  `tests/target/heading/MTL-H0105-heading-subheadings-only-declared.test.ts`; `MTL-S0105` case in
-  `tests/fixtures/templates/MTL-S0105/`.
-- `MTL-S0107` heading-pattern-duplicate: rule in `src/rules/syntax.ts`, phase `template`,
+  per instance of a repeat heading, `disable-line MDTLE-H105`), test
+  `tests/target/heading/MDTLE-H105-heading-subheadings-only-declared.test.ts`; `MDTLE-S105` case in
+  `tests/fixtures/templates/MDTLE-S105/`.
+- `MDTLE-S107` heading-pattern-duplicate: rule in `src/rules/syntax.ts`, phase `template`,
   severity `error` (the registry, `src/runner/verify.ts` and `src/runner/types.ts` count
   template errors apart from warnings), the template sequence and the same-pattern test of
   2.10 (on the parsed pieces; exact-text headings compared as the literal pattern of their
@@ -8303,13 +8305,13 @@ disagreeing.
   `All templates passed!` with errors, `--quiet` behaviour, exit 1 (`src/cli/` exit code
   path); JSON verify `status: "fail"` and `summary.errors` after `broken` (8.5; the summary
   key-order list of `tests/unit/reporters/json.test.ts` and the verify `expected.json`
-  fixtures pin it). Fixtures `tests/fixtures/templates/MTL-S0107/` (fail: worked example 3 of
+  fixtures pin it). Fixtures `tests/fixtures/templates/MDTLE-S107/` (fail: worked example 3 of
   2.10, three in a row give two findings, case-insensitive placeholder and `full` format
   equal, `{text}` next to `{text:format:human}`, `## Notes` twice in a row, `## Notes` next
   to `## [pattern:"Notes"]` in both orders; pass: patterns differ, a different exact-text
   heading between them, `## Notes` next to `## notes`, two patterns at different levels or
   under different parents, an invalid pattern next to a valid one), test
-  `tests/syntax/syntax/MTL-S0107-heading-pattern-duplicate.test.ts`; CLI fixture for worked
+  `tests/syntax/syntax/MDTLE-S107-heading-pattern-duplicate.test.ts`; CLI fixture for worked
   example 3 (exit 1, text and JSON).
 - Template errors in a lint run (no code of their own): the runner (`src/runner/`) keeps the
   template-phase errors of each parsed template; the text reporter prints the template
@@ -8317,96 +8319,96 @@ disagreeing.
   excerpts and carets, `Failed templates:`, no `All files passed!`, `--quiet` keeps it); the
   JSON reporter gives `template.status` `fail` with `diagnostics` (8.5); the exit code path
   gives 1 (7.5); the targets are still linted. The template excerpts are built at parse
-  time (EX8). Fixtures: CLI fixture for the `MTL-S0107` part of worked example 5 of 2.10 (text
+  time (EX8). Fixtures: CLI fixture for the `MDTLE-S107` part of worked example 5 of 2.10 (text
   `pretty` and `plain`, JSON, exit 1, the target passes), a template used by two pairs
   (entry in both blocks, listed once), the variant with a failing target (`Failed files:`
   after `Failed templates:`), a template with only template warnings (nothing printed, exit
   by targets only). Tests in `tests/unit/reporters/*.test.ts` and a runner test.
   `docs/architecture.md` lists the exit codes.
-- `MTL-S0108` heading-optional-min-conflict: rule in `src/rules/syntax.ts`, phase `template`,
+- `MDTLE-S108` heading-optional-min-conflict: rule in `src/rules/syntax.ts`, phase `template`,
   severity `error`, the trigger of 2.10 "Repeat rules" (effective pattern, effective repeat
   tag, presence optional by precedence, effective explicit `min`), position at the `[` of
   the `min` tag; `--verify` section `Optional headings with a minimum:` after
   `Duplicate patterns:` in `src/cli/verify-report.ts`; it uses the template-error paths of
-  `MTL-S0107` (verify and lint). Fixtures `tests/fixtures/templates/MTL-S0108/` (fail: optional
+  `MDTLE-S107` (verify and lint). Fixtures `tests/fixtures/templates/MDTLE-S108/` (fail: optional
   with `min:1`, with `min:3`, presence tag before or after the `min` tag; pass: required
   with `min`, optional with `max` only, optional with `[repeat-rules:same-level]` only,
-  conditional with `min`, `min` on a heading without pattern (`MTL-S0105` instead), invalid
-  pattern (`MTL-S0104` instead)), test
-  `tests/syntax/syntax/MTL-S0108-heading-optional-min-conflict.test.ts`; CLI fixture for worked
+  conditional with `min`, `min` on a heading without pattern (`MDTLE-S105` instead), invalid
+  pattern (`MDTLE-S104` instead)), test
+  `tests/syntax/syntax/MDTLE-S108-heading-optional-min-conflict.test.ts`; CLI fixture for worked
   example 5 of 2.10 (both errors).
-- `MTL-S0109` heading-child-order-conflict: rule in `src/rules/syntax.ts`, phase `template`,
+- `MDTLE-S109` heading-child-order-conflict: rule in `src/rules/syntax.ts`, phase `template`,
   severity `error`, the child list and the trigger of 2.7 (one per parent, first offending
   child, column 1; a parent with an invalid pattern is checked too); `--verify` section
   `Child headings out of level order:` after `Optional headings with a minimum:` in
   `src/cli/verify-report.ts`, the `--quiet` list of 8.3; it uses the template-error paths of
-  `MTL-S0107` (lint: printed on the template file, exit 1, targets still linted,
-  `Failed templates:`). `MTL-H0101` is unchanged (target finding). Fixtures
-  `tests/fixtures/templates/MTL-S0109/` (fail: worked example 3 of 2.6, an H5 before an H4
+  `MDTLE-S107` (lint: printed on the template file, exit 1, targets still linted,
+  `Failed templates:`). `MDTLE-H101` is unchanged (target finding). Fixtures
+  `tests/fixtures/templates/MDTLE-S109/` (fail: worked example 3 of 2.6, an H5 before an H4
   under an H3, two offending children under one parent give one finding, two parents give
-  two, a parent whose own pattern is invalid with a deeper child first gives both `MTL-S0104`
-  and `MTL-S0109`; pass: shallower before deeper (a grandchild), same-level children, a deeper
+  two, a parent whose own pattern is invalid with a deeper child first gives both `MDTLE-S104`
+  and `MDTLE-S109`; pass: shallower before deeper (a grandchild), same-level children, a deeper
   template-only child first, a deeper child with an invalid pattern first, children of a
   template-only parent, an H3 before an H2 under an H1 (the H2 is file scope, not in the
-  child list)), test `tests/syntax/syntax/MTL-S0109-heading-child-order-conflict.test.ts`; CLI
-  fixture for worked example 3 of 2.6 (lint `plain`, `--verify`, JSON); the `MTL-H0101`
+  child list)), test `tests/syntax/syntax/MDTLE-S109-heading-child-order-conflict.test.ts`; CLI
+  fixture for worked example 3 of 2.6 (lint `plain`, `--verify`, JSON); the `MDTLE-H101`
   fixtures whose template has this shape also show the template error in CLI and runner
   expectations.
-- `MTL-S0300` heading-order-without-repeat: rule in `src/rules/syntax.ts`, phase `template`,
+- `MDTLE-S300` heading-order-without-repeat: rule in `src/rules/syntax.ts`, phase `template`,
   severity `error`, the trigger of 2.7 (effective order tag on a pattern heading with no
   repeat tag of any kind; none for a heading without pattern, a template-only heading or an
-  invalid pattern), position at the `[` of the order tag; there is no `MTL-S0105` reason
+  invalid pattern), position at the `[` of the order tag; there is no `MDTLE-S105` reason
   `the heading has no [repeat-rules:...]`; `--verify` section `Order tags without repeat:`
   last in `src/cli/verify-report.ts`, the `--quiet` list of 8.3; it uses the template-error
-  paths of `MTL-S0107` (verify and lint). In a lint run the order tag of such a heading has no
-  effect (single position). Fixtures `tests/fixtures/templates/MTL-S0300/` (fail: the `MTL-S0300`
+  paths of `MDTLE-S107` (verify and lint). In a lint run the order tag of such a heading has no
+  effect (single position). Fixtures `tests/fixtures/templates/MDTLE-S300/` (fail: the `MDTLE-S300`
   variant of worked example 7 J of 2.10, each order form, the order tag before the pattern
   tag; pass: with `[repeat-rules:same-level]`, with only the `min` or only the `max` form,
-  an order tag without pattern (`MTL-S0105` instead), on a template-only heading (`MTL-S0105`
-  instead), with an invalid pattern (`MTL-S0104` instead); a pattern heading with an order tag
-  and no repeat tag gives no `MTL-S0105`), test
-  `tests/syntax/syntax/MTL-S0300-heading-order-without-repeat.test.ts`; CLI fixture for the J
+  an order tag without pattern (`MDTLE-S105` instead), on a template-only heading (`MDTLE-S105`
+  instead), with an invalid pattern (`MDTLE-S104` instead); a pattern heading with an order tag
+  and no repeat tag gives no `MDTLE-S105`), test
+  `tests/syntax/syntax/MDTLE-S300-heading-order-without-repeat.test.ts`; CLI fixture for the J
   variant (lint `plain`, `--verify`, JSON).
-- `MTL-H0106` heading-extra: the tail list of 2.10 step 4 per run in `matchHeadings`
+- `MDTLE-H106` heading-extra: the tail list of 2.10 step 4 per run in `matchHeadings`
   (`src/engine/model.ts`), the rule in `src/rules/heading.ts` (phase `target`, step
-  `headings`, severity `warning`), the exclusions (`MTL-H0102` with its topmost-block cover,
-  `MTL-H0104`, `MTL-H0105`, decided before suppression), anchor on the first listed heading,
+  `headings`, severity `warning`), the exclusions (`MDTLE-H102` with its topmost-block cover,
+  `MDTLE-H104`, `MDTLE-H105`, decided before suppression), anchor on the first listed heading,
   emission order by the last position of the sequence. Fixtures
-  `tests/fixtures/pairs/MTL-H0106/` (worked example 6 of 2.10 and its variants, worked examples
+  `tests/fixtures/pairs/MDTLE-H106/` (worked example 6 of 2.10 and its variants, worked examples
   1 and 2 of 2.6, the level without template heading gives nothing, section scope per
-  parent instance, `disable-line MTL-H0106` on the anchor and on a later listed line,
-  `disable-file MTL-H0106`), test `tests/target/heading/MTL-H0106-heading-extra.test.ts`. Every
+  parent instance, `disable-line MDTLE-H106` on the anchor and on a later listed line,
+  `disable-file MDTLE-H106`), test `tests/target/heading/MDTLE-H106-heading-extra.test.ts`. Every
   pair and runner fixture whose target has extras after the last template heading of a run
   shows the warning (exit codes and errors unchanged).
-- `MTL-H0001` hint (no code of its own): the "found later" search of 2.10 step 3b in
+- `MDTLE-H001` hint (no code of its own): the "found later" search of 2.10 step 3b in
   `matchHeadings` and the second message form in `src/rules/heading.ts`. Fixtures in
-  `tests/fixtures/pairs/MTL-H0001/` (example I, a same-text heading at another level gives no
+  `tests/fixtures/pairs/MDTLE-H001/` (example I, a same-text heading at another level gives no
   hint, a same-text heading before the cursor, example B, gives no hint, a later sibling
   taken by a later pattern position still gives the hint), and the fixtures of swapped
-  same-level pairs, whose `MTL-H0001` message has the hint.
+  same-level pairs, whose `MDTLE-H001` message has the hint.
 - Removed `exist` handling (breaking, no code): no lexer keyword `EXIST` and no
   `bodyPresenceTag` alternative for it; no `exist` mode in the AST presence tag
   (`src/tags/ast.ts`), the presence visitor (`src/tags/visitors/presence.ts`),
   `HeadingPresence` and the precedence list (`src/engine/model.ts`, `src/runner/schema.ts`),
-  `matchHeadings`, `src/rules/heading.ts` (no `MTL-H0002` rule, no second `MTL-H0100` form, no
-  `exist` listing branch of `MTL-H0102`) and `src/rules/content.ts`. `MTL-H0002` has no 4.3 row
+  `matchHeadings`, `src/rules/heading.ts` (no `MDTLE-H002` rule, no second `MDTLE-H100` form, no
+  `exist` listing branch of `MDTLE-H102`) and `src/rules/content.ts`. `MDTLE-H002` has no 4.3 row
   and stays reserved in 4.2; it has no fixtures and no test.
 - Docs and templates: README rule syntax (patterns, placeholders and formats, `{char}`,
   `{digits}`, format arguments, escapes, repeat, the eight order forms, no-extra, positional
   matching, the dropped `exist` tag); `docs/architecture.md` (free code ranges, the
   positional heading model, every template-diagnostic list: code table row, verify and lint
-  exit lists with `MTL-S0107`, `MTL-S0108`, `MTL-S0109` and `MTL-S0300` at exit 1, the verify section
+  exit lists with `MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109` and `MDTLE-S300` at exit 1, the verify section
   list with `Invalid patterns:`, `Duplicate patterns:`, `Optional headings with a minimum:`,
   `Child headings out of level order:` and `Order tags without repeat:`, the anchor table,
   test layout row); [ADR 0014](adr/0014-legacy-behaviour-catalogue.md) sections "Headings
   are matched by position" (breaking, C10 note: extras only after the last declared heading
-  and reported by the `MTL-H0106` warning, a swapped pair is a missing heading with the "found
+  and reported by the `MDTLE-H106` warning, a swapped pair is a missing heading with the "found
   later" hint, template errors fail lint runs; fix: reorder the document or mark headings
   optional) and "The `exist` presence tag is removed" (the 2.6 "Dropped tag" table, the
-  `{text}` purely-numeric difference, `MTL-H0002` retired), the order tags comparing the
+  `{text}` purely-numeric difference, `MDTLE-H002` retired), the order tags comparing the
   heading text (use `first:number`, `first:date` or `first:semver`), an order tag without
-  repeat tag failing (`MTL-S0300`), `{int}` renamed `{digits}` and the `{text}` case formats no
-  longer accepting digits only, and the C10 rows, `MTL-S0106` included;
+  repeat tag failing (`MDTLE-S300`), `{int}` renamed `{digits}` and the `{text}` case formats no
+  longer accepting digits only, and the C10 rows, `MDTLE-S106` included;
   `docs/guides/adding-a-tag.md` and the other guides that describe matching. The shipped
   templates that used the dropped tag have each H1 or H2 migrated to a pattern (2.6 table):
   `templates/generic/adr.template.md`, `templates/generic/architecture.template.md`,
@@ -8423,14 +8425,14 @@ disagreeing.
   fixed text becomes a plain heading, any text becomes `[pattern:"{text}"]`). Release:
   breaking, 0.2.0 (positional matching and the dropped tag are breaking, C10 notes); a
   template without the new tags otherwise gives the same errors as with the positional
-  matcher alone, plus the `MTL-H0106` warnings and the `MTL-H0001` hint.
+  matcher alone, plus the `MDTLE-H106` warnings and the `MDTLE-H001` hint.
 
 Later epics (decision 5 of the second revision of AS17; historical): a later epic was to hold
 two document tags, a table-of-contents tag and a heading-numbering tag. They are now specified:
 the TOC tag in 2.14 (ADR 0018, change C15) and the heading-numbering tag in 2.15 (ADR 0019,
 change C16).
 
-Unique heading names (2.11, ADR 0013, decisions of 2026-11-04). It adds the code `MTL-H0103`
+Unique heading names (2.11, ADR 0013, decisions of 2026-11-04). It adds the code `MDTLE-H103`
 heading-unique-names (the 4.3 table then holds 84 codes, pinned by
 `tests/consistency/rules.test.ts`).
 
@@ -8443,34 +8445,34 @@ heading-unique-names (the 4.3 table then holds 84 codes, pinned by
   `BODY_KIND_SET`, and the template-wide switch on the parsed template (a boolean on the
   document model); visitor in `src/tags/visitors/` (its own family file, registered in
   `visitors/index.ts`). The placement table of 2.11: key line inert, mixed comment line
-  inert, an argument `MTL-S0102`, a typo `MTL-S0101` / `MTL-S0100`. Tests
+  inert, an argument `MDTLE-S102`, a typo `MDTLE-S101` / `MDTLE-S100`. Tests
   (`tests/unit/tags/visitors.test.ts`, `tests/unit/tags/tags.test.ts`, `tests/unit/engine/document.test.ts`):
   the tag parses at every level, case-insensitive, is peeled from the heading text; the
   frontmatter line sets the switch; every row of the placement table.
-- `MTL-H0103` heading-unique-names: the rule in `src/rules/heading.ts` (phase `target`, step
+- `MDTLE-H103` heading-unique-names: the rule in `src/rules/heading.ts` (phase `target`, step
   `headings`, severity `error`) on the extracted target headings and the regions of 2.11
   (each match or instance of an effective tagged heading, the whole file for the
   template-wide switch); FOLDING with `toLowerCase()`; one finding per later duplicate, at
   most one per heading, `{line}` the earliest same-text heading of the scopes that contain
-  it; emission after every other step 5 finding. `MTL-S0105` reason
+  it; emission after every other step 5 finding. `MDTLE-S105` reason
   `the heading is [presence:template-only]` for the tag (`src/rules/syntax.ts`).
   `--verify`: the rule token `unique-headings-names` (last in the heading rules list) and
   the `Unique heading names: [unique-headings-names]` line in `src/runner/schema.ts` and
   `src/cli/verify-report.ts`; JSON verify key `uniqueHeadingNames` after `filenameCase` (the
   verify `expected.json` fixtures and the key-order list of
-  `tests/unit/reporters/json.test.ts` pin it). The spec text that names `MTL-H0103`: 4.1
+  `tests/unit/reporters/json.test.ts` pin it). The spec text that names `MDTLE-H103`: 4.1
   step 5, the 4.3 `heading` bullets (emission order), DIR5 anchor table, DIR6 list, 8.1
-  `heading` member list, 8.3 and 8.5 (as in 2.11), the 2.7 `MTL-S0105` reason list, the file
+  `heading` member list, 8.3 and 8.5 (as in 2.11), the 2.7 `MDTLE-S105` reason list, the file
   table above; `docs/architecture.md` (the `heading` row and the set-aside note), README
   rule syntax. Minor release: no target changes its findings without the tag.
 - Tests: the fixture list of 2.11, the worked examples 1 to 3 of 2.11 and their variants as
-  pair fixtures in `tests/fixtures/pairs/MTL-H0103/`, test
-  `tests/target/heading/MTL-H0103-heading-unique-names.test.ts`, the `MTL-S0105` template fixture
+  pair fixtures in `tests/fixtures/pairs/MDTLE-H103/`, test
+  `tests/target/heading/MDTLE-H103-heading-unique-names.test.ts`, the `MDTLE-S105` template fixture
   `fail-template-only-with-unique-headings-names.md`; CLI fixtures for worked example 1
   (`plain`, JSON) and for `--verify` of both switches (`schema-pass-unique-headings-names-switches`).
 
 Optional frontmatter (2.12, ADR 0015, change C14, decisions of 2026-11-11). It adds the code
-`MTL-S0301` frontmatter-tag-conflict (the 4.3 table then holds 85 codes, pinned by
+`MDTLE-S301` frontmatter-tag-conflict (the 4.3 table then holds 85 codes, pinned by
 `tests/consistency/rules.test.ts`).
 
 - Grammar and tags. Lexer `grammar/MdTemplateLexer.g4`, mode `TAG_STRICT`: the keyword
@@ -8487,43 +8489,43 @@ Optional frontmatter (2.12, ADR 0015, change C14, decisions of 2026-11-11). It a
   unclosed one) under the option. `lintTarget` passes the template flag; `checkTemplate` and
   the file loader do not (`src/engine/pipeline.ts`). `runTargetRules` skips the template field
   loop (4.1 step 3) when the target has no frontmatter block.
-- `MTL-S0301` frontmatter-tag-conflict: the rule in `src/rules/syntax.ts` (phase `template`,
+- `MDTLE-S301` frontmatter-tag-conflict: the rule in `src/rules/syntax.ts` (phase `template`,
   severity `warning`), one finding per duplicate standalone line, tag after a key or tag in
   mixed comment text, at the tag's `[`; never suppressible (DIR6). `--verify`: the
   `Frontmatter: [frontmatter:optional]` line and the `Conflicting frontmatter tags:` section
   in `src/runner/schema.ts` and `src/cli/verify-report.ts`; JSON verify key
   `frontmatterOptional` after `uniqueHeadingNames` (the `schema-*` `expected.json` fixtures
   and the key-order list of `tests/unit/reporters/json.test.ts` pin it). The spec text that
-  names `MTL-S0301`: 1.1, 1.2, 2, 2.1, 2.7, 4.1, 4.2, 4.3 (row and DIR6), 7.3, 8.3, 8.5, the file
+  names `MDTLE-S301`: 1.1, 1.2, 2, 2.1, 2.7, 4.1, 4.2, 4.3 (row and DIR6), 7.3, 8.3, 8.5, the file
   table above (section 9), AS12, AS14. Additive release: no existing template or target
   changes its findings.
-- Tests: the fixture list of 2.12, `tests/fixtures/templates/MTL-S0301/` and
-  `tests/syntax/syntax/MTL-S0301-frontmatter-tag-conflict.test.ts`, the pair fixtures of
+- Tests: the fixture list of 2.12, `tests/fixtures/templates/MDTLE-S301/` and
+  `tests/syntax/syntax/MDTLE-S301-frontmatter-tag-conflict.test.ts`, the pair fixtures of
   `tests/fixtures/optional-frontmatter/` with `tests/unit/engine/optional-frontmatter.test.ts`, the CLI
   fixtures `schema-pass-frontmatter-optional` and `schema-fail-frontmatter-tag-conflict`.
 
-TOC (2.14, ADR 0018, change C15, decisions of 2026-11-11). It adds the codes `MTL-H0300`
-to `MTL-H0307` (the 4.3 table then holds 93 codes, pinned by `tests/consistency/rules.test.ts`; the pin was 90
-after T4b and is 93 since T4c) and reuses `MTL-S0102`, `MTL-S0103` and `MTL-S0105`. Phases: T2 grammar, T2b its tests, T3
+TOC (2.14, ADR 0018, change C15, decisions of 2026-11-11). It adds the codes `MDTLE-H300`
+to `MDTLE-H307` (the 4.3 table then holds 93 codes, pinned by `tests/consistency/rules.test.ts`; the pin was 90
+after T4b and is 93 since T4c) and reuses `MDTLE-S102`, `MDTLE-S103` and `MDTLE-S105`. Phases: T2 grammar, T2b its tests, T3
 engine, T3b its tests, T4a to T4c the rules, T4f the fixtures, T5 the CLI and the docs.
 
 - Grammar and tags (T2; `OMIT` and `[toc:omit]` by U2, 2.14). Lexer keywords `TOC`, `DEPTH`, `FROM` (and `OMIT`) in `TAG_STRICT`; parser
   `bodyTocTag` (no frontmatter rule, `fmTagBody` unchanged), `tagFamily` gains `TOC` (2.14 "TOC
   grammar at spec level"). Parser code in `src/tags/parser.ts`: the bare branch of
   `ParseSession.classifyFrontmatter` returns the `wrong-region` finding of a bare `[toc]` (so a
-  key line gives `MTL-S0103`, `Field '{key}'` form, instead of `MTL-S0100`), and the standalone-line
+  key line gives `MDTLE-S103`, `Field '{key}'` form, instead of `MDTLE-S100`), and the standalone-line
   path (`FmUniqueNamesLineContext` in `buildFrontmatter`, through `reportUnknown`) keeps a
   standalone `# [toc]` inert and unreported; a malformed `[toc:...]` on a standalone comment
   line is not reported either;
   AST kind `toc`; visitor in its own family file; the generated parser is rebuilt with
-  `pnpm run gen:parser`. The `MTL-S0105` reasons are in `src/rules/syntax.ts`.
-- Engine (T3). The `toc:` settings reader and its `MTL-E0003`/`MTL-E0004` checks in the config loader
+  `pnpm run gen:parser`. The `MDTLE-S105` reasons are in `src/rules/syntax.ts`.
+- Engine (T3). The `toc:` settings reader and its `MDTLE-E003`/`MDTLE-E004` checks in the config loader
   (`src/config/`), the inline scanner, the slugger (six modes), the rows builder and the
   formatter (one builder for the check and the generator), the block selector over
   `readListBlocks`. No file read from `.vscode/`.
-- Rules (T4a to T4c). `MTL-H0300` to `MTL-H0307` in `src/rules/heading.ts` (phase `target`, step
+- Rules (T4a to T4c). `MDTLE-H300` to `MDTLE-H307` in `src/rules/heading.ts` (phase `target`, step
   `headings`, severity `error`), one finding per cause as 2.14 says, anchored on a target line,
-  emitted after `MTL-H0103`. Their 4.3 rows, the `FIX_NOTES` entries of
+  emitted after `MDTLE-H103`. Their 4.3 rows, the `FIX_NOTES` entries of
   `scripts/syntax-doc/notes.ts`, the pin in `tests/consistency/rules.test.ts` and
   `docs/syntax-reference.md` (`pnpm run gen:syntax-doc`) land with each rule.
 - CLI (T5). `--fix-toc` in `src/cli/`, the `fixed [toc] lines` row, the JSON member `tocFixed`,
@@ -8533,29 +8535,29 @@ engine, T3b its tests, T4a to T4c the rules, T4f the fixtures, T5 the CLI and th
 - Tests: the fixture and test list of 2.14 "TOC fixtures and tests".
 
 Heading numbering (2.15, ADR 0019, change C16, decisions of 2026-11-12). It adds the codes
-`MTL-H0108` to `MTL-H0204` (the 4.3 table then holds 100 codes, pinned by
+`MDTLE-H108` to `MDTLE-H204` (the 4.3 table then holds 100 codes, pinned by
 `tests/consistency/rules.test.ts`: 95 after N4a, 98 after N4b, 100 after N4c) and reuses
-`MTL-S0100` to `MTL-S0103`; it also adds the option `compare-numbering` to `[unique-headings-names]`
+`MDTLE-S100` to `MDTLE-S103`; it also adds the option `compare-numbering` to `[unique-headings-names]`
 (2.11). History: specified by phase N1 (docs only), implemented by phases N2 to N5 (N2 grammar,
 N2b its tests, N3 engine, N3b its tests, N4a to N4c the rules, N4f the fixtures, N5 the CLI and
 the docs).
 
 - Grammar and tags (N2). Lexer keywords `NUMBERING`, `DECIMAL`, `DOT_WORD`, `NODOT` and
   `COMPARE_NUMBERING` in `TAG_STRICT`; parser `fmNumberingTag` in `fmTagBody` (no body
-  alternative; the heading form is `MTL-S0103`) and `tagNumberingWordEntry` (the bare `[numbering]`
-  is malformed, `MTL-S0102`), `tagFamily` gains `NUMBERING`, the optional
+  alternative; the heading form is `MDTLE-S103`) and `tagNumberingWordEntry` (the bare `[numbering]`
+  is malformed, `MDTLE-S102`), `tagFamily` gains `NUMBERING`, the optional
   `compare-numbering` argument of the unique-names tag in both regions (2.15 "Numbering
   grammar at spec level", 2.11 "Grammar at spec level"); AST kind `numbering`; visitor in its
   own family file; `pnpm run gen:parser`. The template-wide switch is read in
   `src/tags/parser.ts` through the `fmFilenameLine` path.
 - Engine (N3). One module: the prefix parser and the walker (stack, depth, resync, restart
-  above `from`), used by the target rules, by the template check and by the `MTL-H0103`
+  above `from`), used by the target rules, by the template check and by the `MDTLE-H103`
   comparison key of the option. The matcher is not touched (parity run over every existing
   fixture).
-- Rules (N4a to N4c). `MTL-H0108` to `MTL-H0203` in `src/rules/heading.ts` (phase `target`, step
+- Rules (N4a to N4c). `MDTLE-H108` to `MDTLE-H203` in `src/rules/heading.ts` (phase `target`, step
   `headings`, severity `error`), one finding per heading at most, anchored on the heading
-  line, emitted after `MTL-H0103` and before the TOC findings through the side-table sort; and
-  `MTL-H0204` (phase `template`, severity `error`, template error of 2.7). Their 4.3 rows, the
+  line, emitted after `MDTLE-H103` and before the TOC findings through the side-table sort; and
+  `MDTLE-H204` (phase `template`, severity `error`, template error of 2.7). Their 4.3 rows, the
   `FIX_NOTES` entries of `scripts/syntax-doc/notes.ts`, the pin in
   `tests/consistency/rules.test.ts` and `docs/syntax-reference.md` (`pnpm run
 gen:syntax-doc`) landed with each rule.
@@ -8574,7 +8576,7 @@ gen:syntax-doc`) landed with each rule.
   decisions" and "Numbering skip".
 
 Coverage check (read by `pnpm run check:rules`): every code of 4.3 appears in exactly one
-category row, except the `MTL-E` run diagnostics, which belong to the engine and have no
+category row, except the `MDTLE-E` run diagnostics, which belong to the engine and have no
 rule file. Tags map to the categories by the codes they emit: presence tags emit codes in
 both `presence.ts` (fields) and `heading.ts` (heading suffixes), so a tag may appear in
 several rows. Type hints (2.4) are read by the engine core and emit no code of their own;
@@ -8599,7 +8601,7 @@ in the ADR that records them; do not confuse them with the kept quirks Q01 to Q0
 - AS5: Globs are case-sensitive on every OS, where the wildcards of the earlier PowerShell
   wrappers are case-insensitive on Windows.
 - AS6: A template file never lints itself (it is skipped when it matches its own pair).
-- AS7: `MTL-S0102` malformed tags are warnings, in line with unknown tags.
+- AS7: `MDTLE-S102` malformed tags are warnings, in line with unknown tags.
 - AS8: `allowPrivateNetworks` is an addition. URL probes of `[io:exists]` refuse private,
   loopback, link-local and metadata addresses by default (SSRF guard); only private ranges can
   be opted in, the others are always blocked.
@@ -8620,10 +8622,10 @@ in the ADR that records them; do not confuse them with the kept quirks Q01 to Q0
   one without anchor ONLY by `disable-file` (never by a range, closed or not).
   Rationale: a finding about the whole file has no line, so it needs an explicit whole-file
   directive; any line or range rule would be arbitrary.
-- AS12: Suppressible set (DIR6): the categories P, T, N, F, B, I, H and C only, the heading warning `MTL-H0106` and
-  `MTL-H0107` included. `MTL-S0001` to `MTL-S0004`, `MTL-S0100` to `MTL-S0103`, `MTL-S0104` (since C12),
-  `MTL-S0105` (since C10), `MTL-S0106` (since C11), `MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0200` to
-  `MTL-S0205`, `MTL-S0300`, `MTL-S0301` (since C14), `MTL-H0204` (since C16, 2.15) and `MTL-E` are not (`MTL-S0202` when named). Rationale: only findings
+- AS12: Suppressible set (DIR6): the categories P, T, N, F, B, I, H and C only, the heading warning `MDTLE-H106` and
+  `MDTLE-H107` included. `MDTLE-S001` to `MDTLE-S004`, `MDTLE-S100` to `MDTLE-S103`, `MDTLE-S104` (since C12),
+  `MDTLE-S105` (since C10), `MDTLE-S106` (since C11), `MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109`, `MDTLE-S200` to
+  `MDTLE-S205`, `MDTLE-S300`, `MDTLE-S301` (since C14), `MDTLE-H204` (since C16, 2.15) and `MDTLE-E` are not (`MDTLE-S202` when named). Rationale: only findings
   about one parsed target's content are local to that file.
 - AS13: Reporting (DIR9): suppressed findings are dropped before counting and the exit code;
   only a count is shown (text `Suppressed:` when greater than 0, JSON `summary.suppressed`
@@ -8636,108 +8638,108 @@ in the ADR that records them; do not confuse them with the kept quirks Q01 to Q0
   exists only for a diagnostic with a column; (c) JSON `sourceLine` exists only next to a
   `line` (an anchor-only excerpt is text-only, so JSON never carries a quoted line without
   its number and DIR5 stays true); (d) the line is cut at 100 characters, with `...`;
-  (e) `--verify` quotes the template line of `MTL-S0100` to `MTL-S0103` (and `MTL-S0105` since C10,
-  `MTL-S0106` since C11, `MTL-S0104` since C12, `MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300` and `MTL-S0301`
+  (e) `--verify` quotes the template line of `MDTLE-S100` to `MDTLE-S103` (and `MDTLE-S105` since C10,
+  `MDTLE-S106` since C11, `MDTLE-S104` since C12, `MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109`, `MDTLE-S300` and `MDTLE-S301`
   since C14), and a
-  lint run quotes the template line of the template errors `MTL-S0107`, `MTL-S0108`, `MTL-S0109` and
-  `MTL-S0300` (history: `MTL-H0204` joined both lists in C16, 2.15). Rationale: see 8.1 and 8.2.
+  lint run quotes the template line of the template errors `MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109` and
+  `MDTLE-S300` (history: `MDTLE-H204` joined both lists in C16, 2.15). Rationale: see 8.1 and 8.2.
 - AS15: All heading levels (2.6, change C10, ADR 0009). Decisions of 2026-10-30 (numbered as
   in ADR 0009), with the choices this spec adds:
   (a) every level H1 to H6 is read and checked, no compatibility flag, released as a breaking
   version with a migration note (decision 1);
   (b) every level matches exactly, the earlier H1/H2 cross match by text is removed; no
-  "wrong level" code is added (decision 2(b)); `MTL-H0002` stayed the `exist` check until the
-  `exist` tag was dropped and `MTL-H0002` retired (AS17);
+  "wrong level" code is added (decision 2(b)); `MDTLE-H002` stayed the `exist` check until the
+  `exist` tag was dropped and `MDTLE-H002` retired (AS17);
   (c) extra headings stay allowed by default; `[content:subheadings:disallow]` opts out for the
-  whole subtree, `MTL-H0102` on the topmost unlisted heading, no `allow` tag (decision 3(a));
+  whole subtree, `MDTLE-H102` on the topmost unlisted heading, no `allow` tag (decision 3(a));
   (d) an untagged H3 to H6 template heading is required;
   (e) spec choices: H1 and H2 keep file scope, H3 to H6 with a template parent match inside
   the parent's target section; such a heading under a missing, optional-absent or
   template-only parent is not checked; listing compares level and text (duplicates listed);
-  one `MTL-H0102` per heading, `{parent}` of the innermost tag; `MTL-S0105` for the tag on a
-  template-only heading; `MTL-H0100` and `MTL-H0102` messages name the level (`H{n}`) because exact
-  levels make a level-only difference possible; `MTL-H0101` checks the order of the DIRECT
-  children of each matched parent while `MTL-H0004` keeps file scope; `--verify` has a section
-  `Conflicting tags:` (`MTL-S0105` is its only reason); the fixture
-  `MTL-H0003/fail-template-only-heading-at-other-level` is a pass case. Rationale: in 2.6 next
+  one `MDTLE-H102` per heading, `{parent}` of the innermost tag; `MDTLE-S105` for the tag on a
+  template-only heading; `MDTLE-H100` and `MDTLE-H102` messages name the level (`H{n}`) because exact
+  levels make a level-only difference possible; `MDTLE-H101` checks the order of the DIRECT
+  children of each matched parent while `MDTLE-H004` keeps file scope; `--verify` has a section
+  `Conflicting tags:` (`MDTLE-S105` is its only reason); the fixture
+  `MDTLE-H003/fail-template-only-heading-at-other-level` is a pass case. Rationale: in 2.6 next
   to each rule.
   (f) Amended by the positional match (ADR 0012, AS17): the first-match rule of (e) ("the
   first target heading in scope with the same level and text") is replaced by the positional
-  run of 2.10 for every heading; scopes, "checked", listing for `MTL-H0102` and the codes of (b)
+  run of 2.10 for every heading; scopes, "checked", listing for `MDTLE-H102` and the codes of (b)
   to (e) are kept, their trigger is the position.
 - AS16: Field formats (2.9, change C11, ADR 0010). Decisions of 2026-10-30: (a) tags
   `[format:semver]` and `[format:date]` on frontmatter keys, and `[format:elements:semver]` /
   `[format:elements:date]` for list items; (b) a new field step `shape`, after the existing
   steps; (c) the field format decides how a date is PARSED, `YYYY-MM-DD` with a real calendar
-  date; (d) `MTL-F0007` is silent when the field type already rejects the value (`MTL-T0004`); (e) a
-  template-side `--verify` warning `MTL-S0106` when a date field has no format, not
-  suppressible; (f) codes `MTL-F0006` to `MTL-F0009` (format, suppressible) and `MTL-S0106` (syntax,
+  date; (d) `MDTLE-F007` is silent when the field type already rejects the value (`MDTLE-T004`); (e) a
+  template-side `--verify` warning `MDTLE-S106` when a date field has no format, not
+  suppressible; (f) codes `MDTLE-F006` to `MDTLE-F009` (format, suppressible) and `MDTLE-S106` (syntax,
   warning). Choices this spec adds: SemVer 2.0.0 without a `v` prefix; `[format:date]` on a
-  non-date type always checks (no type rule covers it); `MTL-F0009` leaves out the items
-  `MTL-T0103` lists, by the same "one problem, one error" logic; values are NOT trimmed (a
-  decision: exact text, so `1.2.0` gives `MTL-F0006`); `MTL-S0106` checks the inferred type (3.2),
+  non-date type always checks (no type rule covers it); `MDTLE-F009` leaves out the items
+  `MDTLE-T103` lists, by the same "one problem, one error" logic; values are NOT trimmed (a
+  decision: exact text, so `1.2.0` gives `MDTLE-F006`); `MDTLE-S106` checks the inferred type (3.2),
   so a `[date]` hint and a date-like value both count, and a scalar tag on a `list-of-date`
-  field (or the reverse) does not satisfy it; `MTL-S0106` sits at column 1 of the key line, in a
+  field (or the reverse) does not satisfy it; `MDTLE-S106` sits at column 1 of the key line, in a
   last `--verify` section `Date fields without format:`; first tag of each kind wins (2.1);
   `[order:ascending]` and the type rules keep the default date parsing. Rationale: in 2.9.
 - AS17: Heading patterns, repeat rules and order (2.10, change C12, ADR 0011) and positional
   matching (2.6, 2.10, ADR 0012).
   Decisions of ADR 0011: (1) the pattern lives in a tag with a quoted argument, `{{` and `}}`
   literal braces, other text literal, no `v` implied; (2) a pattern heading needs a heading at
-  its position, else `MTL-H0005`; (3) separate repeat tags `[repeat-rules:same-level]`,
+  its position, else `MDTLE-H005`; (3) separate repeat tags `[repeat-rules:same-level]`,
   `...:min:N`, `...:max:N`, scope the same section parent; (4) order opt-in,
   `[order:ascending]` / `[order:descending]`, `{text}` not orderable; (5) every level
   checked, extra headings allowed unless a sub-heading tag, untagged H3 required; (6) no
-  trimming, first tag of a kind wins; (7) codes `MTL-S0104` (syntax, warning, not suppressible,
-  `--verify` only) and `MTL-H0005` to `MTL-H0009` (heading, suppressible), `MTL-H0005` without anchor,
-  `MTL-H0103` kept reserved (it is now heading-unique-names, 2.11).
+  trimming, first tag of a kind wins; (7) codes `MDTLE-S104` (syntax, warning, not suppressible,
+  `--verify` only) and `MDTLE-H005` to `MDTLE-H009` (heading, suppressible), `MDTLE-H005` without anchor,
+  `MDTLE-H103` kept reserved (it is now heading-unique-names, 2.11).
   Decisions of ADR 0012 (2026-11-03), numbered as there: (1) positional matching for every
   heading, exact text and pattern alike, breaking; (2) strict adjacency, extras only after
   the last match, greedy first-fit without backtracking, optional takes only a match, repeat
-  takes every consecutive match; (3) `MTL-H0006` for a sibling that fails at a required position
+  takes every consecutive match; (3) `MDTLE-H006` for a sibling that fails at a required position
   (naming the failing piece: a placeholder, or a literal piece of the pattern as in example
-  F), `MTL-H0005` when no sibling is left, `MTL-H0007` with an explicit `min` also at zero
-  (replacing `MTL-H0005`), `MTL-H0008`, one `MTL-H0009` per repeat set, a new code for repeat siblings
-  out of the run (`MTL-H0104`), default minimum from presence; (4) examples A to H (2.10 worked
+  F), `MDTLE-H005` when no sibling is left, `MDTLE-H007` with an explicit `min` also at zero
+  (replacing `MDTLE-H005`), `MDTLE-H008`, one `MDTLE-H009` per repeat set, a new code for repeat siblings
+  out of the run (`MDTLE-H104`), default minimum from presence; (4) examples A to H (2.10 worked
   example 4), a matching heading is always taken by the current position; (5) placeholders
   `{int}` (now `{digits}`, second revision below), `{number}`, `{text}` (not purely
   numeric), `{semver}`, `{date}`, a fixed format table, whole-text match, `\"` escape,
-  `MTL-S0104` for unknown placeholders and formats; (6) `[content:subheadings:no-extra]` with its
-  own code (`MTL-H0105`) next to `[content:subheadings:disallow]`; (7) template error `MTL-S0107`
-  heading-pattern-duplicate, `--verify` exit 1, not suppressible; (8) `MTL-H0006` only with a
-  sibling at the position; (9) no reuse of a 4.3 code (`MTL-H0103` stayed reserved).
+  `MDTLE-S104` for unknown placeholders and formats; (6) `[content:subheadings:no-extra]` with its
+  own code (`MDTLE-H105`) next to `[content:subheadings:disallow]`; (7) template error `MDTLE-S107`
+  heading-pattern-duplicate, `--verify` exit 1, not suppressible; (8) `MDTLE-H006` only with a
+  sibling at the position; (9) no reuse of a 4.3 code (`MDTLE-H103` stayed reserved).
   Choices this spec adds (rationale next to each rule in 2.6, 2.7 and 2.10):
   - (a) the heading text of a pattern heading is a label, never compared; a heading whose
-    pattern tag is ignored by `MTL-S0105` is an exact-text heading;
-  - (b) only a REQUIRED PLACEHOLDER position takes a sibling it does not match (`MTL-H0006`);
+    pattern tag is ignored by `MDTLE-S105` is an exact-text heading;
+  - (b) only a REQUIRED PLACEHOLDER position takes a sibling it does not match (`MDTLE-H006`);
     a literal position (exact text, or a pattern without placeholder) takes nothing and is
-    missing (`MTL-H0001`, `MTL-H0100`, `MTL-H0005`); this split is what makes examples A and E both
+    missing (`MDTLE-H001`, `MDTLE-H100`, `MDTLE-H005`); this split is what makes examples A and E both
     hold;
-  - (c) exact-text headings keep their earlier codes and messages (`MTL-H0001`, `MTL-H0100`; the
-    retired `MTL-H0002` was one of them; `MTL-H0001` gains the "found later" hint, decision 6 of
-    the open questions below); pattern headings use `MTL-H0005` to `MTL-H0009`;
+  - (c) exact-text headings keep their earlier codes and messages (`MDTLE-H001`, `MDTLE-H100`; the
+    retired `MDTLE-H002` was one of them; `MDTLE-H001` gains the "found later" hint, decision 6 of
+    the open questions below); pattern headings use `MDTLE-H005` to `MDTLE-H009`;
   - (d) `[presence:template-only]` headings are not positions; their siblings are set aside
-    before the run (the only gap), `MTL-H0003` on the first, so one stray guidance heading does
+    before the run (the only gap), `MDTLE-H003` on the first, so one stray guidance heading does
     not shift the run;
   - (e) a required repeat heading whose first sibling fails takes it as a mismatch and then
     continues its run; the `max` bound never stops a run;
-  - (f) the failing piece of `MTL-H0006` is the first piece whose prefix cannot be satisfied,
+  - (f) the failing piece of `MDTLE-H006` is the first piece whose prefix cannot be satisfied,
     printed as written (placeholder) or quoted (literal);
-  - (g) `MTL-H0009` anchors on the later instance of the first pair out of order and counts the
-    pairs; `MTL-H0104` lists the tail siblings matching a repeat pattern (each under the first
+  - (g) `MDTLE-H009` anchors on the later instance of the first pair out of order and counts the
+    pairs; `MDTLE-H104` lists the tail siblings matching a repeat pattern (each under the first
     matching repeat heading) and anchors on the first;
   - (h) formats: `{semver}` `full`, `core`, `major-minor`; `{date}` `full`, `year-month`,
     `year`; none for `{int}`, `{number}`, `{text}`; names case-insensitive; `full` equals no
     option; `{number}` has no sign and no exponent; "purely numeric" is ASCII digits with at
     most one inner `.` (the `{text}` and `{number}` parts are revised by (bb) below, and the
     formats again by (hh) below);
-  - (i) escapes `\"` and `\\` only, any other backslash pair is `MTL-S0104` `invalid escape`;
-    `MTL-S0104` reasons `malformed placeholder` and `unknown format`;
+  - (i) escapes `\"` and `\\` only, any other backslash pair is `MDTLE-S104` `invalid escape`;
+    `MDTLE-S104` reasons `malformed placeholder` and `unknown format`;
   - (j) `[content:subheadings:no-extra]` reads the DIRECT target children of the match,
     declared means taken by a position of the template children (match or mismatch); a
-    heading that gets `MTL-H0003`, `MTL-H0102` or `MTL-H0104` does not also get `MTL-H0105`; lexer
-    keyword `NO_EXTRA`; `MTL-S0105` for it on a template-only heading;
-  - (k) `MTL-S0107`: adjacent members of a template sequence (2.10; template-only and invalid
+    heading that gets `MDTLE-H003`, `MDTLE-H102` or `MDTLE-H104` does not also get `MDTLE-H105`; lexer
+    keyword `NO_EXTRA`; `MDTLE-S105` for it on a template-only heading;
+  - (k) `MDTLE-S107`: adjacent members of a template sequence (2.10; template-only and invalid
     headings left out), same pieces with case-insensitive placeholders and `full` equal to
     no format, reported on the later heading at the `[` of its pattern tag; a template with
     it FAILS (`FAIL` header, `Errors:` summary line, JSON `status: "fail"` and
@@ -8745,89 +8747,89 @@ in the ADR that records them; do not confuse them with the kept quirks Q01 to Q0
     questions below: exact-text headings, lint runs);
   - (l) the content of an `exist` heading was read from the sibling its position took
     (before: only from a heading with the template text); void since the tag was dropped;
-  - (m) code allocation: `MTL-S0107` (next free syntax code after `MTL-S0106`), `MTL-H0104` and
-    `MTL-H0105` (next free heading codes after the reserved `MTL-H0103`); names
+  - (m) code allocation: `MDTLE-S107` (next free syntax code after `MDTLE-S106`), `MDTLE-H104` and
+    `MDTLE-H105` (next free heading codes after the reserved `MDTLE-H103`); names
     `heading-pattern-duplicate`, `heading-repeat-miss`, `heading-subheadings-only-declared`;
   - (n) kept from the first version of ADR 0011: bounds need `N` of 1 or more; `min` above
     `max` has no template warning; adjacent placeholders and an empty pattern are invalid;
-    placeholder names are case-insensitive; the pattern `MTL-S0105` reasons (five at first,
+    placeholder names are case-insensitive; the pattern `MDTLE-S105` reasons (five at first,
     three after the first revision, two after the second); `--verify` section
     `Invalid patterns:` before `Conflicting tags:`; dropped from that first version: CLAIM (a
     heading named by text never matched a pattern), the "repeat set is every unclaimed
-    heading at the level" rule, one `MTL-H0009` per pair, and the limitation "a pattern cannot
+    heading at the level" rule, one `MDTLE-H009` per pair, and the limitation "a pattern cannot
     contain `"`".
 
   Decisions on the six open questions of ADR 0012 (2026-11-03, in the same order; recorded in
   ADR 0011 and ADR 0012):
-  1. keep BOTH `[content:subheadings:disallow]` (`MTL-H0102`) and
-     `[content:subheadings:no-extra]` (`MTL-H0105`), no merged tag (2.6 "How the two tags
+  1. keep BOTH `[content:subheadings:disallow]` (`MDTLE-H102`) and
+     `[content:subheadings:no-extra]` (`MDTLE-H105`), no merged tag (2.6 "How the two tags
      differ");
-  2. `MTL-S0107` acts in a normal lint run too: printed as an ERROR on the template file, exit
+  2. `MDTLE-S107` acts in a normal lint run too: printed as an ERROR on the template file, exit
      1, the targets still linted; `--verify` FAIL as before; not suppressible (2.7
      "TEMPLATE ERRORS", 7.5, 8.2);
   3. `[presence:optional]` with an explicit `[repeat-rules:same-level:min:N]` is a
-     contradictory combination: the template error `MTL-S0108`, same behaviour as `MTL-S0107`
+     contradictory combination: the template error `MDTLE-S108`, same behaviour as `MDTLE-S107`
      (2.10 "Repeat rules");
-  4. every extra heading is reported: ONE suppressible WARNING per run, `MTL-H0106`, listing the
-     tail headings, anchored on the first; where `MTL-H0102` or `MTL-H0105` raises an error for a
-     heading, that error replaces the warning for it; `MTL-H0104` stays an error for the tail
+  4. every extra heading is reported: ONE suppressible WARNING per run, `MDTLE-H106`, listing the
+     tail headings, anchored on the first; where `MDTLE-H102` or `MDTLE-H105` raises an error for a
+     heading, that error replaces the warning for it; `MDTLE-H104` stays an error for the tail
      siblings that match a repeat pattern, and the warning lists only the others (grammar.md
      "Extra", 2.10 step 4 and "Interplay");
-  5. `MTL-S0107` also compares exact-text headings and literal patterns (`## Notes` twice in a
+  5. `MDTLE-S107` also compares exact-text headings and literal patterns (`## Notes` twice in a
      row, or `## Notes` next to `## [pattern:"Notes"]`) (2.10 "Duplicate pattern");
-  6. the `MTL-H0001` message hints when the missing heading exists later in the run:
+  6. the `MDTLE-H001` message hints when the missing heading exists later in the run:
      `(found later at line N, out of order)` (2.10 step 3b, example I).
 
   Choices this spec adds for these decisions (rationale next to each rule):
-  - (o) code allocation: `MTL-S0108` (next free syntax code after `MTL-S0107`, inside the template
-    tag sub-range `MTL-S0100`-`MTL-S0109`), `MTL-H0106` (next free heading code after `MTL-H0105`, inside
-    the suppressible categories); `MTL-H0103` stayed reserved; names
+  - (o) code allocation: `MDTLE-S108` (next free syntax code after `MDTLE-S107`, inside the template
+    tag sub-range `MDTLE-S100`-`MDTLE-S109`), `MDTLE-H106` (next free heading code after `MDTLE-H105`, inside
+    the suppressible categories); `MDTLE-H103` stayed reserved; names
     `heading-optional-min-conflict` and `heading-extra`;
-  - (p) `MTL-H0106` is per RUN (one sequence in one scope: once per level in file scope, once
+  - (p) `MDTLE-H106` is per RUN (one sequence in one scope: once per level in file scope, once
     per level and parent match or instance in section scope); a level and scope without a
     position has no run and no tail, so headings at a level the template does not describe
     there are free detail (no warning; else every H3 of a document whose template stops at
     H2 would warn);
-  - (q) the `MTL-H0106` anchor is the first LISTED heading (the first tail heading that no
+  - (q) the `MDTLE-H106` anchor is the first LISTED heading (the first tail heading that no
     error names), so a line directive always targets a heading the warning shows;
-  - (r) a tail heading inside a stray block whose topmost unlisted heading gets `MTL-H0102`
+  - (r) a tail heading inside a stray block whose topmost unlisted heading gets `MDTLE-H102`
     is covered by that error and is not listed (one cause, one finding); which code reports
     a tail heading is decided before suppression;
-  - (s) a heading named by a `MTL-H0001` hint that stays in the tail is still listed by
-    `MTL-H0106` (decision 4 says every extra; `MTL-H0001` has no anchor, the warning gives a line
-    to act on); the hint is message text only, `MTL-H0001` stays anchorless; `MTL-H0100` and
-    `MTL-H0005` keep their messages (decision 6 names `MTL-H0001`); the hint looks only from the
+  - (s) a heading named by a `MDTLE-H001` hint that stays in the tail is still listed by
+    `MDTLE-H106` (decision 4 says every extra; `MDTLE-H001` has no anchor, the warning gives a line
+    to act on); the hint is message text only, `MDTLE-H001` stays anchorless; `MDTLE-H100` and
+    `MDTLE-H005` keep their messages (decision 6 names `MDTLE-H001`); the hint looks only from the
     cursor onward ("later"), so a same-text heading an earlier position took gives none;
-  - (t) `MTL-S0107` on an exact-text later heading has its own message form
+  - (t) `MDTLE-S107` on an exact-text later heading has its own message form
     (`matches the same headings as the previous heading`, no fake `[pattern:...]`) and sits
     at the first character of its text; `exist` headings were never compared and broke
     adjacency (void since the tag was dropped);
-  - (u) `MTL-S0108` needs an effective repeat heading and an effective `min` (no `MTL-S0108` next
-    to `MTL-S0104` or a `MTL-S0105` for the same tags); `[presence:conditional:...]` with a `min`
-    is not `MTL-S0108` (documentation only, "when the condition holds, at least N"); in a lint
-    run the tags apply as written (the `min` decides, `MTL-H0007`);
+  - (u) `MDTLE-S108` needs an effective repeat heading and an effective `min` (no `MDTLE-S108` next
+    to `MDTLE-S104` or a `MDTLE-S105` for the same tags); `[presence:conditional:...]` with a `min`
+    is not `MDTLE-S108` (documentation only, "when the condition holds, at least N"); in a lint
+    run the tags apply as written (the `min` decides, `MDTLE-H007`);
   - (v) template errors in a lint run: one `✗ <template> (template)` entry per pair block,
     before the files, with template-line excerpts; listed once under `Failed templates:`;
     not counted as files; no `All files passed!`; kept by `--quiet`; JSON
     `template.status` `fail` with `diagnostics`, no new summary key; the template warnings
-    `MTL-S0100` to `MTL-S0106` (and `MTL-S0301` since C14) stay `--verify` output.
+    `MDTLE-S100` to `MDTLE-S106` (and `MDTLE-S301` since C14) stay `--verify` output.
 
   Decisions of the first revision (2026-11-03; recorded in the "Revision 2026-11-03"
   sections of ADR 0011 and ADR 0012):
   1. the `exist` presence tag is dropped (breaking, before the first release): it becomes a
-     malformed tag (`MTL-S0102`, `--verify`) and the heading is treated as required; `MTL-H0002` is
+     malformed tag (`MDTLE-S102`, `--verify`) and the heading is treated as required; `MDTLE-H002` is
      retired, reserved, never reused; "any heading at this level" is written
      `[pattern:"{text}"]`, the text before the tag being an author hint (2.6 "Dropped tag");
-  2. a template error `MTL-S0109` heading-child-order-conflict (syntax, not suppressible,
+  2. a template error `MDTLE-S109` heading-child-order-conflict (syntax, not suppressible,
      printed in a lint run with exit 1 and targets still linted, `--verify` FAIL) for a
      deeper direct child before a shallower one under one parent, the only shape where
-     `MTL-H0101` occurs; `MTL-H0101` stays a target finding (2.7);
+     `MDTLE-H101` occurs; `MDTLE-H101` stays a target finding (2.7);
   3. the content label of a pattern heading is the matched target text plus the pattern,
      an exact-text heading keeps its template text (2.6 "Content tags");
   4. placeholders: fixed vocabulary with `{name:format:<fmt>}`; `{text}` `human` (default),
      `snakecase`, `camelcase`, `screamcase`, `kebabcase`; `{number}` `decimal` (default,
      signed) and `scientific`; `{int}` (renamed `{digits}` by the second revision);
-     `{semver}` and `{date}` as before; new `{char}`; whole-text match; `MTL-S0104` for an
+     `{semver}` and `{date}` as before; new `{char}`; whole-text match; `MDTLE-S104` for an
      unknown placeholder or format (2.10 PLACEHOLDERS);
   5. `[order:ascending|descending]` compares the whole heading text as a string;
      `[order:first:number:...]` and `[order:first:date:...]` order by the first number or
@@ -8840,22 +8842,22 @@ in the ADR that records them; do not confuse them with the kept quirks Q01 to Q0
   8. ADR 0011 and ADR 0012 stay accepted, with a revision section each.
 
   Choices this spec adds for the first revision (rationale next to each rule):
-  - (x) the dropped tag follows the general malformed rule: `MTL-S0102`, peeling stops, the
+  - (x) the dropped tag follows the general malformed rule: `MDTLE-S102`, peeling stops, the
     bracket stays in the heading text, so the heading is a required exact-text heading that
-    no target matches (`MTL-H0001` / `MTL-H0100` quote the bracket); in frontmatter it is `MTL-S0102`
+    no target matches (`MDTLE-H001` / `MDTLE-H100` quote the bracket); in frontmatter it is `MDTLE-S102`
     (no region accepts it). Reading of decision 1 "treated as required": required with the
     text as written, not "any text" (an "any text" fallback would keep the dropped
     behaviour alive under a warning);
-  - (y) `MTL-H0002` is in no 4.3 table and has no rule; it is only reserved in 4.2 (while a rule
+  - (y) `MDTLE-H002` is in no 4.3 table and has no rule; it is only reserved in 4.2 (while a rule
     was registered for it, its row stayed in 4.3 marked retired, because
     `pnpm run check:rules` needs every registered code in 4.3; rule and row were removed
     together);
-  - (z) `MTL-S0109`: the child list is the `MTL-H0101` list (section-scope direct children), so an
-    H3 before an H2 under an H1 is not reported (the H2 is file scope and `MTL-H0101` cannot
+  - (z) `MDTLE-S109`: the child list is the `MDTLE-H101` list (section-scope direct children), so an
+    H3 before an H2 under an H1 is not reported (the H2 is file scope and `MDTLE-H101` cannot
     fire there); template-only children, children with an invalid pattern and the children
     of a template-only parent are left out; ONE finding per parent, on the first offending
     child, naming the first earlier deeper child; column 1; next free syntax code
-    (`MTL-S0109`, which fills the template tag sub-range); `--verify` section
+    (`MDTLE-S109`, which fills the template tag sub-range); `--verify` section
     `Child headings out of level order:` after the earlier sections (followed by
     `Order tags without repeat:`, (ii) below; a parent with an invalid pattern is reported
     too, decision 1 of the second revision);
@@ -8864,18 +8866,18 @@ in the ADR that records them; do not confuse them with the kept quirks Q01 to Q0
     only at the start or after a character that is not a letter or digit; the FIRST DATE is
     the leftmost real ISO date not glued to other digits, invalid calendar shapes skipped;
     instances without key are left out of the pairs; the "heading without number or date"
-    error is its own code `MTL-H0107` heading-order-key-missing (heading, error, suppressible,
-    next free heading code after `MTL-H0106`; `MTL-H0103` stayed reserved) and not a second form
-    of `MTL-H0009` (one cause per code, own suppression, and `MTL-H0009` stays "one per set, pairs
+    error is its own code `MDTLE-H107` heading-order-key-missing (heading, error, suppressible,
+    next free heading code after `MDTLE-H106`; `MDTLE-H103` stayed reserved) and not a second form
+    of `MDTLE-H009` (one cause per code, own suppression, and `MDTLE-H009` stays "one per set, pairs
     only"); one per repeat set, at any `n` of 1 or more, anchored on the first keyless
     instance, listing them; its message recommends a pattern with `{number}` or `{date}`;
-    `MTL-H0009` prints the order tag as `{tag}`;
+    `MDTLE-H009` prints the order tag as `{tag}`;
   - (bb) formats: `{int}` keeps no sign; `{number}` `decimal` gains the `-` sign (decision 4
     example `-1.5`); PURELY NUMERIC widens to the NUMERIC TEXT shape (sign, exponent,
     leading zeros); the case formats reuse the 2.3 value patterns (ASCII), so they may be
     digits only (except `camelcase`); `screamcase` is `^[A-Z0-9]+(_[A-Z0-9]+)*$`; `{char}`
     is one code point of the Unicode category Letter; the default names `human` and
-    `decimal` may be written and equal no format (also for `MTL-S0107`); `full` stays the
+    `decimal` may be written and equal no format (also for `MDTLE-S107`); `full` stays the
     default name of `{semver}` and `{date}` only (revised by (hh) below: `{int}` renamed
     `{digits}`, `{number}` leading zeros allowed, the case formats Unicode and never digits
     only);
@@ -8884,14 +8886,14 @@ in the ADR that records them; do not confuse them with the kept quirks Q01 to Q0
     and the first number both mis-sort `1.10.0`; the example
     `## Epic A - Title [pattern:"Epic {char} - {text}"] [order:ascending]` gets
     `[repeat-rules:same-level]` in this spec, since an order tag without it has no effect (a
-    `MTL-S0105` reason at first, the template error `MTL-S0300` since decision 3 of the second
+    `MDTLE-S105` reason at first, the template error `MDTLE-S300` since decision 3 of the second
     revision);
   - (dd) content label: `Section '{text}' (pattern "{pattern}")`, and
     `Section '{parent} > {text}' (pattern "{pattern}")` in section scope, the pattern as
     written in the tag;
-  - (ee) `MTL-S0105` loses the reason for pattern tags on an `exist` heading and
+  - (ee) `MDTLE-S105` loses the reason for pattern tags on an `exist` heading and
     `the pattern has no orderable placeholder` (three pattern reasons remained; two since
-    decision 3 of the second revision turns the order-without-repeat reason into `MTL-S0300`);
+    decision 3 of the second revision turns the order-without-repeat reason into `MDTLE-S300`);
   - (ff) the `exist` tag was removed last, once patterns matched, so that every template and
     fixture that used it had a working replacement; the unused `HeadingMatch.textMatch` field
     was removed with it.
@@ -8901,15 +8903,15 @@ in the ADR that records them; do not confuse them with the kept quirks Q01 to Q0
 
   Decisions of the second revision (2026-11-03; recorded in the "Revision 2026-11-03"
   sections of ADR 0011 and ADR 0012, under their "Notes"):
-  1. `MTL-S0109` also fires for a parent whose own pattern is invalid; such a template reports
-     both `MTL-S0104` and `MTL-S0109` (2.7);
+  1. `MDTLE-S109` also fires for a parent whose own pattern is invalid; such a template reports
+     both `MDTLE-S104` and `MDTLE-S109` (2.7);
   2. an order form `[order:first:semver:ascending|descending]`: the FIRST SemVer 2.0.0 value
      of the heading text, compared by SemVer precedence; an instance without one is
-     `MTL-H0107`, as for `number` and `date`; a changelog may order by version or by date
+     `MDTLE-H107`, as for `number` and `date`; a changelog may order by version or by date
      (2.10 "Order");
   3. an order tag without `[repeat-rules:same-level]` is a TEMPLATE ERROR, same behaviour as
-     `MTL-S0107` to `MTL-S0109` (lint exit 1 with targets still linted, `--verify` FAIL with its
-     own section, not suppressible), no longer a `MTL-S0105` reason (2.7);
+     `MDTLE-S107` to `MDTLE-S109` (lint exit 1 with targets still linted, `--verify` FAIL with its
+     own section, not suppressible), no longer a `MDTLE-S105` reason (2.7);
   4. placeholders: `{digits}` replaces `{int}` (breaking, before the first release) with the
      formats `signed`, `hex`, `uid` and `padding:N`; `{number}` (decimal and scientific)
      allows leading zeros and gains `precision:N`; the `{text}` case formats accept Unicode
@@ -8923,13 +8925,13 @@ in the ADR that records them; do not confuse them with the kept quirks Q01 to Q0
   - (gg) the FIRST SEMVER is the longest SEMVER prefix at the leftmost start (an ASCII
     digit with no digit or `.` before it) that no ASCII digit follows; a `v` before it is
     allowed (`v2.0.0` gives 2.0.0); build metadata is ignored by precedence, so two
-    instances that differ only by build are equal keys and pass; `{kind}` of `MTL-H0107` is
+    instances that differ only by build are equal keys and pass; `{kind}` of `MDTLE-H107` is
     the keyword `semver` and `{placeholder}` the text `{semver}`; `semver` is the lexer
     keyword of the field formats too, so the order form adds no keyword for it;
     `[order:first:version:...]` stays malformed;
   - (hh) placeholder formats: the argument grammar is one more `:` part,
     `{name:format:<fmt>:<arg>}`, `arg` a number of 1 or more without leading zero; only
-    `padding` and `precision` take one and both need it; three `MTL-S0104` reasons
+    `padding` and `precision` take one and both need it; three `MDTLE-S104` reasons
     (`needs an argument`, `bad argument`, `takes no argument`), checked after the name, the
     shape and the format; `{date:format:year:month}`, a malformed placeholder before, is now
     the reason `takes no argument`; the default of `{digits}` has no name (as `{char}`, it
@@ -8943,25 +8945,25 @@ in the ADR that records them; do not confuse them with the kept quirks Q01 to Q0
     `screamcase`; caseless letters fit every style), need at least one letter, and exclude
     titlecase `Lt`; `lowercase` and `uppercase` allow any non-letter character (spaces,
     digits, punctuation) and need one letter; the field case styles of 2.3 stay ASCII;
-    `MTL-S0107` compares the argument as written;
-  - (ii) code allocation: `MTL-S0300` heading-order-without-repeat. The template tag sub-range
-    `MTL-S0100`-`MTL-S0109` is full and `MTL-S0200`-`MTL-S0299` belongs to the directive warnings (`MTL-S0206` to
-    `MTL-S0299` kept free for them), so the next free code of the `syntax` category is `MTL-S0300`,
-    which opens a second template tag sub-range `MTL-S0300`-`MTL-S0399` (4.2). Not a heading code
-    (`MTL-H`): every template-phase diagnostic is `syntax` (category, rule file
+    `MDTLE-S107` compares the argument as written;
+  - (ii) code allocation: `MDTLE-S300` heading-order-without-repeat. The template tag sub-range
+    `MDTLE-S100`-`MDTLE-S109` is full and `MDTLE-S200`-`MDTLE-S299` belongs to the directive warnings (`MDTLE-S206` to
+    `MDTLE-S299` kept free for them), so the next free code of the `syntax` category is `MDTLE-S300`,
+    which opens a second template tag sub-range `MDTLE-S300`-`MDTLE-S399` (4.2). Not a heading code
+    (`MDTLE-H`): every template-phase diagnostic is `syntax` (category, rule file
     `src/rules/syntax.ts`) and every code of the categories P, T, N, F, B, I, H and C is suppressible (DIR6), which a
-    template error must not be. `MTL-H0103` was still reserved then and `MTL-H0002` stays
+    template error must not be. `MDTLE-H103` was still reserved then and `MDTLE-H002` stays
     retired. Trigger: an effective order tag on a
     pattern heading (valid pattern, not template-only) without a repeat tag of any of the
     three kinds (the `min` and `max` forms make a repeat heading too, 2.10); a heading
-    without pattern keeps the `MTL-S0105` reason `the heading has no [pattern:...]`, a
-    template-only heading its `MTL-S0105`, an invalid pattern its `MTL-S0104` (one cause, one
-    finding, as `MTL-S0108` (u)); position at the `[` of the order tag; `--verify` section
+    without pattern keeps the `MDTLE-S105` reason `the heading has no [pattern:...]`, a
+    template-only heading its `MDTLE-S105`, an invalid pattern its `MDTLE-S104` (one cause, one
+    finding, as `MDTLE-S108` (u)); position at the `[` of the order tag; `--verify` section
     `Order tags without repeat:` last; in a lint run the order tag has no effect (one
     position takes one heading);
-  - (jj) `MTL-S0109` for an invalid-pattern parent reads the same child list as for any parent
+  - (jj) `MDTLE-S109` for an invalid-pattern parent reads the same child list as for any parent
     (a child with an invalid pattern stays out of it, it is not a position);
-  - (kk) the second revision adds the code `MTL-S0300`, so the 4.3 table holds 84 codes (the
+  - (kk) the second revision adds the code `MDTLE-S300`, so the 4.3 table holds 84 codes (the
     count `tests/consistency/rules.test.ts` pins); the later epic of decision 5 gets no code.
 
 ## 11. Behaviour notes and changes beyond D01 to D18
@@ -8986,7 +8988,7 @@ Kept on purpose, so results stay the same as before (change only with a new deci
   mismatch. This case is accepted as not worth reproducing.
 - Q03: retired. It kept the `exist` presence mode of the earlier linter (undocumented in its
   docstring, which said "substring"; the code matched by heading LEVEL). The mode is dropped
-  and `MTL-H0002` retired (2.6 "Dropped tag", the `exist` note of C10).
+  and `MDTLE-H002` retired (2.6 "Dropped tag", the `exist` note of C10).
 - Q04: `[format:constant:...]` and `[presence:conditional:...]` text cannot contain `]`.
 - Q05: headings inside multi-line HTML comments count. (This entry used to keep the rule
   "heading order uses the first matching target heading" too; the positional match of 2.10,
@@ -9001,27 +9003,27 @@ Behaviour that differs from before and is not one of the numbered defects.
 
 - C01: a target file argument that does not exist. Before, the whole run aborted with
   `Error: target not found` and exit 1 at the first missing file, before linting any file.
-  md-template-lint reports `MTL-E0102` for that file, still lints the others, and exits 2 at
+  md-template-lint reports `MDTLE-E102` for that file, still lints the others, and exits 2 at
   the end (7.2, 7.5).
 - C02: a broken template. The earlier wrapper script printed an extra line
   `(skipping remaining N target file(s) for this template)` after `TEMPLATE ERROR`.
   md-template-lint does not print it: the files of that pair are never attempted, and the
   `TEMPLATE ERROR` line plus the `Broken templates:` list say it (8.2).
 - C03: the empty-set note. Before, the note was `No files matching pattern '<p>' in <dir>`.
-  md-template-lint prints `no files matched pair '{name}' in root '{root}'` as `MTL-E0103`,
+  md-template-lint prints `no files matched pair '{name}' in root '{root}'` as `MDTLE-E103`,
   because a pair now has several globs and a root, not one pattern and one directory (7.4).
 - C04: a template path that exists but is not a regular file (for example a directory).
   Before, it passed the exists check, then failed the parse: "broken template", exit 1.
-  md-template-lint reports `MTL-E0101`, a run error that skips only the pairs using that
+  md-template-lint reports `MDTLE-E101`, a run error that skips only the pairs using that
   template, and exits 2 (4.3, 6.6, 7.3).
 - C05: a known, well-formed tag in the wrong region (a heading-only tag in a frontmatter
   comment, or the reverse). Before, it was ignored silently. md-template-lint reports
-  `MTL-S0103`, a warning with line and column, shown by `--verify` only (2.7).
+  `MDTLE-S103`, a warning with line and column, shown by `--verify` only (2.7).
 - C07: reporting additions. `pretty` and `plain` text renderings (8.2); the diagnostic
   `heading` member for heading and content findings, no `field` member (8.1); config errors
   carry file, line, column and key (`(file:line:col)` suffix in text); a duplicate YAML key in
-  the config is `MTL-E0002`, YAML anchors and aliases in the config are a type error; URL probe
-  reasons also include `invalid URL`, `url budget exceeded` and `request failed`; MTL-S0004 detail
+  the config is `MDTLE-E002`, YAML anchors and aliases in the config are a type error; URL probe
+  reasons also include `invalid URL`, `url budget exceeded` and `request failed`; MDTLE-S004 detail
   is path free (`file is not valid UTF-8` or `cannot read file (CODE)`).
 - C06: accepted Unicode deviations from the earlier linter (JavaScript regex and string
   semantics differ from its runtime). Each is a known, small difference, kept until a real
@@ -9047,7 +9049,7 @@ Behaviour that differs from before and is not one of the numbered defects.
   suppression: every comment of a target was inert prose. md-template-lint reads
   `md-template-lint` comments in the target (HTML in the body, YAML in the frontmatter) with
   six verbs (`disable-file` the only one for findings without a line, DIR7), drops the
-  covered diagnostics (4.1 step 8), reports directive mistakes as `MTL-S0200` to `MTL-S0205` (4.1
+  covered diagnostics (4.1 step 8), reports directive mistakes as `MDTLE-S200` to `MDTLE-S205` (4.1
   step 7), and counts suppressions (`Suppressed:`, `summary.suppressed`, 8.2, 8.5).
   Compatibility: a target without such a comment gives the same diagnostics as before (the
   reference corpus of ADR 0014 has none); JSON gains only the always present
@@ -9069,35 +9071,35 @@ Behaviour that differs from before and is not one of the numbered defects.
   compared the level) and H3 to H6 were ignored (old behaviour, removed). md-template-lint
   reads and checks every level: an untagged H3 to H6 template heading is required; every
   level matches exactly (same level and text); H3 to H6 headings with a template parent
-  match inside the parent's target section (`MTL-H0100`, `MTL-H0101`); the opt-in
-  `[content:subheadings:disallow]` forbids unlisted headings in a subtree (`MTL-H0102`); tags on
-  H3 to H6 template lines give `MTL-S0101` to `MTL-S0103`; a tag without effect gives `MTL-S0105`.
+  match inside the parent's target section (`MDTLE-H100`, `MDTLE-H101`); the opt-in
+  `[content:subheadings:disallow]` forbids unlisted headings in a subtree (`MDTLE-H102`); tags on
+  H3 to H6 template lines give `MDTLE-S101` to `MDTLE-S103`; a tag without effect gives `MDTLE-S105`.
   Compatibility: a template with only H1 and H2 headings and no new tag gives the same
-  findings as before, except where a target relied on the H1/H2 cross match (then `MTL-H0001`
-  or no `MTL-H0003`, 2.6) and except the positional changes and `MTL-H0106` warnings of the note
+  findings as before, except where a target relied on the H1/H2 cross match (then `MDTLE-H001`
+  or no `MDTLE-H003`, 2.6) and except the positional changes and `MDTLE-H106` warnings of the note
   below. Migration: [ADR 0014](adr/0014-legacy-behaviour-catalogue.md). Rationale: headings
   are checked "always on, in all levels"; a changelog needs H3 groups inside each release.
   BREAKING-CHANGE NOTE (positional match, ADR 0012): the C10 match "the first target heading
   in scope with the same level and text" is replaced by the positional run of 2.10 for
   every heading, exact text included. Effects on targets that passed before: an extra
   heading BEFORE or BETWEEN template headings of one level and scope now shifts the run (the
-  next template heading is missing, `MTL-H0001` / `MTL-H0100`); a swapped same-level pair gives
-  `MTL-H0001` instead of `MTL-H0004` / `MTL-H0101`; a duplicate of a template heading is an extra (no
+  next template heading is missing, `MDTLE-H001` / `MDTLE-H100`); a swapped same-level pair gives
+  `MDTLE-H001` instead of `MDTLE-H004` / `MDTLE-H101`; a duplicate of a template heading is an extra (no
   longer the first one wins wherever it is); the content of an `exist` heading was read
   from the heading at its position (until the tag was dropped, note below).
   Extras after the last template heading of a level stay allowed. Codes and messages are
   unchanged, except two additions (AS17): every extra in the tail of a run gives the
-  WARNING `MTL-H0106` (exit code unchanged, suppressible), and the `MTL-H0001` message of a
+  WARNING `MDTLE-H106` (exit code unchanged, suppressible), and the `MDTLE-H001` message of a
   swapped pair gains `(found later at line N, out of order)`. Migration:
   [ADR 0014](adr/0014-legacy-behaviour-catalogue.md) section "Headings are matched by
   position", released with the breaking release 0.2.0.
   BREAKING-CHANGE NOTE (the `exist` tag, AS17; same release as the notes above):
   `[presence:exist]` is REMOVED.
-  It is now a malformed tag (`MTL-S0102` in `--verify`); the bracket stays in the heading
+  It is now a malformed tag (`MDTLE-S102` in `--verify`); the bracket stays in the heading
   text, so the heading is an ordinary required heading that no target matches and every
-  lint run reports it missing (`MTL-H0001` / `MTL-H0100`). `MTL-H0002` heading-level-missing is
+  lint run reports it missing (`MDTLE-H001` / `MDTLE-H100`). `MDTLE-H002` heading-level-missing is
   RETIRED: reserved, never reused, its behaviour removed; the second message form of
-  `MTL-H0100` is gone. Migration: `## Context [presence:exist]` becomes
+  `MDTLE-H100` is gone. Migration: `## Context [presence:exist]` becomes
   `## Context [pattern:"{text}"]` (any non-numeric text at that level; the text before the
   tag is an author hint), or a tighter pattern (`# ADR - Title [pattern:"ADR - {text}"]`,
   `### 0.0.0 [pattern:"{semver}"]`), or a plain heading when the text is fixed
@@ -9108,10 +9110,10 @@ Behaviour that differs from before and is not one of the numbered defects.
 - C11: field formats (2.3, 2.7, 2.9, 3.4, 4.1, 4.3, DIR5, DIR6, 8.3, AS16, ADR 0010). Not
   breaking, minor release. Before, there was one project-wide date parsing (the four shapes
   of 3.3) and no version check. md-template-lint adds `[format:semver]`, `[format:date]` and
-  their `elements:` forms (`MTL-F0006` to `MTL-F0009`, field step `shape`, last) and the template
-  warning `MTL-S0106` for a date field without format. Compatibility: a template without the
+  their `elements:` forms (`MDTLE-F006` to `MDTLE-F009`, field step `shape`, last) and the template
+  warning `MDTLE-S106` for a date field without format. Compatibility: a template without the
   new tags gives the same findings as before on every target; only `--verify` of a template
-  with a `date` or `list-of-date` field gains `MTL-S0106` warnings (exit code unchanged).
+  with a `date` or `list-of-date` field gains `MDTLE-S106` warnings (exit code unchanged).
   Rationale: changelogs and dated documents need one exact shape (`YYYY-MM-DD`) and real
   versions, and the template should state which date shape it means.
 - C12: heading patterns, repeat rules and order (2, 2.6, 2.7, 2.10, 4.1, 4.2, 4.3, DIR5,
@@ -9121,31 +9123,31 @@ Behaviour that differs from before and is not one of the numbered defects.
   text varies: a release heading had to be written with its exact text or left unchecked.
   md-template-lint adds `[pattern:"..."]`, `[repeat-rules:same-level]` (with `min` and `max`
   forms), `[order:ascending]` / `[order:descending]` and `[content:subheadings:no-extra]` on
-  headings (`MTL-H0005` to `MTL-H0009`, `MTL-H0104`, `MTL-H0105`), the extra warning `MTL-H0106`, the
-  template warning `MTL-S0104` and the template errors `MTL-S0107` (pattern headings and
-  exact-text headings) and `MTL-S0108`; both template errors fail `--verify` and a lint run
+  headings (`MDTLE-H005` to `MDTLE-H009`, `MDTLE-H104`, `MDTLE-H105`), the extra warning `MDTLE-H106`, the
+  template warning `MDTLE-S104` and the template errors `MDTLE-S107` (pattern headings and
+  exact-text headings) and `MDTLE-S108`; both template errors fail `--verify` and a lint run
   (printed on the template file, exit 1, targets still linted); `[order:ascending]` on a
-  heading, a misplaced tag (`MTL-S0103`) before, becomes the order tag.
+  heading, a misplaced tag (`MDTLE-S103`) before, becomes the order tag.
   Compatibility: after the positional change (C10 note), a template without the new tags
-  gives the same errors on every target, plus `MTL-H0106` warnings for extras and the `MTL-H0001`
+  gives the same errors on every target, plus `MDTLE-H106` warnings for extras and the `MDTLE-H001`
   hint; a template with two adjacent identical exact-text headings now fails with
-  `MTL-S0107`. Rationale: a changelog repeats one heading shape per release, newest first, and
+  `MDTLE-S107`. Rationale: a changelog repeats one heading shape per release, newest first, and
   the template should say so.
   First revision (AS17, revision sections of ADR 0011 and ADR 0012): placeholder formats
   (`{text}` case formats, `{number}` `scientific` and a signed `decimal`) and the new
   placeholder `{char}`; `[order:ascending]` / `[order:descending]` compare the whole
   heading text, and `[order:first:number:...]` / `[order:first:date:...]` order by the
-  first number or date of the text (`MTL-H0107` heading-order-key-missing for an instance
+  first number or date of the text (`MDTLE-H107` heading-order-key-missing for an instance
   without one); the content label of a pattern heading names the pattern; the template
-  error `MTL-S0109` heading-child-order-conflict; the `exist` presence tag dropped and `MTL-H0002`
+  error `MDTLE-S109` heading-child-order-conflict; the `exist` presence tag dropped and `MDTLE-H002`
   retired (C10 note). A template with a deeper child before a shallower one under one
-  parent, valid before, now fails with `MTL-S0109`.
-  Second revision (AS17, revision sections of ADR 0011 and ADR 0012; same release): `MTL-S0109`
+  parent, valid before, now fails with `MDTLE-S109`.
+  Second revision (AS17, revision sections of ADR 0011 and ADR 0012; same release): `MDTLE-S109`
   also for a parent with an invalid pattern; the order forms `[order:first:semver:...]`; an
-  order tag on a pattern heading without repeat tag is the template error `MTL-S0300`
-  heading-order-without-repeat (it was a `MTL-S0105` warning), so such a template, which passed
+  order tag on a pattern heading without repeat tag is the template error `MDTLE-S300`
+  heading-order-without-repeat (it was a `MDTLE-S105` warning), so such a template, which passed
   lint runs before, now fails them; `{int}` is renamed `{digits}` (BREAKING: `{int}` is now
-  an unknown placeholder, `MTL-S0104`, and the heading is no longer checked until the template
+  an unknown placeholder, `MDTLE-S104`, and the heading is no longer checked until the template
   is migrated) with the formats `signed`, `hex`, `uid` and `padding:N`; `{number}` accepts
   leading zeros and gains `precision:N`; the `{text}` case formats accept Unicode letters
   and reject digits-only values (a template that relied on `2026` being `snakecase` must use
@@ -9153,28 +9155,28 @@ Behaviour that differs from before and is not one of the numbered defects.
 - C13: unique heading names (2.11, 4.2, 4.3, ADR 0013). Implemented. Before, there was no
   name check: two headings with one text were allowed everywhere. md-template-lint adds the
   opt-in tag `[unique-headings-names]`, template-wide (a frontmatter comment line) or per
-  heading (its subtree), and the error `MTL-H0103` heading-unique-names on each later
+  heading (its subtree), and the error `MDTLE-H103` heading-unique-names on each later
   duplicate (case-insensitive, any level). The bracket is a known tag (grammar and tag
   parsing). Compatibility: a template without the tag gives the same findings on every
   target. Not breaking, minor release.
 - C14: optional frontmatter (2.12, 1.1, 1.2, 4.1, 4.3, ADR 0015). Implemented. Before, every
-  target needed a frontmatter block (`MTL-S0001`) and `README.md` or `TODO.md` files could not
+  target needed a frontmatter block (`MDTLE-S001`) and `README.md` or `TODO.md` files could not
   be linted. md-template-lint adds the opt-in template tag `[frontmatter:optional]`, a
   standalone comment line in the template frontmatter: a target without a frontmatter block
-  then gets no `MTL-S0001` and no field rule, while the filename, heading, content rules and body
+  then gets no `MDTLE-S001` and no field rule, while the filename, heading, content rules and body
   directives still run. A target with a block is checked as before; an unclosed `---` stays
-  `MTL-S0001`. The warning `MTL-S0301` frontmatter-tag-conflict reports a copy of the tag that has
+  `MDTLE-S001`. The warning `MDTLE-S301` frontmatter-tag-conflict reports a copy of the tag that has
   no effect. Compatibility: a template without the tag gives the same findings on every
   target. Not breaking, minor release.
 - C15: TOC tag (2.14, 2.7, 4.1, 4.2, 6.3, 7.1, 8.2, 8.3, 8.5, ADR 0018). IMPLEMENTED (specified
   by phase T1; code in phases T2 to T5, U2). Before, nothing checked a table of contents.
   md-template-lint adds the opt-in heading tag `[toc]` (with `[toc:depth:N]` and
   `[toc:from:N]`): the first list after the matched heading is checked against the headings of
-  the file, in the format of Markdown All in One 3.6.3, with the errors `MTL-H0300` to `MTL-H0307`;
+  the file, in the format of Markdown All in One 3.6.3, with the errors `MDTLE-H300` to `MDTLE-H307`;
   the new flag `--fix-toc` rewrites that list; the new `toc:` block of `md-template-lint.yml`
   holds its settings. Revision (owner decision 2026-11-11, phase U1 docs, U2 code): the heading
   tag `[toc:omit]` leaves the target heading it matches out of every TOC of the file (with the
-  new lexer keyword `OMIT`, the AST form `omit` and the `MTL-S0102`, `MTL-S0103`, `MTL-S0105` cases of
+  new lexer keyword `OMIT`, the AST form `omit` and the `MDTLE-S102`, `MDTLE-S103`, `MDTLE-S105` cases of
   the other forms), and the omit comments `<!-- omit in toc -->` and `<!-- omit from toc -->`
   act only alone on the line directly before the heading; the trailing form no longer omits
   (a narrower rule than the extension's; the trailing comment stays in the raw content of the
@@ -9186,14 +9188,14 @@ Behaviour that differs from before and is not one of the numbered defects.
   Before, nothing checked heading numbers. md-template-lint adds the opt-in template-wide tag
   `# [numbering:decimal]` (a standalone frontmatter comment line, with the optional `:dot` or
   `:nodot` and `:from:N`, default `from:2`): the target headings from level `from` must carry
-  decimal numbers by nesting depth, and the six errors `MTL-H0108` to `MTL-H0203` (missing,
+  decimal numbers by nesting depth, and the six errors `MDTLE-H108` to `MDTLE-H203` (missing,
   malformed, depth, parent, sequence, form) report a wrong one, one cause per heading, with a
   resync on the written number so that one deleted section gives one finding. The matcher is
   unchanged: the template carries the numbers and matches on exact text, and the numbers
-  written in the template are checked by the same rules as the template error `MTL-H0204`
+  written in the template are checked by the same rules as the template error `MDTLE-H204`
   (printed on the template file, exit 1, not suppressible). Numbering is report-only: no
   `--fix-numbering`. The new option `[unique-headings-names:compare-numbering]` (heading
-  suffix and frontmatter line) makes `MTL-H0103` compare the text without its decimal number
+  suffix and frontmatter line) makes `MDTLE-H103` compare the text without its decimal number
   prefix; the default is unchanged. `--verify` gains the line `Numbering:`, the JSON member
   `numbering` and the `compare-numbering` token; `schemaVersion` stays 1. Compatibility: a
   template without the tags gives the same findings on every target, and the verify JSON
@@ -9205,9 +9207,9 @@ Behaviour that differs from before and is not one of the numbered defects.
   corner cases were gaps. The numbering line gains the part `:start:N` (N 0 to 99, default 1;
   a number part `0` is valid only with `start:0`), the heading tag `[numbering:skip]` leaves a
   matched heading and its subtree out of both numbering walks (no slot, no finding), the
-  messages `MTL-H0108` and `MTL-H0109` gain four hints, and the decisions m3, m5, m6, `{number}` and
+  messages `MDTLE-H108` and `MDTLE-H109` gain four hints, and the decisions m3, m5, m6, `{number}` and
   the pattern gap are written down. The printed tag omits `from:2` and `start:1`. Compatibility:
   a template without `start` and `skip` gives the same findings on every target, except that
   a heading whose text has one of the four hinted shapes gets the hint at the end of its
-  `MTL-H0108` or `MTL-H0109` message (the codes, the counts and the exit status do not change). Not
+  `MDTLE-H108` or `MDTLE-H109` message (the codes, the counts and the exit status do not change). Not
   breaking, minor release.

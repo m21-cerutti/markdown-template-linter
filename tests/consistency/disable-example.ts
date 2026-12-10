@@ -84,7 +84,7 @@ export function extractExample(doc: string): DisableExample {
       if (remaining.length > 0) break;
       continue;
     }
-    const match = /^- `(MTL-[SEPTNFBIHC]\d{4})` \((error|warning)\): `(.+)` \(line (\d+)\)\.$/.exec(line);
+    const match = /^- `(MDTLE-[SEPTNFBIHC]\d{3})` \((error|warning)\): `(.+)` \(line (\d+)\)\.$/.exec(line);
     if (match === null) throw new Error(`docs/syntax-reference.md: cannot parse the remaining diagnostic: ${line}`);
     remaining.push({ code: match[1] ?? "", severity: match[2] ?? "", message: match[3] ?? "", line: Number(match[4]) });
   }

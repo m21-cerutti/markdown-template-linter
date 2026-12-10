@@ -45,56 +45,56 @@ describe("anchor lines of target diagnostics (spec 4.4 DIR5)", () => {
     const target = ["---", "title:", "status: final", "---", "", "# Notes", ""].join("\n");
     expect(await anchors(target, "Bad-Name.md")).toEqual(
       expect.arrayContaining([
-        ["MTL-N0001", null],
-        ["MTL-P0001", 2],
-        ["MTL-F0001", 3],
-        ["MTL-P0001", null],
+        ["MDTLE-N001", null],
+        ["MDTLE-P001", 2],
+        ["MDTLE-F001", 3],
+        ["MDTLE-P001", null],
       ]),
     );
   });
 
-  it("MTL-P0002 anchors on the key line; a duplicate key on its last occurrence", async () => {
+  it("MDTLE-P002 anchors on the key line; a duplicate key on its last occurrence", async () => {
     const target = ["---", "title: Notes", "status: draft", "owner: a", "extra: 1", "extra: 2", "other: y", "---", "", "# Notes", "", "## Overview", "", "Text.", "", "## Context", ""].join("\n");
     const found = await anchors(target);
-    expect(found.filter(([code]) => code === "MTL-P0002")).toEqual([
-      ["MTL-P0002", 6],
-      ["MTL-P0002", 7],
+    expect(found.filter(([code]) => code === "MDTLE-P002")).toEqual([
+      ["MDTLE-P002", 6],
+      ["MDTLE-P002", 7],
     ]);
   });
 
-  it("MTL-H0001, MTL-H0005 and MTL-H0004 have none; MTL-H0003 the first target heading with its level and text", async () => {
-    // Levels match exactly (spec 2.6, change C10): a target without H2 gives MTL-H0005 for the
-    // required `{text}` pattern heading (spec 2.10 step 3c), while MTL-H0003 needs an H2 `Draft`,
+  it("MDTLE-H001, MDTLE-H005 and MDTLE-H004 have none; MDTLE-H003 the first target heading with its level and text", async () => {
+    // Levels match exactly (spec 2.6, change C10): a target without H2 gives MDTLE-H005 for the
+    // required `{text}` pattern heading (spec 2.10 step 3c), while MDTLE-H003 needs an H2 `Draft`,
     // so the codes come from two targets.
     const head = ["---", "title: Notes", "status: draft", "owner: a", "---", ""];
     const noH2 = [...head, "# Notes", ""].join("\n");
     expect(await anchors(noH2)).toEqual([
-      ["MTL-H0001", null],
-      ["MTL-H0005", null],
-      ["MTL-H0001", null],
+      ["MDTLE-H001", null],
+      ["MDTLE-H005", null],
+      ["MDTLE-H001", null],
     ]);
-    // Positional run (spec 2.10), level 2: both `## Draft` are set aside (step 1, MTL-H0003 on the
+    // Positional run (spec 2.10), level 2: both `## Draft` are set aside (step 1, MDTLE-H003 on the
     // first, line 11); the free sibling is `Context` (line 7). `Overview` looks at it: missing
-    // (MTL-H0001). `Details` (`{text}` pattern) takes it. `Context` has no sibling left: missing
-    // (MTL-H0001). `Details` (an H2) is then matched before `# Notes` (line 9) which precedes it
-    // in the template: an order across levels, MTL-H0004, listed after the heading findings.
+    // (MDTLE-H001). `Details` (`{text}` pattern) takes it. `Context` has no sibling left: missing
+    // (MDTLE-H001). `Details` (an H2) is then matched before `# Notes` (line 9) which precedes it
+    // in the template: an order across levels, MDTLE-H004, listed after the heading findings.
     const target = [...head, "## Context", "", "# Notes", "", "## Draft", "", "## Draft", ""].join("\n");
     expect(await anchors(target)).toEqual([
-      ["MTL-H0001", null],
-      ["MTL-H0003", 11],
-      ["MTL-H0001", null],
-      ["MTL-H0004", null],
+      ["MDTLE-H001", null],
+      ["MDTLE-H003", 11],
+      ["MDTLE-H001", null],
+      ["MDTLE-H004", null],
     ]);
   });
 
-  it("MTL-C0001 to MTL-C0003 anchor on the first target heading of the checked section", async () => {
+  it("MDTLE-C001 to MDTLE-C003 anchor on the first target heading of the checked section", async () => {
     const target = ["---", "title: Notes", "status: draft", "owner: a", "---", "", "# Notes", "", "## Overview", "", "## Details", "", "## Context", "", "## Overview", "", "Text.", ""].join("\n");
     // The run takes line 9 (`Overview`, empty body), 11 (`Details`), 13 (`Context`); the second
     // `## Overview` (line 15, with text) is in the tail: not the match, so line 9 is checked.
-    // The tail heading is the warning MTL-H0106, anchored on it (docs/grammar.md "Extra", DIR5).
+    // The tail heading is the warning MDTLE-H106, anchored on it (docs/grammar.md "Extra", DIR5).
     expect(await anchors(target)).toEqual([
-      ["MTL-C0001", 9],
-      ["MTL-H0106", 15],
+      ["MDTLE-C001", 9],
+      ["MDTLE-H106", 15],
     ]);
   });
 
@@ -115,17 +115,17 @@ describe("anchor lines of target diagnostics (spec 4.4 DIR5)", () => {
       "## Details",
       "",
       "## Context",
-      "<!-- md-template-lint end disable MTL-P0002 -->",
+      "<!-- md-template-lint end disable MDTLE-P002 -->",
       "",
     ].join("\n");
     expect(await anchors(target)).toEqual([
-      ["MTL-S0201", 3],
-      ["MTL-S0203", 16],
+      ["MDTLE-S201", 3],
+      ["MDTLE-S203", 16],
     ]);
   });
 
   it("a target parse failure has no anchor", async () => {
-    expect(await anchors("no frontmatter\n")).toEqual([["MTL-S0001", null]]);
+    expect(await anchors("no frontmatter\n")).toEqual([["MDTLE-S001", null]]);
   });
 
   it("the anchor is not a field of the diagnostic, and checkTarget keeps it", async () => {
@@ -133,16 +133,16 @@ describe("anchor lines of target diagnostics (spec 4.4 DIR5)", () => {
     if (status.status !== "ok") throw new Error("template is broken");
     const target = "---\ntitle: Notes\nstatus: draft\nowner: a\nextra: x\n---\n\n# Notes\n";
     const found = await checkTarget(registry, status.model, target, "notes.md", createEnv());
-    const extra = found.find((diagnostic) => diagnostic.code === "MTL-P0002");
+    const extra = found.find((diagnostic) => diagnostic.code === "MDTLE-P002");
     expect(extra).toEqual({
-      code: "MTL-P0002",
+      code: "MDTLE-P002",
       severity: "warning",
       message: "Unknown key 'extra' not present in template",
       position: null,
     });
     expect(extra === undefined ? null : exported(extra)).toBe(5);
     // A diagnostic the pipeline did not return has none.
-    expect(anchorLineOf({ code: "MTL-P0002", severity: "warning", message: "", position: null })).toBe(null);
+    expect(anchorLineOf({ code: "MDTLE-P002", severity: "warning", message: "", position: null })).toBe(null);
   });
 
   it("template diagnostics have none", async () => {

@@ -39,7 +39,7 @@ export interface SpecCode {
   readonly message: string;
 }
 
-/** A run error of the docs/spec.md 4.3 "run errors" table (MTL-E, no rule, no severity column). */
+/** A run error of the docs/spec.md 4.3 "run errors" table (MDTLE-E, no rule, no severity column). */
 export interface SpecRunCode {
   readonly code: string;
   readonly name: string;
@@ -59,7 +59,7 @@ const unquote = (cell: string) => cell.trim().replaceAll("`", "");
 const spec = () => read("docs", "spec.md").replaceAll("\r\n", "\n");
 const isCategory = (word: string): word is Category => (CATEGORIES as readonly string[]).includes(word);
 
-/** Codes of docs/spec.md 4.3 with their category heading, except the MTL-E run errors. */
+/** Codes of docs/spec.md 4.3 with their category heading, except the MDTLE-E run errors. */
 export function specCodes(text = spec()): SpecCode[] {
   const codes: SpecCode[] = [];
   let category: Category | null = null;
@@ -67,7 +67,7 @@ export function specCodes(text = spec()): SpecCode[] {
     if (line.startsWith("#### ")) {
       const word = line.slice(5).split(" ")[0] ?? "";
       category = isCategory(word) ? word : null;
-    } else if (category !== null && line.startsWith("| `MTL")) {
+    } else if (category !== null && line.startsWith("| `MDTLE")) {
       const cells = line.split("|");
       codes.push({
         code: unquote(cells[1] ?? ""),
@@ -81,11 +81,11 @@ export function specCodes(text = spec()): SpecCode[] {
   return codes;
 }
 
-/** Run errors (MTL-E) of the docs/spec.md 4.3 "run errors" table. */
+/** Run errors (MDTLE-E) of the docs/spec.md 4.3 "run errors" table. */
 export function specRunCodes(text = spec()): SpecRunCode[] {
   const codes: SpecRunCode[] = [];
   for (const line of section(text, "#### run errors", "#### Directive warnings").split("\n")) {
-    if (!line.startsWith("| `MTL")) continue;
+    if (!line.startsWith("| `MDTLE")) continue;
     const cells = line.split("|");
     codes.push({
       code: unquote(cells[1] ?? ""),
@@ -98,14 +98,14 @@ export function specRunCodes(text = spec()): SpecRunCode[] {
 
 /**
  * Category ranges of the docs/spec.md 4.2 table as `codeNumber` keys, e.g. a row
- * `` `MTL-P0000`-`MTL-P9999` `` of presence gives [20000, 29999].
+ * `` `MDTLE-P000`-`MDTLE-P999` `` of presence gives [2000, 2999].
  */
 export function specRanges(text = spec()): Map<Category, [number, number]> {
   const ranges = new Map<Category, [number, number]>();
   for (const line of section(text, "### 4.2 Code ranges", "### 4.3").split("\n")) {
     const cells = line.split("|");
     const category = unquote(cells[2] ?? "");
-    if (!line.startsWith("| `MTL") || !isCategory(category)) continue;
+    if (!line.startsWith("| `MDTLE") || !isCategory(category)) continue;
     const [low = "", high = ""] = (cells[1] ?? "").trim().split("`-`").map(unquote);
     ranges.set(category, [codeNumber(low) ?? Number.NaN, codeNumber(high) ?? Number.NaN]);
   }
@@ -580,7 +580,7 @@ export function checkRanges(shared: Readonly<Record<Category, readonly number[]>
 }
 
 /**
- * Every spec code (except MTL-E) has a registered rule with a real check, and
+ * Every spec code (except MDTLE-E) has a registered rule with a real check, and
  * every registered rule is a spec code. A scaffold stub (`notImplemented`)
  * fails until its check is written. Registered rules match the spec.
  */

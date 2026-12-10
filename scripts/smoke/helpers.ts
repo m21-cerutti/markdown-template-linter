@@ -243,7 +243,7 @@ export const projectLintExpectation = (project: string): Expectation => ({
 export const unknownOptionExpectation = (): Expectation => ({
   label: "unknown option",
   status: 2,
-  stderrHas: ["error MTL-E0200: unknown option: --bogus", "Try 'mdtl --help' for usage."],
+  stderrHas: ["error MDTLE-E200: unknown option: --bogus", "Try 'mdtl --help' for usage."],
 });
 
 /** Problems of one run against its expectation; empty when it matches. */

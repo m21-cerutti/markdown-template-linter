@@ -20,7 +20,7 @@
     ],
     "diagnostics": [
       {
-        "code": "MTL-S0100",
+        "code": "MDTLE-S100",
         "severity": "warning",
         "message": "Field 'owner': unknown tag [optionl]",
         "line": 2,
@@ -28,7 +28,7 @@
         "sourceLine": "owner: \"string\" # [optionl]"
       },
       {
-        "code": "MTL-S0100",
+        "code": "MDTLE-S100",
         "severity": "warning",
         "message": "Field 'title': unknown tag [another-typo]",
         "line": 3,
@@ -36,7 +36,7 @@
         "sourceLine": "title: \"string\" # [another-typo] [presence:optional]"
       },
       {
-        "code": "MTL-S0101",
+        "code": "MDTLE-S101",
         "severity": "warning",
         "message": "Heading 'Overview [bogus]': unknown tag [bogus]",
         "line": 6,

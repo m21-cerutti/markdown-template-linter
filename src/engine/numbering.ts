@@ -1,15 +1,15 @@
 /**
  * Heading numbering engine (spec 2.15, ADR 0019): the PREFIX parser, the WALKER and the shared
  * finding detail. One reader of a number and one walker serve the six target findings
- * (`MTL-H0108` to `MTL-H0203`, the rules of phase N4), the template check (`MTL-H0204`, see
- * `numbering-template.ts`) and the `compare-numbering` option of `MTL-H0103` (spec 2.11). Pure
+ * (`MDTLE-H108` to `MDTLE-H203`, the rules of phase N4), the template check (`MDTLE-H204`, see
+ * `numbering-template.ts`) and the `compare-numbering` option of `MDTLE-H103` (spec 2.11). Pure
  * functions over `{line, level, text}` headings, no I/O, no regex: a prefix is read by a plain
  * character scanner (the rule "no tag regex outside the grammar" is about tags, spec 2.15).
  *
  * Use: `walkNumbering(sections, template.numbering)` on the target sections (the headings of
  * the file of 2.15: ATX, outside fences, in file order); each finding carries its cause, the
  * line and the pieces of its message; `numberingDetail(finding, tag)` is the text after
- * `'{text}': `, shared by the target message and the `MTL-H0204` message.
+ * `'{text}': `, shared by the target message and the `MDTLE-H204` message.
  */
 import type { NumberingConfig } from "../tags/ast.js";
 
@@ -113,17 +113,17 @@ interface FindingBase {
  * `parent` and `prev` are CANONICAL numbers (final dot only under `:dot`).
  */
 export type NumberingFinding =
-  /** `MTL-H0108`. `expected` is absent when it depends on an unknown template gap; `hint` is the fixed sentence of the non-ASCII and markup shapes (change C17). */
+  /** `MDTLE-H108`. `expected` is absent when it depends on an unknown template gap; `hint` is the fixed sentence of the non-ASCII and markup shapes (change C17). */
   | (FindingBase & { readonly cause: "missing"; readonly expected?: string; readonly hint?: string })
-  /** `MTL-H0109`. `hint` is the fixed sentence of the parenthesis and zero shapes (change C17). */
+  /** `MDTLE-H109`. `hint` is the fixed sentence of the parenthesis and zero shapes (change C17). */
   | (FindingBase & { readonly cause: "malformed"; readonly found: string; readonly hint?: string })
-  /** `MTL-H0200`: `parts` parts written, `depth` expected. */
+  /** `MDTLE-H200`: `parts` parts written, `depth` expected. */
   | (FindingBase & { readonly cause: "depth"; readonly found: string; readonly parts: number; readonly depth: number })
-  /** `MTL-H0201`: `parent` is the reference number of the parent, `parentText` its stored text. */
+  /** `MDTLE-H201`: `parent` is the reference number of the parent, `parentText` its stored text. */
   | (FindingBase & { readonly cause: "parent"; readonly found: string; readonly parent: string; readonly parentText: string })
-  /** `MTL-H0202`: `prev` is absent for the first sibling. */
+  /** `MDTLE-H202`: `prev` is absent for the first sibling. */
   | (FindingBase & { readonly cause: "sequence"; readonly found: string; readonly expected: string; readonly prev?: string })
-  /** `MTL-H0203`: `form` is the form the tag requires. */
+  /** `MDTLE-H203`: `form` is the form the tag requires. */
   | (FindingBase & { readonly cause: "form"; readonly found: string; readonly form: "dot" | "nodot" });
 
 /** The number with its parts joined by `.` and a final `.` under `:dot` (spec 2.15 "CANONICAL form"). */
@@ -285,7 +285,7 @@ const hinted = (hint: string | undefined): string => (hint === undefined ? "" : 
 
 /**
  * The DETAIL of a finding (spec 2.15 findings table): the message after `'{text}': `, shared by
- * `MTL-H0108` to `MTL-H0203` and by `MTL-H0204` (`Heading '{text}': template number: {detail}`). `tag` is
+ * `MDTLE-H108` to `MDTLE-H203` and by `MDTLE-H204` (`Heading '{text}': template number: {detail}`). `tag` is
  * the numbering tag as written in the template (`numberingTagText` when only the configuration
  * is known).
  */

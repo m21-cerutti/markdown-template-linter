@@ -77,7 +77,7 @@ const KINDS: readonly { readonly name: string; readonly make: () => Content }[] 
   { name: "pass", make: () => note() },
   { name: "bad-version", make: () => note({ version: "x" }) },
   { name: "several-errors", make: () => note({ version: "x", title: false, summary: false, extra: true }) },
-  { name: "suppressed", make: () => note({ summary: false, directive: "<!-- md-template-lint disable-file MTL-H0001 -->" }) },
+  { name: "suppressed", make: () => note({ summary: false, directive: "<!-- md-template-lint disable-file MDTLE-H001 -->" }) },
   { name: "warning", make: () => note({ extra: true }) },
 ];
 
@@ -194,7 +194,7 @@ function projection(result: RunResult) {
 const FULL_FILES = {
   files: 332,
   statuses: { pass: 168, fail: 164 },
-  codes: { "MTL-S0001": 35, "MTL-S0002": 30, "MTL-S0004": 30, "MTL-P0001": 34, "MTL-P0002": 4, "MTL-F0006": 65, "MTL-H0001": 30, "MTL-H0106": 60 },
+  codes: { "MDTLE-S001": 35, "MDTLE-S002": 30, "MDTLE-S004": 30, "MDTLE-P001": 34, "MDTLE-P002": 4, "MDTLE-F006": 65, "MDTLE-H001": 30, "MDTLE-H106": 60 },
 };
 
 const SEVERAL_ERRORS: FileRow = {
@@ -202,14 +202,14 @@ const SEVERAL_ERRORS: FileRow = {
   path: "docs/B/037.md",
   status: "fail",
   errors: [
-    ["MTL-P0001", "Field 'title': required but empty or missing", null],
-    ["MTL-F0006", "Field 'version': value 'x' is not a semantic version [format:semver]", 2],
-    ["MTL-H0001", "Heading: Missing required heading: 'Summary'", null],
+    ["MDTLE-P001", "Field 'title': required but empty or missing", null],
+    ["MDTLE-F006", "Field 'version': value 'x' is not a semantic version [format:semver]", 2],
+    ["MDTLE-H001", "Heading: Missing required heading: 'Summary'", null],
   ],
-  warnings: [["MTL-H0106", "Heading: 1 extra heading(s) at level H2 after the template headings: ['Extra']", 7]],
+  warnings: [["MDTLE-H106", "Heading: 1 extra heading(s) at level H2 after the template headings: ['Extra']", 7]],
 };
 
-const MISSING_TITLE: FileRow = { pair: "other", path: "other/o9.md", status: "fail", errors: [["MTL-P0001", "Field 'title': required but empty or missing", null]], warnings: [["MTL-P0002", "Unknown key 'subtitle' not present in template", 2]] };
+const MISSING_TITLE: FileRow = { pair: "other", path: "other/o9.md", status: "fail", errors: [["MDTLE-P001", "Field 'title': required but empty or missing", null]], warnings: [["MDTLE-P002", "Unknown key 'subtitle' not present in template", 2]] };
 
 const PINS: Readonly<Record<string, unknown>> = {
   full: {
@@ -221,16 +221,16 @@ const PINS: Readonly<Record<string, unknown>> = {
         pair: "notes",
         path: "docs/0152.md",
         status: "fail",
-        errors: [["MTL-S0002", "Parse error: YAML parse error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\ntitle: [\n\n^\n", null]],
+        errors: [["MDTLE-S002", "Parse error: YAML parse error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\ntitle: [\n\n^\n", null]],
         warnings: [],
       },
-      { pair: "notes", path: "docs/0159.md", status: "pass", errors: [], warnings: [["MTL-H0106", "Heading: 1 extra heading(s) at level H2 after the template headings: ['Extra']", 10]] },
+      { pair: "notes", path: "docs/0159.md", status: "pass", errors: [], warnings: [["MDTLE-H106", "Heading: 1 extra heading(s) at level H2 after the template headings: ['Extra']", 10]] },
     ],
     tail: [{ pair: "other", path: "other/o8.md", status: "pass", errors: [], warnings: [] }, MISSING_TITLE],
-    digest: "c4c0a20956dd83120196931b52da2f99",
+    digest: "e713258775135f9ab9ade11b3f1c424e",
     brokenTemplates: [],
     failedTemplates: [],
-    runErrors: [["MTL-E0100", "template not found: templates/missing.template.md (pair 'ghost')", "ghost", null]],
+    runErrors: [["MDTLE-E100", "template not found: templates/missing.template.md (pair 'ghost')", "ghost", null]],
     runWarnings: 0,
     unmatched: [],
     summary: { files: 332, passed: 168, failed: 164, warnings: 64, filesWithWarnings: 64, suppressed: 30, templatesChecked: 2, templatesBroken: 0, runErrors: 1, runWarnings: 0, exitCode: 2 },
@@ -239,16 +239,16 @@ const PINS: Readonly<Record<string, unknown>> = {
     blocks: ["project:notes:ok:40/40", "project:archive:ok:2/2", "project:other:ok:2/2"],
     files: 44,
     statuses: { pass: 23, fail: 21 },
-    codes: { "MTL-S0001": 4, "MTL-S0002": 4, "MTL-S0004": 4, "MTL-P0001": 4, "MTL-F0006": 9, "MTL-H0001": 4, "MTL-H0106": 8 },
+    codes: { "MDTLE-S001": 4, "MDTLE-S002": 4, "MDTLE-S004": 4, "MDTLE-P001": 4, "MDTLE-F006": 9, "MDTLE-H001": 4, "MDTLE-H106": 8 },
     head: [{ pair: "notes", path: "docs/04.md", status: "pass", errors: [], warnings: [] }, SEVERAL_ERRORS, { ...SEVERAL_ERRORS, path: "docs/N17.md" }],
     tail: [
       { pair: "other", path: "other/o1.md", status: "pass", errors: [], warnings: [] },
       { pair: "other", path: "other/o4.md", status: "pass", errors: [], warnings: [] },
     ],
-    digest: "f878e47b76d198567add145df0b0b9f0",
+    digest: "dbaec6c6bba5ad6360fa86df133f8e10",
     brokenTemplates: [],
     failedTemplates: [],
-    runErrors: [["MTL-E0102", "target not found: docs/zz-missing.md", "notes", "project"]],
+    runErrors: [["MDTLE-E102", "target not found: docs/zz-missing.md", "notes", "project"]],
     runWarnings: 0,
     unmatched: ["README.txt", "docs/notes.txt"],
     summary: { files: 44, passed: 23, failed: 21, warnings: 8, filesWithWarnings: 8, suppressed: 4, templatesChecked: 2, templatesBroken: 0, runErrors: 1, runWarnings: 0, exitCode: 2 },
@@ -287,14 +287,14 @@ describe("R1: runLint on a project of 332 targets in three pairs and a pair with
     const result = baseline;
     const byPath = new Map(fileRows(result).map((file) => [file.path, file] as const));
     const expectedFor = new Map<string, readonly [status: string, errors: readonly string[], warnings: readonly string[]]>([
-      ["invalid-utf8", ["fail", ["MTL-S0004"], []]],
-      ["no-frontmatter", ["fail", ["MTL-S0001"], []]],
-      ["invalid-yaml", ["fail", ["MTL-S0002"], []]],
+      ["invalid-utf8", ["fail", ["MDTLE-S004"], []]],
+      ["no-frontmatter", ["fail", ["MDTLE-S001"], []]],
+      ["invalid-yaml", ["fail", ["MDTLE-S002"], []]],
       ["pass", ["pass", [], []]],
-      ["bad-version", ["fail", ["MTL-F0006"], []]],
+      ["bad-version", ["fail", ["MDTLE-F006"], []]],
       ["suppressed", ["pass", [], []]],
-      ["warning", ["pass", [], ["MTL-H0106"]]],
-      ["no-title", ["fail", ["MTL-P0001"], ["MTL-P0002"]]],
+      ["warning", ["pass", [], ["MDTLE-H106"]]],
+      ["no-title", ["fail", ["MDTLE-P001"], ["MDTLE-P002"]]],
     ]);
     for (const target of [...mainTargets(), ...ARCHIVE, ...OTHER]) {
       const file = byPath.get(target.path);
@@ -303,12 +303,12 @@ describe("R1: runLint on a project of 332 targets in three pairs and a pair with
       if (expected === undefined) continue;
       expect([file.status, file.errors.map((row) => row[0]), file.warnings.map((row) => row[0])], `${target.path} (${target.kind})`).toEqual(expected);
     }
-    const utf8 = [...byPath.values()].find((file) => file.errors[0]?.[0] === "MTL-S0004");
-    expect(utf8?.errors).toEqual([["MTL-S0004", "Parse error: file is not valid UTF-8", null]]);
-    const noFrontmatter = [...byPath.values()].find((file) => file.errors[0]?.[0] === "MTL-S0001");
+    const utf8 = [...byPath.values()].find((file) => file.errors[0]?.[0] === "MDTLE-S004");
+    expect(utf8?.errors).toEqual([["MDTLE-S004", "Parse error: file is not valid UTF-8", null]]);
+    const noFrontmatter = [...byPath.values()].find((file) => file.errors[0]?.[0] === "MDTLE-S001");
     expect(noFrontmatter?.errors[0]?.[1]).toBe("Parse error: File must have YAML frontmatter (---...---)");
     const several = mainTargets().find((target) => target.kind === "several-errors");
-    expect(byPath.get(several?.path ?? "")?.errors.map((row) => row[0])).toEqual(["MTL-P0001", "MTL-F0006", "MTL-H0001"]);
+    expect(byPath.get(several?.path ?? "")?.errors.map((row) => row[0])).toEqual(["MDTLE-P001", "MDTLE-F006", "MDTLE-H001"]);
   });
 
   it("full run: blocks, files, diagnostics, summary and exit code", () => {
@@ -341,14 +341,14 @@ describe("R1: runLint on a project of 332 targets in three pairs and a pair with
     60_000,
   );
 
-  it("file-list mode: files of each pair in path order, a missing file is MTL-E0102 once, the rest is unmatched", async () => {
+  it("file-list mode: files of each pair in path order, a missing file is MDTLE-E102 once, the rest is unmatched", async () => {
     const some = mainTargets()
       .slice(0, 40)
       .map((target) => target.path);
     const paths = [...some.slice().reverse(), some[3] ?? "", "docs/zz-missing.md", "docs/zz-missing.md", "other/o4.md", "other/o1.md", "archive/r2.md", "archive/r1.md", "README.txt", "docs/notes.txt"];
     const result = await run(dir, paths);
     pinned("list", projection(result));
-    expect(result.runErrors.map((error) => error.code)).toEqual(["MTL-E0102"]);
+    expect(result.runErrors.map((error) => error.code)).toEqual(["MDTLE-E102"]);
     expect(result.unmatched).toEqual(["README.txt", "docs/notes.txt"]);
     expect(result.summary.exitCode).toBe(2);
   }, 60_000);
@@ -406,9 +406,9 @@ describe("R2: a target that cannot be read keeps its place in the run", () => {
       expect(files.map((file) => file.path)).toEqual(NAMES);
       expect(files.map((file) => file.status)).toEqual(NAMES.map((_, index) => (index === 5 || index === 7 ? "fail" : "pass")));
       expect(files[5]?.errors).toHaveLength(1);
-      expect(files[5]?.errors[0]?.[0]).toBe("MTL-S0004");
+      expect(files[5]?.errors[0]?.[0]).toBe("MDTLE-S004");
       expect(files[5]?.errors[0]?.[1]).toMatch(/^Parse error: cannot read file \(E[A-Z]+\)$/);
-      expect(files[7]?.errors).toEqual([["MTL-S0004", "Parse error: cannot read file (ENOENT)", null]]);
+      expect(files[7]?.errors).toEqual([["MDTLE-S004", "Parse error: cannot read file (ENOENT)", null]]);
       expect(result.summary).toMatchObject({ files: 12, passed: 10, failed: 2, exitCode: 1 });
     },
     60_000,

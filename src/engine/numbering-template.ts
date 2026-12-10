@@ -1,5 +1,5 @@
 /**
- * Template numbers (spec 2.15 "Numbering template numbers", `MTL-H0204`): the numbers written in
+ * Template numbers (spec 2.15 "Numbering template numbers", `MDTLE-H204`): the numbers written in
  * the template headings are checked by the SAME walker as a target (`numbering.ts`), so the
  * target check and the template check cannot drift. Pure function, no I/O.
  */
@@ -18,7 +18,7 @@ import { walkNumbering, type NumberedHeading, type NumberingFinding } from "./nu
  * descendants and is an UNKNOWN GAP for its next sibling (`gap`: no sequence check, the
  * expected number that depends on it is left out). Headings of level below `config.from` start
  * a new scope as in a target. Optional and conditional headings take part like required ones.
- * `MTL-H0204` is never suppressible and printed once per template, so the caller owns the message
+ * `MDTLE-H204` is never suppressible and printed once per template, so the caller owns the message
  * (`Heading '{text}': template number: {detail}`, `numberingDetail`) and the column.
  */
 export function walkTemplateNumbering(sections: readonly Section[], config: NumberingConfig): NumberingFinding[] {

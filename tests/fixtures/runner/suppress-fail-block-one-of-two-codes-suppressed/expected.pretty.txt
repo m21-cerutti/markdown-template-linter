@@ -6,7 +6,7 @@ Template: templates/notes.template.md
 Target:   notes/*.md (1 file(s))
 
   ✗ notes/block.md
-      error MTL-T0008 Field 'port' (type=int): value is not a valid integer
+      error MDTLE-T008 Field 'port' (type=int): value is not a valid integer
         5 | port: abc
 
 ========================

@@ -1,5 +1,5 @@
 /**
- * Category `content` (docs/spec.md 4.3, codes MTL-C0000-MTL-C9999): section body
+ * Category `content` (docs/spec.md 4.3, codes MDTLE-C000-MDTLE-C999): section body
  * rules (spec 2.6, 4.1 step 6). All codes of the category are ported.
  *
  * Order: one section after the other, the five
@@ -27,7 +27,7 @@ interface CheckedSection {
  * (2.10 "Positional match"), for every presence mode (ADR 0012);
  * for a pattern heading, the sibling its pattern matched
  * (2.10 MATCH), and for a repeat heading each instance (one `matchHeadings`
- * entry per instance, anchored on it). A sibling taken as a mismatch (MTL-H0006)
+ * entry per instance, anchored on it). A sibling taken as a mismatch (MDTLE-H006)
  * is no match and is never read. Skipped otherwise: a missing heading is reported once
  * by the heading rules, not here; a template-only heading is not a position.
  * The label is `matchLabel` (`src/engine/model.ts`).
@@ -54,7 +54,7 @@ function hasContentTag(section: Section, check: "non-empty"): boolean {
 /**
  * Value of the FIRST `[content:<bound>-lines:N]` tag of the template section
  * (the leftmost one wins; tags are in source order), or
- * null. A malformed N is not a tag: the parser reports it as MTL-S0102 only.
+ * null. A malformed N is not a tag: the parser reports it as MDTLE-S102 only.
  */
 function lineBound(section: Section, bound: "min" | "max"): number | null {
   for (const tag of section.tags) {
@@ -69,7 +69,7 @@ function nonBlankLineCount(body: string): number {
 }
 
 const contentNonEmpty = defineRule({
-  code: "MTL-C0001",
+  code: "MDTLE-C001",
   name: "content-non-empty",
   severity: "error",
   category: "content",
@@ -117,7 +117,7 @@ function tagLabel(context: TargetContext, item: AttachedTag): { readonly label: 
 }
 
 const contentDanglingTag = defineRule({
-  code: "MTL-C0101",
+  code: "MDTLE-C101",
   name: "content-dangling-tag",
   severity: "error",
   category: "content",
@@ -134,7 +134,7 @@ const contentDanglingTag = defineRule({
 });
 
 const contentWrongBlock = defineRule({
-  code: "MTL-C0102",
+  code: "MDTLE-C102",
   name: "content-wrong-block",
   severity: "error",
   category: "content",
@@ -151,7 +151,7 @@ const contentWrongBlock = defineRule({
 
 /**
  * Sections whose next-block tag comment of kind `check` is ACTIVE: bound to a block of its own
- * kind (a dangling or wrong-kind tag is reported by MTL-C0101 or MTL-C0102 and checks nothing).
+ * kind (a dangling or wrong-kind tag is reported by MDTLE-C101 or MDTLE-C102 and checks nothing).
  * The target check is the matched target section, outside fences (not the bound template
  * block: a list item with a continuation line is one list however far its run extends).
  */
@@ -161,7 +161,7 @@ function missingBlock(context: TargetContext, check: "table" | "list", kind: Lin
 }
 
 const contentTable = defineRule({
-  code: "MTL-C0201",
+  code: "MDTLE-C201",
   name: "content-table",
   severity: "error",
   category: "content",
@@ -171,7 +171,7 @@ const contentTable = defineRule({
 });
 
 const contentList = defineRule({
-  code: "MTL-C0301",
+  code: "MDTLE-C301",
   name: "content-list",
   severity: "error",
   category: "content",
@@ -181,7 +181,7 @@ const contentList = defineRule({
 });
 
 const contentMinLines = defineRule({
-  code: "MTL-C0002",
+  code: "MDTLE-C002",
   name: "content-min-lines",
   severity: "error",
   category: "content",
@@ -198,7 +198,7 @@ const contentMinLines = defineRule({
 });
 
 const contentMaxLines = defineRule({
-  code: "MTL-C0003",
+  code: "MDTLE-C003",
   name: "content-max-lines",
   severity: "error",
   category: "content",

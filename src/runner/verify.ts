@@ -5,9 +5,9 @@
  * - From a config: every distinct template of the pairs, in pair order.
  * - From paths: those files are the templates, no config needed.
  * - A template that does not parse or is not UTF-8 is broken (exit 1); one that does
- *   not exist is `MTL-E0100` and one that is not a regular file `MTL-E0101` (exit 2).
- *   Tag warnings (`MTL-S0100` to `MTL-S0106`, `MTL-S0301`) do not fail and carry their template line
- *   (spec 8.3, C09). Template errors (`MTL-S0107`, `MTL-S0108`, `MTL-S0109`, `MTL-S0300` and `MTL-H0204`, spec 2.7, 2.15)
+ *   not exist is `MDTLE-E100` and one that is not a regular file `MDTLE-E101` (exit 2).
+ *   Tag warnings (`MDTLE-S100` to `MDTLE-S106`, `MDTLE-S301`) do not fail and carry their template line
+ *   (spec 8.3, C09). Template errors (`MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109`, `MDTLE-S300` and `MDTLE-H204`, spec 2.7, 2.15)
  *   are counted apart (`summary.errors`): the template FAILS (exit 1) without being
  *   broken, and its schema is still described. A run error outranks a broken or failed
  *   template: one missing template and one broken template is exit 2.
@@ -51,15 +51,15 @@ async function verifyRefs(config: string | null, refs: readonly TemplateRef[], o
     if (problem !== null) {
       const suffix = ref.pair === undefined ? "" : ` (pair '${ref.pair}')`;
       runErrors.push(
-        problem === "MTL-E0100"
+        problem === "MDTLE-E100"
           ? {
-              code: "MTL-E0100",
+              code: "MDTLE-E100",
               severity: "error",
               message: `template not found: ${ref.shown}${suffix}`,
               ...(ref.pair === undefined ? {} : { pair: ref.pair }),
             }
           : {
-              code: "MTL-E0101",
+              code: "MDTLE-E101",
               severity: "error",
               message: `template path is not a regular file (for example a directory): ${ref.shown}${suffix}`,
               ...(ref.pair === undefined ? {} : { pair: ref.pair }),

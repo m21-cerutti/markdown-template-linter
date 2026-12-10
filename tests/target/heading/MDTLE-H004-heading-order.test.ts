@@ -1,0 +1,198 @@
+/**
+ * MDTLE-H004 heading-order (src/rules/heading.ts, docs/spec.md 2.6, 4.1 step 5, 4.3).
+ * Also covers the no-op presence modes: an absent `[presence:optional]` or
+ * `[presence:conditional:...]` heading gives no MDTLE-H001 or MDTLE-H003, so
+ * the diagnostics checked here are the heading codes MDTLE-H001 to MDTLE-H005.
+ */
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { checkTarget, checkTemplate } from "../../../src/engine/pipeline.js";
+import { createRegistry } from "../../../src/engine/registry.js";
+import { createEnv } from "../../../src/engine/rule.js";
+
+const registry = createRegistry();
+const CODE = "MDTLE-H004";
+const DIR = "tests/fixtures/pairs/MDTLE-H004";
+// MDTLE-H005: the missing-heading code of a pattern heading (spec 2.10 step 3c).
+const HEADING_CODES = ["MDTLE-H001", "MDTLE-H003", CODE, "MDTLE-H005"];
+
+const order = (template: string, target: string): string => `Heading: Heading order mismatch: template order ${template} vs target order ${target}`;
+
+/** Case -> fixture -> expected result: at least 1 passing case and 1 failing case. */
+const CASES = [
+  {
+    name: "pass-optional-and-conditional-headings-absent",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/pass-optional-and-conditional-headings-absent",
+    expected: [],
+  },
+  // Positional matching (docs/grammar.md "Match of T", spec 2.10 "Positional match", ADR 0012): the template
+  // headings of one level take the siblings in order, so a same-level swap is a MISSING heading
+  // (MDTLE-H001), never an order error; MDTLE-H004 only reports an order ACROSS levels (spec 2.6 "Order").
+  {
+    // Alpha looks at `Beta` (no match: missing), Beta takes it; `Alpha` (line 7) is in the tail.
+    // The MDTLE-H001 message names it: the "found later" hint (spec 2.10 step 3b, 4.3).
+    name: "fail-two-headings-swapped",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/fail-two-headings-swapped",
+    expected: ["Heading: Missing required heading: 'Alpha' (found later at line 7, out of order)"],
+  },
+  {
+    // Summary looks at `Actions`: missing; Risks (absent, optional) takes nothing; Actions takes it.
+    // `Summary` (line 7) comes later: the hint.
+    name: "fail-later-heading-first-in-target-leaves-the-earlier-one-missing",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/fail-later-heading-first-in-target-leaves-the-earlier-one-missing",
+    expected: ["Heading: Missing required heading: 'Summary' (found later at line 7, out of order)"],
+  },
+  {
+    // Beta (template first) looks at `Alpha` (line 5): missing. Alpha takes line 5; the later
+    // `Beta` and `Alpha` are in the tail. `Beta` (line 7) comes later: the hint.
+    name: "fail-duplicate-target-heading-is-a-tail-extra",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/fail-duplicate-target-heading-is-a-tail-extra",
+    expected: ["Heading: Missing required heading: 'Beta' (found later at line 7, out of order)"],
+  },
+  {
+    // `## Slot [pattern:"{text}"]` takes the only H2 (`Any slot text`, line 5), matched before
+    // the H1 `Title`; the template list names the pattern heading by its label `Slot` (2.10).
+    name: "fail-pattern-heading-matched-by-level",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/fail-pattern-heading-matched-by-level",
+    expected: [order("['Title', 'Slot']", "['Any slot text', 'Title']")],
+  },
+  {
+    // An optional heading that comes after the next template heading is not skipped over: Beta
+    // (optional) looks at `Gamma`, does not match and takes nothing; Gamma takes it; the later
+    // `Beta` is in the tail (an extra, allowed). No error, and no order problem.
+    name: "pass-present-optional-heading-after-later-heading-is-an-extra",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/pass-present-optional-heading-after-later-heading-is-an-extra",
+    expected: [],
+  },
+  {
+    // Same for `[presence:conditional:...]` (matches like optional, spec 2.6).
+    name: "pass-present-conditional-heading-after-later-heading-is-an-extra",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/pass-present-conditional-heading-after-later-heading-is-an-extra",
+    expected: [],
+  },
+  {
+    // Alpha takes the only sibling; the required `Slot [pattern:"{text}"]` has no sibling left
+    // (MDTLE-H005, template line 7, spec 2.10 step 3c), and `Beta` has none either (MDTLE-H001,
+    // template line 9). Findings in template order.
+    name: "fail-pattern-heading-without-sibling-left-is-missing",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/fail-pattern-heading-without-sibling-left-is-missing",
+    expected: ['Heading: missing required heading matching [pattern:"{text}"] (H2)', "Heading: Missing required heading: 'Beta'"],
+  },
+  {
+    // Texts are case sensitive: Alpha looks at `beta`, Beta looks at `beta` (case differs): both
+    // missing, nothing taken, the run keeps its cursor. `Alpha` (line 7) comes later: the hint;
+    // no sibling has the exact text `Beta`: no hint.
+    name: "fail-case-differing-heading-takes-nothing-both-missing",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/fail-case-differing-heading-takes-nothing-both-missing",
+    expected: ["Heading: Missing required heading: 'Alpha' (found later at line 7, out of order)", "Heading: Missing required heading: 'Beta'"],
+  },
+  {
+    // The MDTLE-H001 message is the raw text between single quotes (the repr quoting is only for the
+    // MDTLE-H004 lists, next case). The swapped heading (line 7) gives the hint.
+    name: "fail-swapped-heading-text-with-quote-is-missing",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/fail-swapped-heading-text-with-quote-is-missing",
+    expected: ["Heading: Missing required heading: 'Alpha's notes' (found later at line 7, out of order)"],
+  },
+  {
+    // Order across levels: the H2 `Beta` matches (line 5) before the H1 `Alpha's notes` (line
+    // 7) that precedes it in the template. The lists are repr-quoted: a text with `'` is
+    // double-quoted.
+    name: "fail-heading-text-with-quote-uses-repr",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/fail-heading-text-with-quote-uses-repr",
+    expected: [order(`["Alpha's notes", 'Beta']`, `['Beta', "Alpha's notes"]`)],
+  },
+  {
+    // The simplest order across levels (spec 2.6 "Order", MDTLE-H004 only).
+    name: "fail-h2-matched-before-the-h1-that-precedes-it",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/fail-h2-matched-before-the-h1-that-precedes-it",
+    expected: [order("['Title', 'Alpha']", "['Alpha', 'Title']")],
+  },
+  {
+    name: "fail-pattern-takes-first-h2-matched-before-the-h1-title",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/fail-pattern-takes-first-h2-matched-before-the-h1-title",
+    expected: [order("['Title', 'Slot']", "['First', 'Title', 'Second']")],
+  },
+  {
+    name: "fail-missing-heading-is-presence-not-order",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/fail-missing-heading-is-presence-not-order",
+    expected: ["Heading: Missing required heading: 'Beta'"],
+  },
+  {
+    // Spec 2.6: the list is the file-scope headings; `### Beta` has no template parent, so the
+    // deepest level is 3 and the target list shows levels up to H3 (`Gamma`, H4, is left out).
+    name: "fail-file-scope-h3-widens-target-order-list",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/fail-file-scope-h3-widens-target-order-list",
+    expected: [order("['Beta', 'Alpha']", "['Alpha', 'Beta', 'Delta']")],
+  },
+  {
+    // Spec 2.6: only H1/H2 in the list, so the deepest level is 2 and `Zed` (H3) is left out.
+    name: "fail-h1-h2-template-excludes-deeper-target-headings",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/fail-h1-h2-template-excludes-deeper-target-headings",
+    expected: [order("['Beta', 'Alpha']", "['Alpha', 'Beta']")],
+  },
+  {
+    // Spec 2.6: a swapped section-scope pair is no MDTLE-H004 (asserted below): `Inner one` looks at
+    // `Inner two` and is missing (MDTLE-H100), the order codes only see an order across levels.
+    name: "pass-section-scope-swap-is-mdtle-h100-not-mdtle-h004",
+    fixture: "tests/fixtures/pairs/MDTLE-H004/pass-section-scope-swap-is-mdtle-h100-not-mdtle-h004",
+    expected: [],
+  },
+] as const;
+
+const read = (path: string): string => readFileSync(fileURLToPath(new URL(`../../../${path}`, import.meta.url)), "utf8");
+
+/** Every diagnostic for the pair of a fixture folder. */
+async function lintAll(fixture: string) {
+  const status = await checkTemplate(registry, read(`${fixture}/template.md`));
+  if (status.status !== "ok") throw new Error(`${fixture}: template is broken`);
+  return checkTarget(registry, status.model, read(`${fixture}/target.md`), `${fixture}/target.md`, createEnv());
+}
+
+/** Heading diagnostics (MDTLE-H001 to MDTLE-H005) for the pair of a fixture folder. */
+async function lint(fixture: string) {
+  const found = await lintAll(fixture);
+  return found.filter((diagnostic) => HEADING_CODES.includes(diagnostic.code));
+}
+
+describe("MDTLE-H004 heading-order", { tags: ["MDTLE-H004", "heading"] }, () => {
+  it("is registered in category heading, error, target step headings", () => {
+    expect(registry.byCode.get(CODE)).toMatchObject({
+      name: "heading-order",
+      category: "heading",
+      severity: "error",
+      phase: "target",
+      step: "headings",
+    });
+  });
+
+  it("has at least 1 pass- case and at least 1 fail- case, one fixture dir each", () => {
+    const passing = CASES.filter((testCase) => testCase.name.startsWith("pass-"));
+    const failing = CASES.filter((testCase) => testCase.name.startsWith("fail-"));
+    expect(passing.length).toBeGreaterThanOrEqual(1);
+    expect(failing.length).toBeGreaterThanOrEqual(1);
+    expect(passing.length + failing.length).toBe(CASES.length);
+    expect(CASES.filter((testCase) => testCase.expected.length === 0)).toEqual(passing);
+    for (const testCase of CASES) expect(testCase.fixture).toBe(`${DIR}/${testCase.name}`);
+    const dirs = readdirSync(fileURLToPath(new URL(`../../../${DIR}`, import.meta.url))).sort();
+    expect(dirs).toEqual(CASES.map((testCase) => testCase.name).sort());
+  });
+
+  it("a swapped section-scope pair gives MDTLE-H100 and no MDTLE-H004 and no MDTLE-H101", async () => {
+    const found = await lintAll(`${DIR}/pass-section-scope-swap-is-mdtle-h100-not-mdtle-h004`);
+    // `### Inner two` takes line 7, so `### Inner one` (line 9) is in the tail: MDTLE-H106 (2.6).
+    expect(found.map((diagnostic) => diagnostic.code)).toEqual(["MDTLE-H100", "MDTLE-H106"]);
+  });
+
+  for (const testCase of CASES) {
+    it(`${testCase.name}: ${testCase.fixture}`, async () => {
+      const found = await lint(testCase.fixture);
+      expect(found.map((diagnostic) => diagnostic.message)).toEqual(testCase.expected);
+      for (const diagnostic of found) {
+        expect(diagnostic.severity).toBe("error");
+        // The pipeline clears the template-line sort anchor (docs/architecture.md).
+        expect(diagnostic.position).toBeNull();
+      }
+    });
+  }
+});

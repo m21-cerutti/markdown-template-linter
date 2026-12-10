@@ -1,5 +1,5 @@
   FAIL docs/a.md
-      error MTL-P0001 Field 'status': required but empty or missing
+      error MDTLE-P001 Field 'status': required but empty or missing
         3 | status:
-      error MTL-C0001 Section 'Overview': [content:non-empty] section body is empty
+      error MDTLE-C001 Section 'Overview': [content:non-empty] section body is empty
         11 | ## Overview

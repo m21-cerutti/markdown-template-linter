@@ -46,12 +46,12 @@ interface Variant {
 }
 
 const VARIANTS: readonly Variant[] = [
-  { name: "line 11 deleted (a heading unlisted)", list: [LIST[0] ?? "", LIST[2] ?? ""], codes: ["MTL-H0302"], blockEnd: 11 },
-  { name: "anchor typo (dead entry)", list: ["- [Setup](#setpu)", LIST[1] ?? "", LIST[2] ?? ""], codes: ["MTL-H0302", "MTL-H0303"], blockEnd: 12 },
-  { name: "Install not nested", list: [LIST[0] ?? "", "- [Install](#install)", LIST[2] ?? ""], codes: ["MTL-H0306"], blockEnd: 12 },
-  { name: "entries in the order Usage, Setup, Install", list: [LIST[2] ?? "", LIST[0] ?? "", LIST[1] ?? ""], codes: ["MTL-H0305"], blockEnd: 12 },
-  { name: "entry text differs", list: ["- [Set up](#setup)", LIST[1] ?? "", LIST[2] ?? ""], codes: ["MTL-H0304"], blockEnd: 12 },
-  { name: "an entry added (listed twice)", list: [...LIST, "- [Setup](#setup)"], codes: ["MTL-H0307"], blockEnd: 13 },
+  { name: "line 11 deleted (a heading unlisted)", list: [LIST[0] ?? "", LIST[2] ?? ""], codes: ["MDTLE-H302"], blockEnd: 11 },
+  { name: "anchor typo (dead entry)", list: ["- [Setup](#setpu)", LIST[1] ?? "", LIST[2] ?? ""], codes: ["MDTLE-H302", "MDTLE-H303"], blockEnd: 12 },
+  { name: "Install not nested", list: [LIST[0] ?? "", "- [Install](#install)", LIST[2] ?? ""], codes: ["MDTLE-H306"], blockEnd: 12 },
+  { name: "entries in the order Usage, Setup, Install", list: [LIST[2] ?? "", LIST[0] ?? "", LIST[1] ?? ""], codes: ["MDTLE-H305"], blockEnd: 12 },
+  { name: "entry text differs", list: ["- [Set up](#setup)", LIST[1] ?? "", LIST[2] ?? ""], codes: ["MDTLE-H304"], blockEnd: 12 },
+  { name: "an entry added (listed twice)", list: [...LIST, "- [Setup](#setup)"], codes: ["MDTLE-H307"], blockEnd: 13 },
   { name: "star marker and four-space nesting (lenient check)", list: ["* [Setup](#setup)", "    * [Install](#install)", "* [Usage `run`](#usage-run)"], codes: [], blockEnd: 12 },
   { name: "tab nesting (lenient check)", list: [LIST[0] ?? "", "\t- [Install](#install)", LIST[2] ?? ""], codes: [], blockEnd: 12 },
 ];
@@ -95,8 +95,8 @@ describe("--fix-toc rewrites the list of worked example 1 (spec 2.14, steps 2 to
 describe("--fix-toc refuses what it must not overwrite (spec 2.14 step 3)", () => {
   const refused: readonly { readonly name: string; readonly list: readonly string[]; readonly errors: readonly string[] }[] = [
     // Worked example 1, seventh and eighth variants.
-    { name: "an item that is not a link", list: [LIST[0] ?? "", LIST[1] ?? "", "- Usage run"], errors: ["MTL-H0301", "MTL-H0302"] },
-    { name: "no list at all", list: [], errors: ["MTL-H0300"] },
+    { name: "an item that is not a link", list: [LIST[0] ?? "", LIST[1] ?? "", "- Usage run"], errors: ["MDTLE-H301", "MDTLE-H302"] },
+    { name: "no list at all", list: [], errors: ["MDTLE-H300"] },
   ];
 
   it.each(refused)("$name: the file is byte-identical, the finding is reported, exit 1", async ({ list, errors }) => {
@@ -120,7 +120,7 @@ describe("--fix-toc refuses what it must not overwrite (spec 2.14 step 3)", () =
     expect(again.result.exitCode).toBe(1);
   });
 
-  it("nothing to list (empty range [toc:from:5], default end 4) with a list present: refused, every entry dead (MTL-H0303)", async () => {
+  it("nothing to list (empty range [toc:from:5], default end 4) with a list present: refused, every entry dead (MDTLE-H303)", async () => {
     const project = guideProject(GUIDE);
     project.write("templates/guide.template.md", fixtureText("fix-toc-guide", "templates/guide.template.md").replace("## Summary [toc]", "## Summary [toc:from:5]"));
     project.age(GUIDE_FILE);
@@ -129,7 +129,7 @@ describe("--fix-toc refuses what it must not overwrite (spec 2.14 step 3)", () =
     expect(project.mtime(GUIDE_FILE)).toBe(OLD_TIME.getTime());
     const file = fileOf(fixed.json, GUIDE_FILE);
     expect(file).not.toHaveProperty("tocFixed");
-    expect(errorsOf(file)).toEqual(["MTL-H0303", "MTL-H0303", "MTL-H0303"]);
+    expect(errorsOf(file)).toEqual(["MDTLE-H303", "MDTLE-H303", "MDTLE-H303"]);
     expect(fixed.result.exitCode).toBe(1);
   });
 
@@ -147,7 +147,7 @@ describe("--fix-toc refuses what it must not overwrite (spec 2.14 step 3)", () =
     // First keeps its prose (refused); Second is rewritten, its range is line 15 to 18 of the written file.
     expect(project.read("docs/doc.md")).toBe(target("- some prose", rows.join("\n")));
     expect(fileOf(fixed.json, "docs/doc.md").tocFixed).toEqual([{ startLine: 15, endLine: 18 }]);
-    expect(errorsOf(fileOf(fixed.json, "docs/doc.md"))).toEqual(["MTL-H0301", "MTL-H0302"]);
+    expect(errorsOf(fileOf(fixed.json, "docs/doc.md"))).toEqual(["MDTLE-H301", "MDTLE-H302"]);
     expect(fixed.result.exitCode).toBe(1);
   });
 });
@@ -188,7 +188,7 @@ describe("--fix-toc block extent: a blank line then an item of the same marker i
   it.each([
     { name: "a prose item", extra: ["", "- some prose"] },
     { name: "an external link item", extra: ["", "- [Docs](https://example.com/docs)"] },
-  ])("$name after a blank line: MTL-H0301, the fix refuses, the file is byte-identical", async ({ extra }) => {
+  ])("$name after a blank line: MDTLE-H301, the fix refuses, the file is byte-identical", async ({ extra }) => {
     const before = withList([...LIST, ...extra]);
     const project = guideProject(before);
     project.age(GUIDE_FILE);
@@ -197,7 +197,7 @@ describe("--fix-toc block extent: a blank line then an item of the same marker i
     expect(project.mtime(GUIDE_FILE)).toBe(OLD_TIME.getTime());
     const file = fileOf(fixed.json, GUIDE_FILE);
     expect(file).not.toHaveProperty("tocFixed");
-    expect(errorsOf(file)).toEqual(["MTL-H0301"]);
+    expect(errorsOf(file)).toEqual(["MDTLE-H301"]);
     expect(fixed.result.exitCode).toBe(1);
   });
 
@@ -218,7 +218,7 @@ describe("--fix-toc with tags and omit forms (spec 2.14, worked examples 1 and 4
     const project = guideProject(before);
     const check = await runJson(project, []);
     // The entry of an omitted heading is dead.
-    expect(errorsOf(fileOf(check.json, GUIDE_FILE))).toEqual(["MTL-H0303"]);
+    expect(errorsOf(fileOf(check.json, GUIDE_FILE))).toEqual(["MDTLE-H303"]);
     const fixed = await runJson(project, ["--fix-toc"]);
     expect(project.read(GUIDE_FILE)).toBe(GUIDE);
     expect(fileOf(fixed.json, GUIDE_FILE).tocFixed).toEqual([{ startLine: 10, endLine: 12 }]);
@@ -230,7 +230,7 @@ describe("--fix-toc with tags and omit forms (spec 2.14, worked examples 1 and 4
     const noComment = [...LINES.slice(0, 6), ...LINES.slice(7)].join("\n");
     const project = guideProject(noComment);
     const check = await runJson(project, []);
-    expect(errorsOf(fileOf(check.json, GUIDE_FILE))).toEqual(["MTL-H0302"]);
+    expect(errorsOf(fileOf(check.json, GUIDE_FILE))).toEqual(["MDTLE-H302"]);
     const fixed = await runJson(project, ["--fix-toc"]);
     const rows = ["- [Summary](#summary)", ...LIST];
     expect(project.read(GUIDE_FILE)).toBe([...LINES.slice(0, 6), "## Summary", "", ...rows, ...LINES.slice(12)].join("\n"));
@@ -242,7 +242,7 @@ describe("--fix-toc with tags and omit forms (spec 2.14, worked examples 1 and 4
     const project = guideProject(GUIDE);
     project.write("templates/guide.template.md", fixtureText("fix-toc-guide", "templates/guide.template.md").replace("### Install", "### Install [toc:omit]"));
     const check = await runJson(project, []);
-    expect(errorsOf(fileOf(check.json, GUIDE_FILE))).toEqual(["MTL-H0303"]);
+    expect(errorsOf(fileOf(check.json, GUIDE_FILE))).toEqual(["MDTLE-H303"]);
     const fixed = await runJson(project, ["--fix-toc"]);
     expect(project.read(GUIDE_FILE)).toBe(withList([LIST[0] ?? "", LIST[2] ?? ""]));
     expect(fileOf(fixed.json, GUIDE_FILE).tocFixed).toEqual([{ startLine: 10, endLine: 11 }]);
@@ -306,25 +306,25 @@ describe("--fix-toc with tags and omit forms (spec 2.14, worked examples 1 and 4
 });
 
 describe("--fix-toc leaves alone a target the lint cannot match (spec 2.14 step 1)", () => {
-  it("a target without frontmatter (MTL-S0001): not rewritten, the lint reports it, exit 1", async () => {
+  it("a target without frontmatter (MDTLE-S001): not rewritten, the lint reports it, exit 1", async () => {
     // The list lacks Install: stale, so a rewrite would show.
     const before = LINES.slice(4).join("\n").replace("  - [Install](#install)\n", "");
     expect(before).not.toContain("title: Guide");
     const project = guideProject(before);
     const fixed = await runJson(project, ["--fix-toc"]);
     expect(project.read(GUIDE_FILE)).toBe(before);
-    expect(fileOf(fixed.json, GUIDE_FILE).errors.map((error) => error.code)).toEqual(["MTL-S0001"]);
+    expect(fileOf(fixed.json, GUIDE_FILE).errors.map((error) => error.code)).toEqual(["MDTLE-S001"]);
     expect(fixed.result.exitCode).toBe(1);
   });
 
-  it("a target where the TOC heading has no match (MTL-H0001): the list is left as it is", async () => {
+  it("a target where the TOC heading has no match (MDTLE-H001): the list is left as it is", async () => {
     const before = GUIDE.replace("<!-- omit in toc -->\n## Summary\n", "## Overview\n").replace("  - [Install](#install)\n", "");
     expect(before).not.toBe(GUIDE);
     const project = guideProject(before);
     const fixed = await runJson(project, ["--fix-toc"]);
     expect(project.read(GUIDE_FILE)).toBe(before);
     expect(fileOf(fixed.json, GUIDE_FILE)).not.toHaveProperty("tocFixed");
-    expect(fileOf(fixed.json, GUIDE_FILE).errors.map((error) => error.code)).toContain("MTL-H0001");
+    expect(fileOf(fixed.json, GUIDE_FILE).errors.map((error) => error.code)).toContain("MDTLE-H001");
     expect(fixed.result.exitCode).toBe(1);
   });
 

@@ -15,7 +15,7 @@
     ],
     "diagnostics": [
       {
-        "code": "MTL-S0109",
+        "code": "MDTLE-S109",
         "severity": "error",
         "message": "Heading 'Steps' (H3): comes after the deeper child 'Details' (H4, line 9) under 'Setup'",
         "line": 11,

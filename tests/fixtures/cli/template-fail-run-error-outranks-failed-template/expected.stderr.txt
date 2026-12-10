@@ -1,1 +1,1 @@
-error MTL-E0100: template not found: templates/missing.template.md (pair 'ghost')
+error MDTLE-E100: template not found: templates/missing.template.md (pair 'ghost')

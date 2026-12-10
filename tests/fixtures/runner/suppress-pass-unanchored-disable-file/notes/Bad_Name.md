@@ -1,9 +1,9 @@
 ---
-# md-template-lint disable-file MTL-N0001, MTL-P0001
+# md-template-lint disable-file MDTLE-N001, MDTLE-P001
 title: Notes
 ---
 
-<!-- md-template-lint disable-file MTL-H0001, MTL-H0003 -->
+<!-- md-template-lint disable-file MDTLE-H001, MDTLE-H003 -->
 # Notes
 
 ## Details

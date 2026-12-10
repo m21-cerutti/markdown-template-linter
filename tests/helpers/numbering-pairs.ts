@@ -1,5 +1,5 @@
 /**
- * Shared harness of the numbering finding tests (`MTL-H0108` to `MTL-H0203`, docs/spec.md 2.15
+ * Shared harness of the numbering finding tests (`MDTLE-H108` to `MDTLE-H203`, docs/spec.md 2.15
  * "Numbering check and findings"): lint a fixture pair or two texts with the real registry, read
  * the numbering findings of the result as plain rows, and build the expected rows from the spec
  * message forms. The expected values live in the tests, never here: this file only formats them.
@@ -12,7 +12,7 @@ import { anchorLineOf } from "../../src/engine/rule.js";
 export { caseDirs, codesOf, lintPair, lintTexts, read, registry } from "./toc-pairs.js";
 
 /** True for the six numbering target codes. */
-export const isNumberingCode = (code: string): boolean => /^MTL-H0(10[89]|20[0-3])$/.test(code);
+export const isNumberingCode = (code: string): boolean => /^MDTLE-H(10[89]|20[0-3])$/.test(code);
 
 /** One numbering finding as the tests compare it: code, target anchor line, message, `heading` member. */
 export interface NumberingRow {

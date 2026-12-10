@@ -40,25 +40,31 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
-- BREAKING: rule codes use the new format `MTL-CTTRR` (category letter, two-digit type or
-  sub-range, two-digit rule), for example `MTL613` is now `MTL-H0103`. The category order is S
-  (syntax), E (engine), P (presence), T (type), N (filename), F (format), B (bounds), I (io), H
-  (heading), C (content). The old-to-new mapping is in
+- BREAKING: rule codes use the new format `MDTLE-CTRR`: the prefix `MDTLE-`, a category letter, a
+  one-digit type or sub-range and a two-digit rule, for example `MTL613` is now `MDTLE-H103`. The
+  prefix is `MDTLE-` and not `MTL-` because `MTL-n` are OpenProject ticket keys. The category order
+  is S (syntax), E (engine), P (presence), T (type), N (filename), F (format), B (bounds), I (io), H
+  (heading), C (content); findings sort in that order. Content types are `C0` section-wide, `C1`
+  general next-block, `C2` table, `C3` list, `C4` to `C9` reserved; the reserved path style is the
+  io type `I1` (`MDTLE-I1xx`). The old-to-new mapping is in
   [ADR 0020](docs/adr/0020-rule-code-format.md) and `scripts/renumber-codes.ts`. Update every
   disable directive and every config or tool that names an old code: an old code in a directive
-  now gives `MTL-S0201`, and the `code` field of the JSON output carries the new code.
+  now gives `MDTLE-S201`, and the `code` field of the JSON output carries the new code.
+  Examples of the mapping (old, new): `MTL012` to `MDTLE-S102`, `MTL613` to `MDTLE-H103`,
+  `MTL624` to `MDTLE-H204` (never suppressible), `MTL702` to `MDTLE-C201`, `MTL703` to
+  `MDTLE-C301`, `MTL913` to `MDTLE-E103`.
 - BREAKING: `[content:table]` and `[content:list]` are no longer heading suffix tags. They are
   next-block tag comments, `<!-- [content:table] -->` and `<!-- [content:list] -->`, written on
   one line before the table or list they describe (blank lines and other comments are skipped,
   consecutive tag comments stack, a comment inside a fenced code block is inert; spec 2.6,
   [ADR 0021](docs/adr/0021-next-block-content-tags.md)). The old heading form, for example
-  `## Changes [content:table]`, now reports the malformed tag `MTL-S0102` (and the heading as
-  missing, `MTL-H0001`); there is no migration code. Migration: move the tag from the heading to
-  a `<!-- [content:table] -->` comment before the table. New codes: `MTL-C0101` (tag comment with
-  no block after it), `MTL-C0102` (tag comment before a block of another kind), `MTL-S0401`
-  (unknown tag in a body comment) and `MTL-S0402` (malformed tag in a body comment). The template
-  side and the target side share one line classifier (`src/tags/line-kind.ts`); `MTL-C0201` and
-  `MTL-C0301` never read a fenced code block. The shipped templates are converted. The extension
+  `## Changes [content:table]`, now reports the malformed tag `MDTLE-S102` (and the heading as
+  missing, `MDTLE-H001`); there is no migration code. Migration: move the tag from the heading to
+  a `<!-- [content:table] -->` comment before the table. New codes: `MDTLE-C101` (tag comment with
+  no block after it), `MDTLE-C102` (tag comment before a block of another kind), `MDTLE-S401`
+  (unknown tag in a body comment) and `MDTLE-S402` (malformed tag in a body comment). The template
+  side and the target side share one line classifier (`src/tags/line-kind.ts`); `MDTLE-C201` and
+  `MDTLE-C301` never read a fenced code block. The shipped templates are converted. The extension
   point `[content:table:<modifier>]` is reserved (no modifier is defined).
 
 ## [0.3.1] - 2026-12-10

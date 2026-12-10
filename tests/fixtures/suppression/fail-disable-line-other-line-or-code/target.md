@@ -1,12 +1,12 @@
 ---
 title: Notes
 status: draft
-extra: x # md-template-lint disable-line MTL-P0001
-# md-template-lint disable-line MTL-P0002
+extra: x # md-template-lint disable-line MDTLE-P001
+# md-template-lint disable-line MDTLE-P002
 other: y
 ---
 
 # Notes
 
-<!-- md-template-lint disable-line MTL-C0001 -->
+<!-- md-template-lint disable-line MDTLE-C001 -->
 ## Overview

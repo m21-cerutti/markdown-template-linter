@@ -1,4 +1,4 @@
-# Baseline B of the block group: two different error codes (MTL-F0002, MTL-T0008) side by side, no directive.
+# Baseline B of the block group: two different error codes (MDTLE-F002, MDTLE-T008) side by side, no directive.
 pairs:
   - name: notes
     template: templates/notes.template.md

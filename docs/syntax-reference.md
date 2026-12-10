@@ -68,10 +68,10 @@ target headings before comparison.
 
 - A `#` starts a comment only outside quotes and at the start or after a space or tab.
 - Comments on indented sub-keys and on list items bind to nothing.
-- A known tag in the wrong region is `MTL-S0103` (warning). A bad argument (`[count:min:abc]`) is
-  `MTL-S0102`. An unknown bracket that looks like a tag is `MTL-S0100` (field, or a standalone
+- A known tag in the wrong region is `MDTLE-S103` (warning). A bad argument (`[count:min:abc]`) is
+  `MDTLE-S102`. An unknown bracket that looks like a tag is `MDTLE-S100` (field, or a standalone
   frontmatter comment line, even `# [todo]`; to keep a note, write it without square brackets) or
-  `MTL-S0101` (heading). These template warnings show with `--verify` only.
+  `MDTLE-S101` (heading). These template warnings show with `--verify` only.
 - Heading tags are peeled from the right while they are recognized; the first unrecognized
   bracket stays in the heading text.
 - Heading text is compared exactly (case-sensitive) and the level must match exactly.
@@ -89,75 +89,75 @@ written `[a:b:c]`, every colon part is a literal keyword.
 
 | Region | Family | Tag form | Description | Example | Fixture |
 | ------ | ------ | -------- | ----------- | ------- | ------- |
-| frontmatter | `count` | `[count:min:N]` | Bounds the length of a list value. | `tags: [a] # [count:min:1] [count:max:5]` | [MTL-B0001 pass](../tests/fixtures/pairs/MTL-B0001/pass-lengths-meet-minimum-and-other-values-stay-silent/template.md) |
-| frontmatter | `count` | `[count:max:N]` | " | " | [MTL-B0001 pass](../tests/fixtures/pairs/MTL-B0001/pass-lengths-meet-minimum-and-other-values-stay-silent/template.md) |
-| frontmatter | `filename` | `[filename:case:snake_case]` | Template-wide file name case; a standalone comment line, binds to no key, read from the template only. | `# [filename:case:kebab-case]` | [MTL-N0001 pass](../tests/fixtures/pairs/MTL-N0001/pass-stem-matches-template-case-and-inert-tags-stay-silent/template.md) |
-| frontmatter | `filename` | `[filename:case:kebab-case]` | " | " | [MTL-N0001 pass](../tests/fixtures/pairs/MTL-N0001/pass-stem-matches-template-case-and-inert-tags-stay-silent/template.md) |
-| frontmatter | `filename` | `[filename:case:camelCase]` | " | " | [MTL-N0001 pass](../tests/fixtures/pairs/MTL-N0001/pass-stem-matches-template-case-and-inert-tags-stay-silent/template.md) |
-| frontmatter | `filename` | `[filename:case:PascalCase]` | " | " | [MTL-N0001 pass](../tests/fixtures/pairs/MTL-N0001/pass-stem-matches-template-case-and-inert-tags-stay-silent/template.md) |
-| frontmatter | `format` | `[format:constant:<text>]` | Shape of a value: constant, case style, semver, ISO date, URL scheme allow-list; `elements:` checks each list item. | `slug: x # [format:kebab-case]` | [MTL-F0001 pass](../tests/fixtures/pairs/MTL-F0001/pass-value-equals-constant/template.md) |
-| frontmatter | `format` | `[format:snake_case]` | " | " | [MTL-F0001 pass](../tests/fixtures/pairs/MTL-F0001/pass-value-equals-constant/template.md) |
-| frontmatter | `format` | `[format:kebab-case]` | " | " | [MTL-F0001 pass](../tests/fixtures/pairs/MTL-F0001/pass-value-equals-constant/template.md) |
-| frontmatter | `format` | `[format:elements:snake_case]` | " | " | [MTL-F0001 pass](../tests/fixtures/pairs/MTL-F0001/pass-value-equals-constant/template.md) |
-| frontmatter | `format` | `[format:elements:kebab-case]` | " | " | [MTL-F0001 pass](../tests/fixtures/pairs/MTL-F0001/pass-value-equals-constant/template.md) |
-| frontmatter | `format` | `[format:semver]` | " | " | [MTL-F0001 pass](../tests/fixtures/pairs/MTL-F0001/pass-value-equals-constant/template.md) |
-| frontmatter | `format` | `[format:date]` | " | " | [MTL-F0001 pass](../tests/fixtures/pairs/MTL-F0001/pass-value-equals-constant/template.md) |
-| frontmatter | `format` | `[format:elements:semver]` | " | " | [MTL-F0001 pass](../tests/fixtures/pairs/MTL-F0001/pass-value-equals-constant/template.md) |
-| frontmatter | `format` | `[format:elements:date]` | " | " | [MTL-F0001 pass](../tests/fixtures/pairs/MTL-F0001/pass-value-equals-constant/template.md) |
-| frontmatter | `format` | `[format:scheme:<schemes>]` | " | " | [MTL-F0001 pass](../tests/fixtures/pairs/MTL-F0001/pass-value-equals-constant/template.md) |
+| frontmatter | `count` | `[count:min:N]` | Bounds the length of a list value. | `tags: [a] # [count:min:1] [count:max:5]` | [MDTLE-B001 pass](../tests/fixtures/pairs/MDTLE-B001/pass-lengths-meet-minimum-and-other-values-stay-silent/template.md) |
+| frontmatter | `count` | `[count:max:N]` | " | " | [MDTLE-B001 pass](../tests/fixtures/pairs/MDTLE-B001/pass-lengths-meet-minimum-and-other-values-stay-silent/template.md) |
+| frontmatter | `filename` | `[filename:case:snake_case]` | Template-wide file name case; a standalone comment line, binds to no key, read from the template only. | `# [filename:case:kebab-case]` | [MDTLE-N001 pass](../tests/fixtures/pairs/MDTLE-N001/pass-stem-matches-template-case-and-inert-tags-stay-silent/template.md) |
+| frontmatter | `filename` | `[filename:case:kebab-case]` | " | " | [MDTLE-N001 pass](../tests/fixtures/pairs/MDTLE-N001/pass-stem-matches-template-case-and-inert-tags-stay-silent/template.md) |
+| frontmatter | `filename` | `[filename:case:camelCase]` | " | " | [MDTLE-N001 pass](../tests/fixtures/pairs/MDTLE-N001/pass-stem-matches-template-case-and-inert-tags-stay-silent/template.md) |
+| frontmatter | `filename` | `[filename:case:PascalCase]` | " | " | [MDTLE-N001 pass](../tests/fixtures/pairs/MDTLE-N001/pass-stem-matches-template-case-and-inert-tags-stay-silent/template.md) |
+| frontmatter | `format` | `[format:constant:<text>]` | Shape of a value: constant, case style, semver, ISO date, URL scheme allow-list; `elements:` checks each list item. | `slug: x # [format:kebab-case]` | [MDTLE-F001 pass](../tests/fixtures/pairs/MDTLE-F001/pass-value-equals-constant/template.md) |
+| frontmatter | `format` | `[format:snake_case]` | " | " | [MDTLE-F001 pass](../tests/fixtures/pairs/MDTLE-F001/pass-value-equals-constant/template.md) |
+| frontmatter | `format` | `[format:kebab-case]` | " | " | [MDTLE-F001 pass](../tests/fixtures/pairs/MDTLE-F001/pass-value-equals-constant/template.md) |
+| frontmatter | `format` | `[format:elements:snake_case]` | " | " | [MDTLE-F001 pass](../tests/fixtures/pairs/MDTLE-F001/pass-value-equals-constant/template.md) |
+| frontmatter | `format` | `[format:elements:kebab-case]` | " | " | [MDTLE-F001 pass](../tests/fixtures/pairs/MDTLE-F001/pass-value-equals-constant/template.md) |
+| frontmatter | `format` | `[format:semver]` | " | " | [MDTLE-F001 pass](../tests/fixtures/pairs/MDTLE-F001/pass-value-equals-constant/template.md) |
+| frontmatter | `format` | `[format:date]` | " | " | [MDTLE-F001 pass](../tests/fixtures/pairs/MDTLE-F001/pass-value-equals-constant/template.md) |
+| frontmatter | `format` | `[format:elements:semver]` | " | " | [MDTLE-F001 pass](../tests/fixtures/pairs/MDTLE-F001/pass-value-equals-constant/template.md) |
+| frontmatter | `format` | `[format:elements:date]` | " | " | [MDTLE-F001 pass](../tests/fixtures/pairs/MDTLE-F001/pass-value-equals-constant/template.md) |
+| frontmatter | `format` | `[format:scheme:<schemes>]` | " | " | [MDTLE-F001 pass](../tests/fixtures/pairs/MDTLE-F001/pass-value-equals-constant/template.md) |
 | frontmatter | `frontmatter` | `[frontmatter:optional]` | Standalone comment line: a target may omit its frontmatter block; field rules are then skipped, heading and content rules still run. | `# [frontmatter:optional]` | [fixture pass](../tests/fixtures/optional-frontmatter/pass-target-without-frontmatter/template.md) |
-| frontmatter | `io` | `[io:exists]` ⚠️ | Opt-in existence or reachability check of a path or URL value; findings are warnings. | `home: https://example.org # [io:exists]` | [MTL-I0004 pass](../tests/fixtures/pairs/MTL-I0004/pass-existing-paths-or-not-checked/template.md) |
-| frontmatter | `numbering` | `[numbering:decimal:dot:from:N:start:N]` | Standalone comment line: template-wide decimal heading numbering from level `from` (one digit, default 2); optional `dot` or `nodot` form; optional `start:N` (0 to 99, default 1) is the last part of the first heading of every sibling run, and the part 0 is valid only with `start:0`. Binds to no key; the first line wins. | `# [numbering:decimal:dot:from:2:start:0]` | [MTL-S0102 pass](../tests/fixtures/templates/MTL-S0102/pass-numbering-standalone-line.md) |
-| frontmatter | `numbering` | `[numbering:decimal:dot:from:N]` | " | " | [MTL-S0102 pass](../tests/fixtures/templates/MTL-S0102/pass-numbering-standalone-line.md) |
-| frontmatter | `numbering` | `[numbering:decimal:dot:start:N]` | " | " | [MTL-S0102 pass](../tests/fixtures/templates/MTL-S0102/pass-numbering-standalone-line.md) |
-| frontmatter | `numbering` | `[numbering:decimal:dot]` | " | " | [MTL-S0102 pass](../tests/fixtures/templates/MTL-S0102/pass-numbering-standalone-line.md) |
-| frontmatter | `numbering` | `[numbering:decimal:nodot:from:N:start:N]` | " | " | [MTL-S0102 pass](../tests/fixtures/templates/MTL-S0102/pass-numbering-standalone-line.md) |
-| frontmatter | `numbering` | `[numbering:decimal:nodot:from:N]` | " | " | [MTL-S0102 pass](../tests/fixtures/templates/MTL-S0102/pass-numbering-standalone-line.md) |
-| frontmatter | `numbering` | `[numbering:decimal:nodot:start:N]` | " | " | [MTL-S0102 pass](../tests/fixtures/templates/MTL-S0102/pass-numbering-standalone-line.md) |
-| frontmatter | `numbering` | `[numbering:decimal:nodot]` | " | " | [MTL-S0102 pass](../tests/fixtures/templates/MTL-S0102/pass-numbering-standalone-line.md) |
-| frontmatter | `numbering` | `[numbering:decimal:from:N:start:N]` | " | " | [MTL-S0102 pass](../tests/fixtures/templates/MTL-S0102/pass-numbering-standalone-line.md) |
-| frontmatter | `numbering` | `[numbering:decimal:from:N]` | " | " | [MTL-S0102 pass](../tests/fixtures/templates/MTL-S0102/pass-numbering-standalone-line.md) |
-| frontmatter | `numbering` | `[numbering:decimal:start:N]` | " | " | [MTL-S0102 pass](../tests/fixtures/templates/MTL-S0102/pass-numbering-standalone-line.md) |
-| frontmatter | `numbering` | `[numbering:decimal]` | " | " | [MTL-S0102 pass](../tests/fixtures/templates/MTL-S0102/pass-numbering-standalone-line.md) |
-| frontmatter | `order` | `[order:ascending]` | A list of dates must be in ascending order. | `milestones: [2026-01] # [order:ascending]` | [MTL-B0007 pass](../tests/fixtures/pairs/MTL-B0007/pass-dates-ascending-and-other-values-stay-silent/template.md) |
-| frontmatter | `presence` | `[presence:required]` | Required (default), optional, or conditional (documentation only, behaves like optional). | `owner: x # [presence:optional]` | [MTL-P0001 pass](../tests/fixtures/pairs/MTL-P0001/pass-all-required-present/template.md) |
-| frontmatter | `presence` | `[presence:optional]` | " | " | [MTL-P0001 pass](../tests/fixtures/pairs/MTL-P0001/pass-all-required-present/template.md) |
-| frontmatter | `presence` | `[presence:conditional:<text>]` | " | " | [MTL-P0001 pass](../tests/fixtures/pairs/MTL-P0001/pass-all-required-present/template.md) |
-| frontmatter | `range` | `[range:min:N]` | Bounds a numeric value, or each numeric item of a list. | `rating: 3 # [int] [range:min:1] [range:max:5]` | [MTL-B0003 pass](../tests/fixtures/pairs/MTL-B0003/pass-values-at-or-above-minimum-and-other-values-stay-silent/template.md) |
-| frontmatter | `range` | `[range:max:N]` | " | " | [MTL-B0003 pass](../tests/fixtures/pairs/MTL-B0003/pass-values-at-or-above-minimum-and-other-values-stay-silent/template.md) |
-| frontmatter | `unique-headings-names` | `[unique-headings-names:compare-numbering]` | Standalone comment line: as the plain form, but the headings are compared without their decimal number prefix, so `1. Notes` and `2. Notes` are duplicates. | `# [unique-headings-names:compare-numbering]` | [MTL-H0103 pass](../tests/fixtures/pairs/MTL-H0103/pass-differs-after-folding/template.md) |
-| frontmatter | `unique-headings-names` | `[unique-headings-names]` | Standalone comment line: no two target headings may share a name (case folded, any level). | `# [unique-headings-names]` | [MTL-H0103 pass](../tests/fixtures/pairs/MTL-H0103/pass-differs-after-folding/template.md) |
-| frontmatter | `value` | `[value:filename]` | The value must equal the target file name without its extension. | `id: x # [value:filename]` | [MTL-N0002 pass](../tests/fixtures/pairs/MTL-N0002/pass-value-equals-file-stem/template.md) |
-| heading | `content` | `[content:non-empty]` | Section body rules (non-empty, line bounds) and sub-heading rules (disallow, no-extra). `table` and `list` are comment tags, see the `comment` rows. | `## Overview [content:non-empty] [content:min-lines:3]` | [MTL-C0001 pass](../tests/fixtures/pairs/MTL-C0001/pass-section-has-text/template.md) |
-| heading | `content` | `[content:min-lines:N]` | " | " | [MTL-C0001 pass](../tests/fixtures/pairs/MTL-C0001/pass-section-has-text/template.md) |
-| heading | `content` | `[content:max-lines:N]` | " | " | [MTL-C0001 pass](../tests/fixtures/pairs/MTL-C0001/pass-section-has-text/template.md) |
-| heading | `content` | `[content:subheadings:disallow]` | " | " | [MTL-C0001 pass](../tests/fixtures/pairs/MTL-C0001/pass-section-has-text/template.md) |
-| heading | `content` | `[content:subheadings:no-extra]` | " | " | [MTL-C0001 pass](../tests/fixtures/pairs/MTL-C0001/pass-section-has-text/template.md) |
-| heading | `numbering` | `[numbering:skip]` | Leaves the matched target heading and its sub-headings out of the heading numbering check of a template with a `[numbering:decimal]` line: they take no number slot. Takes no argument. | `## Appendix [numbering:skip]` | [MTL-S0101 pass](../tests/fixtures/templates/MTL-S0101/pass-numbering-skip-forms.md) |
-| heading | `order` | `[order:first:semver:ascending]` | Order of the repeats of one pattern heading, by whole text or by first number, date or semver; needs a repeat tag. | `## Step {digits} [pattern:"Step {digits}"] [repeat-rules:same-level] [order:first:number:ascending]` | [MTL-H0009 pass](../tests/fixtures/pairs/MTL-H0009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
-| heading | `order` | `[order:first:semver:descending]` | " | " | [MTL-H0009 pass](../tests/fixtures/pairs/MTL-H0009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
-| heading | `order` | `[order:first:date:ascending]` | " | " | [MTL-H0009 pass](../tests/fixtures/pairs/MTL-H0009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
-| heading | `order` | `[order:first:date:descending]` | " | " | [MTL-H0009 pass](../tests/fixtures/pairs/MTL-H0009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
-| heading | `order` | `[order:first:number:ascending]` | " | " | [MTL-H0009 pass](../tests/fixtures/pairs/MTL-H0009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
-| heading | `order` | `[order:first:number:descending]` | " | " | [MTL-H0009 pass](../tests/fixtures/pairs/MTL-H0009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
-| heading | `order` | `[order:ascending]` | " | " | [MTL-H0009 pass](../tests/fixtures/pairs/MTL-H0009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
-| heading | `order` | `[order:descending]` | " | " | [MTL-H0009 pass](../tests/fixtures/pairs/MTL-H0009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
-| heading | `pattern` | `[pattern:"<pattern>"]` | Heading text is a pattern with literal text and placeholders `{text}`, `{number}`, `{digits}`, `{semver}`, `{date}`, `{char}`; escape quotes as `\"`. | `## 1.2.0 [pattern:"{semver}"]` | [MTL-H0005 pass](../tests/fixtures/pairs/MTL-H0005/pass-pattern-headings-match-in-both-scopes/template.md) |
-| heading | `presence` | `[presence:required]` | Required (default), optional, conditional (documentation only), or template-only (guidance that must not appear in the target). | `## Notes [presence:optional]` | [MTL-H0001 pass](../tests/fixtures/pairs/MTL-H0001/pass-required-heading-present/template.md) |
-| heading | `presence` | `[presence:optional]` | " | " | [MTL-H0001 pass](../tests/fixtures/pairs/MTL-H0001/pass-required-heading-present/template.md) |
-| heading | `presence` | `[presence:template-only]` | " | " | [MTL-H0001 pass](../tests/fixtures/pairs/MTL-H0001/pass-required-heading-present/template.md) |
-| heading | `presence` | `[presence:conditional:<text>]` | " | " | [MTL-H0001 pass](../tests/fixtures/pairs/MTL-H0001/pass-required-heading-present/template.md) |
-| heading | `repeat-rules` | `[repeat-rules:same-level:min:N]` | Pattern heading may repeat as one consecutive run; optional explicit minimum or maximum (N is 1 or more). | `## Release [pattern:"{semver}"] [repeat-rules:same-level:max:5]` | [MTL-H0007 pass](../tests/fixtures/pairs/MTL-H0007/pass-count-above-minimum/template.md) |
-| heading | `repeat-rules` | `[repeat-rules:same-level:max:N]` | " | " | [MTL-H0007 pass](../tests/fixtures/pairs/MTL-H0007/pass-count-above-minimum/template.md) |
-| heading | `repeat-rules` | `[repeat-rules:same-level]` | " | " | [MTL-H0007 pass](../tests/fixtures/pairs/MTL-H0007/pass-count-above-minimum/template.md) |
-| heading | `toc` | `[toc:depth:N]` | Marks the heading whose section holds a table of contents; `from:N` and `depth:N` (one digit, 1 to 6) set the first and last listed level; `omit` leaves the matched target heading out of every TOC of the file. | `## Summary [toc:from:2] [toc:depth:3]` | [MTL-S0101 pass](../tests/fixtures/templates/MTL-S0101/pass-toc-forms.md) |
-| heading | `toc` | `[toc:from:N]` | " | " | [MTL-S0101 pass](../tests/fixtures/templates/MTL-S0101/pass-toc-forms.md) |
-| heading | `toc` | `[toc:omit]` | " | " | [MTL-S0101 pass](../tests/fixtures/templates/MTL-S0101/pass-toc-forms.md) |
-| heading | `toc` | `[toc]` | " | " | [MTL-S0101 pass](../tests/fixtures/templates/MTL-S0101/pass-toc-forms.md) |
-| heading | `unique-headings-names` | `[unique-headings-names:compare-numbering]` | As the plain form, but the headings of the matched section are compared without their decimal number prefix. | `## Changes [unique-headings-names:compare-numbering]` | [MTL-H0103 pass](../tests/fixtures/pairs/MTL-H0103/pass-repeat-instances-each-their-own-region/template.md) |
-| heading | `unique-headings-names` | `[unique-headings-names]` | No two target headings inside the matched section (heading included) may share a name. | `## Changes [unique-headings-names]` | [MTL-H0103 pass](../tests/fixtures/pairs/MTL-H0103/pass-repeat-instances-each-their-own-region/template.md) |
-| comment | `content` | `[content:table]` | Next-block tag, the whole content of a body comment: the next block of the template (blank lines and other comments are skipped) must be a table or a list, and the matched target section must hold one outside fences. A comment with no block after it is `MTL-C0101`, one before a block of another kind is `MTL-C0102`. | `<!-- [content:table] -->` | [MTL-C0101 pass](../tests/fixtures/pairs/MTL-C0101/pass-tag-comment-before-its-block/template.md) |
-| comment | `content` | `[content:list]` | " | " | [MTL-C0101 pass](../tests/fixtures/pairs/MTL-C0101/pass-tag-comment-before-its-block/template.md) |
+| frontmatter | `io` | `[io:exists]` ⚠️ | Opt-in existence or reachability check of a path or URL value; findings are warnings. | `home: https://example.org # [io:exists]` | [MDTLE-I004 pass](../tests/fixtures/pairs/MDTLE-I004/pass-existing-paths-or-not-checked/template.md) |
+| frontmatter | `numbering` | `[numbering:decimal:dot:from:N:start:N]` | Standalone comment line: template-wide decimal heading numbering from level `from` (one digit, default 2); optional `dot` or `nodot` form; optional `start:N` (0 to 99, default 1) is the last part of the first heading of every sibling run, and the part 0 is valid only with `start:0`. Binds to no key; the first line wins. | `# [numbering:decimal:dot:from:2:start:0]` | [MDTLE-S102 pass](../tests/fixtures/templates/MDTLE-S102/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal:dot:from:N]` | " | " | [MDTLE-S102 pass](../tests/fixtures/templates/MDTLE-S102/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal:dot:start:N]` | " | " | [MDTLE-S102 pass](../tests/fixtures/templates/MDTLE-S102/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal:dot]` | " | " | [MDTLE-S102 pass](../tests/fixtures/templates/MDTLE-S102/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal:nodot:from:N:start:N]` | " | " | [MDTLE-S102 pass](../tests/fixtures/templates/MDTLE-S102/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal:nodot:from:N]` | " | " | [MDTLE-S102 pass](../tests/fixtures/templates/MDTLE-S102/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal:nodot:start:N]` | " | " | [MDTLE-S102 pass](../tests/fixtures/templates/MDTLE-S102/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal:nodot]` | " | " | [MDTLE-S102 pass](../tests/fixtures/templates/MDTLE-S102/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal:from:N:start:N]` | " | " | [MDTLE-S102 pass](../tests/fixtures/templates/MDTLE-S102/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal:from:N]` | " | " | [MDTLE-S102 pass](../tests/fixtures/templates/MDTLE-S102/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal:start:N]` | " | " | [MDTLE-S102 pass](../tests/fixtures/templates/MDTLE-S102/pass-numbering-standalone-line.md) |
+| frontmatter | `numbering` | `[numbering:decimal]` | " | " | [MDTLE-S102 pass](../tests/fixtures/templates/MDTLE-S102/pass-numbering-standalone-line.md) |
+| frontmatter | `order` | `[order:ascending]` | A list of dates must be in ascending order. | `milestones: [2026-01] # [order:ascending]` | [MDTLE-B007 pass](../tests/fixtures/pairs/MDTLE-B007/pass-dates-ascending-and-other-values-stay-silent/template.md) |
+| frontmatter | `presence` | `[presence:required]` | Required (default), optional, or conditional (documentation only, behaves like optional). | `owner: x # [presence:optional]` | [MDTLE-P001 pass](../tests/fixtures/pairs/MDTLE-P001/pass-all-required-present/template.md) |
+| frontmatter | `presence` | `[presence:optional]` | " | " | [MDTLE-P001 pass](../tests/fixtures/pairs/MDTLE-P001/pass-all-required-present/template.md) |
+| frontmatter | `presence` | `[presence:conditional:<text>]` | " | " | [MDTLE-P001 pass](../tests/fixtures/pairs/MDTLE-P001/pass-all-required-present/template.md) |
+| frontmatter | `range` | `[range:min:N]` | Bounds a numeric value, or each numeric item of a list. | `rating: 3 # [int] [range:min:1] [range:max:5]` | [MDTLE-B003 pass](../tests/fixtures/pairs/MDTLE-B003/pass-values-at-or-above-minimum-and-other-values-stay-silent/template.md) |
+| frontmatter | `range` | `[range:max:N]` | " | " | [MDTLE-B003 pass](../tests/fixtures/pairs/MDTLE-B003/pass-values-at-or-above-minimum-and-other-values-stay-silent/template.md) |
+| frontmatter | `unique-headings-names` | `[unique-headings-names:compare-numbering]` | Standalone comment line: as the plain form, but the headings are compared without their decimal number prefix, so `1. Notes` and `2. Notes` are duplicates. | `# [unique-headings-names:compare-numbering]` | [MDTLE-H103 pass](../tests/fixtures/pairs/MDTLE-H103/pass-differs-after-folding/template.md) |
+| frontmatter | `unique-headings-names` | `[unique-headings-names]` | Standalone comment line: no two target headings may share a name (case folded, any level). | `# [unique-headings-names]` | [MDTLE-H103 pass](../tests/fixtures/pairs/MDTLE-H103/pass-differs-after-folding/template.md) |
+| frontmatter | `value` | `[value:filename]` | The value must equal the target file name without its extension. | `id: x # [value:filename]` | [MDTLE-N002 pass](../tests/fixtures/pairs/MDTLE-N002/pass-value-equals-file-stem/template.md) |
+| heading | `content` | `[content:non-empty]` | Section body rules (non-empty, line bounds) and sub-heading rules (disallow, no-extra). `table` and `list` are comment tags, see the `comment` rows. | `## Overview [content:non-empty] [content:min-lines:3]` | [MDTLE-C001 pass](../tests/fixtures/pairs/MDTLE-C001/pass-section-has-text/template.md) |
+| heading | `content` | `[content:min-lines:N]` | " | " | [MDTLE-C001 pass](../tests/fixtures/pairs/MDTLE-C001/pass-section-has-text/template.md) |
+| heading | `content` | `[content:max-lines:N]` | " | " | [MDTLE-C001 pass](../tests/fixtures/pairs/MDTLE-C001/pass-section-has-text/template.md) |
+| heading | `content` | `[content:subheadings:disallow]` | " | " | [MDTLE-C001 pass](../tests/fixtures/pairs/MDTLE-C001/pass-section-has-text/template.md) |
+| heading | `content` | `[content:subheadings:no-extra]` | " | " | [MDTLE-C001 pass](../tests/fixtures/pairs/MDTLE-C001/pass-section-has-text/template.md) |
+| heading | `numbering` | `[numbering:skip]` | Leaves the matched target heading and its sub-headings out of the heading numbering check of a template with a `[numbering:decimal]` line: they take no number slot. Takes no argument. | `## Appendix [numbering:skip]` | [MDTLE-S101 pass](../tests/fixtures/templates/MDTLE-S101/pass-numbering-skip-forms.md) |
+| heading | `order` | `[order:first:semver:ascending]` | Order of the repeats of one pattern heading, by whole text or by first number, date or semver; needs a repeat tag. | `## Step {digits} [pattern:"Step {digits}"] [repeat-rules:same-level] [order:first:number:ascending]` | [MDTLE-H009 pass](../tests/fixtures/pairs/MDTLE-H009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
+| heading | `order` | `[order:first:semver:descending]` | " | " | [MDTLE-H009 pass](../tests/fixtures/pairs/MDTLE-H009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
+| heading | `order` | `[order:first:date:ascending]` | " | " | [MDTLE-H009 pass](../tests/fixtures/pairs/MDTLE-H009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
+| heading | `order` | `[order:first:date:descending]` | " | " | [MDTLE-H009 pass](../tests/fixtures/pairs/MDTLE-H009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
+| heading | `order` | `[order:first:number:ascending]` | " | " | [MDTLE-H009 pass](../tests/fixtures/pairs/MDTLE-H009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
+| heading | `order` | `[order:first:number:descending]` | " | " | [MDTLE-H009 pass](../tests/fixtures/pairs/MDTLE-H009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
+| heading | `order` | `[order:ascending]` | " | " | [MDTLE-H009 pass](../tests/fixtures/pairs/MDTLE-H009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
+| heading | `order` | `[order:descending]` | " | " | [MDTLE-H009 pass](../tests/fixtures/pairs/MDTLE-H009/pass-owner-example-j-epic-a-before-epic-b/template.md) |
+| heading | `pattern` | `[pattern:"<pattern>"]` | Heading text is a pattern with literal text and placeholders `{text}`, `{number}`, `{digits}`, `{semver}`, `{date}`, `{char}`; escape quotes as `\"`. | `## 1.2.0 [pattern:"{semver}"]` | [MDTLE-H005 pass](../tests/fixtures/pairs/MDTLE-H005/pass-pattern-headings-match-in-both-scopes/template.md) |
+| heading | `presence` | `[presence:required]` | Required (default), optional, conditional (documentation only), or template-only (guidance that must not appear in the target). | `## Notes [presence:optional]` | [MDTLE-H001 pass](../tests/fixtures/pairs/MDTLE-H001/pass-required-heading-present/template.md) |
+| heading | `presence` | `[presence:optional]` | " | " | [MDTLE-H001 pass](../tests/fixtures/pairs/MDTLE-H001/pass-required-heading-present/template.md) |
+| heading | `presence` | `[presence:template-only]` | " | " | [MDTLE-H001 pass](../tests/fixtures/pairs/MDTLE-H001/pass-required-heading-present/template.md) |
+| heading | `presence` | `[presence:conditional:<text>]` | " | " | [MDTLE-H001 pass](../tests/fixtures/pairs/MDTLE-H001/pass-required-heading-present/template.md) |
+| heading | `repeat-rules` | `[repeat-rules:same-level:min:N]` | Pattern heading may repeat as one consecutive run; optional explicit minimum or maximum (N is 1 or more). | `## Release [pattern:"{semver}"] [repeat-rules:same-level:max:5]` | [MDTLE-H007 pass](../tests/fixtures/pairs/MDTLE-H007/pass-count-above-minimum/template.md) |
+| heading | `repeat-rules` | `[repeat-rules:same-level:max:N]` | " | " | [MDTLE-H007 pass](../tests/fixtures/pairs/MDTLE-H007/pass-count-above-minimum/template.md) |
+| heading | `repeat-rules` | `[repeat-rules:same-level]` | " | " | [MDTLE-H007 pass](../tests/fixtures/pairs/MDTLE-H007/pass-count-above-minimum/template.md) |
+| heading | `toc` | `[toc:depth:N]` | Marks the heading whose section holds a table of contents; `from:N` and `depth:N` (one digit, 1 to 6) set the first and last listed level; `omit` leaves the matched target heading out of every TOC of the file. | `## Summary [toc:from:2] [toc:depth:3]` | [MDTLE-S101 pass](../tests/fixtures/templates/MDTLE-S101/pass-toc-forms.md) |
+| heading | `toc` | `[toc:from:N]` | " | " | [MDTLE-S101 pass](../tests/fixtures/templates/MDTLE-S101/pass-toc-forms.md) |
+| heading | `toc` | `[toc:omit]` | " | " | [MDTLE-S101 pass](../tests/fixtures/templates/MDTLE-S101/pass-toc-forms.md) |
+| heading | `toc` | `[toc]` | " | " | [MDTLE-S101 pass](../tests/fixtures/templates/MDTLE-S101/pass-toc-forms.md) |
+| heading | `unique-headings-names` | `[unique-headings-names:compare-numbering]` | As the plain form, but the headings of the matched section are compared without their decimal number prefix. | `## Changes [unique-headings-names:compare-numbering]` | [MDTLE-H103 pass](../tests/fixtures/pairs/MDTLE-H103/pass-repeat-instances-each-their-own-region/template.md) |
+| heading | `unique-headings-names` | `[unique-headings-names]` | No two target headings inside the matched section (heading included) may share a name. | `## Changes [unique-headings-names]` | [MDTLE-H103 pass](../tests/fixtures/pairs/MDTLE-H103/pass-repeat-instances-each-their-own-region/template.md) |
+| comment | `content` | `[content:table]` | Next-block tag, the whole content of a body comment: the next block of the template (blank lines and other comments are skipped) must be a table or a list, and the matched target section must hold one outside fences. A comment with no block after it is `MDTLE-C101`, one before a block of another kind is `MDTLE-C102`. | `<!-- [content:table] -->` | [MDTLE-C101 pass](../tests/fixtures/pairs/MDTLE-C101/pass-tag-comment-before-its-block/template.md) |
+| comment | `content` | `[content:list]` | " | " | [MDTLE-C101 pass](../tests/fixtures/pairs/MDTLE-C101/pass-tag-comment-before-its-block/template.md) |
 <!-- END GENERATED: tags -->
 <!-- prettier-ignore-end -->
 
@@ -171,7 +171,7 @@ Notes on specific families:
   `v` prefix. Case styles: `snake_case`, `kebab-case`, `camelCase`, `PascalCase`.
 - `io:exists` works on `path`, `list-of-path`, `url`, `list-of-url`; all findings are warnings.
 - `order:ascending` on a frontmatter key orders a `list-of-date`; on a heading it orders the
-  repeats of a pattern heading (`MTL-B0007` versus `MTL-H0009`).
+  repeats of a pattern heading (`MDTLE-B007` versus `MDTLE-H009`).
 - `content:subheadings:disallow` forbids unlisted headings in the whole subtree.
   `content:subheadings:no-extra` forbids undeclared direct children only.
 - `presence:conditional:<text>` is documentation only and behaves like optional.
@@ -179,16 +179,16 @@ Notes on specific families:
 - `unique-headings-names` ignores case (lowercase folding) and heading level.
 - Without a presence tag a repeat heading needs at least one instance. Explicit
   `repeat-rules:same-level:min:N` and `max:N` need N of 1 or more.
-- `order:` on a pattern heading needs a `repeat-rules` tag (else `MTL-S0300`); on a heading with
-  no pattern it has no effect (`MTL-S0105`).
+- `order:` on a pattern heading needs a `repeat-rules` tag (else `MDTLE-S300`); on a heading with
+  no pattern it has no effect (`MDTLE-S105`).
 - `[presence:exist]` was removed; use `[pattern:"{text}"]` for "any heading here".
 
 ### Heading patterns
 
 `[pattern:"..."]` replaces the heading text by a pattern: literal text plus placeholders. In the
 pattern, `{{` and `}}` are literal braces, `\"` a literal quote, `\\` a literal backslash, any other
-backslash pair is `MTL-S0104`. No `v` prefix is implied: write `v{semver}` when headings carry one.
-Two placeholders may not touch (`{digits}{text}` is `MTL-S0104`); put literal text between them.
+backslash pair is `MDTLE-S104`. No `v` prefix is implied: write `v{semver}` when headings carry one.
+Two placeholders may not touch (`{digits}{text}` is `MDTLE-S104`); put literal text between them.
 
 | Placeholder | Default value                               | Other formats (`{name:format:<fmt>}`)                                         |
 | ----------- | ------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -216,7 +216,7 @@ value. Forms of a hint, in the inline comment:
 Colon tags such as `[presence:...]` never act as a type hint, and the text `type=<name>` in a
 comment is plain text, not a hint. There is no `list-of-enum`;
 `list-of-string` and `list-of-int` exist only through an explicit hint. A hint that is not one of
-the types is kept as a name, never validated, and the bracket is also `MTL-S0100`.
+the types is kept as a name, never validated, and the bracket is also `MDTLE-S100`.
 
 <!-- prettier-ignore-start -->
 <!-- BEGIN GENERATED: types -->
@@ -244,7 +244,7 @@ the types is kept as a name, never validated, and the bracket is also `MTL-S0100
 
 Date shapes accepted by the type `date`: `YYYY-MM-DD`, `YYYY-MM`, `YYYY`, `DD/MM/YYYY` and the
 ongoing marker `present` (or `présent`). `[format:date]` narrows a field to `YYYY-MM-DD` only. A date
-field without `[format:date]` gets the template warning `MTL-S0106`.
+field without `[format:date]` gets the template warning `MDTLE-S106`.
 
 ## Disable directives (target files only)
 
@@ -258,26 +258,26 @@ or inline code, or after a parse error. Keyword, verbs and codes are case-insens
 | `md-template-lint disable-line <codes>`      | its own line                                                        |
 | `md-template-lint disable-next-line <codes>` | the next file line                                                  |
 | `md-template-lint disable-file <codes>`      | the whole document, including findings without a line               |
-| `md-template-lint begin disable <codes>`     | its line to the matching `end disable` (unclosed is `MTL-S0204`)       |
+| `md-template-lint begin disable <codes>`     | its line to the matching `end disable` (unclosed is `MDTLE-S204`)       |
 | `md-template-lint end disable <codes>`       | closes the open range of each listed code                           |
 
 
-- Carriers: a one-line HTML comment in the body (`<!-- md-template-lint disable-line MTL-C0001 -->`,
+- Carriers: a one-line HTML comment in the body (`<!-- md-template-lint disable-line MDTLE-C001 -->`,
   also on a heading line) and, in the frontmatter, a YAML comment (trailing a top-level key line, or
   a whole-line comment with `#` in column 1).
 - Codes are separated by commas or spaces. A free-text reason follows a lone `--`.
-- Suppressible range: the categories P, T, N, F, B, I, H and C only, except `MTL-H0204` (the template error heading-number-template).
+- Suppressible range: the categories P, T, N, F, B, I, H and C only, except `MDTLE-H204` (the template error heading-number-template).
   Everything else is not suppressible and gives
-  `MTL-S0202` when named: `MTL-S0001`-`MTL-S0004`, `MTL-S0100`-`MTL-S0109`, `MTL-S0200`-`MTL-S0205`, `MTL-S0300` and the run
-  codes `MTL-E0000`-`MTL-E9999`.
-- There is no wildcard. A directive with no code is `MTL-S0200`; an unknown code is `MTL-S0201`.
+  `MDTLE-S202` when named: `MDTLE-S001`-`MDTLE-S004`, `MDTLE-S100`-`MDTLE-S109`, `MDTLE-S200`-`MDTLE-S205`, `MDTLE-S300` and the run
+  codes `MDTLE-E000`-`MDTLE-E999`.
+- There is no wildcard. A directive with no code is `MDTLE-S200`; an unknown code is `MDTLE-S201`.
 - The keyword is always `md-template-lint`, whichever command name (`mdtl` or `md-template-lint`) runs
   the tool.
 - A diagnostic without a line (the file name, a missing key, a missing heading, the heading order) is
   covered only by `disable-file`. A range or a line directive never covers it.
-- A directive comment in the body counts as a non-blank line of its section for `MTL-C0001`, `MTL-C0002` and
-  `MTL-C0003`; put a directive about a section on its heading line.
-- The directive warnings are `MTL-S0200` to `MTL-S0205`. They are never suppressible and never change the exit
+- A directive comment in the body counts as a non-blank line of its section for `MDTLE-C001`, `MDTLE-C002` and
+  `MDTLE-C003`; put a directive about a section on its heading line.
+- The directive warnings are `MDTLE-S200` to `MDTLE-S205`. They are never suppressible and never change the exit
   code.
 
 ### Complete example
@@ -319,24 +319,24 @@ File: `docs/note.md`
 ---
 title: Notes
 status: draft
-owner: alice # md-template-lint disable-line MTL-P0002
-# md-template-lint disable-next-line MTL-P0002
+owner: alice # md-template-lint disable-line MDTLE-P002
+# md-template-lint disable-next-line MDTLE-P002
 reviewer: bob
-# md-template-lint begin disable MTL-P0002
+# md-template-lint begin disable MDTLE-P002
 legacy_id: 42
 legacy_owner: alice
-# md-template-lint end disable MTL-P0002
-# md-template-lint disable MTL-F0006
+# md-template-lint end disable MDTLE-P002
+# md-template-lint disable MDTLE-F006
 version: "1.0"
-# md-template-lint end disable MTL-F0006
+# md-template-lint end disable MDTLE-F006
 extra: x
 ---
 
-<!-- md-template-lint disable-file MTL-H0001 -- Summary is added later -->
+<!-- md-template-lint disable-file MDTLE-H001 -- Summary is added later -->
 
 # Notes
 
-## Overview <!-- md-template-lint disable-line MTL-C0001 -->
+## Overview <!-- md-template-lint disable-line MDTLE-C001 -->
 
 ## Details
 
@@ -347,33 +347,33 @@ Some text.
 
 What each directive does in `docs/note.md`:
 
-- `disable-line MTL-P0002` (line 4, a trailing YAML comment): covers its own line, the unknown key `owner`.
-- `disable-next-line MTL-P0002` (line 5): covers line 6, the unknown key `reviewer`.
-- `begin disable MTL-P0002` ... `end disable MTL-P0002` (lines 7 to 10): cover the unknown keys `legacy_id` and
+- `disable-line MDTLE-P002` (line 4, a trailing YAML comment): covers its own line, the unknown key `owner`.
+- `disable-next-line MDTLE-P002` (line 5): covers line 6, the unknown key `reviewer`.
+- `begin disable MDTLE-P002` ... `end disable MDTLE-P002` (lines 7 to 10): cover the unknown keys `legacy_id` and
   `legacy_owner`. Without the `end disable` line the range would run to the end of the file and give
-  `MTL-S0204`.
-- `disable MTL-F0006` ... `end disable MTL-F0006` (lines 11 to 13): the open form. It covers the bad semantic
+  `MDTLE-S204`.
+- `disable MDTLE-F006` ... `end disable MDTLE-F006` (lines 11 to 13): the open form. It covers the bad semantic
   version of `version` (line 12) and is closed by `end disable`. Left unclosed, it would run to the end
   of the file without a warning.
-- `disable-file MTL-H0001` (line 17, an HTML comment; a reason follows the lone `--`): covers the missing
+- `disable-file MDTLE-H001` (line 17, an HTML comment; a reason follows the lone `--`): covers the missing
   heading `Summary`, a diagnostic without a line, wherever the directive stands.
-- `disable-line MTL-C0001` on the heading line `## Overview`: covers the empty section `Overview`.
+- `disable-line MDTLE-C001` on the heading line `## Overview`: covers the empty section `Overview`.
 
-Without the directives the file gives nine diagnostics. Seven are suppressed (four `MTL-P0002`, one
-`MTL-F0006`, one `MTL-C0001`, one `MTL-H0001`), so the summary shows `Suppressed:   7`. Two remain and are
+Without the directives the file gives nine diagnostics. Seven are suppressed (four `MDTLE-P002`, one
+`MDTLE-F006`, one `MDTLE-C001`, one `MDTLE-H001`), so the summary shows `Suppressed:   7`. Two remain and are
 printed. The expected remaining diagnostics, in this order, are:
 
-- `MTL-C0001` (error): `Section 'Details': [content:non-empty] section body is empty` (line 23).
-- `MTL-P0002` (warning): `Unknown key 'extra' not present in template` (line 14).
+- `MDTLE-C001` (error): `Section 'Details': [content:non-empty] section body is empty` (line 23).
+- `MDTLE-P002` (warning): `Unknown key 'extra' not present in template` (line 14).
 
-The run exits 1 (one error remains). No directive warning (`MTL-S0200` to `MTL-S0205`) is printed.
+The run exits 1 (one error remains). No directive warning (`MDTLE-S200` to `MDTLE-S205`) is printed.
 
 ## Error codes
 
 `pnpm run check:rules` pins this table to the registry and to `docs/spec.md` section 4.3. Severity
 `warning` never changes the exit code. Codes are never renumbered or reused (a change needs a PR discussion and a breaking-change note);
-`MTL-H0002` is retired and stays reserved.
-Run codes (`MTL-E`) are not rules; they report problems of the run itself.
+`MDTLE-H002` is retired and stays reserved.
+Run codes (`MDTLE-E`) are not rules; they report problems of the run itself.
 
 ### Error codes by family
 
@@ -381,16 +381,16 @@ Run codes (`MTL-E`) are not rules; they report problems of the run itself.
 <!-- BEGIN GENERATED: families -->
 | Family | Code range | Count | Severities |
 | ------ | ---------- | ----- | ---------- |
-| `syntax` | `MTL-S0001`–`MTL-S0402` | 24 | error, warning |
-| `run` | `MTL-E0001`–`MTL-E0203` | 18 | error, warning |
-| `presence` | `MTL-P0001`–`MTL-P0002` | 2 | error, warning |
-| `type` | `MTL-T0001`–`MTL-T0107` | 17 | error, warning |
-| `filename` | `MTL-N0001`–`MTL-N0002` | 2 | error |
-| `format` | `MTL-F0001`–`MTL-F0009` | 9 | error |
-| `bounds` | `MTL-B0001`–`MTL-B0007` | 7 | error |
-| `io` | `MTL-I0001`–`MTL-I0005` | 5 | warning |
-| `heading` | `MTL-H0001`–`MTL-H0307` | 31 | error, warning |
-| `content` | `MTL-C0001`–`MTL-C0301` | 7 | error |
+| `syntax` | `MDTLE-S001`–`MDTLE-S402` | 24 | error, warning |
+| `run` | `MDTLE-E001`–`MDTLE-E203` | 18 | error, warning |
+| `presence` | `MDTLE-P001`–`MDTLE-P002` | 2 | error, warning |
+| `type` | `MDTLE-T001`–`MDTLE-T107` | 17 | error, warning |
+| `filename` | `MDTLE-N001`–`MDTLE-N002` | 2 | error |
+| `format` | `MDTLE-F001`–`MDTLE-F009` | 9 | error |
+| `bounds` | `MDTLE-B001`–`MDTLE-B007` | 7 | error |
+| `io` | `MDTLE-I001`–`MDTLE-I005` | 5 | warning |
+| `heading` | `MDTLE-H001`–`MDTLE-H307` | 31 | error, warning |
+| `content` | `MDTLE-C001`–`MDTLE-C301` | 7 | error |
 <!-- END GENERATED: families -->
 <!-- prettier-ignore-end -->
 
@@ -400,128 +400,128 @@ Run codes (`MTL-E`) are not rules; they report problems of the run itself.
 <!-- BEGIN GENERATED: errors -->
 | Code | Name | Severity | Category | Status | Message | Typical fix |
 | ---- | ---- | -------- | -------- | ------ | ------- | ----------- |
-| `MTL-S0001` | frontmatter-missing | error | syntax | implemented | `File must have YAML frontmatter (---...---)` | Add a `---` ... `---` YAML block at the top of the file. |
-| `MTL-S0002` | yaml-invalid | error | syntax | implemented | `YAML parse error: {detail}` | Fix the YAML syntax named in the message. |
-| `MTL-S0003` | frontmatter-not-mapping | error | syntax | implemented | `YAML frontmatter must be a mapping of 'key: value' pairs` | Make the frontmatter a mapping of `key: value` pairs. |
-| `MTL-S0004` | file-unreadable | error | syntax | implemented | `{detail}` | Check the file exists, is readable and is UTF-8. |
-| `MTL-S0100` | unknown-field-tag | warning | syntax | implemented | `Field '{key}': unknown tag {tag}` or `Comment line {line}: unknown tag {tag}` | Fix the tag spelling or remove it. |
-| `MTL-S0101` | unknown-heading-tag | warning | syntax | implemented | `Heading '{text}': unknown tag {tag}` | Fix the heading tag spelling or remove it. |
-| `MTL-S0102` | malformed-tag | warning | syntax | implemented | `Field '{key}': malformed tag {tag}`, `Heading '{text}': malformed tag {tag}` or `Filename comment: malformed tag {tag}` | Correct the tag argument to a valid form. |
-| `MTL-S0103` | misplaced-tag | warning | syntax | implemented | `Field '{key}': tag {tag} is not valid in frontmatter` or `Heading '{text}': tag {tag} is not valid in a heading` | Move the tag to the other region (frontmatter comment or heading). |
-| `MTL-S0104` | heading-pattern-invalid | warning | syntax | implemented | `Heading '{text}': invalid pattern [pattern:"{pattern}"] ({reason})` | Fix the pattern: known placeholder, valid format, no adjacent placeholders. |
-| `MTL-S0105` | heading-tag-conflict | warning | syntax | implemented | `Heading '{text}': tag {tag} has no effect ({reason})` | Remove the tag, or fix the reason it names: drop `[presence:template-only]`, or add a `[pattern:...]`. |
-| `MTL-S0106` | date-format-missing | warning | syntax | implemented | `Field '{key}' (type={type}): no {tag}, default date formats apply` | Add `[format:date]` or `[format:elements:date]` to the field. |
-| `MTL-S0107` | heading-pattern-duplicate | error | syntax | implemented | `Heading '{text}': same pattern [pattern:"{pattern}"] as the previous heading '{prev}' (line {prevLine})` | Change or remove one of two adjacent headings with the same pattern. |
-| `MTL-S0108` | heading-optional-min-conflict | error | syntax | implemented | `Heading '{text}': tag {tag} contradicts [presence:optional] (a minimum of {min} requires the heading)` | Drop `[presence:optional]` or the `min` repeat tag. |
-| `MTL-S0109` | heading-child-order-conflict | error | syntax | implemented | `Heading '{text}' (H{n}): comes after the deeper child '{prev}' (H{m}, line {prevLine}) under '{parent}'` | Reorder or re-level child headings so no heading follows a deeper one. |
-| `MTL-S0200` | directive-malformed | warning | syntax | implemented | `Directive on line {line}: unknown directive '{word}' (expected disable, disable-line, disable-next-line, disable-file, begin disable or end disable)` or `Directive on line {line}: '{directive}' needs at least one rule code` | Use a valid verb and at least one rule code in the directive. |
-| `MTL-S0201` | directive-unknown-code | warning | syntax | implemented | `Directive on line {line}: unknown rule code '{token}'` | Use a real `MTL-CTTRR` code from the table. |
-| `MTL-S0202` | directive-code-not-suppressible | warning | syntax | implemented | `Directive on line {line}: rule code {code} cannot be disabled` | Name only suppressible codes (categories P, T, N, F, B, I, H, C; not `MTL-H0204`). |
-| `MTL-S0203` | directive-end-without-begin | warning | syntax | implemented | `Directive on line {line}: 'end disable {code}' has no open 'disable' or 'begin disable' for {code}` | Add the matching `disable` or `begin disable`, or remove the `end disable`. |
-| `MTL-S0204` | directive-begin-unclosed | warning | syntax | implemented | `Directive on line {line}: 'begin disable {code}' is never closed, it runs to the end of the file` | Add `end disable` for the code, or use `disable`. |
-| `MTL-S0205` | directive-already-disabled | warning | syntax | implemented | `Directive on line {line}: '{directive} {code}' while {code} is already disabled since line {open}` | Remove the redundant directive. |
-| `MTL-S0300` | heading-order-without-repeat | error | syntax | implemented | `Heading '{text}': tag {tag} needs [repeat-rules:same-level] (an order compares the repeats of one heading)` | Add a `[repeat-rules:...]` tag or remove the `[order:...]` tag. |
-| `MTL-S0301` | frontmatter-tag-conflict | warning | syntax | implemented | `Comment line {line}: tag [frontmatter:optional] has no effect (already set on line {first})`, `Field '{key}': tag [frontmatter:optional] has no effect (it must be alone on its comment line)` or `Comment line {line}: tag [frontmatter:optional] has no effect (it must be alone on its comment line)` | Keep one `# [frontmatter:optional]` alone on its own comment line; remove the others. |
-| `MTL-S0401` | unknown-comment-tag | warning | syntax | implemented | `Comment at line {line}: unknown tag {tag}` | Fix the tag spelling in the comment, or remove the comment. |
-| `MTL-S0402` | malformed-comment-tag | warning | syntax | implemented | `Comment at line {line}: malformed tag {tag}` | Correct the comment tag to `[content:table]` or `[content:list]`. |
-| `MTL-E0001` | config-not-found | error | run | run | `config file not found: {path}` or `no md-template-lint.yml found from {dir} upward` | Create `md-template-lint.yml` or pass `--config <path>`. |
-| `MTL-E0002` | config-yaml-invalid | error | run | run | `cannot parse {path}: {detail}` | Fix the config YAML syntax. |
-| `MTL-E0003` | config-unknown-key | error | run | run | `{keyPath}: unknown key '{key}'` | Remove or rename the unknown config key. |
-| `MTL-E0004` | config-invalid-value | error | run | run | `{keyPath}: expected {expected}, got {actual}` | Give the key a value of the expected type. |
-| `MTL-E0005` | config-invalid-name | error | run | run | `{keyPath}: invalid name '{name}'` | Use a valid, unique name; `project` is reserved. |
-| `MTL-E0006` | config-unknown-root | error | run | run | `{keyPath}: root '{name}' is not declared` | Declare the root under `roots` or fix the name. |
-| `MTL-E0007` | config-invalid-glob | error | run | run | `{keyPath}: invalid glob '{glob}': {detail}` | Fix the glob: relative, no `..`, no leading `!`, balanced brackets. |
-| `MTL-E0008` | config-bad-version | error | run | run | `unsupported config version {n}` | Set `version: 1` or remove it. |
-| `MTL-E0009` | root-not-found | error | run | run | `root '{name}' directory not found: {path}` | Create the root directory or fix its path. |
-| `MTL-E0100` | template-not-found | error | run | run | `template not found: {path} (pair '{name}')` | Fix the `template` path of the pair. |
-| `MTL-E0101` | template-not-a-file | error | run | run | `template path is not a regular file (for example a directory): {path} (pair '{name}')` | Point `template` to a file, not a directory. |
-| `MTL-E0102` | target-not-found | error | run | run | `target not found: {path}` | Fix the file path argument. |
-| `MTL-E0103` | empty-target-set | error or warning | run | run | `no files matched pair '{name}' in root '{root}'` | Fix `include`/`exclude`, or set `onEmpty: ignore`. |
-| `MTL-E0104` | fix-write-failed | error | run | run | `cannot write fixed TOC: {path} ({detail})` | Make the target file writable, or run without `--fix-toc`. |
-| `MTL-E0200` | unknown-option | error | run | run | `unknown option: {flag}` | Remove the unknown flag; see `--help`. |
-| `MTL-E0201` | option-missing-arg | error | run | run | `{flag} requires an argument` | Give the flag its argument. |
-| `MTL-E0202` | option-bad-value | error | run | run | `invalid value '{value}' for {flag} (expected {expected})` | Use a value the flag accepts: `text`, `plain` or `json`. |
-| `MTL-E0203` | usage-conflict | error | run | run | e.g. `--verify needs a config or at least one template path` | Pass a config or at least one template path to `--verify`; do not combine `--fix-toc` with `--verify`. |
-| `MTL-P0001` | required-missing | error | presence | implemented | `Field '{key}': required but empty or missing` | Fill the field, or tag it `[presence:optional]` in the template. |
-| `MTL-P0002` | unknown-key | warning | presence | implemented | `Unknown key '{key}' not present in template` | Remove the key, or add it to the template. |
-| `MTL-T0001` | type-string | error | type | implemented | `expected a plain string, got {shape}` | Use a plain string value. |
-| `MTL-T0002` | type-list | error | type | implemented | `expected a YAML list, got {shape}` | Use a YAML list. |
-| `MTL-T0003` | type-nested-map | error | type | implemented | `expected a mapping (nested-map), got {shape}` | Use a nested mapping. |
-| `MTL-T0004` | type-date | error | type | implemented | `value is not a valid calendar date in an accepted format (YYYY-MM-DD / YYYY-MM / YYYY / DD/MM/YYYY / present / présent)` | Use a real date: `YYYY-MM-DD`, `YYYY-MM`, `YYYY`, `DD/MM/YYYY` or `present`. |
-| `MTL-T0005` | type-url | error | type | implemented | `value is not syntactically a valid URL (expected scheme://host/...)` | Use a URL of the form `scheme://host/...`. |
-| `MTL-T0006` | type-path | error | type | implemented | `value does not look like a valid path` | Use a valid path. |
-| `MTL-T0007` | type-path-alias | error | type | implemented | `value is not a valid path alias (expected @<name>/<rest>)` | Use an alias path of the form `@name/rest`. |
-| `MTL-T0008` | type-int | error | type | implemented | `value is not a valid integer` or `got a decimal, expected an integer: '{value}'` | Use an integer without decimals. |
-| `MTL-T0009` | type-float | error | type | implemented | `value is not a valid float` | Use a valid number. |
-| `MTL-T0100` | type-bool | error | type | implemented | `value is not 'true' or 'false'` | Use `true` or `false`. |
-| `MTL-T0101` | type-list-of-string | error | type | implemented | `expected a YAML list of strings, got {shape}` or `list contains non-scalar entries: {pylist}` | Use a YAML list of plain strings. |
-| `MTL-T0102` | type-list-of-int | error | type | implemented | `expected a YAML list of integers, got {shape}` or `list contains non-integer entries: {pylist}` | Use a YAML list of integers. |
-| `MTL-T0103` | type-list-of-date | error | type | implemented | `expected a YAML list of dates, got {shape}` or `list contains invalid date entries (expected a real calendar date in <formats>): {pylist}` | Use a YAML list of real dates. |
-| `MTL-T0104` | type-list-of-path | error | type | implemented | `expected a YAML list of paths, got {shape}` or `list contains non-path entries: {pylist}` | Use a YAML list of paths. |
-| `MTL-T0105` | type-list-of-url | error | type | implemented | `expected a YAML list of URLs, got {shape}` or `list contains non-URL entries: {pylist}` | Use a YAML list of URLs. |
-| `MTL-T0106` | type-list-of-path-alias | error | type | implemented | `expected a YAML list of path aliases, got {shape}` or `list contains non-alias entries (expected @<name>/<rest>): {pylist}` | Use a YAML list of `@name/rest` aliases. |
-| `MTL-T0107` | enum-option | error or warning | type | implemented | `value '{value}' is not one of the allowed options {pylist}` | Pick one of the allowed options. |
-| `MTL-N0001` | filename-case | error | filename | implemented | `Filename '{stem}' does not match required case [filename:case:{convention}]` | Rename the file to the required case. |
-| `MTL-N0002` | value-filename | error | filename | implemented | `Field '{key}': expected value to equal filename '{stem}' ([value:filename]), got '{value}'` | Set the field to the file name without its extension. |
-| `MTL-F0001` | constant-mismatch | error | format | implemented | `Field '{key}': expected constant value '{constant}', got '{value}'` | Set the value to the constant. |
-| `MTL-F0002` | case-mismatch | error | format | implemented | `Field '{key}': value '{value}' does not match required format [{case}]` | Rewrite the value in the required case. |
-| `MTL-F0003` | elements-case-mismatch | error | format | implemented | `Field '{key}': list contains entries not matching [format:elements:{case}]: {pylist}` | Rewrite the listed items in the required case. |
-| `MTL-F0004` | scheme-disallowed | error | format | implemented | `Field '{key}': URL scheme of '{value}' is not allowed [format:scheme:{schemes}]` | Use a URL with an allowed scheme. |
-| `MTL-F0005` | scheme-disallowed-item | error | format | implemented | `Field '{key}': list contains URLs with a disallowed scheme {pylist} [format:scheme:{schemes}]` | Use only allowed schemes in the listed URLs. |
-| `MTL-F0006` | semver-mismatch | error | format | implemented | `Field '{key}': value '{value}' is not a semantic version [format:semver]` | Use a semver value such as `1.2.0` (no `v` prefix). |
-| `MTL-F0007` | date-format-mismatch | error | format | implemented | `Field '{key}': value '{value}' is not a YYYY-MM-DD date [format:date]` | Use a real `YYYY-MM-DD` date. |
-| `MTL-F0008` | elements-semver-mismatch | error | format | implemented | `Field '{key}': list contains entries not matching [format:elements:semver]: {pylist}` | Make every listed item a semver. |
-| `MTL-F0009` | elements-date-mismatch | error | format | implemented | `Field '{key}': list contains entries not matching [format:elements:date]: {pylist}` | Make every listed item a real `YYYY-MM-DD` date. |
-| `MTL-B0001` | count-min | error | bounds | implemented | `Field '{key}': list has {n} item(s), minimum is {min}` | Add items to the list. |
-| `MTL-B0002` | count-max | error | bounds | implemented | `Field '{key}': list has {n} item(s), maximum is {max}` | Remove items from the list. |
-| `MTL-B0003` | range-min | error | bounds | implemented | `Field '{key}': value {value} is below range:min {min}` | Raise the value to the minimum or more. |
-| `MTL-B0004` | range-max | error | bounds | implemented | `Field '{key}': value {value} is above range:max {max}` | Lower the value to the maximum or less. |
-| `MTL-B0005` | range-min-item | error | bounds | implemented | `Field '{key}': item(s) {pylist} are below range:min {min}` | Raise the listed items to the minimum or more. |
-| `MTL-B0006` | range-max-item | error | bounds | implemented | `Field '{key}': item(s) {pylist} are above range:max {max}` | Lower the listed items to the maximum or less. |
-| `MTL-B0007` | order-ascending | error | bounds | implemented | `Field '{key}': dates are not in ascending order ('{prev}' comes before '{item}') [order:ascending]` | Sort the dates in ascending order. |
-| `MTL-I0001` | alias-unapproved | warning | io | implemented | `Field '{key}': alias '@{name}/...' has no entry in config aliases, not checked` | Declare the alias under `aliases` in the config. |
-| `MTL-I0002` | alias-path-missing | warning | io | implemented | `Field '{key}': aliased path '@{name}/{rest}' resolved to {resolved} — does not exist` | Create the aliased path or fix the value. |
-| `MTL-I0003` | absolute-skipped | warning | io | implemented | `Field '{key}': absolute path '{value}' skipped by [io:exists] (not checked); add it under approvedPaths in the config` | Add its folder under `approvedPaths`, or use a relative path. |
-| `MTL-I0004` | path-missing | warning | io | implemented | `Field '{key}': path '{value}' does not exist (resolved: {resolved})` | Create the path or fix the value. |
-| `MTL-I0005` | url-unreachable | warning | io | implemented | `Field '{key}': URL '{value}' not reachable ({reason})` | Fix the URL or check the network. |
-| `MTL-H0001` | heading-missing | error | heading | implemented | `Missing required heading: '{text}'`, or `Missing required heading: '{text}' (found later at line {line}, out of order)` | Add the heading at the template position, same level and text. |
-| `MTL-H0003` | heading-template-only | error | heading | implemented | `Heading '{text}' is marked [presence:template-only] and must not appear in the linted file` | Remove the template-only heading from the target. |
-| `MTL-H0004` | heading-order | error | heading | implemented | `Heading order mismatch: template order {pylist} vs target order {pylist}` | Reorder the headings as in the template. |
-| `MTL-H0005` | heading-pattern-missing | error | heading | implemented | `{in}missing required heading matching [pattern:"{pattern}"] (H{n})` | Add a heading that matches the pattern. |
-| `MTL-H0006` | heading-pattern-mismatch | error | heading | implemented | `{in}heading '{text}' does not match [pattern:"{pattern}"] at {piece}` | Rewrite the heading to match the pattern. |
-| `MTL-H0007` | heading-repeat-min | error | heading | implemented | `{in}{count} heading(s) match [pattern:"{pattern}"], minimum is {min}` | Add headings until the minimum is met. |
-| `MTL-H0008` | heading-repeat-max | error | heading | implemented | `{in}{count} heading(s) match [pattern:"{pattern}"], maximum is {max}` | Remove headings above the maximum. |
-| `MTL-H0009` | heading-pattern-order | error | heading | implemented | `{in}heading '{text}' is not in {direction} order after '{prev}', {count} pair(s) out of order {tag}` | Reorder the repeated headings as the order tag says. |
-| `MTL-H0100` | heading-missing-in-section | error | heading | implemented | `Section '{parent}': missing required heading '{text}' (H{n})` | Add the heading inside the parent section. |
-| `MTL-H0101` | heading-order-in-section | error | heading | implemented | `Section '{parent}': heading order mismatch: template order {pylist} vs target order {pylist}` | Reorder the child headings as in the template. |
-| `MTL-H0102` | heading-unlisted | error | heading | implemented | `Section '{parent}': heading '{text}' at level H{n} is not in the template [content:subheadings:disallow]` | Remove the heading, or add it to the template. |
-| `MTL-H0103` | heading-unique-names | error | heading | implemented | `duplicate heading name '{text}' (first at line {line})` | Rename the later duplicate heading. |
-| `MTL-H0104` | heading-repeat-miss | error | heading | implemented | `{in}{count} heading(s) match [pattern:"{pattern}"] after the end of its run [repeat-rules:same-level]: {pylist}` | Move the stray heading into the run, or fix its text. |
-| `MTL-H0105` | heading-subheadings-only-declared | error | heading | implemented | `Section '{parent}': heading '{text}' at level H{n} is not declared at this position [content:subheadings:no-extra]` | Remove the heading, or declare it in the template. |
-| `MTL-H0106` | heading-extra | warning | heading | implemented | `{in}{count} extra heading(s) at level H{n} after the template headings: {pylist}` | Remove the extra headings, or add them to the template. |
-| `MTL-H0107` | heading-order-key-missing | error | heading | implemented | `{in}{count} heading(s) have no {kind} to order by {tag}, use a [pattern:...] with {placeholder}: {pylist}` | Add the number, date or semver the order tag reads to each heading. |
-| `MTL-H0108` | heading-number-missing | error | heading | implemented | `'{text}': no number (expected '{expected}')` | Write the decimal number before the heading text, as `1. Setup` or `1.2 Install`, or disable the line. |
-| `MTL-H0109` | heading-number-malformed | error | heading | implemented | `'{text}': '{prefix}' is not a valid number for {tag}` | Write the number as digits and dots, then a space, then the text: `1. Setup`, `1.2 Install`. |
-| `MTL-H0200` | heading-number-depth | error | heading | implemented | `'{text}': number '{number}' has {k} part(s), expected {d}` | Write as many number parts as the heading has numbered ancestors plus one: `1.2` under `1.`, not `1.2.3`. |
-| `MTL-H0201` | heading-number-parent | error | heading | implemented | `'{text}': number '{number}' does not extend the number '{parent}' of its parent '{ptext}'` | Start the number with the number of the parent heading: `2.1` under `2. Usage`. |
-| `MTL-H0202` | heading-number-sequence | error | heading | implemented | `'{text}': number '{number}' follows '{prev}', expected '{expected}'`, or `'{text}': number '{number}' is the first of its siblings, expected '{expected}'` | Number the heading one after its previous sibling (`1` for the first), or fix the missing section. |
-| `MTL-H0203` | heading-number-form | error | heading | implemented | `'{text}': number '{number}' lacks the final dot required by {tag}`, or `'{text}': number '{number}' has a final dot, forbidden by {tag}` | Add or remove the final dot of the number to match the numbering tag (`:dot` or `:nodot`). |
-| `MTL-H0204` | heading-number-template | error | heading | implemented | `Heading '{text}': template number: {detail}` | Fix the number written in the template heading, or write the heading as a `[pattern:...]`. |
-| `MTL-H0300` | toc-empty | error | heading | implemented | `{label}: [toc] no table of contents entries found` | Write the list of links to the headings right after the heading. |
-| `MTL-H0301` | toc-entry-not-link | error | heading | implemented | `{label}: [toc] list item is not a link to a heading` | Make the item one link `[text](#anchor)`, or remove it. |
-| `MTL-H0302` | toc-heading-unlisted | error | heading | implemented | `{label}: [toc] {count} heading(s) not listed: {pylist}` | Add an entry for each listed heading, or omit the heading with `<!-- omit in toc -->` alone on the line above it, or `[toc:omit]` on its template heading. |
-| `MTL-H0303` | toc-entry-dead | error | heading | implemented | `{label}: [toc] entry '{text}' links to '#{anchor}', no listed heading has this anchor` | Point the entry at the anchor of a listed heading, or remove the entry. |
-| `MTL-H0304` | toc-entry-text | error | heading | implemented | `{label}: [toc] entry '{text}' differs from heading '{heading}'` | Write the entry text as the heading text read as Markdown, with its special characters escaped. |
-| `MTL-H0305` | toc-entry-order | error | heading | implemented | `{label}: [toc] entry '{text}' is not in document order after '{prev}', {count} pair(s)` | Reorder the entries to the document order of the headings. |
-| `MTL-H0306` | toc-entry-depth | error | heading | implemented | `{label}: [toc] entry '{text}' is nested at depth {k}, heading is at depth {d}` | Indent the entry to the depth of its heading, relative to the shallowest listed level. |
-| `MTL-H0307` | toc-entry-duplicate | error | heading | implemented | `{label}: [toc] heading '{heading}' is listed twice` | Remove the repeated entry: list each heading once. |
-| `MTL-C0001` | content-non-empty | error | content | implemented | `{label}: [content:non-empty] section body is empty` | Write content under the heading. |
-| `MTL-C0002` | content-min-lines | error | content | implemented | `{label}: [content:min-lines:{n}] only {count} non-blank line(s)` | Add non-blank lines up to the minimum. |
-| `MTL-C0003` | content-max-lines | error | content | implemented | `{label}: [content:max-lines:{n}] {count} non-blank line(s)` | Remove non-blank lines down to the maximum. |
-| `MTL-C0101` | content-dangling-tag | error | content | implemented | `{label}: [content:{kind}] tag comment on line {line} has no block after it ({next})` | Put the tag comment right before its block, or remove it. |
-| `MTL-C0102` | content-wrong-block | error | content | implemented | `{label}: [content:{kind}] tag comment on line {line} is followed by {block}, not {expected}` | Put the tag comment before a block of its own kind: a table for `[content:table]`, a list for `[content:list]`. |
-| `MTL-C0201` | content-table | error | content | implemented | `{label}: [content:table] no markdown table row found` | Add a Markdown table row. |
-| `MTL-C0301` | content-list | error | content | implemented | `{label}: [content:list] no markdown list item found` | Add a list item. |
+| `MDTLE-S001` | frontmatter-missing | error | syntax | implemented | `File must have YAML frontmatter (---...---)` | Add a `---` ... `---` YAML block at the top of the file. |
+| `MDTLE-S002` | yaml-invalid | error | syntax | implemented | `YAML parse error: {detail}` | Fix the YAML syntax named in the message. |
+| `MDTLE-S003` | frontmatter-not-mapping | error | syntax | implemented | `YAML frontmatter must be a mapping of 'key: value' pairs` | Make the frontmatter a mapping of `key: value` pairs. |
+| `MDTLE-S004` | file-unreadable | error | syntax | implemented | `{detail}` | Check the file exists, is readable and is UTF-8. |
+| `MDTLE-S100` | unknown-field-tag | warning | syntax | implemented | `Field '{key}': unknown tag {tag}` or `Comment line {line}: unknown tag {tag}` | Fix the tag spelling or remove it. |
+| `MDTLE-S101` | unknown-heading-tag | warning | syntax | implemented | `Heading '{text}': unknown tag {tag}` | Fix the heading tag spelling or remove it. |
+| `MDTLE-S102` | malformed-tag | warning | syntax | implemented | `Field '{key}': malformed tag {tag}`, `Heading '{text}': malformed tag {tag}` or `Filename comment: malformed tag {tag}` | Correct the tag argument to a valid form. |
+| `MDTLE-S103` | misplaced-tag | warning | syntax | implemented | `Field '{key}': tag {tag} is not valid in frontmatter` or `Heading '{text}': tag {tag} is not valid in a heading` | Move the tag to the other region (frontmatter comment or heading). |
+| `MDTLE-S104` | heading-pattern-invalid | warning | syntax | implemented | `Heading '{text}': invalid pattern [pattern:"{pattern}"] ({reason})` | Fix the pattern: known placeholder, valid format, no adjacent placeholders. |
+| `MDTLE-S105` | heading-tag-conflict | warning | syntax | implemented | `Heading '{text}': tag {tag} has no effect ({reason})` | Remove the tag, or fix the reason it names: drop `[presence:template-only]`, or add a `[pattern:...]`. |
+| `MDTLE-S106` | date-format-missing | warning | syntax | implemented | `Field '{key}' (type={type}): no {tag}, default date formats apply` | Add `[format:date]` or `[format:elements:date]` to the field. |
+| `MDTLE-S107` | heading-pattern-duplicate | error | syntax | implemented | `Heading '{text}': same pattern [pattern:"{pattern}"] as the previous heading '{prev}' (line {prevLine})` | Change or remove one of two adjacent headings with the same pattern. |
+| `MDTLE-S108` | heading-optional-min-conflict | error | syntax | implemented | `Heading '{text}': tag {tag} contradicts [presence:optional] (a minimum of {min} requires the heading)` | Drop `[presence:optional]` or the `min` repeat tag. |
+| `MDTLE-S109` | heading-child-order-conflict | error | syntax | implemented | `Heading '{text}' (H{n}): comes after the deeper child '{prev}' (H{m}, line {prevLine}) under '{parent}'` | Reorder or re-level child headings so no heading follows a deeper one. |
+| `MDTLE-S200` | directive-malformed | warning | syntax | implemented | `Directive on line {line}: unknown directive '{word}' (expected disable, disable-line, disable-next-line, disable-file, begin disable or end disable)` or `Directive on line {line}: '{directive}' needs at least one rule code` | Use a valid verb and at least one rule code in the directive. |
+| `MDTLE-S201` | directive-unknown-code | warning | syntax | implemented | `Directive on line {line}: unknown rule code '{token}'` | Use a real `MDTLE-CTRR` code from the table. |
+| `MDTLE-S202` | directive-code-not-suppressible | warning | syntax | implemented | `Directive on line {line}: rule code {code} cannot be disabled` | Name only suppressible codes (categories P, T, N, F, B, I, H, C; not `MDTLE-H204`). |
+| `MDTLE-S203` | directive-end-without-begin | warning | syntax | implemented | `Directive on line {line}: 'end disable {code}' has no open 'disable' or 'begin disable' for {code}` | Add the matching `disable` or `begin disable`, or remove the `end disable`. |
+| `MDTLE-S204` | directive-begin-unclosed | warning | syntax | implemented | `Directive on line {line}: 'begin disable {code}' is never closed, it runs to the end of the file` | Add `end disable` for the code, or use `disable`. |
+| `MDTLE-S205` | directive-already-disabled | warning | syntax | implemented | `Directive on line {line}: '{directive} {code}' while {code} is already disabled since line {open}` | Remove the redundant directive. |
+| `MDTLE-S300` | heading-order-without-repeat | error | syntax | implemented | `Heading '{text}': tag {tag} needs [repeat-rules:same-level] (an order compares the repeats of one heading)` | Add a `[repeat-rules:...]` tag or remove the `[order:...]` tag. |
+| `MDTLE-S301` | frontmatter-tag-conflict | warning | syntax | implemented | `Comment line {line}: tag [frontmatter:optional] has no effect (already set on line {first})`, `Field '{key}': tag [frontmatter:optional] has no effect (it must be alone on its comment line)` or `Comment line {line}: tag [frontmatter:optional] has no effect (it must be alone on its comment line)` | Keep one `# [frontmatter:optional]` alone on its own comment line; remove the others. |
+| `MDTLE-S401` | unknown-comment-tag | warning | syntax | implemented | `Comment at line {line}: unknown tag {tag}` | Fix the tag spelling in the comment, or remove the comment. |
+| `MDTLE-S402` | malformed-comment-tag | warning | syntax | implemented | `Comment at line {line}: malformed tag {tag}` | Correct the comment tag to `[content:table]` or `[content:list]`. |
+| `MDTLE-E001` | config-not-found | error | run | run | `config file not found: {path}` or `no md-template-lint.yml found from {dir} upward` | Create `md-template-lint.yml` or pass `--config <path>`. |
+| `MDTLE-E002` | config-yaml-invalid | error | run | run | `cannot parse {path}: {detail}` | Fix the config YAML syntax. |
+| `MDTLE-E003` | config-unknown-key | error | run | run | `{keyPath}: unknown key '{key}'` | Remove or rename the unknown config key. |
+| `MDTLE-E004` | config-invalid-value | error | run | run | `{keyPath}: expected {expected}, got {actual}` | Give the key a value of the expected type. |
+| `MDTLE-E005` | config-invalid-name | error | run | run | `{keyPath}: invalid name '{name}'` | Use a valid, unique name; `project` is reserved. |
+| `MDTLE-E006` | config-unknown-root | error | run | run | `{keyPath}: root '{name}' is not declared` | Declare the root under `roots` or fix the name. |
+| `MDTLE-E007` | config-invalid-glob | error | run | run | `{keyPath}: invalid glob '{glob}': {detail}` | Fix the glob: relative, no `..`, no leading `!`, balanced brackets. |
+| `MDTLE-E008` | config-bad-version | error | run | run | `unsupported config version {n}` | Set `version: 1` or remove it. |
+| `MDTLE-E009` | root-not-found | error | run | run | `root '{name}' directory not found: {path}` | Create the root directory or fix its path. |
+| `MDTLE-E100` | template-not-found | error | run | run | `template not found: {path} (pair '{name}')` | Fix the `template` path of the pair. |
+| `MDTLE-E101` | template-not-a-file | error | run | run | `template path is not a regular file (for example a directory): {path} (pair '{name}')` | Point `template` to a file, not a directory. |
+| `MDTLE-E102` | target-not-found | error | run | run | `target not found: {path}` | Fix the file path argument. |
+| `MDTLE-E103` | empty-target-set | error or warning | run | run | `no files matched pair '{name}' in root '{root}'` | Fix `include`/`exclude`, or set `onEmpty: ignore`. |
+| `MDTLE-E104` | fix-write-failed | error | run | run | `cannot write fixed TOC: {path} ({detail})` | Make the target file writable, or run without `--fix-toc`. |
+| `MDTLE-E200` | unknown-option | error | run | run | `unknown option: {flag}` | Remove the unknown flag; see `--help`. |
+| `MDTLE-E201` | option-missing-arg | error | run | run | `{flag} requires an argument` | Give the flag its argument. |
+| `MDTLE-E202` | option-bad-value | error | run | run | `invalid value '{value}' for {flag} (expected {expected})` | Use a value the flag accepts: `text`, `plain` or `json`. |
+| `MDTLE-E203` | usage-conflict | error | run | run | e.g. `--verify needs a config or at least one template path` | Pass a config or at least one template path to `--verify`; do not combine `--fix-toc` with `--verify`. |
+| `MDTLE-P001` | required-missing | error | presence | implemented | `Field '{key}': required but empty or missing` | Fill the field, or tag it `[presence:optional]` in the template. |
+| `MDTLE-P002` | unknown-key | warning | presence | implemented | `Unknown key '{key}' not present in template` | Remove the key, or add it to the template. |
+| `MDTLE-T001` | type-string | error | type | implemented | `expected a plain string, got {shape}` | Use a plain string value. |
+| `MDTLE-T002` | type-list | error | type | implemented | `expected a YAML list, got {shape}` | Use a YAML list. |
+| `MDTLE-T003` | type-nested-map | error | type | implemented | `expected a mapping (nested-map), got {shape}` | Use a nested mapping. |
+| `MDTLE-T004` | type-date | error | type | implemented | `value is not a valid calendar date in an accepted format (YYYY-MM-DD / YYYY-MM / YYYY / DD/MM/YYYY / present / présent)` | Use a real date: `YYYY-MM-DD`, `YYYY-MM`, `YYYY`, `DD/MM/YYYY` or `present`. |
+| `MDTLE-T005` | type-url | error | type | implemented | `value is not syntactically a valid URL (expected scheme://host/...)` | Use a URL of the form `scheme://host/...`. |
+| `MDTLE-T006` | type-path | error | type | implemented | `value does not look like a valid path` | Use a valid path. |
+| `MDTLE-T007` | type-path-alias | error | type | implemented | `value is not a valid path alias (expected @<name>/<rest>)` | Use an alias path of the form `@name/rest`. |
+| `MDTLE-T008` | type-int | error | type | implemented | `value is not a valid integer` or `got a decimal, expected an integer: '{value}'` | Use an integer without decimals. |
+| `MDTLE-T009` | type-float | error | type | implemented | `value is not a valid float` | Use a valid number. |
+| `MDTLE-T100` | type-bool | error | type | implemented | `value is not 'true' or 'false'` | Use `true` or `false`. |
+| `MDTLE-T101` | type-list-of-string | error | type | implemented | `expected a YAML list of strings, got {shape}` or `list contains non-scalar entries: {pylist}` | Use a YAML list of plain strings. |
+| `MDTLE-T102` | type-list-of-int | error | type | implemented | `expected a YAML list of integers, got {shape}` or `list contains non-integer entries: {pylist}` | Use a YAML list of integers. |
+| `MDTLE-T103` | type-list-of-date | error | type | implemented | `expected a YAML list of dates, got {shape}` or `list contains invalid date entries (expected a real calendar date in <formats>): {pylist}` | Use a YAML list of real dates. |
+| `MDTLE-T104` | type-list-of-path | error | type | implemented | `expected a YAML list of paths, got {shape}` or `list contains non-path entries: {pylist}` | Use a YAML list of paths. |
+| `MDTLE-T105` | type-list-of-url | error | type | implemented | `expected a YAML list of URLs, got {shape}` or `list contains non-URL entries: {pylist}` | Use a YAML list of URLs. |
+| `MDTLE-T106` | type-list-of-path-alias | error | type | implemented | `expected a YAML list of path aliases, got {shape}` or `list contains non-alias entries (expected @<name>/<rest>): {pylist}` | Use a YAML list of `@name/rest` aliases. |
+| `MDTLE-T107` | enum-option | error or warning | type | implemented | `value '{value}' is not one of the allowed options {pylist}` | Pick one of the allowed options. |
+| `MDTLE-N001` | filename-case | error | filename | implemented | `Filename '{stem}' does not match required case [filename:case:{convention}]` | Rename the file to the required case. |
+| `MDTLE-N002` | value-filename | error | filename | implemented | `Field '{key}': expected value to equal filename '{stem}' ([value:filename]), got '{value}'` | Set the field to the file name without its extension. |
+| `MDTLE-F001` | constant-mismatch | error | format | implemented | `Field '{key}': expected constant value '{constant}', got '{value}'` | Set the value to the constant. |
+| `MDTLE-F002` | case-mismatch | error | format | implemented | `Field '{key}': value '{value}' does not match required format [{case}]` | Rewrite the value in the required case. |
+| `MDTLE-F003` | elements-case-mismatch | error | format | implemented | `Field '{key}': list contains entries not matching [format:elements:{case}]: {pylist}` | Rewrite the listed items in the required case. |
+| `MDTLE-F004` | scheme-disallowed | error | format | implemented | `Field '{key}': URL scheme of '{value}' is not allowed [format:scheme:{schemes}]` | Use a URL with an allowed scheme. |
+| `MDTLE-F005` | scheme-disallowed-item | error | format | implemented | `Field '{key}': list contains URLs with a disallowed scheme {pylist} [format:scheme:{schemes}]` | Use only allowed schemes in the listed URLs. |
+| `MDTLE-F006` | semver-mismatch | error | format | implemented | `Field '{key}': value '{value}' is not a semantic version [format:semver]` | Use a semver value such as `1.2.0` (no `v` prefix). |
+| `MDTLE-F007` | date-format-mismatch | error | format | implemented | `Field '{key}': value '{value}' is not a YYYY-MM-DD date [format:date]` | Use a real `YYYY-MM-DD` date. |
+| `MDTLE-F008` | elements-semver-mismatch | error | format | implemented | `Field '{key}': list contains entries not matching [format:elements:semver]: {pylist}` | Make every listed item a semver. |
+| `MDTLE-F009` | elements-date-mismatch | error | format | implemented | `Field '{key}': list contains entries not matching [format:elements:date]: {pylist}` | Make every listed item a real `YYYY-MM-DD` date. |
+| `MDTLE-B001` | count-min | error | bounds | implemented | `Field '{key}': list has {n} item(s), minimum is {min}` | Add items to the list. |
+| `MDTLE-B002` | count-max | error | bounds | implemented | `Field '{key}': list has {n} item(s), maximum is {max}` | Remove items from the list. |
+| `MDTLE-B003` | range-min | error | bounds | implemented | `Field '{key}': value {value} is below range:min {min}` | Raise the value to the minimum or more. |
+| `MDTLE-B004` | range-max | error | bounds | implemented | `Field '{key}': value {value} is above range:max {max}` | Lower the value to the maximum or less. |
+| `MDTLE-B005` | range-min-item | error | bounds | implemented | `Field '{key}': item(s) {pylist} are below range:min {min}` | Raise the listed items to the minimum or more. |
+| `MDTLE-B006` | range-max-item | error | bounds | implemented | `Field '{key}': item(s) {pylist} are above range:max {max}` | Lower the listed items to the maximum or less. |
+| `MDTLE-B007` | order-ascending | error | bounds | implemented | `Field '{key}': dates are not in ascending order ('{prev}' comes before '{item}') [order:ascending]` | Sort the dates in ascending order. |
+| `MDTLE-I001` | alias-unapproved | warning | io | implemented | `Field '{key}': alias '@{name}/...' has no entry in config aliases, not checked` | Declare the alias under `aliases` in the config. |
+| `MDTLE-I002` | alias-path-missing | warning | io | implemented | `Field '{key}': aliased path '@{name}/{rest}' resolved to {resolved} — does not exist` | Create the aliased path or fix the value. |
+| `MDTLE-I003` | absolute-skipped | warning | io | implemented | `Field '{key}': absolute path '{value}' skipped by [io:exists] (not checked); add it under approvedPaths in the config` | Add its folder under `approvedPaths`, or use a relative path. |
+| `MDTLE-I004` | path-missing | warning | io | implemented | `Field '{key}': path '{value}' does not exist (resolved: {resolved})` | Create the path or fix the value. |
+| `MDTLE-I005` | url-unreachable | warning | io | implemented | `Field '{key}': URL '{value}' not reachable ({reason})` | Fix the URL or check the network. |
+| `MDTLE-H001` | heading-missing | error | heading | implemented | `Missing required heading: '{text}'`, or `Missing required heading: '{text}' (found later at line {line}, out of order)` | Add the heading at the template position, same level and text. |
+| `MDTLE-H003` | heading-template-only | error | heading | implemented | `Heading '{text}' is marked [presence:template-only] and must not appear in the linted file` | Remove the template-only heading from the target. |
+| `MDTLE-H004` | heading-order | error | heading | implemented | `Heading order mismatch: template order {pylist} vs target order {pylist}` | Reorder the headings as in the template. |
+| `MDTLE-H005` | heading-pattern-missing | error | heading | implemented | `{in}missing required heading matching [pattern:"{pattern}"] (H{n})` | Add a heading that matches the pattern. |
+| `MDTLE-H006` | heading-pattern-mismatch | error | heading | implemented | `{in}heading '{text}' does not match [pattern:"{pattern}"] at {piece}` | Rewrite the heading to match the pattern. |
+| `MDTLE-H007` | heading-repeat-min | error | heading | implemented | `{in}{count} heading(s) match [pattern:"{pattern}"], minimum is {min}` | Add headings until the minimum is met. |
+| `MDTLE-H008` | heading-repeat-max | error | heading | implemented | `{in}{count} heading(s) match [pattern:"{pattern}"], maximum is {max}` | Remove headings above the maximum. |
+| `MDTLE-H009` | heading-pattern-order | error | heading | implemented | `{in}heading '{text}' is not in {direction} order after '{prev}', {count} pair(s) out of order {tag}` | Reorder the repeated headings as the order tag says. |
+| `MDTLE-H100` | heading-missing-in-section | error | heading | implemented | `Section '{parent}': missing required heading '{text}' (H{n})` | Add the heading inside the parent section. |
+| `MDTLE-H101` | heading-order-in-section | error | heading | implemented | `Section '{parent}': heading order mismatch: template order {pylist} vs target order {pylist}` | Reorder the child headings as in the template. |
+| `MDTLE-H102` | heading-unlisted | error | heading | implemented | `Section '{parent}': heading '{text}' at level H{n} is not in the template [content:subheadings:disallow]` | Remove the heading, or add it to the template. |
+| `MDTLE-H103` | heading-unique-names | error | heading | implemented | `duplicate heading name '{text}' (first at line {line})` | Rename the later duplicate heading. |
+| `MDTLE-H104` | heading-repeat-miss | error | heading | implemented | `{in}{count} heading(s) match [pattern:"{pattern}"] after the end of its run [repeat-rules:same-level]: {pylist}` | Move the stray heading into the run, or fix its text. |
+| `MDTLE-H105` | heading-subheadings-only-declared | error | heading | implemented | `Section '{parent}': heading '{text}' at level H{n} is not declared at this position [content:subheadings:no-extra]` | Remove the heading, or declare it in the template. |
+| `MDTLE-H106` | heading-extra | warning | heading | implemented | `{in}{count} extra heading(s) at level H{n} after the template headings: {pylist}` | Remove the extra headings, or add them to the template. |
+| `MDTLE-H107` | heading-order-key-missing | error | heading | implemented | `{in}{count} heading(s) have no {kind} to order by {tag}, use a [pattern:...] with {placeholder}: {pylist}` | Add the number, date or semver the order tag reads to each heading. |
+| `MDTLE-H108` | heading-number-missing | error | heading | implemented | `'{text}': no number (expected '{expected}')` | Write the decimal number before the heading text, as `1. Setup` or `1.2 Install`, or disable the line. |
+| `MDTLE-H109` | heading-number-malformed | error | heading | implemented | `'{text}': '{prefix}' is not a valid number for {tag}` | Write the number as digits and dots, then a space, then the text: `1. Setup`, `1.2 Install`. |
+| `MDTLE-H200` | heading-number-depth | error | heading | implemented | `'{text}': number '{number}' has {k} part(s), expected {d}` | Write as many number parts as the heading has numbered ancestors plus one: `1.2` under `1.`, not `1.2.3`. |
+| `MDTLE-H201` | heading-number-parent | error | heading | implemented | `'{text}': number '{number}' does not extend the number '{parent}' of its parent '{ptext}'` | Start the number with the number of the parent heading: `2.1` under `2. Usage`. |
+| `MDTLE-H202` | heading-number-sequence | error | heading | implemented | `'{text}': number '{number}' follows '{prev}', expected '{expected}'`, or `'{text}': number '{number}' is the first of its siblings, expected '{expected}'` | Number the heading one after its previous sibling (`1` for the first), or fix the missing section. |
+| `MDTLE-H203` | heading-number-form | error | heading | implemented | `'{text}': number '{number}' lacks the final dot required by {tag}`, or `'{text}': number '{number}' has a final dot, forbidden by {tag}` | Add or remove the final dot of the number to match the numbering tag (`:dot` or `:nodot`). |
+| `MDTLE-H204` | heading-number-template | error | heading | implemented | `Heading '{text}': template number: {detail}` | Fix the number written in the template heading, or write the heading as a `[pattern:...]`. |
+| `MDTLE-H300` | toc-empty | error | heading | implemented | `{label}: [toc] no table of contents entries found` | Write the list of links to the headings right after the heading. |
+| `MDTLE-H301` | toc-entry-not-link | error | heading | implemented | `{label}: [toc] list item is not a link to a heading` | Make the item one link `[text](#anchor)`, or remove it. |
+| `MDTLE-H302` | toc-heading-unlisted | error | heading | implemented | `{label}: [toc] {count} heading(s) not listed: {pylist}` | Add an entry for each listed heading, or omit the heading with `<!-- omit in toc -->` alone on the line above it, or `[toc:omit]` on its template heading. |
+| `MDTLE-H303` | toc-entry-dead | error | heading | implemented | `{label}: [toc] entry '{text}' links to '#{anchor}', no listed heading has this anchor` | Point the entry at the anchor of a listed heading, or remove the entry. |
+| `MDTLE-H304` | toc-entry-text | error | heading | implemented | `{label}: [toc] entry '{text}' differs from heading '{heading}'` | Write the entry text as the heading text read as Markdown, with its special characters escaped. |
+| `MDTLE-H305` | toc-entry-order | error | heading | implemented | `{label}: [toc] entry '{text}' is not in document order after '{prev}', {count} pair(s)` | Reorder the entries to the document order of the headings. |
+| `MDTLE-H306` | toc-entry-depth | error | heading | implemented | `{label}: [toc] entry '{text}' is nested at depth {k}, heading is at depth {d}` | Indent the entry to the depth of its heading, relative to the shallowest listed level. |
+| `MDTLE-H307` | toc-entry-duplicate | error | heading | implemented | `{label}: [toc] heading '{heading}' is listed twice` | Remove the repeated entry: list each heading once. |
+| `MDTLE-C001` | content-non-empty | error | content | implemented | `{label}: [content:non-empty] section body is empty` | Write content under the heading. |
+| `MDTLE-C002` | content-min-lines | error | content | implemented | `{label}: [content:min-lines:{n}] only {count} non-blank line(s)` | Add non-blank lines up to the minimum. |
+| `MDTLE-C003` | content-max-lines | error | content | implemented | `{label}: [content:max-lines:{n}] {count} non-blank line(s)` | Remove non-blank lines down to the maximum. |
+| `MDTLE-C101` | content-dangling-tag | error | content | implemented | `{label}: [content:{kind}] tag comment on line {line} has no block after it ({next})` | Put the tag comment right before its block, or remove it. |
+| `MDTLE-C102` | content-wrong-block | error | content | implemented | `{label}: [content:{kind}] tag comment on line {line} is followed by {block}, not {expected}` | Put the tag comment before a block of its own kind: a table for `[content:table]`, a list for `[content:list]`. |
+| `MDTLE-C201` | content-table | error | content | implemented | `{label}: [content:table] no markdown table row found` | Add a Markdown table row. |
+| `MDTLE-C301` | content-list | error | content | implemented | `{label}: [content:list] no markdown list item found` | Add a list item. |
 <!-- END GENERATED: errors -->
 <!-- prettier-ignore-end -->
 

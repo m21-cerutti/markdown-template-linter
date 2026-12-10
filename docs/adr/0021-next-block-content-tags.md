@@ -36,27 +36,27 @@ form is removed with no migration code. Breaking change.
    leaves it dangling.
 3. One classifier: `src/tags/line-kind.ts` classifies a line (table row, list item, fence, blank,
    text). The template binding (`bindNext` in `src/tags/parser.ts`) and the target rules
-   (`MTL-C0201`, `MTL-C0301`) both use it. List markers are `-`, `*`, `+`, `N.` and `N)` with any
+   (`MDTLE-C201`, `MDTLE-C301`) both use it. List markers are `-`, `*`, `+`, `N.` and `N)` with any
    decimal digit; whitespace is the Unicode set of the value predicates.
-4. New codes: `MTL-C0101` dangling tag comment, `MTL-C0102` wrong block kind (target phase,
-   reported per target), `MTL-S0401` unknown tag in a body comment and `MTL-S0402` malformed tag in
-   a body comment (template warnings). `MTL-C0201` and `MTL-C0301` check the matched target section
+4. New codes: `MDTLE-C101` dangling tag comment, `MDTLE-C102` wrong block kind (target phase,
+   reported per target), `MDTLE-S401` unknown tag in a body comment and `MDTLE-S402` malformed tag in
+   a body comment (template warnings). `MDTLE-C201` and `MDTLE-C301` check the matched target section
    outside fences, and only for a tag bound to a block of its kind.
-5. No migration code: `## T [content:table]` is a malformed heading tag (`MTL-S0102`), reported with
-   `MTL-H0001` and `MTL-H0106` at the target. The CHANGELOG states the move: put the tag in a
+5. No migration code: `## T [content:table]` is a malformed heading tag (`MDTLE-S102`), reported with
+   `MDTLE-H001` and `MDTLE-H106` at the target. The CHANGELOG states the move: put the tag in a
    comment before the table.
 6. Extension point: `[content:table:<modifier>]` is reserved in the grammar. No modifier exists,
-   so any modifier is malformed (`MTL-S0402`) today.
+   so any modifier is malformed (`MDTLE-S402`) today.
 
 ## Consequences
 
 - Breaking for every template that uses `[content:table]` or `[content:list]` on a heading: the
-  heading now reports `MTL-S0102` and no content check runs for it. Update templates before
+  heading now reports `MDTLE-S102` and no content check runs for it. Update templates before
   upgrading.
 - The shipped templates under `templates/` and the test fixtures are converted to the comment
   form. Each tag comment needs a block of its own kind after it in the template, so a template
   section shows an example table or list.
-- `MTL-C0101` and `MTL-C0102` are reported per target, anchored on the first matched section of
+- `MDTLE-C101` and `MDTLE-C102` are reported per target, anchored on the first matched section of
   the tag's template section; a dangling or wrong-kind tag checks nothing else.
 - A multi-line comment is inert: it does not bind, so it cannot hide a tag by accident and gives
   no finding.

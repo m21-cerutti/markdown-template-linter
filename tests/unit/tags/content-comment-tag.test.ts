@@ -16,7 +16,7 @@ const summary = (text: string): string[] => analyzeDocument(text).findings.map((
 
 describe("parser: content tags in a body comment", () => {
   it("grammar errors: none for a tag comment, a prose comment and a directive comment", () => {
-    for (const comment of ["<!-- [content:table] -->", "<!-- [content:list] -->", "<!-- some note -->", "<!-- md-template-lint disable MTL-C0201 -->"]) {
+    for (const comment of ["<!-- [content:table] -->", "<!-- [content:list] -->", "<!-- some note -->", "<!-- md-template-lint disable MDTLE-C201 -->"]) {
       expect(analyzeDocument(`${HEAD}## T\n\n${comment}\n\n| a |\n`).grammarErrors).toEqual([]);
     }
   });
@@ -31,7 +31,7 @@ describe("parser: content tags in a body comment", () => {
   });
 
   it("a prose comment, a bracket among prose and a directive comment are no finding", () => {
-    expect(summary(`${HEAD}## T\n\n<!-- some note -->\n<!-- see [nope:x] here -->\n<!-- md-template-lint disable MTL-C0201 -->\n`)).toEqual([]);
+    expect(summary(`${HEAD}## T\n\n<!-- some note -->\n<!-- see [nope:x] here -->\n<!-- md-template-lint disable MDTLE-C201 -->\n`)).toEqual([]);
   });
 
   it("a comment inside a fenced code block is inert: no finding", () => {
@@ -53,12 +53,12 @@ describe("parser: content tags in a body comment", () => {
 });
 
 describe("parser: the heading form of `table` and `list` is no longer a content tag", () => {
-  it("`## T [content:table]` is a malformed tag finding (reported as MTL-S0102)", () => {
+  it("`## T [content:table]` is a malformed tag finding (reported as MDTLE-S102)", () => {
     // Real result before the change: no finding (a valid content tag).
     expect(summary(`${HEAD}## T [content:table]\n`)).toEqual(["malformed [content:table] @5"]);
   });
 
-  it("`## T [content:list]` is a malformed tag finding (reported as MTL-S0102)", () => {
+  it("`## T [content:list]` is a malformed tag finding (reported as MDTLE-S102)", () => {
     expect(summary(`${HEAD}## T [content:list]\n`)).toEqual(["malformed [content:list] @5"]);
   });
 

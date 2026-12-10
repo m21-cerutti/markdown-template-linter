@@ -3,7 +3,7 @@
  * (docs/spec.md 2.15 "Numbering tag forms and placement", 2.11 "OPTION compare-numbering",
  * ADR 0019): the visitor data (`form`, `from`, `compareNumbering`), the document model fields
  * (`numbering`, `uniqueHeadingNamesCompareNumbering`), the placement table at tag level, the
- * columns of the MTL-S0102 findings and LF/CRLF equality. The template-fixture cases (the `--verify`
+ * columns of the MDTLE-S102 findings and LF/CRLF equality. The template-fixture cases (the `--verify`
  * diagnostics) are tested in `tests/syntax/syntax/`.
  */
 import { describe, expect, it } from "vitest";
@@ -44,7 +44,7 @@ const MALFORMED = [
   ["[numbering:decimal:from:12]", 27, 32],
   ["[numbering:decimal:dot:nodot]", 26, 31],
   ["[numbering:decimal:from:3:dot]", 29, 34],
-  // Change C17: the table "Exact columns of the MTL-S0102 finding" of spec 2.15 (`start` and `skip`).
+  // Change C17: the table "Exact columns of the MDTLE-S102 finding" of spec 2.15 (`start` and `skip`).
   ["[numbering:decimal:start:100]", 28, 33],
   ["[numbering:decimal:start:00]", 28, 33],
   ["[numbering:decimal:start:01]", 28, 33],
@@ -237,7 +237,7 @@ describe("[numbering] on a heading (spec 2.15 placement table)", () => {
     expect(model.sections).toMatchObject([{ level: 1, text: "[numbering:decimal]", line: 5 }]);
   });
 
-  it("a typo is an unknown tag (MTL-S0101), not the numbering family", () => {
+  it("a typo is an unknown tag (MDTLE-S101), not the numbering family", () => {
     const result = parseHeadingSuffix("Setup [numberng:decimal]");
     expect(result.text).toBe("Setup [numberng:decimal]");
     expect(result.tags).toEqual([]);
@@ -245,7 +245,7 @@ describe("[numbering] on a heading (spec 2.15 placement table)", () => {
   });
 });
 
-describe("[numbering] malformed forms (spec 2.15 placement table and MTL-S0102 column paragraph)", () => {
+describe("[numbering] malformed forms (spec 2.15 placement table and MDTLE-S102 column paragraph)", () => {
   it.each(MALFORMED)("%s: on a heading, malformed at the word `numbering` (column 7), the bracket stays in the text", (written) => {
     const text = `## A ${written}`;
     expect(headingsOf(text)).toMatchObject([{ level: 2, text: `A ${written}`, tags: [] }]);
@@ -299,7 +299,7 @@ describe("[numbering] malformed forms (spec 2.15 placement table and MTL-S0102 c
     ]);
   });
 
-  it("a typo is an unknown tag (MTL-S0100) on a standalone line, a key line and a mixed line, and gives no switch", () => {
+  it("a typo is an unknown tag (MDTLE-S100) on a standalone line, a key line and a mixed line, and gives no switch", () => {
     const text = template("# [numberng:decimal]", 'title: "x" # [numberng:decimal]', "# note [numberng:decimal]");
     const model = loaded(text);
     expect(model.numbering).toBeNull();
@@ -421,7 +421,7 @@ describe("[numbering:skip] (spec 2.15 `Numbering skip`, change C17)", () => {
     expect(last.tags.map((tag) => tag.kind)).toEqual(["presence", "toc", "numbering-skip"]);
   });
 
-  it("keeps every copy on a heading, in order, each at its own column (the engine and MTL-S0105 decide)", () => {
+  it("keeps every copy on a heading, in order, each at its own column (the engine and MDTLE-S105 decide)", () => {
     const result = parseHeadingSuffix("A [numbering:skip] [NUMBERING:Skip]");
     expect(result.findings).toEqual([]);
     expect(result.tags).toMatchObject([
@@ -489,14 +489,14 @@ describe("[numbering:skip] (spec 2.15 `Numbering skip`, change C17)", () => {
     }
   });
 
-  it("a typo is an unknown tag (MTL-S0101), not the numbering family", () => {
+  it("a typo is an unknown tag (MDTLE-S101), not the numbering family", () => {
     const result = parseHeadingSuffix("Appendix [numberng:skip]");
     expect(result.text).toBe("Appendix [numberng:skip]");
     expect(result.tags).toEqual([]);
     expect(result.findings).toMatchObject([{ region: "body", reason: "unknown", tag: "[numberng:skip]" }]);
   });
 
-  it("`[numbering:skip]` alone in the template BODY is an H1 with empty text carrying the tag, and each lint run reports MTL-H0001 for ''", async () => {
+  it("`[numbering:skip]` alone in the template BODY is an H1 with empty text carrying the tag, and each lint run reports MDTLE-H001 for ''", async () => {
     const text = lines("---", "a: x", "---", "", "# [numbering:skip]");
     expect(headingsOf(text)).toMatchObject([{ level: 1, text: "", line: 5, tags: [{ region: "body", kind: "numbering-skip" }] }]);
     const model = loaded(text);
@@ -508,7 +508,7 @@ describe("[numbering:skip] (spec 2.15 `Numbering skip`, change C17)", () => {
     if (status.status !== "ok") throw new Error("template broken");
     const env = createEnv({ io: createMemoryIo([]) });
     const found = await checkTarget(registry, status.model, lines("---", "a: x", "---", "", "# Guide", "", "Text."), "t.md", env);
-    expect(found.filter((d) => d.code === "MTL-H0001").map((d) => d.message)).toEqual(["Heading: Missing required heading: ''"]);
+    expect(found.filter((d) => d.code === "MDTLE-H001").map((d) => d.message)).toEqual(["Heading: Missing required heading: ''"]);
   });
 
   it("is inert in a TARGET (spec 2.7): no diagnostic, and the recognized tag is peeled from the stored heading text", async () => {
@@ -620,7 +620,7 @@ describe("[unique-headings-names:compare-numbering] (spec 2.11, change C16)", ()
     expect(parseDocument(text).findings).toMatchObject([{ region: "body", reason: "malformed", tag: written, position: { line: 1, column: headingColumn } }]);
   });
 
-  it("a typo of the name stays unknown (MTL-S0100 / MTL-S0101)", () => {
+  it("a typo of the name stays unknown (MDTLE-S100 / MDTLE-S101)", () => {
     const model = loaded(template("# [unique-heading-names:compare-numbering]", 'title: "x" # [unique-heading-names:compare-numbering]'));
     expect(model.uniqueHeadingNames).toBe(false);
     expect(model.findings.map((f) => f.reason)).toEqual(["unknown", "unknown"]);

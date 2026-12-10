@@ -1,6 +1,6 @@
 /**
  * Runner: a target that does not parse is a file failure printed `Parse error: <message>`
- * (docs/spec.md 4.1 step 1, 4.3 MTL-S0001 to MTL-S0003), exit 1, and the other files are still
+ * (docs/spec.md 4.1 step 1, 4.3 MDTLE-S001 to MDTLE-S003), exit 1, and the other files are still
  * linted. Fixtures: tests/fixtures/runner/parse-<case>/ (one target `docs/t.md` each).
  */
 import { describe, expect, it } from "vitest";
@@ -22,23 +22,23 @@ const CASES: readonly Case[] = [
   { name: "pass-clean-target", code: null },
   {
     name: "fail-no-frontmatter",
-    code: "MTL-S0001",
+    code: "MDTLE-S001",
     message: "Parse error: File must have YAML frontmatter (---...---)",
   },
   {
     name: "fail-zero-byte-target",
-    code: "MTL-S0001",
+    code: "MDTLE-S001",
     message: "Parse error: File must have YAML frontmatter (---...---)",
   },
   {
     name: "fail-yaml-invalid",
-    code: "MTL-S0002",
+    code: "MDTLE-S002",
     message: "Parse error: YAML parse error: ",
     prefix: true,
   },
   {
     name: "fail-frontmatter-not-mapping",
-    code: "MTL-S0003",
+    code: "MDTLE-S003",
     message: "Parse error: YAML frontmatter must be a mapping of 'key: value' pairs",
   },
 ];

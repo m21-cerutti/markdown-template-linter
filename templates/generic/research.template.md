@@ -81,7 +81,7 @@ Version-specific gotchas, context-dependent answers and limits of the research.
 - Save as `docs/research/topic.md`. Keep the frontmatter and refresh
   `last_updated` on every change.
 - `goal` and `sources` are required. `sources` needs at least one URL: an
-  empty list is `MTL-P0001`. List every source you cite.
+  empty list is `MDTLE-P001`. List every source you cite.
 - Cite every fact with `[SOURCE: URL]` or `[SOURCE: file:line]`.
 - The H1 reads `Research: ` followed by your topic.
 - Headings are matched by exact level and exact text, in template order. Insert

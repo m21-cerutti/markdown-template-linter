@@ -32,7 +32,7 @@ function registry(files: Partial<Record<Category, readonly AnyRule[]>>): RuleReg
 }
 
 /** A field rule that reports `<step>:<key>` when the value is "bad" (or missing for presence). */
-const fieldRule = (code: `MTL-${string}`, category: Category, step: FieldStep) => {
+const fieldRule = (code: `MDTLE-${string}`, category: Category, step: FieldStep) => {
   const rule = defineRule({
     code,
     name: step,
@@ -46,7 +46,7 @@ const fieldRule = (code: `MTL-${string}`, category: Category, step: FieldStep) =
 };
 
 /** A target rule that reports `<step>` when the target has a key named `bad`. */
-const targetRule = (code: `MTL-${string}`, category: Category, step: "filename" | "unknown-keys" | "headings" | "content") => {
+const targetRule = (code: `MDTLE-${string}`, category: Category, step: "filename" | "unknown-keys" | "headings" | "content") => {
   const rule = defineRule({
     code,
     name: step,
@@ -61,7 +61,7 @@ const targetRule = (code: `MTL-${string}`, category: Category, step: "filename" 
 
 /** An async rule of the `io` step: probes the value as a path or a URL. */
 const ioRule = defineRule({
-  code: "MTL-I0004",
+  code: "MDTLE-I004",
   name: "path-missing",
   severity: "warning",
   category: "io",
@@ -79,12 +79,12 @@ const ioRule = defineRule({
 
 // Category order differs from step order on purpose: io (last category) runs before type.
 const ordered = registry({
-  filename: [targetRule("MTL-N0001", "filename", "filename")],
-  presence: [fieldRule("MTL-P0001", "presence", "presence"), targetRule("MTL-P0002", "presence", "unknown-keys")],
-  format: [fieldRule("MTL-F0001", "format", "constant")],
-  type: [fieldRule("MTL-T0001", "type", "type")],
-  heading: [targetRule("MTL-H0001", "heading", "headings")],
-  content: [targetRule("MTL-C0001", "content", "content")],
+  filename: [targetRule("MDTLE-N001", "filename", "filename")],
+  presence: [fieldRule("MDTLE-P001", "presence", "presence"), targetRule("MDTLE-P002", "presence", "unknown-keys")],
+  format: [fieldRule("MDTLE-F001", "format", "constant")],
+  type: [fieldRule("MDTLE-T001", "type", "type")],
+  heading: [targetRule("MDTLE-H001", "heading", "headings")],
+  content: [targetRule("MDTLE-C001", "content", "content")],
   io: [ioRule],
 });
 
@@ -142,24 +142,24 @@ describe("target pipeline: async io checks (in-memory io, no network)", () => {
     const stubbed = registry({
       format: [
         defineRule({
-          code: "MTL-F0001",
+          code: "MDTLE-F001",
           name: "constant-mismatch",
           severity: "error",
           category: "format",
           phase: "field",
           step: "constant",
-          check: notImplemented("MTL-F0001"),
+          check: notImplemented("MDTLE-F001"),
         }),
       ],
     });
     const model = await template(tpl);
-    await expect(checkTarget(stubbed, model, "---\np: v\n---\n", "t.md", env)).rejects.toThrow("not implemented: MTL-F0001");
+    await expect(checkTarget(stubbed, model, "---\np: v\n---\n", "t.md", env)).rejects.toThrow("not implemented: MDTLE-F001");
   });
 });
 
 describe("target pipeline: io step lists findings in item order across rules", () => {
   /** An io rule reporting the given item indexes of the value (one finding per index). */
-  const itemRule = (code: `MTL-${string}`, indexes: readonly number[]) => {
+  const itemRule = (code: `MDTLE-${string}`, indexes: readonly number[]) => {
     const rule = defineRule({
       code,
       name: `items-${code}`,
@@ -172,8 +172,8 @@ describe("target pipeline: io step lists findings in item order across rules", (
     return rule;
   };
   const itemRegistry = registry({
-    // Registry order MTL-I0001 then MTL-I0002; item order interleaves them.
-    io: [itemRule("MTL-I0001", [0, 2]), itemRule("MTL-I0002", [1, 3])],
+    // Registry order MDTLE-I001 then MDTLE-I002; item order interleaves them.
+    io: [itemRule("MDTLE-I001", [0, 2]), itemRule("MDTLE-I002", [1, 3])],
   });
   const tpl = "---\np: x\nq: x\n---\n";
   const target = "---\np: a\nq: b\n---\n";
@@ -188,7 +188,7 @@ describe("target pipeline: io step lists findings in item order across rules", (
     const status = await checkTemplate(itemRegistry, tpl);
     if (status.status !== "ok") throw new Error("template broken");
     const result = await checkTarget(itemRegistry, status.model, target, "t.md", env);
-    expect(result.map((d) => d.message)).toEqual(["MTL-I0001:p:0", "MTL-I0002:p:1", "MTL-I0001:p:2", "MTL-I0002:p:3", "MTL-I0001:q:0", "MTL-I0002:q:1", "MTL-I0001:q:2", "MTL-I0002:q:3"]);
+    expect(result.map((d) => d.message)).toEqual(["MDTLE-I001:p:0", "MDTLE-I002:p:1", "MDTLE-I001:p:2", "MDTLE-I002:p:3", "MDTLE-I001:q:0", "MDTLE-I002:q:1", "MDTLE-I001:q:2", "MDTLE-I002:q:3"]);
   });
 
   it("never lets the item index reach the diagnostic seen by reporters", async () => {
@@ -218,7 +218,7 @@ describe("target pipeline: per-field steps run in spec 4.1 order", () => {
   // One rule per step, registered in REVERSE spec order inside one category file.
   const allSteps: readonly FieldStep[] = ["presence", ...SPEC_STEP_ORDER];
   const reversed = [...allSteps].reverse().map((step, index) => {
-    const code = `MTL-F0${390 - index}` as const;
+    const code = `MDTLE-F${390 - index}` as const;
     const rule = defineRule({
       code,
       name: step,
@@ -261,7 +261,7 @@ describe("target pipeline: headings step lists presence findings in template hea
     const status = await checkTemplate(real, templateText);
     if (status.status !== "ok") throw new Error("template broken");
     const found = await checkTarget(real, status.model, targetText, "t.md", env);
-    return found.filter((d) => d.code.startsWith("MTL-H00"));
+    return found.filter((d) => d.code.startsWith("MDTLE-H0"));
   };
   const templateText = lines("---", "a: x", "---", "## Alpha", '## Beta [pattern:"{text}"]', "## Draft notes [presence:template-only]", "## Omega");
 
@@ -275,45 +275,45 @@ describe("target pipeline: headings step lists presence findings in template hea
   });
 
   it("fails: without a sibling for the pattern heading, Omega is the missing one", async () => {
-    // Alpha takes line 5, Beta (`{text}`) takes `Omega`, so `Omega` has no sibling left: MTL-H0001
-    // for Omega (no MTL-H0005: the pattern position found a sibling).
+    // Alpha takes line 5, Beta (`{text}`) takes `Omega`, so `Omega` has no sibling left: MDTLE-H001
+    // for Omega (no MDTLE-H005: the pattern position found a sibling).
     const target = lines("---", "a: x", "---", "# Top", "## Alpha", "## Omega");
     const found = await findings(templateText, target);
-    expect(found.map((d) => `${d.code} ${d.message}`)).toEqual(["MTL-H0001 Heading: Missing required heading: 'Omega'"]);
+    expect(found.map((d) => `${d.code} ${d.message}`)).toEqual(["MDTLE-H001 Heading: Missing required heading: 'Omega'"]);
   });
 
-  it("fails: MTL-H0001, MTL-H0003 interleave by template heading, not by rule", async () => {
+  it("fails: MDTLE-H001, MDTLE-H003 interleave by template heading, not by rule", async () => {
     // Alpha missing (601), Draft notes present (603), Omega missing (601).
     // Draft notes is an H1 here: levels match exactly (spec 2.6, change C10).
     const template = lines("---", "a: x", "---", "## Alpha", "# Draft notes [presence:template-only]", "## Omega");
     const target = lines("---", "a: x", "---", "# Draft notes");
     const found = await findings(template, target);
     expect(found.map((d) => `${d.code} ${d.message}`)).toEqual([
-      "MTL-H0001 Heading: Missing required heading: 'Alpha'",
-      "MTL-H0003 Heading: Heading 'Draft notes' is marked [presence:template-only] and must not appear in the linted file",
-      "MTL-H0001 Heading: Missing required heading: 'Omega'",
+      "MDTLE-H001 Heading: Missing required heading: 'Alpha'",
+      "MDTLE-H003 Heading: Heading 'Draft notes' is marked [presence:template-only] and must not appear in the linted file",
+      "MDTLE-H001 Heading: Missing required heading: 'Omega'",
     ]);
   });
 
-  it("fails: a dropped [presence:exist] is MTL-S0102 and stays in the heading text, so the heading is missing", async () => {
+  it("fails: a dropped [presence:exist] is MDTLE-S102 and stays in the heading text, so the heading is missing", async () => {
     // Spec 2.6 "Dropped tag": the tag is malformed, the heading text is `Intro [presence:exist]`,
-    // so the target heading `Intro` does not match it: MTL-H0001 names the tag to migrate.
+    // so the target heading `Intro` does not match it: MDTLE-H001 names the tag to migrate.
     const text = lines("---", "a: x", "---", "## Intro [presence:exist]");
     const status = await checkTemplate(real, text);
     if (status.status !== "ok") throw new Error("template broken");
-    expect(status.warnings.map((d) => d.code)).toEqual(["MTL-S0102"]);
+    expect(status.warnings.map((d) => d.code)).toEqual(["MDTLE-S102"]);
     expect(status.model.sections.map((section) => section.text)).toEqual(["Intro [presence:exist]"]);
     const found = await findings(text, lines("---", "a: x", "---", "## Intro"));
-    expect(found.map((d) => `${d.code} ${d.message}`)).toEqual(["MTL-H0001 Heading: Missing required heading: 'Intro [presence:exist]'"]);
+    expect(found.map((d) => `${d.code} ${d.message}`)).toEqual(["MDTLE-H001 Heading: Missing required heading: 'Intro [presence:exist]'"]);
   });
 
-  // A swapped Omega, Alpha: `Draft notes` is set aside (MTL-H0003, step 1); the free siblings are
+  // A swapped Omega, Alpha: `Draft notes` is set aside (MDTLE-H003, step 1); the free siblings are
   // Omega, Alpha. Alpha looks at Omega: missing. Beta (`{text}`) takes Omega. Omega looks at
-  // Alpha: missing. Two MTL-H0001 and the MTL-H0003, in template heading order; no MTL-H0004 (same level).
+  // Alpha: missing. Two MDTLE-H001 and the MDTLE-H003, in template heading order; no MDTLE-H004 (same level).
   it("fails: the template line anchor is cleared, and findings keep the template heading order", async () => {
     const target = lines("---", "a: x", "---", "## Omega", "## Alpha", "## Draft notes");
     const found = await findings(templateText, target);
-    expect(found.map((d) => d.code)).toEqual(["MTL-H0001", "MTL-H0003", "MTL-H0001"]);
+    expect(found.map((d) => d.code)).toEqual(["MDTLE-H001", "MDTLE-H003", "MDTLE-H001"]);
     expect(found.map((d) => d.position)).toEqual([null, null, null]);
   });
 
@@ -321,23 +321,23 @@ describe("target pipeline: headings step lists presence findings in template hea
     const target = lines("---", "a: x", "---", "## Omega", "## Alpha", "## Draft notes");
     const found = await findings(templateText, target);
     expect(found.map((d) => [d.code, d.heading])).toEqual([
-      ["MTL-H0001", "Alpha"],
-      ["MTL-H0003", "Draft notes"],
-      ["MTL-H0001", "Omega"],
+      ["MDTLE-H001", "Alpha"],
+      ["MDTLE-H003", "Draft notes"],
+      ["MDTLE-H001", "Omega"],
     ]);
   });
 
-  // An order ACROSS levels is what MTL-H0004 still reports (spec 2.6 "Order"): the H2 `Alpha`
+  // An order ACROSS levels is what MDTLE-H004 still reports (spec 2.6 "Order"): the H2 `Alpha`
   // matches before the H1 `Top` that precedes it in the template.
   it("fails: the order finding (across levels) comes last and carries no heading", async () => {
     const template = lines("---", "a: x", "---", "# Top", "## Alpha", "## Draft notes [presence:template-only]");
     const target = lines("---", "a: x", "---", "## Alpha", "# Top", "## Draft notes");
     const found = await findings(template, target);
-    expect(found.map((d) => d.code)).toEqual(["MTL-H0003", "MTL-H0004"]);
+    expect(found.map((d) => d.code)).toEqual(["MDTLE-H003", "MDTLE-H004"]);
     expect(found.map((d) => d.position)).toEqual([null, null]);
     expect(found.map((d) => [d.code, d.heading])).toEqual([
-      ["MTL-H0003", "Draft notes"],
-      ["MTL-H0004", undefined],
+      ["MDTLE-H003", "Draft notes"],
+      ["MDTLE-H004", undefined],
     ]);
     expect("heading" in (found[1] ?? {})).toBe(false);
   });
@@ -350,7 +350,7 @@ describe("target pipeline: content step lists findings in template section order
     const status = await checkTemplate(real, templateText);
     if (status.status !== "ok") throw new Error("template broken");
     const found = await checkTarget(real, status.model, targetText, "t.md", env);
-    return found.filter((d) => d.code.startsWith("MTL-C"));
+    return found.filter((d) => d.code.startsWith("MDTLE-C"));
   };
 
   // Next-block comment tags (`table`, `list`) with the block each one binds to.
@@ -363,18 +363,18 @@ describe("target pipeline: content step lists findings in template section order
     expect(await findings(templateText, target)).toEqual([]);
   });
 
-  it("fails: section A (MTL-C0201) comes before section B (MTL-C0001), not grouped by rule", async () => {
+  it("fails: section A (MDTLE-C201) comes before section B (MDTLE-C001), not grouped by rule", async () => {
     const templateText = lines("---", "a: x", "---", "## A", ...TABLE, "## B [content:non-empty]");
     const target = lines("---", "a: x", "---", "## A", "## B");
     const found = await findings(templateText, target);
-    expect(found.map((d) => `${d.code} ${d.message}`)).toEqual(["MTL-C0201 Section 'A': [content:table] no markdown table row found", "MTL-C0001 Section 'B': [content:non-empty] section body is empty"]);
+    expect(found.map((d) => `${d.code} ${d.message}`)).toEqual(["MDTLE-C201 Section 'A': [content:table] no markdown table row found", "MDTLE-C001 Section 'B': [content:non-empty] section body is empty"]);
   });
 
-  it("fails: one section keeps registry order (MTL-C0001 to MTL-C0003), sections stay in template order", async () => {
+  it("fails: one section keeps registry order (MDTLE-C001 to MDTLE-C003), sections stay in template order", async () => {
     const templateText = lines("---", "a: x", "---", "## A [content:non-empty] [content:min-lines:2]", ...LIST, "## B [content:max-lines:0]", ...TABLE);
     const target = lines("---", "a: x", "---", "## A", "## B", "text");
     const found = await findings(templateText, target);
-    expect(found.map((d) => `${d.code} ${d.message.split(":")[0]}`)).toEqual(["MTL-C0001 Section 'A'", "MTL-C0301 Section 'A'", "MTL-C0002 Section 'A'", "MTL-C0201 Section 'B'", "MTL-C0003 Section 'B'"]);
+    expect(found.map((d) => `${d.code} ${d.message.split(":")[0]}`)).toEqual(["MDTLE-C001 Section 'A'", "MDTLE-C301 Section 'A'", "MDTLE-C002 Section 'A'", "MDTLE-C201 Section 'B'", "MDTLE-C003 Section 'B'"]);
   });
 
   it("never lets the section index reach the diagnostic seen by reporters", async () => {
@@ -394,7 +394,7 @@ describe("target pipeline: heading of a content finding comes only from a record
   // Two content-step rules: one tags its finding with section 1 (`reportSection`), the other
   // reports through plain `report` and so records no section index at all.
   const tagged = defineRule({
-    code: "MTL-C0001",
+    code: "MDTLE-C001",
     name: "tagged",
     severity: "error",
     category: "content",
@@ -403,7 +403,7 @@ describe("target pipeline: heading of a content finding comes only from a record
     check: (): Diagnostic[] => [reportSection(tagged, "tagged finding", 1)],
   });
   const untagged = defineRule({
-    code: "MTL-C0201",
+    code: "MDTLE-C201",
     name: "untagged",
     severity: "error",
     category: "content",
@@ -439,7 +439,7 @@ describe("target pipeline: heading of a content finding comes only from a record
 
   it("fails: a section index beyond the template sections names nothing", async () => {
     const far = defineRule({
-      code: "MTL-C0301",
+      code: "MDTLE-C301",
       name: "far",
       severity: "error",
       category: "content",
@@ -472,21 +472,21 @@ describe("target pipeline: optional frontmatter (ADR 0015)", () => {
     expect(status.warnings).toEqual([]);
   });
 
-  it("passes: a tagged template, a target without frontmatter: no MTL-S0001, no field rule", async () => {
+  it("passes: a tagged template, a target without frontmatter: no MDTLE-S001, no field rule", async () => {
     expect(await codes(tagged, lines("## Alpha", "## Omega"))).toEqual([]);
   });
 
-  it("fails: a tagged template, a target without frontmatter: heading rules still run (MTL-H0001)", async () => {
+  it("fails: a tagged template, a target without frontmatter: heading rules still run (MDTLE-H001)", async () => {
     const found = await codes(tagged, lines("## Alpha"));
-    expect(found).toEqual(["MTL-H0001"]);
+    expect(found).toEqual(["MDTLE-H001"]);
   });
 
-  it("fails: a tagged template, a target with frontmatter is checked as today (MTL-P0001)", async () => {
+  it("fails: a tagged template, a target with frontmatter is checked as today (MDTLE-P001)", async () => {
     const found = await diagnostics(tagged, lines("---", "other: y", "---", "## Alpha", "## Omega"));
     // Spec 4.1 steps 3 and 4 both run: the missing field, then the unknown key.
     expect(found).toEqual([
-      { code: "MTL-P0001", message: "Field 'title': required but empty or missing" },
-      { code: "MTL-P0002", message: "Unknown key 'other' not present in template" },
+      { code: "MDTLE-P001", message: "Field 'title': required but empty or missing" },
+      { code: "MDTLE-P002", message: "Unknown key 'other' not present in template" },
     ]);
   });
 
@@ -494,17 +494,17 @@ describe("target pipeline: optional frontmatter (ADR 0015)", () => {
     expect(await diagnostics(tagged, "\uFEFF## Alpha\r\n## Omega\r\n")).toEqual([]);
   });
 
-  it("fails: a tagged template, a target whose `---` is never closed keeps MTL-S0001", async () => {
-    expect(await codes(tagged, lines("---", "title: y", "## Alpha", "## Omega"))).toEqual(["MTL-S0001"]);
+  it("fails: a tagged template, a target whose `---` is never closed keeps MDTLE-S001", async () => {
+    expect(await codes(tagged, lines("---", "title: y", "## Alpha", "## Omega"))).toEqual(["MDTLE-S001"]);
   });
 
-  it("fails: a tagged template with a filename case still checks the file name (MTL-N0001)", async () => {
+  it("fails: a tagged template with a filename case still checks the file name (MDTLE-N001)", async () => {
     const template = lines("---", "# [frontmatter:optional]", "# [filename:case:snake_case]", "a: x", "---", "## Alpha");
-    expect(await codes(template, "## Alpha\n", "Bad-Name.md")).toEqual(["MTL-N0001"]);
+    expect(await codes(template, "## Alpha\n", "Bad-Name.md")).toEqual(["MDTLE-N001"]);
   });
 
-  it("fails: an untagged template, a target without frontmatter: MTL-S0001 as today", async () => {
-    expect(await codes(untagged, lines("## Alpha", "## Omega"))).toEqual(["MTL-S0001"]);
+  it("fails: an untagged template, a target without frontmatter: MDTLE-S001 as today", async () => {
+    expect(await codes(untagged, lines("## Alpha", "## Omega"))).toEqual(["MDTLE-S001"]);
   });
 });
 
@@ -523,11 +523,11 @@ describe("template warnings: sorted by source position across rules", () => {
 
   it("fails: a later rule code on an earlier line comes first", async () => {
     const text = lines("---", "n: x # [count:min:abc]", "---", "## Notes [nope:y]");
-    expect(await warnings(text)).toEqual(["MTL-S0102@2:19", "MTL-S0101@4:10"]);
+    expect(await warnings(text)).toEqual(["MDTLE-S102@2:19", "MDTLE-S101@4:10"]);
   });
 
   it("fails: on one line the earlier column comes first", async () => {
     const text = lines("---", "n: x # [count:min:abc] [nope:y]", "---");
-    expect(await warnings(text)).toEqual(["MTL-S0102@2:19", "MTL-S0100@2:24"]);
+    expect(await warnings(text)).toEqual(["MDTLE-S102@2:19", "MDTLE-S100@2:24"]);
   });
 });

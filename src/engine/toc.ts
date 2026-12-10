@@ -53,7 +53,7 @@ export interface TocBounds {
   readonly from: TocBoundTag | undefined;
   /** The FIRST `[toc:depth:N]` of the heading. */
   readonly depth: TocBoundTag | undefined;
-  /** The later of `from` and `depth` when `from` is larger than `depth`: ignored (`MTL-S0105`). */
+  /** The later of `from` and `depth` when `from` is larger than `depth`: ignored (`MDTLE-S105`). */
   readonly ignored: TocBoundTag | undefined;
 }
 
@@ -135,13 +135,13 @@ export function tocHeadings(body: readonly BodyBlock[], mode: SlugifyMode, omitt
 /** One expected list line of a TOC (spec 2.14 "ROW"). */
 export interface TocRow {
   readonly heading: TocHeading;
-  /** Entry text of the heading (compared with the entry text, `MTL-H0304`). */
+  /** Entry text of the heading (compared with the entry text, `MDTLE-H304`). */
   readonly text: string;
   /** Slug of the heading (paired with the entry anchor, as written). */
   readonly anchor: string;
   /** `level - startDepth`, the smallest listed level being `startDepth`. */
   readonly relativeLevel: number;
-  /** Expected nesting depth from 0 (the stack of open relative levels, spec "DEPTH", `MTL-H0306`). */
+  /** Expected nesting depth from 0 (the stack of open relative levels, spec "DEPTH", `MDTLE-H306`). */
   readonly depth: number;
   /** `-`, `*`, `+`, or `N.` for an ordered list. */
   readonly marker: string;

@@ -9,7 +9,7 @@
  * placeholder (no format, or its default name written: `human`, `decimal`,
  * `full`) and the other formats (phase Pf), whose predicates live in
  * ./values.ts. The visitor has already refused an unknown format or a missing
- * argument (`MTL-S0104`), so a valid piece always finds its check here.
+ * argument (`MDTLE-S104`), so a valid piece always finds its check here.
  */
 import type { BodyTag, PatternPiece } from "../tags/ast.js";
 import {
@@ -64,7 +64,7 @@ const DEFAULT_FORMAT: Readonly<Record<Placeholder["name"], string>> = {
   char: "",
 };
 
-/** `padding:N` and `precision:N` need their argument; the visitor guarantees it (MTL-S0104). */
+/** `padding:N` and `precision:N` need their argument; the visitor guarantees it (MDTLE-S104). */
 const withArgument =
   (check: (value: string, argument: number) => boolean): FormatCheck =>
   (value, argument) =>
@@ -119,7 +119,7 @@ export function formatName(piece: Placeholder): string {
  * True when `value` (the exact text a placeholder covers, never trimmed) is a
  * value of the placeholder and its format (spec 2.10 "Each format"). No format
  * and the default format name written are the same check. A format the table
- * does not know (refused by `MTL-S0104` before matching) accepts nothing.
+ * does not know (refused by `MDTLE-S104` before matching) accepts nothing.
  */
 export function isPlaceholderValue(piece: Placeholder, value: string): boolean {
   const check = FORMAT_CHECKS[piece.name].get(formatName(piece));
@@ -206,7 +206,7 @@ export function orderToken(tag: OrderTag): string {
   return `order:${by}${tag.direction}`;
 }
 
-/** `{tag}` of spec 4.3 for MTL-H0009: the order tag in its canonical lowercase form. */
+/** `{tag}` of spec 4.3 for MDTLE-H009: the order tag in its canonical lowercase form. */
 export const orderTagText = (tag: OrderTag): string => `[${orderToken(tag)}]`;
 
 const ASCII_DIGIT = /^[0-9]$/;

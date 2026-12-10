@@ -13,7 +13,7 @@
         "status": "fail",
         "diagnostics": [
           {
-            "code": "MTL-S0107",
+            "code": "MDTLE-S107",
             "severity": "error",
             "message": "Heading 'Notes': matches the same headings as the previous heading 'Notes' (line 5)",
             "line": 7,

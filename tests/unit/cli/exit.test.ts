@@ -50,21 +50,21 @@ const CASES: readonly Case[] = [
     name: "fail-run-error-and-lint-failure",
     exitCode: 2,
     stdout: ["✓ docs/a.md", "✗ docs/b.md", "Run errors:   1"],
-    stderr: ["error MTL-E0100: template not found: templates/missing.template.md (pair 'ghost')"],
+    stderr: ["error MDTLE-E100: template not found: templates/missing.template.md (pair 'ghost')"],
   },
   {
     // A config error stops before any lint: only stderr, exit 2.
     name: "fail-config-invalid",
     exitCode: 2,
     stdout: ["Run errors:"],
-    stderr: ["error MTL-E0003: pairs[0].inlcude: unknown key 'inlcude'", "error MTL-E0004:"],
+    stderr: ["error MDTLE-E003: pairs[0].inlcude: unknown key 'inlcude'", "error MDTLE-E004:"],
     absent: ["✓", "✗"],
   },
   {
     name: "fail-no-config",
     exitCode: 2,
     stdout: [],
-    stderr: ["error MTL-E0001: no md-template-lint.yml found from "],
+    stderr: ["error MDTLE-E001: no md-template-lint.yml found from "],
     absent: ["✓", "✗"],
   },
 ];
@@ -116,10 +116,10 @@ describe("cli --config", () => {
     expect(separate.stdout).toContain("✗ docs/b.md");
   });
 
-  it("a config file that does not exist is MTL-E0001, exit 2", async () => {
+  it("a config file that does not exist is MDTLE-E001, exit 2", async () => {
     const run = await runCliIn("usage-no-config", ["--config", "nope/md-template-lint.yml"]);
     expect(run.exitCode).toBe(2);
-    expect(run.stderr).toContain("error MTL-E0001: config file not found: nope/md-template-lint.yml");
+    expect(run.stderr).toContain("error MDTLE-E001: config file not found: nope/md-template-lint.yml");
   });
 
   it("finds the config in a parent directory of the working directory", async () => {

@@ -2,9 +2,9 @@
  * Disable directives against REAL rule diagnostics (docs/spec.md 4.4, DIR1 to DIR10; anchors
  * DIR5; messages 4.3). Expected values come from the spec tables, not from the code:
  * a diagnostic on a field sits on the key line, a heading finding on the heading line
- * (DIR5), `MTL-N0001`, a missing key (`MTL-P0001`), `MTL-H0001` and `MTL-H0004` have no anchor. Heading
- * matching is positional (spec 2.6, 2.10, ADR 0012): a swapped same-level pair is two `MTL-H0001`
- * findings, `MTL-H0004` is only an order across levels.
+ * (DIR5), `MDTLE-N001`, a missing key (`MDTLE-P001`), `MDTLE-H001` and `MDTLE-H004` have no anchor. Heading
+ * matching is positional (spec 2.6, 2.10, ADR 0012): a swapped same-level pair is two `MDTLE-H001`
+ * findings, `MDTLE-H004` is only an order across levels.
  *
  * Owner rule: the template must make the errors WITHOUT any directive, then one passing
  * case per suppression type. So:
@@ -152,27 +152,27 @@ const REAL = "suppress-fail-real-codes-no-directive";
 const REAL_TEMPLATE = runnerText(REAL, "templates/notes.template.md");
 const REAL_TARGET = runnerText(REAL, "notes/real.md");
 
-/** Spec 4.3 codes and DIR5 anchors of `REAL_TARGET` (9 errors, then the warning MTL-P0002). */
+/** Spec 4.3 codes and DIR5 anchors of `REAL_TARGET` (9 errors, then the warning MDTLE-P002). */
 const REAL_EXPECTED: readonly Expected[] = [
-  { code: "MTL-P0001", line: 2 }, // title: (key present, empty value: anchored on the key line)
-  { code: "MTL-F0002", line: 3 }, // slug: Not_Kebab, [format:kebab-case]
-  { code: "MTL-T0008", line: 4 }, // port: abc, [int]
-  { code: "MTL-T0107", line: 5 }, // status: other, draft | done
-  { code: "MTL-B0001", line: 6 }, // tags: [a], [count:min:2]
-  { code: "MTL-B0004", line: 7 }, // level: 50, [range:max:10]
-  { code: "MTL-B0007", line: 8 }, // dates descending, [order:ascending]
-  { code: "MTL-F0001", line: 9 }, // kind: other, [format:constant:fixed]
-  { code: "MTL-P0002", line: 10 }, // extra: unknown key (warning)
-  { code: "MTL-C0001", line: 15 }, // ## Overview, empty section body
+  { code: "MDTLE-P001", line: 2 }, // title: (key present, empty value: anchored on the key line)
+  { code: "MDTLE-F002", line: 3 }, // slug: Not_Kebab, [format:kebab-case]
+  { code: "MDTLE-T008", line: 4 }, // port: abc, [int]
+  { code: "MDTLE-T107", line: 5 }, // status: other, draft | done
+  { code: "MDTLE-B001", line: 6 }, // tags: [a], [count:min:2]
+  { code: "MDTLE-B004", line: 7 }, // level: 50, [range:max:10]
+  { code: "MDTLE-B007", line: 8 }, // dates descending, [order:ascending]
+  { code: "MDTLE-F001", line: 9 }, // kind: other, [format:constant:fixed]
+  { code: "MDTLE-P002", line: 10 }, // extra: unknown key (warning)
+  { code: "MDTLE-C001", line: 15 }, // ## Overview, empty section body
 ];
 
 /**
  * The one template warning (spec 2.9): `dates` (`[list-of-date]`) has no
- * [format:elements:date]. MTL-S0106 sits on column 1 of the template key line.
+ * [format:elements:date]. MDTLE-S106 sits on column 1 of the template key line.
  */
 const datesWithoutFormat = (line: number) => [
   {
-    code: "MTL-S0106",
+    code: "MDTLE-S106",
     severity: "warning",
     message: "Field 'dates' (type=list-of-date): no [format:elements:date], default date formats apply",
     position: { line, column: 1 },
@@ -190,10 +190,10 @@ describe("real codes without any directive (fail- baseline)", () => {
     expect(result.suppressed).toBe(0);
   });
 
-  it("MTL-P0002 is a warning, the other nine are errors", async () => {
+  it("MDTLE-P002 is a warning, the other nine are errors", async () => {
     const { diagnostics } = await lint(REAL_TEMPLATE, REAL_TARGET);
     const warnings = diagnostics.filter((diagnostic) => diagnostic.severity === "warning");
-    expect(warnings.map((diagnostic) => diagnostic.code)).toEqual(["MTL-P0002"]);
+    expect(warnings.map((diagnostic) => diagnostic.code)).toEqual(["MDTLE-P002"]);
     expect(diagnostics).toHaveLength(10);
   });
 
@@ -208,11 +208,11 @@ describe("real codes without any directive (fail- baseline)", () => {
     };
     const [file] = json.results[0]?.files ?? [];
     expect(file?.errors.map((entry) => entry.code).sort()).toEqual(
-      REAL_EXPECTED.filter((entry) => entry.code !== "MTL-P0002")
+      REAL_EXPECTED.filter((entry) => entry.code !== "MDTLE-P002")
         .map((entry) => entry.code)
         .sort(),
     );
-    expect(file?.warnings.map((entry) => entry.code)).toEqual(["MTL-P0002"]);
+    expect(file?.warnings.map((entry) => entry.code)).toEqual(["MDTLE-P002"]);
     expect(json.summary.suppressed).toBe(0);
   });
 });
@@ -252,15 +252,15 @@ describe("real codes: every code x every verb on the baseline text", () => {
   }
 
   it("a directive for another code, on the right line, suppresses nothing", async () => {
-    // MTL-F0002 sits on line 3; MTL-T0008 is named there: the codes are matched by code AND line.
-    const { text } = apply(REAL_TARGET, lineEdit("disable-line", "MTL-T0008", 3, closing));
+    // MDTLE-F002 sits on line 3; MDTLE-T008 is named there: the codes are matched by code AND line.
+    const { text } = apply(REAL_TARGET, lineEdit("disable-line", "MDTLE-T008", 3, closing));
     const result = await lint(REAL_TEMPLATE, text);
     expect(signature(result.diagnostics)).toEqual(sign(REAL_EXPECTED));
     expect(result.suppressed).toBe(0);
   });
 
   it("the right code on the wrong line suppresses nothing", async () => {
-    const { text } = apply(REAL_TARGET, lineEdit("disable-line", "MTL-F0002", 4, closing));
+    const { text } = apply(REAL_TARGET, lineEdit("disable-line", "MDTLE-F002", 4, closing));
     const result = await lint(REAL_TEMPLATE, text);
     expect(signature(result.diagnostics)).toEqual(sign(REAL_EXPECTED));
     expect(result.suppressed).toBe(0);
@@ -298,7 +298,7 @@ describe("real codes: the passing projects are the baseline plus directives only
 });
 
 // ---------------------------------------------------------------------------------------
-// Codes without anchor, and MTL-H0003.
+// Codes without anchor, and MDTLE-H003.
 // ---------------------------------------------------------------------------------------
 
 const UNANCHORED = "suppress-fail-unanchored-no-directive";
@@ -307,21 +307,21 @@ const UNANCHORED_TARGET = runnerText(UNANCHORED, "notes/Bad_Name.md");
 const UNANCHORED_PATH = "notes/Bad_Name.md";
 
 /**
- * `MTL-H0003` is anchored on the line of the template-only heading (DIR5); the others are not.
+ * `MDTLE-H003` is anchored on the line of the template-only heading (DIR5); the others are not.
  * Positional matching (spec 2.6, 2.10, ADR 0012): the level-2 sequence is Overview, Details,
  * Context over the free siblings Details (L7), Overview (L9) (`Guidance`, L11, is set aside by
  * its template-only heading, step 1). `Overview` looks at `Details`: missing. `Details` takes
- * it. `Context` looks at `Overview`: missing. So the swapped pair is TWO `MTL-H0001`, and there is
- * no `MTL-H0004` (a same-level swap cannot be an order error, 2.6 "Order"). `Overview` (L9) is
- * left in the tail: the warning `MTL-H0106`, anchored on it (docs/grammar.md "Extra").
+ * it. `Context` looks at `Overview`: missing. So the swapped pair is TWO `MDTLE-H001`, and there is
+ * no `MDTLE-H004` (a same-level swap cannot be an order error, 2.6 "Order"). `Overview` (L9) is
+ * left in the tail: the warning `MDTLE-H106`, anchored on it (docs/grammar.md "Extra").
  */
 const UNANCHORED_EXPECTED: readonly Expected[] = [
-  { code: "MTL-N0001", line: null }, // file name Bad_Name, [filename:case:kebab-case]
-  { code: "MTL-P0001", line: null }, // owner is missing: no key line
-  { code: "MTL-H0001", line: null }, // 'Overview' is missing (the next sibling is `Details`)
-  { code: "MTL-H0001", line: null }, // 'Context' is missing (the next sibling is `Overview`)
-  { code: "MTL-H0003", line: 11 }, // ## Guidance is template-only
-  { code: "MTL-H0106", line: 9 }, // ## Overview is an extra in the tail (a warning, printed last)
+  { code: "MDTLE-N001", line: null }, // file name Bad_Name, [filename:case:kebab-case]
+  { code: "MDTLE-P001", line: null }, // owner is missing: no key line
+  { code: "MDTLE-H001", line: null }, // 'Overview' is missing (the next sibling is `Details`)
+  { code: "MDTLE-H001", line: null }, // 'Context' is missing (the next sibling is `Overview`)
+  { code: "MDTLE-H003", line: 11 }, // ## Guidance is template-only
+  { code: "MDTLE-H106", line: 9 }, // ## Overview is an extra in the tail (a warning, printed last)
 ];
 /** The codes of the findings without line, each once (a code may fire several times). */
 const NO_ANCHOR_CODES = [...new Set(UNANCHORED_EXPECTED.filter((entry) => entry.line === null).map((e) => e.code))];
@@ -331,11 +331,11 @@ const without = (code: string): Expected[] => UNANCHORED_EXPECTED.filter((other)
 /** How many findings `code` has in `UNANCHORED_EXPECTED` (the suppressed count of its disable-file). */
 const countOf = (code: string): number => UNANCHORED_EXPECTED.filter((other) => other.code === code).length;
 
-describe("codes without anchor (MTL-N0001, MTL-P0001 missing, MTL-H0001 twice) and MTL-H0003", { tags: ["MTL-N0001", "MTL-P0001", "MTL-H0001", "MTL-H0003", "filename", "presence", "heading"] }, () => {
+describe("codes without anchor (MDTLE-N001, MDTLE-P001 missing, MDTLE-H001 twice) and MDTLE-H003", { tags: ["MDTLE-N001", "MDTLE-P001", "MDTLE-H001", "MDTLE-H003", "filename", "presence", "heading"] }, () => {
   const closing = closingFence(UNANCHORED_TARGET);
   const run = (text: string) => lint(UNANCHORED_TEMPLATE, text, UNANCHORED_PATH);
 
-  it("baseline: the five errors and the MTL-H0106 warning fire, only MTL-H0003 and MTL-H0106 have a line, exit 1", async () => {
+  it("baseline: the five errors and the MDTLE-H106 warning fire, only MDTLE-H003 and MDTLE-H106 have a line, exit 1", async () => {
     const result = await run(UNANCHORED_TARGET);
     expect(signature(result.diagnostics)).toEqual(sign(UNANCHORED_EXPECTED));
     expect(result.suppressed).toBe(0);
@@ -392,88 +392,88 @@ describe("codes without anchor (MTL-N0001, MTL-P0001 missing, MTL-H0001 twice) a
     }
   }
 
-  // T4: MTL-H0003 has an anchor (the heading line), so each line or range verb covers it.
+  // T4: MDTLE-H003 has an anchor (the heading line), so each line or range verb covers it.
   const guidance = 11;
   const lineVerbs: readonly [string, Edit][] = [
-    ["disable-line", lineEdit("disable-line", "MTL-H0003", guidance, closing)],
-    ["disable-next-line", lineEdit("disable-next-line", "MTL-H0003", guidance, closing)],
-    ["disable", lineEdit("disable", "MTL-H0003", guidance, closing)],
-    ["begin disable ... end disable", lineEdit("begin disable", "MTL-H0003", guidance, closing)],
+    ["disable-line", lineEdit("disable-line", "MDTLE-H003", guidance, closing)],
+    ["disable-next-line", lineEdit("disable-next-line", "MDTLE-H003", guidance, closing)],
+    ["disable", lineEdit("disable", "MDTLE-H003", guidance, closing)],
+    ["begin disable ... end disable", lineEdit("begin disable", "MDTLE-H003", guidance, closing)],
     [
       "disable ... end disable",
       {
-        appends: new Map([[guidance, ` ${html("end disable MTL-H0003")}`]]),
-        inserts: [{ at: guidance, text: html("disable MTL-H0003") }],
+        appends: new Map([[guidance, ` ${html("end disable MDTLE-H003")}`]]),
+        inserts: [{ at: guidance, text: html("disable MDTLE-H003") }],
       },
     ],
   ];
   for (const [verb, edit] of lineVerbs) {
-    it(`MTL-H0003 is covered by ${verb}: the others stay, suppressed 1`, async () => {
+    it(`MDTLE-H003 is covered by ${verb}: the others stay, suppressed 1`, async () => {
       const { text } = apply(UNANCHORED_TARGET, edit);
       const result = await run(text);
-      // The other four errors have no line and the MTL-H0106 line (9) is before every inserted
+      // The other four errors have no line and the MDTLE-H106 line (9) is before every inserted
       // line: the edits do not move anything under test.
-      const rest = without("MTL-H0003");
+      const rest = without("MDTLE-H003");
       expect(signature(result.diagnostics)).toEqual(sign(rest));
       expect(result.suppressed).toBe(1);
     });
   }
 
-  it("MTL-H0003 on the line before the heading is not covered by disable-line", async () => {
-    const { text, remap } = apply(UNANCHORED_TARGET, lineEdit("disable-line", "MTL-H0003", 9, closing));
+  it("MDTLE-H003 on the line before the heading is not covered by disable-line", async () => {
+    const { text, remap } = apply(UNANCHORED_TARGET, lineEdit("disable-line", "MDTLE-H003", 9, closing));
     const result = await run(text);
     expect(signature(result.diagnostics)).toEqual(sign(UNANCHORED_EXPECTED.map((o) => ({ code: o.code, line: o.line && remap(o.line) }))));
     expect(result.suppressed).toBe(0);
   });
 
-  it("MTL-N0001 (file name) is covered by disable-file only", async () => {
+  it("MDTLE-N001 (file name) is covered by disable-file only", async () => {
     for (const carrier of CARRIERS) {
-      const { text } = apply(UNANCHORED_TARGET, fileEdit(carrier, "MTL-N0001", closing));
+      const { text } = apply(UNANCHORED_TARGET, fileEdit(carrier, "MDTLE-N001", closing));
       const result = await run(text);
-      expect(result.diagnostics.map((diagnostic) => diagnostic.code)).not.toContain("MTL-N0001");
+      expect(result.diagnostics.map((diagnostic) => diagnostic.code)).not.toContain("MDTLE-N001");
       expect(result.suppressed).toBe(1);
     }
     // The same name with a kebab-case path: the finding does not exist.
     const fixed = await lint(UNANCHORED_TEMPLATE, UNANCHORED_TARGET, "notes/good-name.md");
-    expect(fixed.diagnostics.map((diagnostic) => diagnostic.code)).not.toContain("MTL-N0001");
+    expect(fixed.diagnostics.map((diagnostic) => diagnostic.code)).not.toContain("MDTLE-N001");
   });
 
-  it("the line-verbs project reports the four findings without anchor, suppresses only MTL-H0003, exit 1", async () => {
+  it("the line-verbs project reports the four findings without anchor, suppresses only MDTLE-H003, exit 1", async () => {
     const name = "suppress-fail-unanchored-line-verbs";
     const target = runnerText(name, "notes/Bad_Name.md");
     expect(stripDirectives(target)).toBe(UNANCHORED_TARGET);
     const result = await run(target);
-    expect(result.diagnostics.map((diagnostic) => diagnostic.code).sort()).toEqual(["MTL-H0001", "MTL-H0001", "MTL-H0106", "MTL-N0001", "MTL-P0001"]);
+    expect(result.diagnostics.map((diagnostic) => diagnostic.code).sort()).toEqual(["MDTLE-H001", "MDTLE-H001", "MDTLE-H106", "MDTLE-N001", "MDTLE-P001"]);
     expect(result.suppressed).toBe(1);
     expect((await runFixture(name)).summary).toMatchObject({ exitCode: 1, suppressed: 1 });
   });
 
-  // MTL-H0004 has no anchor either (DIR7). A same-level swap no longer reaches it (positional
+  // MDTLE-H004 has no anchor either (DIR7). A same-level swap no longer reaches it (positional
   // matching, spec 2.6 "Order"); an order ACROSS levels does: the H2 `Overview` matches before
   // the H1 `Notes` that precedes it in the template.
-  describe("MTL-H0004 across levels (no anchor)", { tags: ["MTL-H0004", "heading"] }, () => {
+  describe("MDTLE-H004 across levels (no anchor)", { tags: ["MDTLE-H004", "heading"] }, () => {
     const template = ["---", "title: string", "---", "", "# Notes", "", "## Overview", ""].join("\n");
     const target = ["---", "title: x", "---", "", "## Overview", "", "# Notes", ""].join("\n");
     const runOrder = (text: string) => lint(template, text, "notes/order.md");
     const baseClosing = closingFence(target);
 
-    it("baseline: one MTL-H0004 without line", async () => {
+    it("baseline: one MDTLE-H004 without line", async () => {
       const result = await runOrder(target);
-      expect(signature(result.diagnostics)).toEqual(["MTL-H0004@none"]);
+      expect(signature(result.diagnostics)).toEqual(["MDTLE-H004@none"]);
     });
 
     it("a line verb on the heading lines does not cover it", async () => {
       for (const verb of VERBS) {
-        const { text } = apply(target, lineEdit(verb, "MTL-H0004", 5, baseClosing));
+        const { text } = apply(target, lineEdit(verb, "MDTLE-H004", 5, baseClosing));
         const result = await runOrder(text);
-        expect(signature(result.diagnostics), verb).toEqual(["MTL-H0004@none"]);
+        expect(signature(result.diagnostics), verb).toEqual(["MDTLE-H004@none"]);
         expect(result.suppressed, verb).toBe(0);
       }
     });
 
     for (const carrier of CARRIERS) {
       it(`disable-file (${carrier}) covers it, suppressed 1`, async () => {
-        const { text } = apply(target, fileEdit(carrier, "MTL-H0004", baseClosing));
+        const { text } = apply(target, fileEdit(carrier, "MDTLE-H004", baseClosing));
         const result = await runOrder(text);
         expect(result.diagnostics).toEqual([]);
         expect(result.suppressed).toBe(1);
@@ -486,18 +486,18 @@ describe("codes without anchor (MTL-N0001, MTL-P0001 missing, MTL-H0001 twice) a
     const target = runnerText(name, "notes/Bad_Name.md");
     expect(stripDirectives(target)).toBe(UNANCHORED_TARGET);
     const result = await run(target);
-    // The project names the five error findings only: the MTL-H0106 warning stays (line 11 there).
-    expect(signature(result.diagnostics)).toEqual(["MTL-H0106@11"]);
+    // The project names the five error findings only: the MDTLE-H106 warning stays (line 11 there).
+    expect(signature(result.diagnostics)).toEqual(["MDTLE-H106@11"]);
     expect(result.suppressed).toBe(5);
     expect((await runFixture(name)).summary).toMatchObject({ exitCode: 0, suppressed: 5 });
   });
 });
 
 // ---------------------------------------------------------------------------------------
-// MTL-I0004 (io warning), with the in-memory io of the unit tests.
+// MDTLE-I004 (io warning), with the in-memory io of the unit tests.
 // ---------------------------------------------------------------------------------------
 
-describe("MTL-I0004 (io:exists warning)", { tags: ["MTL-I0004", "io"] }, () => {
+describe("MDTLE-I004 (io:exists warning)", { tags: ["MDTLE-I004", "io"] }, () => {
   const dir = (name: string, file: string): string => readFileSync(join(fixturePath("suppression", name), file), "utf8");
   const template = dir("fail-io-path-missing-warning-reported", "template.md");
   const target = dir("fail-io-path-missing-warning-reported", "target.md");
@@ -506,14 +506,14 @@ describe("MTL-I0004 (io:exists warning)", { tags: ["MTL-I0004", "io"] }, () => {
 
   it("baseline: the warning fires on the key line and does not fail the run", async () => {
     const result = await lint(template, target);
-    expect(signature(result.diagnostics)).toEqual(["MTL-I0004@3"]);
+    expect(signature(result.diagnostics)).toEqual(["MDTLE-I004@3"]);
     expect(result.diagnostics[0]?.severity).toBe("warning");
     expect(result.suppressed).toBe(0);
   });
 
   for (const verb of VERBS) {
-    it(`${verb}: MTL-I0004 vanishes, suppressed is 1`, async () => {
-      const { text } = apply(target, lineEdit(verb, "MTL-I0004", key, closing));
+    it(`${verb}: MDTLE-I004 vanishes, suppressed is 1`, async () => {
+      const { text } = apply(target, lineEdit(verb, "MDTLE-I004", key, closing));
       const result = await lint(template, text);
       expect(result.diagnostics).toEqual([]);
       expect(result.suppressed).toBe(1);
@@ -521,8 +521,8 @@ describe("MTL-I0004 (io:exists warning)", { tags: ["MTL-I0004", "io"] }, () => {
   }
 
   for (const carrier of CARRIERS) {
-    it(`disable-file (${carrier}): MTL-I0004 vanishes, suppressed is 1`, async () => {
-      const { text } = apply(target, fileEdit(carrier, "MTL-I0004", closing));
+    it(`disable-file (${carrier}): MDTLE-I004 vanishes, suppressed is 1`, async () => {
+      const { text } = apply(target, fileEdit(carrier, "MDTLE-I004", closing));
       const result = await lint(template, text);
       expect(result.diagnostics).toEqual([]);
       expect(result.suppressed).toBe(1);
@@ -543,19 +543,19 @@ describe("a block over several findings", () => {
   const run = (target: string) => lint(template, target, "notes/block.md");
 
   const A: readonly Expected[] = [
-    { code: "MTL-P0002", line: 5 }, // extra_one
-    { code: "MTL-P0002", line: 6 }, // extra_two
-    { code: "MTL-C0001", line: 11 }, // ## Overview, empty
-    { code: "MTL-C0001", line: 13 }, // ## Details, empty
+    { code: "MDTLE-P002", line: 5 }, // extra_one
+    { code: "MDTLE-P002", line: 6 }, // extra_two
+    { code: "MDTLE-C001", line: 11 }, // ## Overview, empty
+    { code: "MDTLE-C001", line: 13 }, // ## Details, empty
   ];
   const B: readonly Expected[] = [
-    { code: "MTL-F0002", line: 3 }, // slug: Not_Kebab
-    { code: "MTL-T0008", line: 4 }, // port: abc
+    { code: "MDTLE-F002", line: 3 }, // slug: Not_Kebab
+    { code: "MDTLE-T008", line: 4 }, // port: abc
   ];
   const C: readonly Expected[] = [
-    { code: "MTL-P0002", line: 4 }, // extra_one
-    { code: "MTL-T0008", line: 5 }, // port: abc
-    { code: "MTL-P0002", line: 6 }, // extra_two
+    { code: "MDTLE-P002", line: 4 }, // extra_one
+    { code: "MDTLE-T008", line: 5 }, // port: abc
+    { code: "MDTLE-P002", line: 6 }, // extra_two
   ];
 
   // Every case has a baseline without comment whose real errors fire.
@@ -575,7 +575,7 @@ describe("a block over several findings", () => {
 
   // 7a: one block, several findings of the SAME code, all suppressed.
   for (const name of ["suppress-pass-block-same-code-begin-end", "suppress-pass-block-same-code-open-disable"]) {
-    it(`${name}: two MTL-P0002 and two MTL-C0001 inside the ranges, all four suppressed, exit 0`, async () => {
+    it(`${name}: two MDTLE-P002 and two MDTLE-C001 inside the ranges, all four suppressed, exit 0`, async () => {
       expect(runnerText(name, "templates/notes.template.md")).toBe(template);
       expect(stripDirectives(text(name))).toBe(text(BASE_A));
       const result = await run(text(name));
@@ -586,7 +586,7 @@ describe("a block over several findings", () => {
   }
 
   // 7b: one block naming two codes covers both.
-  it("suppress-pass-block-two-codes-begin-end: begin disable MTL-F0002, MTL-T0008 covers both, exit 0", async () => {
+  it("suppress-pass-block-two-codes-begin-end: begin disable MDTLE-F002, MDTLE-T008 covers both, exit 0", async () => {
     const name = "suppress-pass-block-two-codes-begin-end";
     expect(stripDirectives(text(name))).toBe(text(BASE_B));
     const result = await run(text(name));
@@ -596,22 +596,22 @@ describe("a block over several findings", () => {
   });
 
   // 7c: two errors in the block, only one code named: the other stays.
-  it("suppress-fail-block-one-of-two-codes-suppressed: MTL-F0002 gone, MTL-T0008 inside the block stays, exit 1", async () => {
+  it("suppress-fail-block-one-of-two-codes-suppressed: MDTLE-F002 gone, MDTLE-T008 inside the block stays, exit 1", async () => {
     const name = "suppress-fail-block-one-of-two-codes-suppressed";
     expect(stripDirectives(text(name))).toBe(text(BASE_B));
     const result = await run(text(name));
-    expect(signature(result.diagnostics)).toEqual(["MTL-T0008@5"]);
+    expect(signature(result.diagnostics)).toEqual(["MDTLE-T008@5"]);
     expect(result.diagnostics[0]?.severity).toBe("error");
     expect(result.suppressed).toBe(1);
     expect((await runFixture(name)).summary).toMatchObject({ exitCode: 1, suppressed: 1 });
   });
 
   // 7d: the block names A (twice in it) while it also holds B: B stays.
-  it("suppress-fail-block-lists-one-code-of-two: both MTL-P0002 gone, the MTL-T0008 between them stays, exit 1", async () => {
+  it("suppress-fail-block-lists-one-code-of-two: both MDTLE-P002 gone, the MDTLE-T008 between them stays, exit 1", async () => {
     const name = "suppress-fail-block-lists-one-code-of-two";
     expect(stripDirectives(text(name))).toBe(text(BASE_C));
     const result = await run(text(name));
-    expect(signature(result.diagnostics)).toEqual(["MTL-T0008@6"]);
+    expect(signature(result.diagnostics)).toEqual(["MDTLE-T008@6"]);
     expect(result.suppressed).toBe(2);
     expect((await runFixture(name)).summary).toMatchObject({ exitCode: 1, suppressed: 2 });
   });
@@ -621,8 +621,8 @@ describe("a block over several findings", () => {
     const edit: Edit = {
       appends: new Map(),
       inserts: [
-        { at: 5, text: fm("begin disable MTL-P0002") },
-        { at: 6, text: fm("end disable MTL-P0002") },
+        { at: 5, text: fm("begin disable MDTLE-P002") },
+        { at: 6, text: fm("end disable MDTLE-P002") },
       ],
     };
     const { text: target, remap } = apply(text(BASE_A), edit);
@@ -639,8 +639,8 @@ describe("a block over several findings", () => {
     const edit: Edit = {
       appends: new Map(),
       inserts: [
-        { at: 6, text: fm("begin disable MTL-P0002") },
-        { at: 7, text: fm("end disable MTL-P0002") },
+        { at: 6, text: fm("begin disable MDTLE-P002") },
+        { at: 7, text: fm("end disable MDTLE-P002") },
       ],
     };
     const { text: target, remap } = apply(text(BASE_A), edit);
@@ -661,26 +661,26 @@ describe("a block over several findings", () => {
 describe("a directive in the TEMPLATE suppresses nothing (DIR4)", () => {
   const codes = REAL_EXPECTED.map((entry) => entry.code).join(", ");
 
-  it("html carrier in the template body: MTL-F0002 and the others are still reported", async () => {
+  it("html carrier in the template body: MDTLE-F002 and the others are still reported", async () => {
     const template = REAL_TEMPLATE.replace("# Notes", `${html(`disable-file ${codes}`)}\n\n# Notes`);
     expect(template).not.toBe(REAL_TEMPLATE);
     const result = await lint(template, REAL_TARGET);
     expect(result.warnings).toEqual(datesWithoutFormat(8));
     expect(signature(result.diagnostics)).toEqual(sign(REAL_EXPECTED));
-    expect(result.diagnostics.map((diagnostic) => diagnostic.code)).toContain("MTL-F0002");
+    expect(result.diagnostics.map((diagnostic) => diagnostic.code)).toContain("MDTLE-F002");
     expect(result.suppressed).toBe(0);
   });
 
-  it("frontmatter carrier in the template (whole line and trailing): MTL-F0002 still reported", async () => {
+  it("frontmatter carrier in the template (whole line and trailing): MDTLE-F002 still reported", async () => {
     const lines = REAL_TEMPLATE.split("\n");
     lines.splice(1, 0, fm(`disable-file ${codes}`));
-    const template = lines.join("\n").replace("[format:kebab-case]", `[format:kebab-case] # ${KEYWORD} disable-line MTL-F0002`);
-    expect(template).toContain(`# ${KEYWORD} disable-line MTL-F0002`);
+    const template = lines.join("\n").replace("[format:kebab-case]", `[format:kebab-case] # ${KEYWORD} disable-line MDTLE-F002`);
+    expect(template).toContain(`# ${KEYWORD} disable-line MDTLE-F002`);
     const result = await lint(template, REAL_TARGET);
     // One comment line inserted above the keys: `dates` moves to line 9.
     expect(result.warnings).toEqual(datesWithoutFormat(9));
     expect(signature(result.diagnostics)).toEqual(sign(REAL_EXPECTED));
-    expect(result.diagnostics.map((diagnostic) => diagnostic.code)).toContain("MTL-F0002");
+    expect(result.diagnostics.map((diagnostic) => diagnostic.code)).toContain("MDTLE-F002");
     expect(result.suppressed).toBe(0);
   });
 });
@@ -696,28 +696,28 @@ describe("a directive comment placed right after a heading is section body", () 
   const target = read("target.md");
 
   // Spec 4.4 DIR4: "Directive comments stay part of the section body text, so a directive line
-  // counts as a non-blank line for MTL-C0001, MTL-C0002 and MTL-C0003. Put a directive about a section
+  // counts as a non-blank line for MDTLE-C001, MDTLE-C002 and MDTLE-C003. Put a directive about a section
   // on its heading line to keep the body unchanged." Spec 2.6: HTML comments are prose.
-  it("the comment is the only body line: MTL-C0001 does not fire, the directive still works", async () => {
+  it("the comment is the only body line: MDTLE-C001 does not fire, the directive still works", async () => {
     const result = await lint(template, target);
     expect(result.diagnostics).toEqual([]);
     expect(result.suppressed).toBe(1);
   });
 
-  it("without the comment the body is blank: MTL-C0001 fires on the heading line, MTL-P0002 is back", async () => {
+  it("without the comment the body is blank: MDTLE-C001 fires on the heading line, MDTLE-P002 is back", async () => {
     const result = await lint(template, stripDirectives(target));
-    expect(signature(result.diagnostics)).toEqual(["MTL-C0001@8", "MTL-P0002@3"]);
+    expect(signature(result.diagnostics)).toEqual(["MDTLE-C001@8", "MDTLE-P002@3"]);
   });
 
   it("an ordinary HTML comment as the body counts the same way (prose)", async () => {
-    const result = await lint(template, target.replace(html("disable-file MTL-P0002"), "<!-- note -->"));
-    expect(signature(result.diagnostics)).toEqual(["MTL-P0002@3"]);
+    const result = await lint(template, target.replace(html("disable-file MDTLE-P002"), "<!-- note -->"));
+    expect(signature(result.diagnostics)).toEqual(["MDTLE-P002@3"]);
   });
 
-  it("a directive on the heading line keeps the body blank: MTL-C0001 fires", async () => {
-    const onHeading = stripDirectives(target).replace("## Overview", `## Overview ${html("disable-line MTL-P0002")}`);
+  it("a directive on the heading line keeps the body blank: MDTLE-C001 fires", async () => {
+    const onHeading = stripDirectives(target).replace("## Overview", `## Overview ${html("disable-line MDTLE-P002")}`);
     const result = await lint(template, onHeading);
-    expect(signature(result.diagnostics)).toEqual(["MTL-C0001@8", "MTL-P0002@3"]);
+    expect(signature(result.diagnostics)).toEqual(["MDTLE-C001@8", "MDTLE-P002@3"]);
     expect(result.suppressed).toBe(0);
   });
 });

@@ -119,12 +119,12 @@ family(
   "order.ts (OrderVisitor)",
   [
     ["mixed case", fm, "[ORDER:Ascending]", { kind: "order-ascending" }],
-    // Spec 2.10: on a heading `[order:ascending]` is the body order tag (no longer MTL-S0103).
+    // Spec 2.10: on a heading `[order:ascending]` is the body order tag (no longer MDTLE-S103).
     ["on a heading", body, "[order:ascending]", { region: "body", kind: "order", direction: "ascending", by: "text" }],
     ["body first date, mixed case", body, "[Order:First:Date:Descending]", { kind: "order", direction: "descending", by: "first-date" }],
   ],
   [
-    // Spec 2.10: `[order:descending]` in a frontmatter comment is misplaced (MTL-S0103).
+    // Spec 2.10: `[order:descending]` in a frontmatter comment is misplaced (MDTLE-S103).
     ["descending", fm, "[order:descending]", "wrong-region"],
     ["first form in frontmatter", fm, "[order:first:number:ascending]", "wrong-region"],
     ["empty argument", fm, "[order:]", "malformed"],

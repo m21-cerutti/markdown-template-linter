@@ -8,7 +8,7 @@
  * - L1: a 600-heading, 6-level template against five generated targets, from a conforming one to a
  *   very faulty one (tests/helpers/large-docs.ts `bookTemplate`, `bookTarget`).
  * - L2: a small template against a 5308-heading target of 250 repeated parts (`wideTemplate`, `wideTarget`).
- * - O1: the MTL-H0101 findings of L2 alone, plus a small repeat-parent case written out in full.
+ * - O1: the MDTLE-H101 findings of L2 alone, plus a small repeat-parent case written out in full.
  *
  * Each large output is pinned by count, code sequence, head and tail rows, and a digest of every row
  * (tests/helpers/characterize.ts); the sequence makes a reorder readable, the digest makes it certain.
@@ -44,84 +44,85 @@ const BOOK_PINS: readonly DiagnosticPin[] = [
   {
     count: 3,
     suppressed: 0,
-    sequence: "MTL-F0006 MTL-H0100 MTL-C0001",
+    sequence: "MDTLE-F006 MDTLE-H100 MDTLE-C001",
     head: [
-      ["MTL-F0006", "error", "Field 'version': value 'x' is not a semantic version [format:semver]", null, null, 4],
-      ["MTL-H0100", "error", "Heading: Section 'Chapter 41': missing required heading 'Intro' (H3)", null, "Intro", 615],
-      ["MTL-C0001", "error", "Section 'Chapter 33 > Wrap-up': [content:non-empty] section body is empty", null, "Wrap-up", 502],
+      ["MDTLE-F006", "error", "Field 'version': value 'x' is not a semantic version [format:semver]", null, null, 4],
+      ["MDTLE-H100", "error", "Heading: Section 'Chapter 41': missing required heading 'Intro' (H3)", null, "Intro", 615],
+      ["MDTLE-C001", "error", "Section 'Chapter 33 > Wrap-up': [content:non-empty] section body is empty", null, "Wrap-up", 502],
     ],
     tail: [
-      ["MTL-H0100", "error", "Heading: Section 'Chapter 41': missing required heading 'Intro' (H3)", null, "Intro", 615],
-      ["MTL-C0001", "error", "Section 'Chapter 33 > Wrap-up': [content:non-empty] section body is empty", null, "Wrap-up", 502],
+      ["MDTLE-H100", "error", "Heading: Section 'Chapter 41': missing required heading 'Intro' (H3)", null, "Intro", 615],
+      ["MDTLE-C001", "error", "Section 'Chapter 33 > Wrap-up': [content:non-empty] section body is empty", null, "Wrap-up", 502],
     ],
-    digest: "2da3b2b26527d95af69a032f07a77444",
+    digest: "8e59da8a986ea461228f41d5f7912b47",
   },
   {
     count: 23,
     suppressed: 2,
-    sequence: "MTL-H0006 MTL-H0104 MTL-H0006 MTL-H0100 MTL-H0006x2 MTL-H0007 MTL-H0009 MTL-H0008 MTL-H0100 MTL-H0006 MTL-H0009 MTL-H0100 MTL-H0006 MTL-H0009 MTL-H0102 MTL-H0008 MTL-H0102 MTL-H0100 MTL-H0008 MTL-H0104 MTL-H0006 MTL-H0100",
+    sequence:
+      "MDTLE-H006 MDTLE-H104 MDTLE-H006 MDTLE-H100 MDTLE-H006x2 MDTLE-H007 MDTLE-H009 MDTLE-H008 MDTLE-H100 MDTLE-H006 MDTLE-H009 MDTLE-H100 MDTLE-H006 MDTLE-H009 MDTLE-H102 MDTLE-H008 MDTLE-H102 MDTLE-H100 MDTLE-H008 MDTLE-H104 MDTLE-H006 MDTLE-H100",
     head: [
-      ["MTL-H0006", "error", "Heading: Section 'Chapter 2': heading 'Owner 12' does not match [pattern:\"Owner {text}\"] at {text}", null, "Owner 12", 57],
-      ["MTL-H0104", "error", "Heading: Section 'Chapter 3': 1 heading(s) match [pattern:\"v{semver}\"] after the end of its run [repeat-rules:same-level]: ['v9.9.9']", null, "v9.9.9", 72],
-      ["MTL-H0006", "error", "Heading: Section 'Chapter 3': heading 'Stray' does not match [pattern:\"Owner {text}\"] at 'Owner '", null, "Stray", 71],
-      ["MTL-H0100", "error", "Heading: Section 'Chapter 3': missing required heading 'Wrap-up' (H3)", null, "Wrap-up", 60],
+      ["MDTLE-H006", "error", "Heading: Section 'Chapter 2': heading 'Owner 12' does not match [pattern:\"Owner {text}\"] at {text}", null, "Owner 12", 57],
+      ["MDTLE-H104", "error", "Heading: Section 'Chapter 3': 1 heading(s) match [pattern:\"v{semver}\"] after the end of its run [repeat-rules:same-level]: ['v9.9.9']", null, "v9.9.9", 72],
+      ["MDTLE-H006", "error", "Heading: Section 'Chapter 3': heading 'Stray' does not match [pattern:\"Owner {text}\"] at 'Owner '", null, "Stray", 71],
+      ["MDTLE-H100", "error", "Heading: Section 'Chapter 3': missing required heading 'Wrap-up' (H3)", null, "Wrap-up", 60],
     ],
     tail: [
-      ["MTL-H0006", "error", "Heading: Section 'Chapter 47': heading 'Stray' does not match [pattern:\"Owner {text}\"] at 'Owner '", null, "Stray", 737],
-      ["MTL-H0100", "error", "Heading: Section 'Chapter 47': missing required heading 'Wrap-up' (H3)", null, "Wrap-up", 722],
+      ["MDTLE-H006", "error", "Heading: Section 'Chapter 47': heading 'Stray' does not match [pattern:\"Owner {text}\"] at 'Owner '", null, "Stray", 737],
+      ["MDTLE-H100", "error", "Heading: Section 'Chapter 47': missing required heading 'Wrap-up' (H3)", null, "Wrap-up", 722],
     ],
-    digest: "da628ba17825719b329fb93892d25efc",
+    digest: "37992f8f31bc302a07ef1eb2720e68bc",
   },
   {
     count: 34,
     suppressed: 10,
-    sequence: "MTL-H0102 MTL-H0100x3 MTL-H0007 MTL-H0104 MTL-H0100 MTL-H0007 MTL-H0100 MTL-H0008 MTL-H0007 MTL-H0100x3 MTL-H0102x2 MTL-H0100x3 MTL-H0007 MTL-H0104x2 MTL-H0100x2 MTL-H0102 MTL-C0001x5 MTL-P0002 MTL-H0106x3",
+    sequence: "MDTLE-H102 MDTLE-H100x3 MDTLE-H007 MDTLE-H104 MDTLE-H100 MDTLE-H007 MDTLE-H100 MDTLE-H008 MDTLE-H007 MDTLE-H100x3 MDTLE-H102x2 MDTLE-H100x3 MDTLE-H007 MDTLE-H104x2 MDTLE-H100x2 MDTLE-H102 MDTLE-C001x5 MDTLE-P002 MDTLE-H106x3",
     head: [
-      ["MTL-H0102", "error", "Heading: Section 'Wrap-up': heading 'Footnote' at level H4 is not in the template [content:subheadings:disallow]", null, "Footnote", 65],
-      ["MTL-H0100", "error", "Heading: Section 'Chapter 9': missing required heading 'Intro' (H3)", null, "Intro", 149],
-      ["MTL-H0100", "error", "Heading: Section 'Chapter 10': missing required heading 'Intro' (H3)", null, "Intro", 161],
-      ["MTL-H0100", "error", "Heading: Section 'Chapter 19': missing required heading 'Intro' (H3)", null, "Intro", 278],
+      ["MDTLE-H102", "error", "Heading: Section 'Wrap-up': heading 'Footnote' at level H4 is not in the template [content:subheadings:disallow]", null, "Footnote", 65],
+      ["MDTLE-H100", "error", "Heading: Section 'Chapter 9': missing required heading 'Intro' (H3)", null, "Intro", 149],
+      ["MDTLE-H100", "error", "Heading: Section 'Chapter 10': missing required heading 'Intro' (H3)", null, "Intro", 161],
+      ["MDTLE-H100", "error", "Heading: Section 'Chapter 19': missing required heading 'Intro' (H3)", null, "Intro", 278],
     ],
     tail: [
-      ["MTL-H0106", "warning", "Heading: Section 'Chapter 48': 1 extra heading(s) at level H3 after the template headings: ['Owner Sam']", null, "Owner Sam", 707],
-      ["MTL-H0106", "warning", "Heading: Section 'Chapter 49': 2 extra heading(s) at level H3 after the template headings: ['Extra', 'Wrap-up']", null, "Extra", 724],
+      ["MDTLE-H106", "warning", "Heading: Section 'Chapter 48': 1 extra heading(s) at level H3 after the template headings: ['Owner Sam']", null, "Owner Sam", 707],
+      ["MDTLE-H106", "warning", "Heading: Section 'Chapter 49': 2 extra heading(s) at level H3 after the template headings: ['Extra', 'Wrap-up']", null, "Extra", 724],
     ],
-    digest: "cac9738bbcf9ced79e6acc8cfe83d0b8",
+    digest: "35450cba72687f36450d4e8ce3978bc8",
   },
   {
     count: 136,
     suppressed: 0,
     sequence:
-      "MTL-P0001 MTL-H0100 MTL-H0006 MTL-H0008 MTL-H0006x2 MTL-H0007 MTL-H0100 MTL-H0006 MTL-H0007 MTL-H0104x2 MTL-H0006 MTL-H0100 MTL-H0003 MTL-H0100 MTL-H0006 MTL-H0104 MTL-H0006 MTL-H0100x3 MTL-H0006 MTL-H0100 MTL-H0006 MTL-H0007 MTL-H0104 MTL-H0006 MTL-H0100 MTL-H0009 MTL-H0100x2 MTL-H0006 MTL-H0007 MTL-H0104x2 MTL-H0006 MTL-H0100x3 MTL-H0006 MTL-H0007 MTL-H0104 MTL-H0006 MTL-H0100x2 MTL-H0006 MTL-H0007 MTL-H0104 MTL-H0006 MTL-H0100 MTL-H0008 MTL-H0100 MTL-H0006 MTL-H0007 MTL-H0104 MTL-H0006 MTL-H0100 MTL-H0006 MTL-H0007 MTL-H0104 MTL-H0006 MTL-H0100 MTL-H0104 MTL-H0006 MTL-H0100 MTL-H0006 MTL-H0007 MTL-H0006 MTL-H0100x2 MTL-H0008 MTL-H0100 MTL-H0104 MTL-H0006 MTL-H0100x2 MTL-H0102 MTL-H0100 MTL-H0006 MTL-H0007 MTL-H0104 MTL-H0006 MTL-H0100x2 MTL-H0003 MTL-H0102 MTL-H0100 MTL-H0006 MTL-H0007 MTL-H0104x2 MTL-H0006 MTL-H0100x2 MTL-H0104 MTL-H0006 MTL-H0100x2 MTL-H0006 MTL-H0007 MTL-H0104 MTL-H0006 MTL-H0100x2 MTL-H0006 MTL-H0007 MTL-H0104 MTL-H0006 MTL-H0100x4 MTL-H0004 MTL-C0001x2 MTL-H0106x20",
+      "MDTLE-P001 MDTLE-H100 MDTLE-H006 MDTLE-H008 MDTLE-H006x2 MDTLE-H007 MDTLE-H100 MDTLE-H006 MDTLE-H007 MDTLE-H104x2 MDTLE-H006 MDTLE-H100 MDTLE-H003 MDTLE-H100 MDTLE-H006 MDTLE-H104 MDTLE-H006 MDTLE-H100x3 MDTLE-H006 MDTLE-H100 MDTLE-H006 MDTLE-H007 MDTLE-H104 MDTLE-H006 MDTLE-H100 MDTLE-H009 MDTLE-H100x2 MDTLE-H006 MDTLE-H007 MDTLE-H104x2 MDTLE-H006 MDTLE-H100x3 MDTLE-H006 MDTLE-H007 MDTLE-H104 MDTLE-H006 MDTLE-H100x2 MDTLE-H006 MDTLE-H007 MDTLE-H104 MDTLE-H006 MDTLE-H100 MDTLE-H008 MDTLE-H100 MDTLE-H006 MDTLE-H007 MDTLE-H104 MDTLE-H006 MDTLE-H100 MDTLE-H006 MDTLE-H007 MDTLE-H104 MDTLE-H006 MDTLE-H100 MDTLE-H104 MDTLE-H006 MDTLE-H100 MDTLE-H006 MDTLE-H007 MDTLE-H006 MDTLE-H100x2 MDTLE-H008 MDTLE-H100 MDTLE-H104 MDTLE-H006 MDTLE-H100x2 MDTLE-H102 MDTLE-H100 MDTLE-H006 MDTLE-H007 MDTLE-H104 MDTLE-H006 MDTLE-H100x2 MDTLE-H003 MDTLE-H102 MDTLE-H100 MDTLE-H006 MDTLE-H007 MDTLE-H104x2 MDTLE-H006 MDTLE-H100x2 MDTLE-H104 MDTLE-H006 MDTLE-H100x2 MDTLE-H006 MDTLE-H007 MDTLE-H104 MDTLE-H006 MDTLE-H100x2 MDTLE-H006 MDTLE-H007 MDTLE-H104 MDTLE-H006 MDTLE-H100x4 MDTLE-H004 MDTLE-C001x2 MDTLE-H106x20",
     head: [
-      ["MTL-P0001", "error", "Field 'title': required but empty or missing", null, null, 2],
-      ["MTL-H0100", "error", "Heading: Section 'Chapter 0': missing required heading 'Intro' (H3)", null, "Intro", 10],
-      ["MTL-H0006", "error", "Heading: Section 'Chapter 0': heading 'intro' does not match [pattern:\"Step {digits}\"] at 'Step '", null, "intro", 12],
-      ["MTL-H0008", "error", "Heading: Section 'Chapter 1': 3 heading(s) match [pattern:\"v{semver}\"], maximum is 2", null, "Release", 39],
+      ["MDTLE-P001", "error", "Field 'title': required but empty or missing", null, null, 2],
+      ["MDTLE-H100", "error", "Heading: Section 'Chapter 0': missing required heading 'Intro' (H3)", null, "Intro", 10],
+      ["MDTLE-H006", "error", "Heading: Section 'Chapter 0': heading 'intro' does not match [pattern:\"Step {digits}\"] at 'Step '", null, "intro", 12],
+      ["MDTLE-H008", "error", "Heading: Section 'Chapter 1': 3 heading(s) match [pattern:\"v{semver}\"], maximum is 2", null, "Release", 39],
     ],
     tail: [
-      ["MTL-H0106", "warning", "Heading: Section 'Chapter 49': 2 extra heading(s) at level H3 after the template headings: ['Extra', 'Wrap-up']", null, "Extra", 760],
-      ["MTL-H0106", "warning", "Heading: 1 extra heading(s) at level H2 after the template headings: ['Colophon']", null, "Colophon", 800],
+      ["MDTLE-H106", "warning", "Heading: Section 'Chapter 49': 2 extra heading(s) at level H3 after the template headings: ['Extra', 'Wrap-up']", null, "Extra", 760],
+      ["MDTLE-H106", "warning", "Heading: 1 extra heading(s) at level H2 after the template headings: ['Colophon']", null, "Colophon", 800],
     ],
-    digest: "048332ad8015d9c63cef6b6e954ce2bc",
+    digest: "8174b747c3eb30286d4079a88fe43790",
   },
 ];
 
 const WIDE_PIN: DiagnosticPin = {
   count: 102,
   suppressed: 0,
-  sequence: "MTL-H0101 MTL-H0009 MTL-H0101x6 MTL-H0100x14 MTL-H0006x9 MTL-H0009x8 MTL-H0104x13 MTL-H0006x27 MTL-H0104 MTL-H0106x22",
+  sequence: "MDTLE-H101 MDTLE-H009 MDTLE-H101x6 MDTLE-H100x14 MDTLE-H006x9 MDTLE-H009x8 MDTLE-H104x13 MDTLE-H006x27 MDTLE-H104 MDTLE-H106x22",
   head: [
-    ["MTL-H0101", "error", "Heading: Section 'Guide': heading order mismatch: template order ['Prelude', 'Alpha', 'Beta', 'Gamma', 'Delta'] vs target order ['Alpha', 'B...", null, "Guide", 6],
-    ["MTL-H0009", "error", "Heading: heading 'Part 7' is not in ascending order after 'Part 119', 1 pair(s) out of order [order:first:number:ascending]", null, "Part 7", 2737],
-    ["MTL-H0101", "error", "Heading: Section 'Part 29': heading order mismatch: template order ['Prelude', 'Alpha', 'Beta', 'Gamma', 'Item', 'Owner'] vs target order ['...", null, "Part 29", 746],
-    ["MTL-H0101", "error", "Heading: Section 'Part 50': heading order mismatch: template order ['Prelude', 'Alpha', 'Beta', 'Gamma', 'Item', 'Owner'] vs target order ['...", null, "Part 50", 1218],
+    ["MDTLE-H101", "error", "Heading: Section 'Guide': heading order mismatch: template order ['Prelude', 'Alpha', 'Beta', 'Gamma', 'Delta'] vs target order ['Alpha', 'B...", null, "Guide", 6],
+    ["MDTLE-H009", "error", "Heading: heading 'Part 7' is not in ascending order after 'Part 119', 1 pair(s) out of order [order:first:number:ascending]", null, "Part 7", 2737],
+    ["MDTLE-H101", "error", "Heading: Section 'Part 29': heading order mismatch: template order ['Prelude', 'Alpha', 'Beta', 'Gamma', 'Item', 'Owner'] vs target order ['...", null, "Part 29", 746],
+    ["MDTLE-H101", "error", "Heading: Section 'Part 50': heading order mismatch: template order ['Prelude', 'Alpha', 'Beta', 'Gamma', 'Item', 'Owner'] vs target order ['...", null, "Part 50", 1218],
   ],
   tail: [
-    ["MTL-H0106", "warning", "Heading: Section 'Part 243': 1 extra heading(s) at level H3 after the template headings: ['Owner Kim']", null, "Owner Kim", 5471],
-    ["MTL-H0106", "warning", "Heading: 1 extra heading(s) at level H2 after the template headings: ['Release']", null, "Release", 5621],
+    ["MDTLE-H106", "warning", "Heading: Section 'Part 243': 1 extra heading(s) at level H3 after the template headings: ['Owner Kim']", null, "Owner Kim", 5471],
+    ["MDTLE-H106", "warning", "Heading: 1 extra heading(s) at level H2 after the template headings: ['Release']", null, "Release", 5621],
   ],
-  digest: "1d5684a82dd53e30693e181ff50f8a52",
+  digest: "2d920c6c814b9533472913265db3591d",
 };
 
 describe("L1: lintTarget on a 600-heading template and five generated targets", () => {
@@ -153,12 +154,12 @@ describe("L1: lintTarget on a 600-heading template and five generated targets", 
     expect(second.diagnostics.map(rowOf)).toEqual(first.diagnostics.map(rowOf));
   }, 30_000);
 
-  it("directives remove only what they cover: disable-file MTL-H0106 and MTL-H0006 keep nothing of those codes", async () => {
+  it("directives remove only what they cover: disable-file MDTLE-H106 and MDTLE-H006 keep nothing of those codes", async () => {
     const two = await lint(template, bookTarget(2, 1));
-    expect(two.diagnostics.some((diagnostic) => diagnostic.code === "MTL-H0106")).toBe(false);
+    expect(two.diagnostics.some((diagnostic) => diagnostic.code === "MDTLE-H106")).toBe(false);
     expect(two.suppressed).toBe(2);
     const three = await lint(template, bookTarget(3, 1));
-    expect(three.diagnostics.some((diagnostic) => diagnostic.code === "MTL-H0006")).toBe(false);
+    expect(three.diagnostics.some((diagnostic) => diagnostic.code === "MDTLE-H006")).toBe(false);
     expect(three.suppressed).toBe(10);
   }, 30_000);
 });
@@ -182,18 +183,18 @@ describe("L2: lintTarget on a 5308-heading target of 250 repeated parts", () => 
     expect(errorsFirst(result.diagnostics)).toBe(true);
   });
 
-  it("the 22 extra-heading warnings (MTL-H0106) come last, after every error", () => {
+  it("the 22 extra-heading warnings (MDTLE-H106) come last, after every error", () => {
     const codes = result.diagnostics.map((diagnostic) => diagnostic.code);
-    expect(codes.slice(-22).every((code) => code === "MTL-H0106")).toBe(true);
+    expect(codes.slice(-22).every((code) => code === "MDTLE-H106")).toBe(true);
     expect(result.diagnostics.slice(-22).every((diagnostic) => diagnostic.severity === "warning")).toBe(true);
   });
 });
 
-describe("O1: MTL-H0101 on the wide target", () => {
+describe("O1: MDTLE-H101 on the wide target", () => {
   let found: readonly Diagnostic[];
   beforeAll(async () => {
     const result = await lint(await templateOf(wideTemplate()), wideTarget(250));
-    found = result.diagnostics.filter((diagnostic) => diagnostic.code === "MTL-H0101");
+    found = result.diagnostics.filter((diagnostic) => diagnostic.code === "MDTLE-H101");
   }, 60_000);
 
   it("one finding per faulty parent: the guide, then the parts in file order, with the target parent as heading and anchor", () => {
@@ -220,13 +221,13 @@ describe("O1: MTL-H0101 on the wide target", () => {
       expect(diagnostic.message).not.toContain("Oops");
     }
     expect(found.map((diagnostic) => digestOf(rowOf(diagnostic)))).toEqual([
-      "7ca95bf30f0401464e758ce952606439",
-      "ade96215dffe139705e10a91defe942a",
-      "4e3c3b373f70b084a146f875892091ad",
-      "66306663e3ce766b6117880ae0fd5c22",
-      "0da2b98080a58d62d2f8180db1a85999",
-      "2547af0e72857acb13b8e7e238550214",
-      "69dd3e828dcb2a9f236f7dbec3939fdd",
+      "b8561c1ceb49a4b7ae6024289ec68f77",
+      "e83dc362ca7704f4408afedd29a39928",
+      "09b67d1acb51e5fbe37b18e59a443f77",
+      "e73e12be17406aac06ff0d8b1e91d3d9",
+      "3a315a9f9999884f7a8ada38ab7fe987",
+      "2b589efb5b3c592378938a46704a9ca3",
+      "9c8f48149b2ee266f50ed4f6c40c65de",
     ]);
   });
 });
@@ -238,7 +239,7 @@ describe("O1: a repeat parent keeps one order result per instance (written out i
 
   it("reports v1.0.0 and v0.8.0, not v0.9.0; the invalid-pattern child is never listed", async () => {
     const result = await lint(await templateOf(TEMPLATE), TARGET);
-    const found = result.diagnostics.filter((diagnostic) => diagnostic.code === "MTL-H0101");
+    const found = result.diagnostics.filter((diagnostic) => diagnostic.code === "MDTLE-H101");
     expect(found.map((diagnostic) => [diagnostic.message, diagnostic.heading, anchorLineOf(diagnostic)])).toEqual([
       ["Heading: Section 'v1.0.0': heading order mismatch: template order ['Fix', 'Add'] vs target order ['Add', 'Fix']", "v1.0.0", 4],
       ["Heading: Section 'v0.8.0': heading order mismatch: template order ['Fix', 'Add'] vs target order ['Add', 'Fix']", "v0.8.0", 10],

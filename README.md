@@ -58,7 +58,7 @@ flowchart LR
     L --> X
 ```
 
-Every finding has a stable code `MTL-CTTRR` (for example `MTL-H0103`): see the [error codes](docs/syntax-reference.md#error-codes).
+Every finding has a stable code `MDTLE-CTRR` (for example `MDTLE-H103`): see the [error codes](docs/syntax-reference.md#error-codes).
 
 ## Installation
 
@@ -144,11 +144,11 @@ Template: templates/note.template.md
 Target:   docs/*.md (1 file(s)) - project notes
 
   ✗ docs/note.md
-      error MTL-T0107 Field 'status' (type=enum): value 'wip' is not one of the allowed options ['draft', 'done']
+      error MDTLE-T107 Field 'status' (type=enum): value 'wip' is not one of the allowed options ['draft', 'done']
         3 | status: wip
-      error MTL-C0001 Section 'Details': [content:non-empty] section body is empty
+      error MDTLE-C001 Section 'Details': [content:non-empty] section body is empty
         14 | ## Details
-      warn  MTL-P0002 Unknown key 'owner' not present in template
+      warn  MDTLE-P002 Unknown key 'owner' not present in template
         5 | owner: alice
 
 ========================
@@ -182,7 +182,7 @@ mdtl --quiet                   # print only failures
 ```
 
 - **Full run** (no file argument): load the config and run every pair.
-- **File arguments:** a file is a target when it matches the `include` globs of a pair and no `exclude`. A file that matches no pair is skipped silently. A file that matches a pair but does not exist is `MTL-E0102`.
+- **File arguments:** a file is a target when it matches the `include` globs of a pair and no `exclude`. A file that matches no pair is skipped silently. A file that matches a pair but does not exist is `MDTLE-E102`.
 - **`--verify`:** parse the templates and print their schema and their problems. No target is read and the network is not used.
 - **`--fix-toc`:** rewrite, in place, the list under each heading that a `[toc]` template heading matches (only the list lines; line endings kept; a second run writes nothing), then lint. A section with no list or with a non-link item is not rewritten; the lint reports it. Not with `--verify`.
 - **`--format`:** `text` (default), `plain` (the words `PASS`, `FAIL`, no color) or `json`.
@@ -231,26 +231,26 @@ A template starts with a YAML frontmatter block. Each top-level key is a field. 
 
 The rules are grouped by category, each with its own range of codes:
 
-| Category | Codes       | Tags and what they check                                                                                                                                                                                                                                                      |
-| -------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| syntax   | `MTL-Sxxxx` | Parsing, template tag problems and disable directive problems. No tag of its own.                                                                                                                                                                                             |
-| filename | `MTL-Nxxxx` | `# [filename:case:<convention>]` on a standalone comment line, `[value:filename]`: the file name and a value that must equal it.                                                                                                                                              |
-| presence | `MTL-Pxxxx` | `[presence:required]`, `[presence:optional]`, `[presence:conditional:<text>]`, and `[presence:template-only]` on a heading.                                                                                                                                                   |
-| format   | `MTL-Fxxxx` | `[format:constant:<value>]`, `[format:snake_case]`, `[format:kebab-case]`, `[format:semver]`, `[format:date]`, `[format:scheme:<list>]`, `elements:` forms.                                                                                                                   |
-| bounds   | `MTL-Bxxxx` | `[count:min:N]`, `[count:max:N]`, `[range:min:N]`, `[range:max:N]`, `[order:ascending]`.                                                                                                                                                                                      |
-| type     | `MTL-Txxxx` | Type hints choose the field type: `[date]`, `[list-of-int]`, `url`, `path`, `@name/`, an option list `a \| b`. Without a hint the type is inferred.                                                                                                                           |
-| heading  | `MTL-Hxxxx` | `[pattern:"..."]`, `[repeat-rules:same-level]`, `[order:...]`, `[content:subheadings:disallow]`, `[content:subheadings:no-extra]`, `[unique-headings-names]`, `[toc]`, `[toc:omit]`, `[numbering:decimal]` (template-wide), `[numbering:skip]`.                               |
-| content  | `MTL-Cxxxx` | `[content:non-empty]`, `[content:min-lines:N]`, `[content:max-lines:N]` on the section body of a heading, and the next-block comments `<!-- [content:table] -->` and `<!-- [content:list] -->` before a table or a list (`MTL-C0101`, `MTL-C0102`, `MTL-C0201`, `MTL-C0301`). |
-| io       | `MTL-Ixxxx` | `[io:exists]` checks that a path or a URL exists. Opt-in, warnings only. See [Security](#security).                                                                                                                                                                           |
-| run      | `MTL-Exxxx` | Not rules: problems of the run itself (config, command line, missing files).                                                                                                                                                                                                  |
+| Category | Codes        | Tags and what they check                                                                                                                                                                                                                                                          |
+| -------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| syntax   | `MDTLE-Sxxx` | Parsing, template tag problems and disable directive problems. No tag of its own.                                                                                                                                                                                                 |
+| filename | `MDTLE-Nxxx` | `# [filename:case:<convention>]` on a standalone comment line, `[value:filename]`: the file name and a value that must equal it.                                                                                                                                                  |
+| presence | `MDTLE-Pxxx` | `[presence:required]`, `[presence:optional]`, `[presence:conditional:<text>]`, and `[presence:template-only]` on a heading.                                                                                                                                                       |
+| format   | `MDTLE-Fxxx` | `[format:constant:<value>]`, `[format:snake_case]`, `[format:kebab-case]`, `[format:semver]`, `[format:date]`, `[format:scheme:<list>]`, `elements:` forms.                                                                                                                       |
+| bounds   | `MDTLE-Bxxx` | `[count:min:N]`, `[count:max:N]`, `[range:min:N]`, `[range:max:N]`, `[order:ascending]`.                                                                                                                                                                                          |
+| type     | `MDTLE-Txxx` | Type hints choose the field type: `[date]`, `[list-of-int]`, `url`, `path`, `@name/`, an option list `a \| b`. Without a hint the type is inferred.                                                                                                                               |
+| heading  | `MDTLE-Hxxx` | `[pattern:"..."]`, `[repeat-rules:same-level]`, `[order:...]`, `[content:subheadings:disallow]`, `[content:subheadings:no-extra]`, `[unique-headings-names]`, `[toc]`, `[toc:omit]`, `[numbering:decimal]` (template-wide), `[numbering:skip]`.                                   |
+| content  | `MDTLE-Cxxx` | `[content:non-empty]`, `[content:min-lines:N]`, `[content:max-lines:N]` on the section body of a heading, and the next-block comments `<!-- [content:table] -->` and `<!-- [content:list] -->` before a table or a list (`MDTLE-C101`, `MDTLE-C102`, `MDTLE-C201`, `MDTLE-C301`). |
+| io       | `MDTLE-Ixxx` | `[io:exists]` checks that a path or a URL exists. Opt-in, warnings only. See [Security](#security).                                                                                                                                                                               |
+| run      | `MDTLE-Exxx` | Not rules: problems of the run itself (config, command line, missing files).                                                                                                                                                                                                      |
 
 Headings are matched by position, with exact text and exact level. A heading pattern such as `## Release [pattern:"[{semver}] - {date}"]` matches any heading of that shape, and `[repeat-rules:same-level]` lets it repeat.
 
-`## Summary [toc]` makes the list under the matching target heading a table of contents: it must link every heading of the file (levels `2..4` by default; `[toc:from:N]`, `[toc:depth:N]`) in the format of the Markdown All in One extension (`MTL-H0300` to `MTL-H0307`). A heading is left out by `[toc:omit]` on its template heading or by `<!-- omit in toc -->` alone on the line above it. `mdtl --fix-toc` writes the list.
+`## Summary [toc]` makes the list under the matching target heading a table of contents: it must link every heading of the file (levels `2..4` by default; `[toc:from:N]`, `[toc:depth:N]`) in the format of the Markdown All in One extension (`MDTLE-H300` to `MDTLE-H307`). A heading is left out by `[toc:omit]` on its template heading or by `<!-- omit in toc -->` alone on the line above it. `mdtl --fix-toc` writes the list.
 
-`# [numbering:decimal]` alone on a line of the template frontmatter asks for decimal heading numbers by nesting depth (`## 1. Setup`, `### 1.1 Install`) from level 2 down (`MTL-H0108` to `MTL-H0203` on the target, `MTL-H0204` for wrong numbers in the template; `MTL-H0204` is a template error that cannot be suppressed, a directive naming it gives `MTL-S0202`). Forms: `[numbering:decimal]`, `[numbering:decimal:dot]` (every number ends with a dot), `[numbering:decimal:nodot]`, `[numbering:decimal:from:N]` (first numbered level, 1 to 6), `[numbering:decimal:start:N]` (first number of every sibling run, 0 to 99, default 1; a `0` number part such as `0.` or `1.0` is valid only with `start:0`) and `[numbering:decimal:dot:from:3:start:0]` (parts in the order `decimal`, `dot`/`nodot`, `from`, `start`). A bad `N` is `MTL-S0102`. The heading tag `[numbering:skip]` on a template heading leaves that heading and its subtree out of the numbering checks (no number needed, no slot taken; the TOC still lists it). The messages `MTL-H0108` and `MTL-H0109` add a hint for `1)`, `0.` without `start:0`, non-ASCII digits and inline markup before the number. The check only reports; there is no fixer. The option `[unique-headings-names:compare-numbering]` ignores the number prefix when it looks for duplicate headings. The tag shown in messages and in `--verify` is rebuilt from its settings (decided: `:from:2` and `:start:1` are not echoed, other values are). A template heading at level `from` or deeper needs a number, a pattern or `[numbering:skip]` (`MTL-H0204` cannot be suppressed). Decided (owner decision of 2026-11-12, spec 2.15 "Numbering known gaps"): a heading without a number takes a sibling slot, and a suppressed finding still moves the reference, so `disable-line` removes only that heading's finding and leaves the follow-on one on the next heading (the idea that a suppressed finding takes no slot is not adopted; use `[numbering:skip]` or `disable-line` on both). Known limitation that stays: an absent optional numbered section gives one `MTL-H0202` on the next heading.
+`# [numbering:decimal]` alone on a line of the template frontmatter asks for decimal heading numbers by nesting depth (`## 1. Setup`, `### 1.1 Install`) from level 2 down (`MDTLE-H108` to `MDTLE-H203` on the target, `MDTLE-H204` for wrong numbers in the template; `MDTLE-H204` is a template error that cannot be suppressed, a directive naming it gives `MDTLE-S202`). Forms: `[numbering:decimal]`, `[numbering:decimal:dot]` (every number ends with a dot), `[numbering:decimal:nodot]`, `[numbering:decimal:from:N]` (first numbered level, 1 to 6), `[numbering:decimal:start:N]` (first number of every sibling run, 0 to 99, default 1; a `0` number part such as `0.` or `1.0` is valid only with `start:0`) and `[numbering:decimal:dot:from:3:start:0]` (parts in the order `decimal`, `dot`/`nodot`, `from`, `start`). A bad `N` is `MDTLE-S102`. The heading tag `[numbering:skip]` on a template heading leaves that heading and its subtree out of the numbering checks (no number needed, no slot taken; the TOC still lists it). The messages `MDTLE-H108` and `MDTLE-H109` add a hint for `1)`, `0.` without `start:0`, non-ASCII digits and inline markup before the number. The check only reports; there is no fixer. The option `[unique-headings-names:compare-numbering]` ignores the number prefix when it looks for duplicate headings. The tag shown in messages and in `--verify` is rebuilt from its settings (decided: `:from:2` and `:start:1` are not echoed, other values are). A template heading at level `from` or deeper needs a number, a pattern or `[numbering:skip]` (`MDTLE-H204` cannot be suppressed). Decided (owner decision of 2026-11-12, spec 2.15 "Numbering known gaps"): a heading without a number takes a sibling slot, and a suppressed finding still moves the reference, so `disable-line` removes only that heading's finding and leaves the follow-on one on the next heading (the idea that a suppressed finding takes no slot is not adopted; use `[numbering:skip]` or `disable-line` on both). Known limitation that stays: an absent optional numbered section gives one `MDTLE-H202` on the next heading.
 
-A target file silences codes locally with a comment such as `<!-- md-template-lint disable-line MTL-P0002 -->`. There is no wildcard, no config key that disables a rule, and the run codes cannot be disabled.
+A target file silences codes locally with a comment such as `<!-- md-template-lint disable-line MDTLE-P002 -->`. There is no wildcard, no config key that disables a rule, and the run codes cannot be disabled.
 
 The full reference, with every tag form, the heading patterns, the type hints, the disable directives and the error codes:
 
@@ -260,12 +260,12 @@ The full reference, with every tag form, the heading patterns, the type hints, t
 
 ## Security
 
-Only one tag touches the file system or the network: `[io:exists]`. It is opt-in, written in the template, checked on target files only, and every finding is a warning (`MTL-I0001` to `MTL-I0005`) that never changes the exit code. `--verify` never uses the network. The config file is trusted input; the documents it lints are not.
+Only one tag touches the file system or the network: `[io:exists]`. It is opt-in, written in the template, checked on target files only, and every finding is a warning (`MDTLE-I001` to `MDTLE-I005`) that never changes the exit code. `--verify` never uses the network. The config file is trusted input; the documents it lints are not.
 
 Paths (`path`, `list-of-path`, `@name/...` values):
 
-- An absolute path is never probed unless it lies inside one of the `approvedPaths` of the config. The default list is empty, so an absolute path is skipped with `MTL-I0003`.
-- An `@name/...` value is checked only when `name` is declared under `aliases`. An undeclared alias is skipped with `MTL-I0001`; aliases are never guessed.
+- An absolute path is never probed unless it lies inside one of the `approvedPaths` of the config. The default list is empty, so an absolute path is skipped with `MDTLE-I003`.
+- An `@name/...` value is checked only when `name` is declared under `aliases`. An undeclared alias is skipped with `MDTLE-I001`; aliases are never guessed.
 - A relative path is resolved against the root of the pair. A `..` segment is not contained, so `approvedPaths` restricts absolute values only; the result is a warning telling whether a file exists.
 
 URLs (`url`, `list-of-url`):
@@ -276,7 +276,7 @@ URLs (`url`, `list-of-url`):
 - Timeout: 5 seconds per request and 10 seconds per URL.
 - A URL is probed once per run, and at most 100 different URLs are probed per run (`url budget exceeded` after that).
 - Private networks are off: loopback, `localhost`, link-local, cloud metadata, multicast and reserved addresses, and numeric host spellings are always refused. RFC 1918, 100.64.0.0/10 and fc00::/7 are refused too, unless `allowPrivateNetworks: true` is set in the config (default `false`). The resolved address is checked again when the connection opens, against DNS rebinding.
-- The reason shown in `MTL-I0005` comes from a fixed list (`HTTP <status>`, `timeout`, `DNS failure`, `connection refused`, `blocked address`, ...) and is cut at 60 characters. Remote text is never echoed.
+- The reason shown in `MDTLE-I005` comes from a fixed list (`HTTP <status>`, `timeout`, `DNS failure`, `connection refused`, `blocked address`, ...) and is cut at 60 characters. Remote text is never echoed.
 
 On Windows, a UNC path (`\\server\share`) in any config path value makes the operating system contact that server, so use one only for a server you trust. Details: [docs/configuration.md](docs/configuration.md#io-options-approvedpaths-aliases-allowprivatenetworks) and [docs/spec.md](docs/spec.md) section 2.8. To report a vulnerability, see [CONTRIBUTING.md](CONTRIBUTING.md#security-reports).
 

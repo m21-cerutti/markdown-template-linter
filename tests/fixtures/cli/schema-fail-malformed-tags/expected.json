@@ -19,7 +19,7 @@
     ],
     "diagnostics": [
       {
-        "code": "MTL-S0102",
+        "code": "MDTLE-S102",
         "severity": "warning",
         "message": "Field 'tags': malformed tag [count:min:abc]",
         "line": 2,
@@ -27,7 +27,7 @@
         "sourceLine": "tags: [\"a\"] # [count:min:abc]"
       },
       {
-        "code": "MTL-S0102",
+        "code": "MDTLE-S102",
         "severity": "warning",
         "message": "Heading 'Body [content:min-lines:abc]': malformed tag [content:min-lines:abc]",
         "line": 6,

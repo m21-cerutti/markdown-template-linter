@@ -65,7 +65,7 @@ describe("omittedByTocTag: the lines of the target headings matched by a [toc:om
     expect(omittedLines(["## Setup", "## Draft [presence:template-only] [toc:omit]"], ["## Setup", "## Draft"])).toEqual([]);
   });
 
-  // An unchecked heading (invalid pattern, MTL-S0104; or a child of a template-only parent) has no run,
+  // An unchecked heading (invalid pattern, MDTLE-S104; or a child of a template-only parent) has no run,
   // hence no match, hence nothing to omit (spec 2.14: a template heading with no match adds nothing).
   // The `checked` flag is asserted too, so the cases cannot pass for another reason.
   it('an invalid-pattern heading with [toc:omit] is unchecked and omits nothing: `[pattern:"{version}"]`', () => {

@@ -2,8 +2,8 @@
 title: Notes
 status: draft
 note: "first
-  # md-template-lint disable-file MTL-P0002
-  last" # md-template-lint disable-line MTL-P0002
+  # md-template-lint disable-file MDTLE-P002
+  last" # md-template-lint disable-line MDTLE-P002
 extra: x
 ---
 

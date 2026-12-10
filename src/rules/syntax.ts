@@ -1,5 +1,5 @@
 /**
- * Category `syntax` (codes MTL-S0000-MTL-S9999, the list is docs/spec.md 4.3): parse failures,
+ * Category `syntax` (codes MDTLE-S000-MDTLE-S999, the list is docs/spec.md 4.3): parse failures,
  * template tag findings and template checks, and target directive warnings (spec 4.4). The
  * parser layer reports only region, reason, location and subject (src/tags/listeners.ts) and
  * the pattern pieces with their first problem (src/tags/visitors/pattern.ts); this file owns
@@ -34,13 +34,13 @@ function findingsOf(context: TemplateContext, reason: TagFindingReason, region?:
   return context.template.findings.filter((finding) => finding.reason === reason && (region === undefined || finding.region === region));
 }
 
-/** True for a finding of a body tag comment `<!-- [...] -->` (MTL-S0401, MTL-S0402), not of a heading. */
+/** True for a finding of a body tag comment `<!-- [...] -->` (MDTLE-S401, MDTLE-S402), not of a heading. */
 function isCommentFinding(finding: TagFinding): boolean {
   return finding.subject !== null && "bodyComment" in finding.subject;
 }
 
 const frontmatterMissing = defineRule({
-  code: "MTL-S0001",
+  code: "MDTLE-S001",
   name: "frontmatter-missing",
   severity: "error",
   category: "syntax",
@@ -49,7 +49,7 @@ const frontmatterMissing = defineRule({
 });
 
 const yamlInvalid = defineRule({
-  code: "MTL-S0002",
+  code: "MDTLE-S002",
   name: "yaml-invalid",
   severity: "error",
   category: "syntax",
@@ -58,7 +58,7 @@ const yamlInvalid = defineRule({
 });
 
 const frontmatterNotMapping = defineRule({
-  code: "MTL-S0003",
+  code: "MDTLE-S003",
   name: "frontmatter-not-mapping",
   severity: "error",
   category: "syntax",
@@ -67,7 +67,7 @@ const frontmatterNotMapping = defineRule({
 });
 
 const fileUnreadable = defineRule({
-  code: "MTL-S0004",
+  code: "MDTLE-S004",
   name: "file-unreadable",
   severity: "error",
   category: "syntax",
@@ -76,7 +76,7 @@ const fileUnreadable = defineRule({
 });
 
 const unknownFieldTag = defineRule({
-  code: "MTL-S0100",
+  code: "MDTLE-S100",
   name: "unknown-field-tag",
   severity: "warning",
   category: "syntax",
@@ -85,7 +85,7 @@ const unknownFieldTag = defineRule({
 });
 
 const unknownHeadingTag = defineRule({
-  code: "MTL-S0101",
+  code: "MDTLE-S101",
   name: "unknown-heading-tag",
   severity: "warning",
   category: "syntax",
@@ -97,7 +97,7 @@ const unknownHeadingTag = defineRule({
 });
 
 const malformedTag = defineRule({
-  code: "MTL-S0102",
+  code: "MDTLE-S102",
   name: "malformed-tag",
   severity: "warning",
   category: "syntax",
@@ -109,7 +109,7 @@ const malformedTag = defineRule({
 });
 
 const misplacedTag = defineRule({
-  code: "MTL-S0103",
+  code: "MDTLE-S103",
   name: "misplaced-tag",
   severity: "warning",
   category: "syntax",
@@ -133,7 +133,7 @@ const misplacedTag = defineRule({
  * (DIR6); the heading is not checked and is not a position (`matchHeadings`).
  */
 const headingPatternInvalid = defineRule({
-  code: "MTL-S0104",
+  code: "MDTLE-S104",
   name: "heading-pattern-invalid",
   severity: "warning",
   category: "syntax",
@@ -149,11 +149,11 @@ const headingPatternInvalid = defineRule({
     ),
 });
 
-/** The MTL-S0105 reason of a tag on a `[presence:template-only]` heading (spec 2.7). */
+/** The MDTLE-S105 reason of a tag on a `[presence:template-only]` heading (spec 2.7). */
 const TEMPLATE_ONLY_REASON = "the heading is [presence:template-only]";
 
 /**
- * The MTL-S0105 reason of a `[toc...]` tag on a heading that is not template-only (spec 2.14), or
+ * The MDTLE-S105 reason of a `[toc...]` tag on a heading that is not template-only (spec 2.14), or
  * null when the tag applies: a later copy of a form (`already set by {first}`, the first copy of
  * the form as written: `already set by [toc:omit]` for a second `[toc:omit]`), or the later of the first `from` and the first `depth` when `from` is
  * larger than `depth` (`from {n} is below depth {m}`).
@@ -182,11 +182,11 @@ function tocReason(tag: Extract<BodyTag, { kind: "toc" }>, tags: readonly BodyTa
  * the tag is ignored, the heading stays template-only by text); and
  * `the heading has no [pattern:...]` for the first repeat tag of each kind
  * (phase P4) and the first order tag (phase P7) on a heading without any
- * pattern tag. A heading whose pattern is invalid (MTL-S0104)
- * gets no MTL-S0105 for its pattern, repeat or order tags (one cause, one warning).
+ * pattern tag. A heading whose pattern is invalid (MDTLE-S104)
+ * gets no MDTLE-S105 for its pattern, repeat or order tags (one cause, one warning).
  */
 const headingTagConflict = defineRule({
-  code: "MTL-S0105",
+  code: "MDTLE-S105",
   name: "heading-tag-conflict",
   severity: "warning",
   category: "syntax",
@@ -207,13 +207,13 @@ const headingTagConflict = defineRule({
           return templateOnly ? TEMPLATE_ONLY_REASON : first !== undefined && first !== tag ? `already set by ${first.raw}` : null;
         }
         // Pattern and repeat tags: the first tag of its kind (the three repeat kinds apart,
-        // spec 2.10), never after an invalid pattern (MTL-S0104: one cause, one warning).
+        // spec 2.10), never after an invalid pattern (MDTLE-S104: one cause, one warning).
         if (tag.kind !== "pattern" && tag.kind !== "repeat" && tag.kind !== "order") return null;
         const kindOf = (other: BodyTag): string => (other.kind === "repeat" ? `repeat:${other.bound}` : other.kind);
         const first = tags.findIndex((other) => kindOf(other) === kindOf(tag));
         if (first !== index || hasInvalidPattern(section)) return null;
         if (templateOnly) return TEMPLATE_ONLY_REASON;
-        // Phase P7: an order tag without pattern gets this reason only, never MTL-S0300 (spec 2.7).
+        // Phase P7: an order tag without pattern gets this reason only, never MDTLE-S300 (spec 2.7).
         return tag.kind !== "pattern" && !hasPattern ? "the heading has no [pattern:...]" : null;
       };
       return section.tags.flatMap((tag, index, tags) => {
@@ -232,7 +232,7 @@ const headingTagConflict = defineRule({
  * per field, at column 1 of its key line (the last occurrence, Q06).
  */
 const dateFormatMissing = defineRule({
-  code: "MTL-S0106",
+  code: "MDTLE-S106",
   name: "date-format-missing",
   severity: "warning",
   category: "syntax",
@@ -252,7 +252,7 @@ const dateFormatMissing = defineRule({
 /**
  * The pieces a template heading is compared by (spec 2.10 "Duplicate pattern", A72l): the
  * pieces of its effective pattern for a pattern heading, else the literal pattern of its
- * stored text (one literal piece, docs/grammar.md "Match of T"; also a heading whose pattern tag MTL-S0105
+ * stored text (one literal piece, docs/grammar.md "Match of T"; also a heading whose pattern tag MDTLE-S105
  * ignores).
  */
 function comparedPieces(section: Section): readonly PatternPiece[] {
@@ -291,14 +291,14 @@ function patternTagOf(section: Section): Extract<BodyTag, { kind: "pattern" }> |
  * pattern", owner decision 7 of A72k, widened by A72l and A72m). A template sequence is, per
  * level and scope of the template alone (file scope per level; section scope per level and
  * template parent), the template headings in template order without the
- * `[presence:template-only]` ones and those with an invalid pattern (MTL-S0104). Every member is
+ * `[presence:template-only]` ones and those with an invalid pattern (MDTLE-S104). Every member is
  * compared: pattern headings by their pieces, exact-text headings by the literal pattern of
  * their text. One finding on the later heading of each such pair (three in a row give two),
  * at the `[` of its effective pattern tag (first message form) or at the first character of
  * its text (second form). A TEMPLATE ERROR (2.7): `--verify` FAIL, exit 1; never suppressible.
  */
 const headingPatternDuplicate = defineRule({
-  code: "MTL-S0107",
+  code: "MDTLE-S107",
   name: "heading-pattern-duplicate",
   severity: "error",
   category: "syntax",
@@ -330,13 +330,13 @@ const headingPatternDuplicate = defineRule({
 /**
  * A repeat heading whose presence says "may be absent" and whose explicit minimum says "at
  * least N" (spec 2.10 "Repeat rules", owner decision 3 of A72l): an effective pattern and an
- * effective repeat tag (`isRepeatHeading`: no `MTL-S0104`, no repeat tag ignored by `MTL-S0105`),
+ * effective repeat tag (`isRepeatHeading`: no `MDTLE-S104`, no repeat tag ignored by `MDTLE-S105`),
  * presence `[presence:optional]` by the 2.6 precedence (so not conditional), and an explicit
  * `[repeat-rules:same-level:min:N]` (the first of its kind). One finding per heading, at the
- * `[` of that `min` tag. A TEMPLATE ERROR (2.7) like MTL-S0107; never suppressible.
+ * `[` of that `min` tag. A TEMPLATE ERROR (2.7) like MDTLE-S107; never suppressible.
  */
 const headingOptionalMinConflict = defineRule({
-  code: "MTL-S0108",
+  code: "MDTLE-S108",
   name: "heading-optional-min-conflict",
   severity: "error",
   category: "syntax",
@@ -353,15 +353,15 @@ const headingOptionalMinConflict = defineRule({
 /**
  * A CHILD ORDER CONFLICT (spec 2.7, owner decision 2 of A72m): the child list of a template
  * heading P (the section-scope template headings whose template parent is P, in template
- * order, the list of MTL-H0101) holds a heading after a deeper one. P is any heading that is not
- * `[presence:template-only]`; a P with an invalid pattern (MTL-S0104) is checked too (owner
+ * order, the list of MDTLE-H101) holds a heading after a deeper one. P is any heading that is not
+ * `[presence:template-only]`; a P with an invalid pattern (MDTLE-S104) is checked too (owner
  * decision 1 of A72n). The list leaves out template-only children and children with an
  * invalid pattern. One finding per P, on its FIRST offending child C, `{prev}` the first
  * earlier child deeper than C; at the template line of C, column 1. A TEMPLATE ERROR (2.7)
- * like MTL-S0107; never suppressible.
+ * like MDTLE-S107; never suppressible.
  */
 const headingChildOrderConflict = defineRule({
-  code: "MTL-S0109",
+  code: "MDTLE-S109",
   name: "heading-child-order-conflict",
   severity: "error",
   category: "syntax",
@@ -384,7 +384,7 @@ const headingChildOrderConflict = defineRule({
 const VERBS_EXPECTED = "expected disable, disable-line, disable-next-line, disable-file, begin disable or end disable";
 
 const directiveMalformed = defineRule({
-  code: "MTL-S0200",
+  code: "MDTLE-S200",
   name: "directive-malformed",
   severity: "warning",
   category: "syntax",
@@ -397,7 +397,7 @@ const directiveMalformed = defineRule({
 });
 
 const directiveUnknownCode = defineRule({
-  code: "MTL-S0201",
+  code: "MDTLE-S201",
   name: "directive-unknown-code",
   severity: "warning",
   category: "syntax",
@@ -407,7 +407,7 @@ const directiveUnknownCode = defineRule({
 });
 
 const directiveCodeNotSuppressible = defineRule({
-  code: "MTL-S0202",
+  code: "MDTLE-S202",
   name: "directive-code-not-suppressible",
   severity: "warning",
   category: "syntax",
@@ -417,7 +417,7 @@ const directiveCodeNotSuppressible = defineRule({
 });
 
 const directiveEndWithoutBegin = defineRule({
-  code: "MTL-S0203",
+  code: "MDTLE-S203",
   name: "directive-end-without-begin",
   severity: "warning",
   category: "syntax",
@@ -427,7 +427,7 @@ const directiveEndWithoutBegin = defineRule({
 });
 
 const directiveBeginUnclosed = defineRule({
-  code: "MTL-S0204",
+  code: "MDTLE-S204",
   name: "directive-begin-unclosed",
   severity: "warning",
   category: "syntax",
@@ -437,7 +437,7 @@ const directiveBeginUnclosed = defineRule({
 });
 
 const directiveAlreadyDisabled = defineRule({
-  code: "MTL-S0205",
+  code: "MDTLE-S205",
   name: "directive-already-disabled",
   severity: "warning",
   category: "syntax",
@@ -450,13 +450,13 @@ const directiveAlreadyDisabled = defineRule({
  * An ORDER WITHOUT REPEAT (spec 2.7, owner decision 3 of A72n): the effective (first)
  * `[order:...]` tag, any form, on a PATTERN HEADING (an effective, valid pattern, not
  * `[presence:template-only]`) with no `[repeat-rules:...]` tag of any kind. A heading without
- * pattern, a template-only heading and one with an invalid pattern get MTL-S0105 or MTL-S0104
+ * pattern, a template-only heading and one with an invalid pattern get MDTLE-S105 or MDTLE-S104
  * instead (one cause, one finding). One finding per heading, at the `[` of the order tag. A
- * TEMPLATE ERROR (2.7) like MTL-S0107; never suppressible. In a lint run the heading is a single
- * position, so the tag compares nothing (MTL-H0009 reads repeat headings only).
+ * TEMPLATE ERROR (2.7) like MDTLE-S107; never suppressible. In a lint run the heading is a single
+ * position, so the tag compares nothing (MDTLE-H009 reads repeat headings only).
  */
 const headingOrderWithoutRepeat = defineRule({
-  code: "MTL-S0300",
+  code: "MDTLE-S300",
   name: "heading-order-without-repeat",
   severity: "error",
   category: "syntax",
@@ -479,7 +479,7 @@ const ALONE_REASON = "it must be alone on its comment line";
  * finding per such tag, at its `[`, in source order. A warning; never suppressible.
  */
 const frontmatterTagConflict = defineRule({
-  code: "MTL-S0301",
+  code: "MDTLE-S301",
   name: "frontmatter-tag-conflict",
   severity: "warning",
   category: "syntax",
@@ -494,9 +494,9 @@ const frontmatterTagConflict = defineRule({
     }),
 });
 
-/** An unknown tag in a body tag comment, `<!-- [nope:x] -->` (the heading form is MTL-S0101). */
+/** An unknown tag in a body tag comment, `<!-- [nope:x] -->` (the heading form is MDTLE-S101). */
 const unknownCommentTag = defineRule({
-  code: "MTL-S0401",
+  code: "MDTLE-S401",
   name: "unknown-comment-tag",
   severity: "warning",
   category: "syntax",
@@ -507,9 +507,9 @@ const unknownCommentTag = defineRule({
       .map((finding) => report(unknownCommentTag, `${label(finding)}: unknown tag ${finding.tag}`, finding.position)),
 });
 
-/** A malformed tag in a body tag comment, `<!-- [content:nope] -->` (the heading form is MTL-S0102). */
+/** A malformed tag in a body tag comment, `<!-- [content:nope] -->` (the heading form is MDTLE-S102). */
 const malformedCommentTag = defineRule({
-  code: "MTL-S0402",
+  code: "MDTLE-S402",
   name: "malformed-comment-tag",
   severity: "warning",
   category: "syntax",

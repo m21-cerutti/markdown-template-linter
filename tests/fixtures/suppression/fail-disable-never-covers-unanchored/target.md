@@ -3,7 +3,7 @@ title: Notes
 extra: x
 ---
 
-<!-- md-template-lint disable MTL-P0001, MTL-P0002 -->
+<!-- md-template-lint disable MDTLE-P001, MDTLE-P002 -->
 
 # Notes
 

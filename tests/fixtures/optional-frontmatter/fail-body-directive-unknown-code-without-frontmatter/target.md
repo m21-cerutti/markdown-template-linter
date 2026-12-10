@@ -1,3 +1,3 @@
-<!-- md-template-lint disable-file MTL-E9999 -->
+<!-- md-template-lint disable-file MDTLE-E999 -->
 
 ## Summary

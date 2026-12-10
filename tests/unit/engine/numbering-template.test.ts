@@ -1,6 +1,6 @@
 /**
- * The TEMPLATE walker, the content of `MTL-H0204` (docs/spec.md 2.15 "Numbering template numbers",
- * worked examples 1, 5 and 6; the `MTL-H0204` template fixtures list). Built from loaded templates,
+ * The TEMPLATE walker, the content of `MDTLE-H204` (docs/spec.md 2.15 "Numbering template numbers",
+ * worked examples 1, 5 and 6; the `MDTLE-H204` template fixtures list). Built from loaded templates,
  * so the headings, tags and the numbering switch are the reader's. The message is
  * `Heading '{text}': template number: {detail}`; the column and the output belong to the caller
  * (phase N4c). Expected values are derived from the spec by hand.
@@ -12,7 +12,7 @@ import { lines, load, lineOf, template, templateWalk } from "../../helpers/numbe
 const PATTERN = '## [pattern:"{digits}. {text}"] [repeat-rules:same-level]';
 const NUMBERING = "[numbering:decimal]";
 
-/** The MTL-H0204 message of a finding, as the spec builds it. */
+/** The MDTLE-H204 message of a finding, as the spec builds it. */
 const message = (finding: NumberingFinding, tag: string): string => `Heading '${finding.heading}': template number: ${numberingDetail(finding, tag)}`;
 
 describe("a clean template", () => {
@@ -232,7 +232,7 @@ describe("`start:N` in the template walk (worked examples 7 and 8)", () => {
     expect(findings).toEqual([]);
   });
 
-  it("worked example 7, variant without `start:0`: two MTL-H0204 findings, the first with the zero hint", () => {
+  it("worked example 7, variant without `start:0`: two MDTLE-H204 findings, the first with the zero hint", () => {
     const source = template(NUMBERING, "# Guide", "", "## 0. Intro", "", "## 1. Setup", "", "## 2. Usage");
     const { findings } = templateWalk(source);
     expect(findings).toEqual([
@@ -341,7 +341,7 @@ describe("`[numbering:skip]` in the template walk (worked examples 12, 13, 14 an
     expect(templateWalk(source).findings).toEqual([{ line: 14, heading: "Usage", cause: "missing", expected: "2" }]);
   });
 
-  it("worked example 13 (`start:0`): `Changelog [numbering:skip]` between `0. Intro` and `1. Usage` is clean; without the tag two MTL-H0204", () => {
+  it("worked example 13 (`start:0`): `Changelog [numbering:skip]` between `0. Intro` and `1. Usage` is clean; without the tag two MDTLE-H204", () => {
     const skipped = template(START0, "# Guide", "", "## 0. Intro", "", `## Changelog ${SKIP}`, "", "## 1. Usage");
     expect(templateWalk(skipped).findings).toEqual([]);
     const bare = template(START0, "# Guide", "", "## 0. Intro", "", "## Changelog", "", "## 1. Usage");
@@ -383,7 +383,7 @@ describe("`[numbering:skip]` in the template walk (worked examples 12, 13, 14 an
   });
 });
 
-describe("hints reach the template message (MTL-H0204 carries the shared detail)", () => {
+describe("hints reach the template message (MDTLE-H204 carries the shared detail)", () => {
   it("each of the four shapes, in a template heading, prints `; hint: ...` after the detail", () => {
     const ROWS: readonly (readonly [heading: string, detail: string])[] = [
       ["## 1)Setup", "'1)Setup' is not a valid number for [numbering:decimal]; hint: use a dot, not a parenthesis, after the number"],

@@ -1,15 +1,15 @@
 /**
  * Template errors in a lint run (docs/spec.md 7.5, 8.2, 8.5, owner decision 2 of A72l,
- * phase P7d): a template with a template error (`MTL-S0107` here) prints its entry
+ * phase P7d): a template with a template error (`MDTLE-S107` here) prints its entry
  * `✗ <template> (template)` / `FAIL ... (template)` with the error lines and their
  * template-line excerpts before the files of each pair block that uses it, is listed once
  * under `Failed templates:` (before `Failed files:`), removes `All files passed!`, survives
  * `--quiet`, has JSON `template.status` `fail` with `diagnostics`, and makes the run exit 1;
  * the targets are still linted. Template warnings are never printed in a lint run.
- * Fixtures: tests/fixtures/cli/template-<case>/. The worked example (the `MTL-S0107` part of
- * worked example 5 of spec 2.10, line 9 without `[presence:optional]` so no `MTL-S0108`) and
- * worked example 5 as written (`MTL-S0107` and `MTL-S0108`, phase P7e), worked example 3 of spec
- * 2.6 (`MTL-S0109` and the target's `MTL-H0101`, phase P7i) and the `MTL-S0300` variant of worked
+ * Fixtures: tests/fixtures/cli/template-<case>/. The worked example (the `MDTLE-S107` part of
+ * worked example 5 of spec 2.10, line 9 without `[presence:optional]` so no `MDTLE-S108`) and
+ * worked example 5 as written (`MDTLE-S107` and `MDTLE-S108`, phase P7e), worked example 3 of spec
+ * 2.6 (`MDTLE-S109` and the target's `MDTLE-H101`, phase P7i) and the `MDTLE-S300` variant of worked
  * example 7 J of spec 2.10 (phase P7j) have hand-written expected files: `expected.txt`
  * (pretty), `expected.plain.txt`, `expected.quiet.txt` (pretty `--quiet`) and `expected.json`
  * (the whole document).
@@ -22,33 +22,33 @@ import { lintedOf, parseJson, runCliIn } from "../../helpers/cli.js";
 
 const GROUP = "template-";
 const TEMPLATE = "templates/versions.template.md";
-const S0107 = "      error MTL-S0107 Heading 'Notes': matches the same headings as the previous heading 'Notes' (line 5)\n" + "        7 | ## Notes [presence:optional]\n" + "          |    ^\n";
+const S0107 = "      error MDTLE-S107 Heading 'Notes': matches the same headings as the previous heading 'Notes' (line 5)\n" + "        7 | ## Notes [presence:optional]\n" + "          |    ^\n";
 const S0108 =
-  "      error MTL-S0108 Heading 'Release': tag [repeat-rules:same-level:min:2] contradicts [presence:optional] (a minimum of 2 requires the heading)\n" +
+  "      error MDTLE-S108 Heading 'Release': tag [repeat-rules:same-level:min:2] contradicts [presence:optional] (a minimum of 2 requires the heading)\n" +
   '        9 | ## Release [pattern:"{semver}"] [repeat-rules:same-level:min:2] [presence:optional]\n' +
   `          | ${" ".repeat(32)}^\n`;
-const S0109 = "      error MTL-S0109 Heading 'Steps' (H3): comes after the deeper child 'Details' (H4, line 9) under 'Setup'\n" + "        11 | ### Steps\n" + "           | ^\n";
+const S0109 = "      error MDTLE-S109 Heading 'Steps' (H3): comes after the deeper child 'Details' (H4, line 9) under 'Setup'\n" + "        11 | ### Steps\n" + "           | ^\n";
 const S0300 =
-  "      error MTL-S0300 Heading 'Epic A - Title': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading)\n" +
+  "      error MDTLE-S300 Heading 'Epic A - Title': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading)\n" +
   '        5 | ## Epic A - Title [pattern:"Epic {char} - {text}"] [order:ascending]\n' +
   `          | ${" ".repeat(51)}^\n`;
 
 /**
  * The template errors of the `all.template.md` fixture, as printed (spec 8.2, 8.4): sorted by
- * template line, then code. Their emission order is code order (MTL-S0107, MTL-S0108, MTL-S0109, MTL-S0300),
- * so only the sort puts MTL-S0300 (line 5) first and MTL-S0108 (line 17) last.
+ * template line, then code. Their emission order is code order (MDTLE-S107, MDTLE-S108, MDTLE-S109, MDTLE-S300),
+ * so only the sort puts MDTLE-S300 (line 5) first and MDTLE-S108 (line 17) last.
  */
 const SEVERAL =
-  "      error MTL-S0300 Heading 'Epic': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading)\n" +
+  "      error MDTLE-S300 Heading 'Epic': tag [order:ascending] needs [repeat-rules:same-level] (an order compares the repeats of one heading)\n" +
   '        5 | ## Epic [pattern:"E{digits}"] [order:ascending]\n' +
   `          | ${" ".repeat(30)}^\n` +
-  "      error MTL-S0109 Heading 'Steps' (H3): comes after the deeper child 'Details' (H4, line 9) under 'Setup'\n" +
+  "      error MDTLE-S109 Heading 'Steps' (H3): comes after the deeper child 'Details' (H4, line 9) under 'Setup'\n" +
   "        11 | ### Steps\n" +
   "           | ^\n" +
-  "      error MTL-S0107 Heading 'Notes': matches the same headings as the previous heading 'Notes' (line 13)\n" +
+  "      error MDTLE-S107 Heading 'Notes': matches the same headings as the previous heading 'Notes' (line 13)\n" +
   "        15 | ## Notes\n" +
   `           | ${" ".repeat(3)}^\n` +
-  "      error MTL-S0108 Heading 'Rel': tag [repeat-rules:same-level:min:2] contradicts [presence:optional] (a minimum of 2 requires the heading)\n" +
+  "      error MDTLE-S108 Heading 'Rel': tag [repeat-rules:same-level:min:2] contradicts [presence:optional] (a minimum of 2 requires the heading)\n" +
   '        17 | ## Rel [pattern:"{semver}"] [repeat-rules:same-level:min:2] [presence:optional]\n' +
   `           | ${" ".repeat(28)}^\n`;
 
@@ -75,7 +75,7 @@ const CASES: readonly Case[] = [
     absent: ["All files passed!", "Failed files:"],
   },
   {
-    // Worked example 5 of spec 2.10 as written: both template errors, MTL-S0107 then MTL-S0108
+    // Worked example 5 of spec 2.10 as written: both template errors, MDTLE-S107 then MDTLE-S108
     // (phase P7e), in source order; the target is still linted and passes.
     name: "fail-worked-example-5-both-errors",
     exitCode: 1,
@@ -84,27 +84,27 @@ const CASES: readonly Case[] = [
     absent: ["All files passed!", "Failed files:"],
   },
   {
-    // Worked example 3 of spec 2.6 (phase P7i): the template error MTL-S0109 on the template,
-    // the target still linted and failing with MTL-H0101; `Failed files:` after `Failed templates:`.
+    // Worked example 3 of spec 2.6 (phase P7i): the template error MDTLE-S109 on the template,
+    // the target still linted and failing with MDTLE-H101; `Failed files:` after `Failed templates:`.
     name: "fail-worked-example-3-child-order",
     exitCode: 1,
     linted: ["project:guide:notes/guide.md"],
     plain: [
       `  FAIL templates/guide.template.md (template)\n${S0109}  FAIL notes/guide.md\n`,
-      "      error MTL-H0101 Heading: Section 'Setup': heading order mismatch:",
+      "      error MDTLE-H101 Heading: Section 'Setup': heading order mismatch:",
       "Failed templates:\n  - templates/guide.template.md\n\nFailed files:\n  - notes/guide.md\n",
     ],
     absent: ["All files passed!", "PASS"],
   },
   {
-    // The MTL-S0300 variant of worked example 7 J of spec 2.10 (phase P7j): the template error
+    // The MDTLE-S300 variant of worked example 7 J of spec 2.10 (phase P7j): the template error
     // on the template; the target is still linted with the heading as a single position (the
-    // order tag compares nothing, no MTL-H0009) and passes.
+    // order tag compares nothing, no MDTLE-H009) and passes.
     name: "fail-worked-example-7-j-order-without-repeat",
     exitCode: 1,
     linted: ["project:epics:notes/a.md"],
     plain: [`  FAIL templates/epics.template.md (template)\n${S0300}  PASS notes/a.md\n`, "Failed templates:\n  - templates/epics.template.md\n"],
-    absent: ["All files passed!", "Failed files:", "MTL-H0009"],
+    absent: ["All files passed!", "Failed files:", "MDTLE-H009"],
   },
   {
     // One template, two pairs: the entry in both blocks, counted and listed once.
@@ -115,22 +115,22 @@ const CASES: readonly Case[] = [
     absent: ["All files passed!", "Failed files:"],
   },
   {
-    // Worked example 5 variant: the target also fails (MTL-H0007), `Failed files:` comes after
+    // Worked example 5 variant: the target also fails (MDTLE-H007), `Failed files:` comes after
     // `Failed templates:`.
     name: "fail-failing-target",
     exitCode: 1,
     linted: ["project:versions:notes/a.md"],
     plain: [
       `  FAIL ${TEMPLATE} (template)\n${S0107}  FAIL notes/a.md\n`,
-      '      error MTL-H0007 Heading: 1 heading(s) match [pattern:"{semver}"], minimum is 2\n',
+      '      error MDTLE-H007 Heading: 1 heading(s) match [pattern:"{semver}"], minimum is 2\n',
       "Failed:       1\n",
       `Failed templates:\n  - ${TEMPLATE}\n\nFailed files:\n  - notes/a.md\n`,
     ],
     absent: ["All files passed!"],
   },
   {
-    // Spec 8.2 and 8.4: the errors of one template sort by template line, then code: MTL-S0300
-    // (line 5), MTL-S0109 (11), MTL-S0107 (15), MTL-S0108 (17); the target is still linted.
+    // Spec 8.2 and 8.4: the errors of one template sort by template line, then code: MDTLE-S300
+    // (line 5), MDTLE-S109 (11), MDTLE-S107 (15), MDTLE-S108 (17); the target is still linted.
     name: "fail-several-errors-sorted-by-line-then-code",
     exitCode: 1,
     linted: ["project:all:notes/a.md"],
@@ -139,10 +139,10 @@ const CASES: readonly Case[] = [
   },
   {
     // Spec 7.5: exit 2 takes precedence over exit 1. The pair `ghost` has no template
-    // (MTL-E0100); the independent pair `versions` is still linted with its template error.
+    // (MDTLE-E100); the independent pair `versions` is still linted with its template error.
     name: "fail-run-error-outranks-failed-template",
     exitCode: 2,
-    stderr: "error MTL-E0100: template not found: templates/missing.template.md (pair 'ghost')\n",
+    stderr: "error MDTLE-E100: template not found: templates/missing.template.md (pair 'ghost')\n",
     linted: ["project:versions:notes/a.md"],
     plain: [`  FAIL ${TEMPLATE} (template)\n${S0107}  PASS notes/a.md\n`, "Run errors:   1\n", `Failed templates:\n  - ${TEMPLATE}\n`],
     absent: ["All files passed!", "Failed files:"],
@@ -163,21 +163,21 @@ const CASES: readonly Case[] = [
     absent: ["All files passed!", "Failed files:", "more/b.md"],
   },
   {
-    // Spec 8.2: a pair with no files raises MTL-E0103 before its template is parsed, so the
+    // Spec 8.2: a pair with no files raises MDTLE-E103 before its template is parsed, so the
     // template error of an empty pair is not reported: exit 0, nothing checked.
     name: "pass-failed-template-of-an-empty-pair-is-not-parsed",
     exitCode: 0,
     linted: [],
-    plain: ["INFO MTL-E0103 no files matched pair 'versions' in root 'project'\n", "Templates:    0 checked, 0 broken\n", "No files linted.\n"],
-    absent: ["(template)", "Failed templates:", "MTL-S0107", "All files passed!"],
+    plain: ["INFO MDTLE-E103 no files matched pair 'versions' in root 'project'\n", "Templates:    0 checked, 0 broken\n", "No files linted.\n"],
+    absent: ["(template)", "Failed templates:", "MDTLE-S107", "All files passed!"],
   },
   {
-    // Template warnings only (MTL-S0100): nothing extra printed, exit by the targets only.
+    // Template warnings only (MDTLE-S100): nothing extra printed, exit by the targets only.
     name: "pass-warnings-only",
     exitCode: 0,
     linted: ["project:versions:notes/a.md"],
     plain: ["  PASS notes/a.md\n", "All files passed!\n"],
-    absent: ["(template)", "Failed templates:", "MTL-S0100", "optionl", "FAIL"],
+    absent: ["(template)", "Failed templates:", "MDTLE-S100", "optionl", "FAIL"],
   },
 ];
 
@@ -224,15 +224,15 @@ describe("cli template errors in a lint run (spec 7.5, 8.2, 8.5)", () => {
 });
 
 /**
- * Worked example 5 of spec 2.10: its `MTL-S0107` part (P7d), and as written with `MTL-S0108` (P7e);
- * worked example 3 of spec 2.6, `MTL-S0109` with a failing target (P7i); the `MTL-S0300` variant of
+ * Worked example 5 of spec 2.10: its `MDTLE-S107` part (P7d), and as written with `MDTLE-S108` (P7e);
+ * worked example 3 of spec 2.6, `MDTLE-S109` with a failing target (P7i); the `MDTLE-S300` variant of
  * worked example 7 J of spec 2.10 (P7j).
  */
 const WORKED_EXAMPLES = [
-  ["fail-duplicate-pattern-worked-example", "MTL-S0107 part of worked example 5 of spec 2.10"],
-  ["fail-worked-example-5-both-errors", "worked example 5 of spec 2.10, MTL-S0107 and MTL-S0108"],
-  ["fail-worked-example-3-child-order", "worked example 3 of spec 2.6, MTL-S0109 and MTL-H0101"],
-  ["fail-worked-example-7-j-order-without-repeat", "MTL-S0300 variant of worked example 7 J"],
+  ["fail-duplicate-pattern-worked-example", "MDTLE-S107 part of worked example 5 of spec 2.10"],
+  ["fail-worked-example-5-both-errors", "worked example 5 of spec 2.10, MDTLE-S107 and MDTLE-S108"],
+  ["fail-worked-example-3-child-order", "worked example 3 of spec 2.6, MDTLE-S109 and MDTLE-H101"],
+  ["fail-worked-example-7-j-order-without-repeat", "MDTLE-S300 variant of worked example 7 J"],
 ] as const;
 
 for (const [NAME, title] of WORKED_EXAMPLES)
@@ -345,10 +345,10 @@ describe("cli template errors: shared template and warnings", () => {
     };
     const found = json.results[0]?.template.diagnostics ?? [];
     expect(found.map((item) => [item.code, item.line])).toEqual([
-      ["MTL-S0300", 5],
-      ["MTL-S0109", 11],
-      ["MTL-S0107", 15],
-      ["MTL-S0108", 17],
+      ["MDTLE-S300", 5],
+      ["MDTLE-S109", 11],
+      ["MDTLE-S107", 15],
+      ["MDTLE-S108", 17],
     ]);
   });
 
@@ -374,7 +374,7 @@ describe("cli template errors: shared template and warnings", () => {
     };
     expect(run.exitCode).toBe(2);
     expect(json.summary.exitCode).toBe(2);
-    expect(json.runErrors.map((error) => error.code)).toEqual(["MTL-E0100"]);
+    expect(json.runErrors.map((error) => error.code)).toEqual(["MDTLE-E100"]);
     expect(json.results.map((block) => block.template.status)).toEqual(["fail"]);
   });
 

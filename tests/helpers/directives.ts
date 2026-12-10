@@ -1,5 +1,5 @@
 /**
- * Shared steps of the directive rule cases (MTL-S0200 to MTL-S0205, docs/spec.md 4.3, 4.4): lint one
+ * Shared steps of the directive rule cases (MDTLE-S200 to MDTLE-S205, docs/spec.md 4.3, 4.4): lint one
  * pair fixture `<dir>/<case>/template.md` + `target.md` through the pipeline and keep the
  * diagnostics of one code, with the directive position they carry. Each test file still owns
  * its case table and its fixture folder (tests/consistency/rule-fixtures.ts).

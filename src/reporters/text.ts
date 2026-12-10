@@ -1,7 +1,7 @@
 /**
  * Text reporters (docs/spec.md 8.2): `pretty` (wrapper layout, Unicode glyphs,
  * ANSI color when asked) and `plain` (same layout, ASCII words, never colored).
- * Run errors go to stderr as `error MTL-Exxxx: <message>`, everything else to
+ * Run errors go to stderr as `error MDTLE-Exxx: <message>`, everything else to
  * stdout. Every echoed string goes through `cleanText`. A diagnostic with a source line
  * (`ReportedDiagnostic.excerpt`) is followed by its excerpt (`excerpt.ts`).
  */

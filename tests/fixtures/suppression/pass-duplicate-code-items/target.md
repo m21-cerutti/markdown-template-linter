@@ -1,7 +1,7 @@
 ---
 title: Notes
 status: draft
-# md-template-lint disable-file MTL-P0002 MTL-P0002, mtl-p0002
+# md-template-lint disable-file MDTLE-P002 MDTLE-P002, mdtle-p002
 extra: x
 other: y
 ---

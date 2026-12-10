@@ -17,5 +17,5 @@ Text.
 
 ## Context
 
-<!-- md-template-lint disable-file MTL-P0002 -- imported keys -->
-<!-- md-template-lint end disable MTL-P0002 -->
+<!-- md-template-lint disable-file MDTLE-P002 -- imported keys -->
+<!-- md-template-lint end disable MDTLE-P002 -->

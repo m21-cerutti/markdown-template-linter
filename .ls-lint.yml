@@ -2,8 +2,8 @@
 # Fitted to the names that exist today; nothing is renamed to satisfy it.
 ls:
   .dir: kebab-case | regex:[A-Za-z0-9_.-]+
-  .ts: kebab-case | regex:MTL-[SEPTNFBIHC][0-9]{4}-[a-z0-9-]+
-  .test.ts: kebab-case | regex:MTL-[SEPTNFBIHC][0-9]{4}-[a-z0-9-]+
+  .ts: kebab-case | regex:MDTLE-[SEPTNFBIHC][0-9]{3}-[a-z0-9-]+
+  .test.ts: kebab-case | regex:MDTLE-[SEPTNFBIHC][0-9]{3}-[a-z0-9-]+
   .g4: PascalCase
   .md: kebab-case | SCREAMING_SNAKE_CASE | regex:[a-z0-9-]+\.template | regex:[A-Z][A-Za-z0-9]*\.template | regex:[A-Z][A-Z0-9]*\.template | regex:[0-9]{4}-[a-z0-9-]+ | regex:PLAN_[a-z0-9-]+
 

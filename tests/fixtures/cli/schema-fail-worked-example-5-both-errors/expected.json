@@ -18,7 +18,7 @@
     ],
     "diagnostics": [
       {
-        "code": "MTL-S0107",
+        "code": "MDTLE-S107",
         "severity": "error",
         "message": "Heading 'Notes': matches the same headings as the previous heading 'Notes' (line 5)",
         "line": 7,
@@ -26,7 +26,7 @@
         "sourceLine": "## Notes [presence:optional]"
       },
       {
-        "code": "MTL-S0108",
+        "code": "MDTLE-S108",
         "severity": "error",
         "message": "Heading 'Release': tag [repeat-rules:same-level:min:2] contradicts [presence:optional] (a minimum of 2 requires the heading)",
         "line": 9,

@@ -32,7 +32,7 @@ const FAKE_RULE = "rogue-format-rule";
 
 /** The code the scaffold chose, read from its stdout (it moves as real rules land). */
 function scaffoldedCode(stdout: string): string {
-  const code = new RegExp(`new:rule: (MTL-[SEPTNFBIHC]\\d{4}) ${FAKE_RULE} \\(stub\\) added`).exec(stdout)?.[1];
+  const code = new RegExp(`new:rule: (MDTLE-[SEPTNFBIHC]\\d{3}) ${FAKE_RULE} \\(stub\\) added`).exec(stdout)?.[1];
   if (code === undefined) throw new Error(`no scaffolded code in: ${stdout}`);
   return code;
 }
@@ -69,10 +69,10 @@ describe("new:rule scaffold", { timeout: 20_000 }, () => {
     const result = run("syntax", "rogue-tag", "--syntax");
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("is not a docs/spec.md 4.3 row");
-    const test = join(root, "tests", "syntax", "syntax", "MTL-S0000-rogue-tag.test.ts");
+    const test = join(root, "tests", "syntax", "syntax", "MDTLE-S000-rogue-tag.test.ts");
     expect(existsSync(test)).toBe(true);
     for (const file of ["pass-placeholder.md", "fail-placeholder.md"]) {
-      expect(existsSync(join(root, "tests", "fixtures", "templates", "MTL-S0000", file))).toBe(true);
+      expect(existsSync(join(root, "tests", "fixtures", "templates", "MDTLE-S000", file))).toBe(true);
     }
     expect(await prettierClean(join(root, "src", "rules", "syntax.ts"))).toBe(true);
   });
@@ -91,10 +91,10 @@ describe("new:rule scaffold", { timeout: 20_000 }, () => {
   it("passes: category syntax without --syntax gets the syntax layout and passes the check", async () => {
     const result = run("syntax", "rogue-tag");
     expect(result.status).toBe(0);
-    const test = join(root, "tests", "syntax", "syntax", "MTL-S0000-rogue-tag.test.ts");
-    expect(readFileSync(test, "utf8")).toContain('const DIR = "tests/fixtures/templates/MTL-S0000";');
+    const test = join(root, "tests", "syntax", "syntax", "MDTLE-S000-rogue-tag.test.ts");
+    expect(readFileSync(test, "utf8")).toContain('const DIR = "tests/fixtures/templates/MDTLE-S000";');
     expect(await prettierClean(test)).toBe(true);
-    const rule = { code: "MTL-S0000", category: "syntax", phase: "template" } as const;
+    const rule = { code: "MDTLE-S000", category: "syntax", phase: "template" } as const;
     expect(fixtureProblems([rule], diskTree(root))).toEqual([]);
   });
 
@@ -117,7 +117,7 @@ describe("new:rule scaffold", { timeout: 20_000 }, () => {
     const result = run("--", "format", FAKE_RULE, "--step", "constant");
     expect(result.status).toBe(0);
     expect(result.stderr).toBe("");
-    expect(scaffoldedCode(result.stdout)).toMatch(/^MTL-F\d{4}$/);
+    expect(scaffoldedCode(result.stdout)).toMatch(/^MDTLE-F\d{3}$/);
   });
 
   it("fails: a field rule without --step", () => {

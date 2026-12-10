@@ -56,7 +56,7 @@ const FAMILIES = [SYNTAX, TARGET] as const;
 const PAIR_FILES = ["target.md", "template.md"];
 export const CONTROLS = "tests/fixtures/rule-controls";
 
-/** The code that starts a `<code>-<name>` file or folder name: `MTL-S0102-name` gives `MTL-S0102`. */
+/** The code that starts a `<code>-<name>` file or folder name: `MDTLE-S102-name` gives `MDTLE-S102`. */
 export const codeOfName = (name: string): string => name.split("-").slice(0, 2).join("-");
 
 const familyOf = (phase: Phase): Family => (phase === "parse" || phase === "template" ? SYNTAX : TARGET);

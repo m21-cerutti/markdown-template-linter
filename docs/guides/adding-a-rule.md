@@ -7,7 +7,7 @@ last_updated: 2026-11-11
 
 Step by step, from an empty diff to green gates. The order is: spec row, scaffold, **fixtures and a
 failing test first**, see the test fail, then implement the check, then the gates and the docs. The
-walk-through adds one small rule, `no-todo-value` (code `MTL-F0010`, a warning on any frontmatter
+walk-through adds one small rule, `no-todo-value` (code `MDTLE-F010`, a warning on any frontmatter
 value that contains the text `TODO`), so every command and file below is real. Swap in your own
 category, name and code. The rule is for learning: it reads the value but no tag, which a real rule
 seldom does. A rule without a new tag touches only its category file; if your rule needs a new
@@ -61,39 +61,39 @@ A rule lives in `src/rules/<category>.ts`, one file per category, and has a phas
 phases a step) that decide when the pipeline runs it. The nine categories and their code ranges
 (spec 4.2, `src/engine/ranges.json`):
 
-| Category   | Range                   | Scope                                                  |
-| ---------- | ----------------------- | ------------------------------------------------------ |
-| `syntax`   | `MTL-S0000`-`MTL-S9999` | parsing, template tag and target directive diagnostics |
-| `presence` | `MTL-P0000`-`MTL-P9999` | field presence, unknown keys                           |
-| `type`     | `MTL-T0000`-`MTL-T9999` | type validation, enum                                  |
-| `filename` | `MTL-N0000`-`MTL-N9999` | rules on the target file name                          |
-| `format`   | `MTL-F0000`-`MTL-F9999` | value shape rules from tags                            |
-| `bounds`   | `MTL-B0000`-`MTL-B9999` | count, range, order                                    |
-| `io`       | `MTL-I0000`-`MTL-I9999` | `[io:exists]` warnings                                 |
-| `heading`  | `MTL-H0000`-`MTL-H9999` | heading presence and order                             |
-| `content`  | `MTL-C0000`-`MTL-C9999` | section body rules                                     |
+| Category   | Range                     | Scope                                                  |
+| ---------- | ------------------------- | ------------------------------------------------------ |
+| `syntax`   | `MDTLE-S000`-`MDTLE-S999` | parsing, template tag and target directive diagnostics |
+| `presence` | `MDTLE-P000`-`MDTLE-P999` | field presence, unknown keys                           |
+| `type`     | `MDTLE-T000`-`MDTLE-T999` | type validation, enum                                  |
+| `filename` | `MDTLE-N000`-`MDTLE-N999` | rules on the target file name                          |
+| `format`   | `MDTLE-F000`-`MDTLE-F999` | value shape rules from tags                            |
+| `bounds`   | `MDTLE-B000`-`MDTLE-B999` | count, range, order                                    |
+| `io`       | `MDTLE-I000`-`MDTLE-I999` | `[io:exists]` warnings                                 |
+| `heading`  | `MDTLE-H000`-`MDTLE-H999` | heading presence and order                             |
+| `content`  | `MDTLE-C000`-`MDTLE-C999` | section body rules                                     |
 
-`MTL-E0000`-`MTL-E9999` are run diagnostics of the engine, not rules. A code is `MTL-CTTRR`
-(category letter, two-digit type or sub-range, two-digit rule; [ADR 0020](../adr/0020-rule-code-format.md)),
+`MDTLE-E000`-`MDTLE-E999` are run diagnostics of the engine, not rules. A code is `MDTLE-CTRR`
+(prefix, category letter, one-digit type or sub-range, two-digit rule; [ADR 0020](../adr/0020-rule-code-format.md)),
 and is never reused. The category order is S, E, P, T, N, F, B, I, H, C.
 
-| Your rule checks                                                                                           | Category (see spec 4.2) | `--phase`  | `--step`                                      |
-| ---------------------------------------------------------------------------------------------------------- | ----------------------- | ---------- | --------------------------------------------- |
-| A file that does not parse                                                                                 | `syntax`                | `parse`    | none                                          |
-| A tag problem of a template (a warning, or a template error such as `MTL-S0107`: severity `error`, exit 1) | `syntax`                | `template` | none                                          |
-| One template field against the target value                                                                | by what it checks       | `field`    | one of `FIELD_STEPS` in `src/engine/rule.ts`  |
-| The whole target (file name, headings, content...)                                                         | by what it checks       | `target`   | one of `TARGET_STEPS` in `src/engine/rule.ts` |
+| Your rule checks                                                                                            | Category (see spec 4.2) | `--phase`  | `--step`                                      |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------- | ---------- | --------------------------------------------- |
+| A file that does not parse                                                                                  | `syntax`                | `parse`    | none                                          |
+| A tag problem of a template (a warning, or a template error such as `MDTLE-S107`: severity `error`, exit 1) | `syntax`                | `template` | none                                          |
+| One template field against the target value                                                                 | by what it checks       | `field`    | one of `FIELD_STEPS` in `src/engine/rule.ts`  |
+| The whole target (file name, headings, content...)                                                          | by what it checks       | `target`   | one of `TARGET_STEPS` in `src/engine/rule.ts` |
 
 `FIELD_STEPS` run in this order for each template field: `presence`, `constant`, `count`, `range`,
-`order`, `scheme`, `io`, `value-filename`, `case`, `elements`, `type`, `shape` (the format shape checks of `MTL-F0006` to `MTL-F0009`,
+`order`, `scheme`, `io`, `value-filename`, `case`, `elements`, `type`, `shape` (the format shape checks of `MDTLE-F006` to `MDTLE-F009`,
 appended last). `TARGET_STEPS`: `filename`,
-`unknown-keys`, `headings`, `content`, `directives` (the target directive warnings `MTL-S0200` to
-`MTL-S0205`, spec 4.4). The step fixes the emission order (spec 4.1).
+`unknown-keys`, `headings`, `content`, `directives` (the target directive warnings `MDTLE-S200` to
+`MDTLE-S205`, spec 4.4). The step fixes the emission order (spec 4.1).
 The pipeline calls the `field` steps other than `presence` only when the target value is present
 and not empty.
 
 The example is a `field` rule of category `format`, step `case` (the closest step of the value
-text checks). `MTL-F0010` is the next code after the `format` rows of the spec table.
+text checks). `MDTLE-F010` is the next code after the `format` rows of the spec table.
 
 ## 2. Write the spec row first
 
@@ -105,7 +105,7 @@ around it, a severity of `error` or `warning` (`warning` never changes the exit 
 message style of the neighbours (`Field '{key}': ...`, `Heading: ...`). For the example:
 
 ```text
-| `MTL-F0010` | no-todo-value | warning  | `Field '{key}': value contains TODO` | new |
+| `MDTLE-F010` | no-todo-value | warning  | `Field '{key}': value contains TODO` | new |
 ```
 
 A rule that consumes a tag also needs the tag in the tables of spec section 2 and the category
@@ -119,11 +119,11 @@ Two more things are pinned by `check:rules` the moment the row exists:
 - Maintaining `notes.ts`: `scripts/syntax-doc/notes.ts` is hand-written, and `check:rules` fails on a
   missing `FIX_NOTES` entry for a code, or an orphan entry for a code that no longer exists (the
   checks are in `tests/consistency/syntax-reference.ts`; the failure reads
-  `MTL-F0010: no FIX_NOTES entry in scripts/syntax-doc/notes.ts`). Add the entry now, keyed by the code,
+  `MDTLE-F010: no FIX_NOTES entry in scripts/syntax-doc/notes.ts`). Add the entry now, keyed by the code,
   with the typical fix in one line:
 
 ```ts
-  MTL-F0010: "Remove the TODO text.",
+  MDTLE-F010: "Remove the TODO text.",
 ```
 
 ## 3. Scaffold the rule
@@ -135,15 +135,15 @@ pnpm run new:rule -- format no-todo-value --step case
 The arguments are `<category> <name>` and these options (`scripts/new-rule.ts`, run by `tsx`,
 [ADR 0007](../adr/0007-tsx-script-runner.md)):
 
-| Argument or flag   | Meaning                                                                                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `<category>`       | One of the nine categories of section 1.                                                                                 |
-| `<name>`           | Kebab-case rule name (a-z, 0-9, `-`). Use the name of the spec 4.3 row.                                                  |
-| `--code MTL-CTTRR` | Explicit code inside the category range. Default: the spec 4.3 row with that name, else the next free code of the range. |
-| `--phase <phase>`  | `parse`, `template`, `field` or `target`. Default: `template` for category `syntax` or with `--syntax`, else `field`.    |
-| `--step <step>`    | Required for the phases `field` and `target`, refused for the others.                                                    |
-| `--syntax`         | A template-only rule in another category: default phase `template`; refused with phase `field` or `target`.              |
-| `--root <dir>`     | Write into another tree (tests).                                                                                         |
+| Argument or flag    | Meaning                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `<category>`        | One of the nine categories of section 1.                                                                                 |
+| `<name>`            | Kebab-case rule name (a-z, 0-9, `-`). Use the name of the spec 4.3 row.                                                  |
+| `--code MDTLE-CTRR` | Explicit code inside the category range. Default: the spec 4.3 row with that name, else the next free code of the range. |
+| `--phase <phase>`   | `parse`, `template`, `field` or `target`. Default: `template` for category `syntax` or with `--syntax`, else `field`.    |
+| `--step <step>`     | Required for the phases `field` and `target`, refused for the others.                                                    |
+| `--syntax`          | A template-only rule in another category: default phase `template`; refused with phase `field` or `target`.              |
+| `--root <dir>`      | Write into another tree (tests).                                                                                         |
 
 More examples (names are illustrative; use a free code and a spec row of your own):
 
@@ -152,12 +152,12 @@ pnpm run new:rule -- bounds count-exact --step count
 pnpm run new:rule -- content content-max-words --phase target --step content
 ```
 
-With the spec row of section 2 in place, the script picks the code `MTL-F0010` from the row and prints:
+With the spec row of section 2 in place, the script picks the code `MDTLE-F010` from the row and prints:
 
 ```text
-new:rule: MTL-F0010 no-todo-value (stub) added to src/rules/format.ts
-new:rule: test stub tests/target/format/MTL-F0010-no-todo-value.test.ts, fixtures tests/fixtures/pairs/MTL-F0010/
-new:rule: MTL-F0010 stays a stub: `pnpm run check:rules` fails until the check is implemented
+new:rule: MDTLE-F010 no-todo-value (stub) added to src/rules/format.ts
+new:rule: test stub tests/target/format/MDTLE-F010-no-todo-value.test.ts, fixtures tests/fixtures/pairs/MDTLE-F010/
+new:rule: MDTLE-F010 stays a stub: `pnpm run check:rules` fails until the check is implemented
 ```
 
 Without a spec row it chooses the next free code of the range and adds a line telling you to
@@ -167,14 +167,14 @@ already exists.
 What it wrote:
 
 - In `src/rules/format.ts`, above the line `// new:rule inserts above this line`, a `defineRule({...})`
-  entry whose check is `notImplemented("MTL-F0010")` (a stub that throws when run). It also adds
+  entry whose check is `notImplemented("MDTLE-F010")` (a stub that throws when run). It also adds
   `notImplemented` to the import from `../engine/rule.js`.
-- `tests/target/format/MTL-F0010-no-todo-value.test.ts`: a stub with `const DIR = "tests/fixtures/pairs/MTL-F0010"`,
+- `tests/target/format/MDTLE-F010-no-todo-value.test.ts`: a stub with `const DIR = "tests/fixtures/pairs/MDTLE-F010"`,
   a table with `pass-placeholder` and `fail-placeholder`, `it.todo` cases, and the tags of the
-  `describe` (`{ tags: ["MTL-F0010", "format"] }`: the code and the family, which
+  `describe` (`{ tags: ["MDTLE-F010", "format"] }`: the code and the family, which
   `tests/consistency/rule-test-tags.test.ts` requires, see
   [Run one error code or family](../../tests/INDEX.md#run-one-error-code-or-family)).
-- `tests/fixtures/pairs/MTL-F0010/pass-placeholder/` and `.../fail-placeholder/`, each with a
+- `tests/fixtures/pairs/MDTLE-F010/pass-placeholder/` and `.../fail-placeholder/`, each with a
   `template.md` and a `target.md` holding an empty frontmatter.
 
 The test layout follows the phase, the same rule `check:rules` applies: phase `parse` or `template`
@@ -183,7 +183,7 @@ gives `tests/syntax/<category>/<MTLxxx>-<name>.test.ts` with
 `tests/target/<category>/<MTLxxx>-<name>.test.ts` with
 `tests/fixtures/pairs/<MTLxxx>/<case>/template.md` and `target.md`. Category `syntax` therefore gets
 the template-only layout without any flag; a `syntax` rule of phase `target` (the directive
-warnings `MTL-S0200` to `MTL-S0205`) has the pair layout (`tests/target/syntax/`).
+warnings `MDTLE-S200` to `MDTLE-S205`) has the pair layout (`tests/target/syntax/`).
 
 ## 4. Write the fixtures and the failing test first
 
@@ -196,7 +196,7 @@ cases: rename each folder to its descriptive name (in your editor, or `mv` / `Mo
 folders are untracked, so `git mv` does not apply) and edit its files. For the example the two
 cases end up as:
 
-`tests/fixtures/pairs/MTL-F0010/pass-value-without-todo/template.md`:
+`tests/fixtures/pairs/MDTLE-F010/pass-value-without-todo/template.md`:
 
 ```yaml
 ---
@@ -204,7 +204,7 @@ title: example
 ---
 ```
 
-`tests/fixtures/pairs/MTL-F0010/pass-value-without-todo/target.md`:
+`tests/fixtures/pairs/MDTLE-F010/pass-value-without-todo/target.md`:
 
 ```yaml
 ---
@@ -212,7 +212,7 @@ title: hello
 ---
 ```
 
-`tests/fixtures/pairs/MTL-F0010/fail-value-contains-todo-marker/template.md` (same as above), and
+`tests/fixtures/pairs/MDTLE-F010/fail-value-contains-todo-marker/template.md` (same as above), and
 `.../target.md`:
 
 ```yaml
@@ -223,11 +223,11 @@ title: TODO write this
 
 Each case folder holds exactly `template.md` and `target.md`. Then replace the stub test with real
 cases. This is the shape every `tests/target/` file has (compare
-`tests/target/bounds/MTL-B0001-count-min.test.ts`): the case table, a check that the table equals the
+`tests/target/bounds/MDTLE-B001-count-min.test.ts`): the case table, a check that the table equals the
 fixture folder, and one test per case:
 
 ```ts
-/** MTL-F0010 no-todo-value (src/rules/format.ts, docs/spec.md 4.3). */
+/** MDTLE-F010 no-todo-value (src/rules/format.ts, docs/spec.md 4.3). */
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -236,12 +236,12 @@ import { createRegistry } from "../../../src/engine/registry.js";
 import { createEnv } from "../../../src/engine/rule.js";
 
 const registry = createRegistry();
-const CODE = "MTL-F0010";
-const DIR = "tests/fixtures/pairs/MTL-F0010";
+const CODE = "MDTLE-F010";
+const DIR = "tests/fixtures/pairs/MDTLE-F010";
 
 interface TestCase {
   readonly name: string;
-  /** Expected MTL-F0010 messages, in order. */
+  /** Expected MDTLE-F010 messages, in order. */
   readonly expected: readonly string[];
 }
 
@@ -256,7 +256,7 @@ const CASES: readonly TestCase[] = [
 
 const read = (path: string): string => readFileSync(fileURLToPath(new URL(`../../../${path}`, import.meta.url)), "utf8");
 
-/** The MTL-F0010 diagnostics for the pair of a fixture folder. */
+/** The MDTLE-F010 diagnostics for the pair of a fixture folder. */
 async function lint(testCase: TestCase) {
   const fixture = `${DIR}/${testCase.name}`;
   const status = await checkTemplate(registry, read(`${fixture}/template.md`));
@@ -265,7 +265,7 @@ async function lint(testCase: TestCase) {
   return found.filter((diagnostic) => diagnostic.code === CODE);
 }
 
-describe("MTL-F0010 no-todo-value", { tags: ["MTL-F0010", "format"] }, () => {
+describe("MDTLE-F010 no-todo-value", { tags: ["MDTLE-F010", "format"] }, () => {
   it("is registered in category format, warning, field step case", () => {
     expect(registry.byCode.get(CODE)).toMatchObject({
       name: "no-todo-value",
@@ -312,8 +312,8 @@ Variants of the test file:
 
 - Template-only rule (phase `parse` or `template`, layout `tests/syntax/`): the cases are template
   files run through `--verify`; use `verifyFixture` and `expectTemplateCases` of
-  `tests/helpers/verify.ts`, as `tests/syntax/syntax/MTL-S0100-unknown-field-tag.test.ts` does.
-- Directive warnings (`MTL-S0200` to `MTL-S0205`, `tests/target/syntax/`): use `findingsOf`,
+  `tests/helpers/verify.ts`, as `tests/syntax/syntax/MDTLE-S100-unknown-field-tag.test.ts` does.
+- Directive warnings (`MDTLE-S200` to `MDTLE-S205`, `tests/target/syntax/`): use `findingsOf`,
   `expectCases`, `expectDirectiveRule` and `at` of `tests/helpers/directives.ts`.
 
 ### Fixtures with control characters
@@ -357,11 +357,11 @@ in single quotes. A `'` in the text must be doubled (`''`) in PowerShell.
 Run your test file alone:
 
 ```bash
-pnpm exec vitest run tests/target/format/MTL-F0010-no-todo-value.test.ts
+pnpm exec vitest run tests/target/format/MDTLE-F010-no-todo-value.test.ts
 ```
 
 It must exit 1. The two bookkeeping tests (registered, at least one `pass-` and one `fail-` case)
-pass; the two case tests fail with `Error: not implemented: MTL-F0010`, because the stub throws when
+pass; the two case tests fail with `Error: not implemented: MDTLE-F010`, because the stub throws when
 the pipeline runs it and the engine does not catch a throwing rule. If the file passes, or fails
 for another reason (a typo in a fixture path, a case table that differs from the folder), fix the
 test now: a test you never saw fail proves nothing.
@@ -380,9 +380,9 @@ pnpm run check:rules
 There is no staging list: every spec 4.3 code needs a registered rule with a real check, so a stub
 fails `check:rules` until you implement it (step 6). Right after the scaffold it reports the stub,
 for example
-`MTL-F0010 no-todo-value: in docs/spec.md 4.3 but the rule in src/rules/format.ts is still a stub check (implement it)`.
+`MDTLE-F010 no-todo-value: in docs/spec.md 4.3 but the rule in src/rules/format.ts is still a stub check (implement it)`.
 `... in docs/spec.md 4.3 but no rule is registered in src/rules/format.ts` means the rule is missing
-from the registry, and `MTL-F0010 no-todo-value: registered but not in docs/spec.md 4.3` means the spec
+from the registry, and `MDTLE-F010 no-todo-value: registered but not in docs/spec.md 4.3` means the spec
 row of section 2 is missing. Do not commit before it passes.
 
 ## 6. Implement the check
@@ -397,7 +397,7 @@ Move your entry above `export const rules`, and list the name in the array above
  * `case` only for a present, non-empty value (spec 4.1 step 3).
  */
 const noTodoValue = defineRule({
-  code: "MTL-F0010",
+  code: "MDTLE-F010",
   name: "no-todo-value",
   severity: "warning",
   category: "format",
@@ -441,7 +441,7 @@ export const rules: readonly AnyRule[] = [
 Run the test of step 5 again: it must pass now.
 
 ```bash
-pnpm exec vitest run tests/target/format/MTL-F0010-no-todo-value.test.ts
+pnpm exec vitest run tests/target/format/MDTLE-F010-no-todo-value.test.ts
 ```
 
 ## 7. Run the gates, in this order

@@ -1,4 +1,4 @@
-# Spec 4.4 worked example 4: disable-file on anchored diagnostics, end disable is MTL-S0203.
+# Spec 4.4 worked example 4: disable-file on anchored diagnostics, end disable is MDTLE-S203.
 pairs:
   - name: notes
     template: templates/notes.template.md

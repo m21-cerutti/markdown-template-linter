@@ -528,7 +528,7 @@ function buildFrontmatter(session: ParseSession, ctx: FrontmatterContext, direct
     const family = body instanceof FmFilenameLineContext ? session.family(body.tagCandidate()) : null;
     if (body instanceof FmFilenameLineContext && family === "unique-names") {
       // `# [unique-headings-names:compare-numbering]` alone: the template-wide switch with its
-      // option; any other argument is malformed (MTL-S0102).
+      // option; any other argument is malformed (MDTLE-S102).
       const result = session.frontmatterTag(body.tagCandidate());
       session.collector.report("finding" in result ? withSubject([result.finding], null) : []);
       const tag = "tag" in result && result.tag.kind === "unique-names" ? result.tag : null;
@@ -536,14 +536,14 @@ function buildFrontmatter(session: ParseSession, ctx: FrontmatterContext, direct
       lines.push({ kind: "unique-names", line, raw, tag });
     } else if (body instanceof FmFilenameLineContext && family === "numbering") {
       // `# [numbering:...]` alone (spec 2.15): the switch, the first well-formed line wins; a
-      // later line is ignored silently; malformed is MTL-S0102.
+      // later line is ignored silently; malformed is MDTLE-S102.
       const result = session.frontmatterTag(body.tagCandidate());
       session.collector.report("finding" in result ? withSubject([result.finding], null) : []);
       const tag = "tag" in result && result.tag.kind === "numbering" ? result.tag : null;
       if (tag !== null) numbering ??= { style: "decimal", form: tag.form, from: tag.from, start: tag.start };
       lines.push({ kind: "numbering", line, raw, tag });
     } else if (body instanceof FmFilenameLineContext && family === "frontmatter") {
-      // `# [frontmatter:optional]` alone (ADR 0015): the switch; malformed is MTL-S0102.
+      // `# [frontmatter:optional]` alone (ADR 0015): the switch; malformed is MDTLE-S102.
       const result = session.frontmatterTag(body.tagCandidate());
       session.collector.report("finding" in result ? withSubject([result.finding], null) : []);
       const tag = "tag" in result && result.tag.kind === "frontmatter-optional" ? result.tag : null;
@@ -571,7 +571,7 @@ function buildFrontmatter(session: ParseSession, ctx: FrontmatterContext, direct
       const tag = result !== null && "tag" in result && result.tag.kind === "unique-names" ? result.tag : null;
       if (tag !== null) setUniqueNames(tag);
       if (result !== null && "finding" in result && result.finding.reason === "malformed") {
-        // `# [numbering]` alone: a known family with no argument, like the filename line (MTL-S0102).
+        // `# [numbering]` alone: a known family with no argument, like the filename line (MDTLE-S102).
         session.collector.report(withSubject([result.finding], null));
         lines.push({ kind: "numbering", line, raw, tag: null });
       } else if (tag === null) {
@@ -582,7 +582,7 @@ function buildFrontmatter(session: ParseSession, ctx: FrontmatterContext, direct
       if (!isDirective) {
         const results = body.fmCommentItem().map((item) => session.classifyFrontmatter(item));
         reportUnknown(line, results);
-        // ADR 0015: the switch beside other comment text is inert (MTL-S0301 reports it).
+        // ADR 0015: the switch beside other comment text is inert (MDTLE-S301 reports it).
         for (const result of results) {
           if (result !== null && "tag" in result && result.tag.kind === "frontmatter-optional") {
             optionalTags.push({ placement: "mixed", ...at(result.tag), subject: { commentLine: line }, tag: result.tag });
@@ -763,8 +763,8 @@ function buildCommentTags(session: ParseSession, body: readonly BodyBlock[], dir
  * Result of one document parse with every collected error. `document` is
  * null when stage 1 failed: `grammarErrors` then holds the grammar bug (an
  * internal error, never a user diagnostic). Otherwise `findings` holds the
- * tag findings (src/rules/syntax.ts maps them to MTL-S0100 to MTL-S0103; MTL-S0105 and
- * MTL-S0106 are not findings, those rules read the parsed template headings and
+ * tag findings (src/rules/syntax.ts maps them to MDTLE-S100 to MDTLE-S103; MDTLE-S105 and
+ * MDTLE-S106 are not findings, those rules read the parsed template headings and
  * fields).
  */
 export interface DocumentAnalysis {

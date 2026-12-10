@@ -8,7 +8,7 @@ export interface RuleTag {
   readonly description: string;
 }
 
-/** The family tag of the run codes (MTL-E0001..MTL-E0203): they are codes of the spec, but no rule has them. */
+/** The family tag of the run codes (MDTLE-E001..MDTLE-E203): they are codes of the spec, but no rule has them. */
 const RUN_FAMILY = "run";
 
 /** The family tag of `code` (its category, or `run` for a run code), or undefined when the code is unknown. */
@@ -17,7 +17,7 @@ export function familyOf(code: string): Category | typeof RUN_FAMILY | undefined
   return createRegistry().byCode.get(code)?.category;
 }
 
-/** Family tags first, then one tag per registered code (`MTL-N0001`) and per run code (`MTL-E0007`), each with a short description. */
+/** Family tags first, then one tag per registered code (`MDTLE-N001`) and per run code (`MDTLE-E007`), each with a short description. */
 export function ruleTags(): RuleTag[] {
   const registry = createRegistry();
   const families = CATEGORIES.map((category) => ({ name: category, description: `Rules of the ${category} category` }));

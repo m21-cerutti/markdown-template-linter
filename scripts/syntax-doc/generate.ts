@@ -56,8 +56,8 @@ export interface ErrorSources {
   readonly runCodes: readonly string[];
 }
 
-/** Run errors are errors, except these (docs/spec.md 4.2: `MTL-E0103` may be a warning). */
-const RUN_SEVERITY: Readonly<Record<string, string>> = { "MTL-E0103": "error or warning" };
+/** Run errors are errors, except these (docs/spec.md 4.2: `MDTLE-E103` may be a warning). */
+const RUN_SEVERITY: Readonly<Record<string, string>> = { "MDTLE-E103": "error or warning" };
 
 /**
  * The leading backtick-quoted message(s) of a spec message cell: `a`, `a` or
@@ -291,7 +291,7 @@ export function fixtureLink(entry: TagForm, fixtures: Readonly<Record<string, st
     throw new Error(`syntax-doc: TAG_FIXTURES['${key}'] does not exist: ${path}`);
   }
   if (!documentTagFamilies(text)[entry.region].has(entry.family)) throw new Error(`syntax-doc: TAG_FIXTURES['${key}'] has no [${entry.family}] tag in its ${entry.region}: ${path}`);
-  const id = /MTL-[SEPTNFBIHC]\d{4}/.exec(path)?.[0] ?? "fixture";
+  const id = /MDTLE-[SEPTNFBIHC]\d{3}/.exec(path)?.[0] ?? "fixture";
   return `[${id} pass](../${path})`;
 }
 

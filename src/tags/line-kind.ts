@@ -1,7 +1,7 @@
 /**
  * The ONE line classifier of the next-block content tags (docs/spec.md 2.6): table row, list item, fence,
  * blank or text. Both sides use it: `bindNext` (src/tags/parser.ts) for the block a tag comment binds to
- * in a template, and the rules `MTL-C0201` / `MTL-C0301` (src/rules/content.ts, re-exported there) for
+ * in a template, and the rules `MDTLE-C201` / `MDTLE-C301` (src/rules/content.ts, re-exported there) for
  * the lines of a target section. So `<!-- [content:list] -->` before `1) Step one.` binds as a list and
  * the target check accepts the same lines.
  *

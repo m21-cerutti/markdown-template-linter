@@ -1,8 +1,8 @@
 ---
 title: Notes
-# md-template-lint begin disable MTL-P0001
-extra: x # md-template-lint begin disable MTL-P0002
-# md-template-lint end disable MTL-P0002
+# md-template-lint begin disable MDTLE-P001
+extra: x # md-template-lint begin disable MDTLE-P002
+# md-template-lint end disable MDTLE-P002
 other: y
 ---
 

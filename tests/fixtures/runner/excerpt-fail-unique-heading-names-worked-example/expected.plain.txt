@@ -6,9 +6,9 @@ Template: templates/guide.template.md
 Target:   notes/*.md (1 file(s))
 
   FAIL notes/guide.md
-      error MTL-H0103 Heading: duplicate heading name 'Steps' (first at line 9)
+      error MDTLE-H103 Heading: duplicate heading name 'Steps' (first at line 9)
         13 | ### Steps
-      error MTL-H0103 Heading: duplicate heading name 'setup' (first at line 7)
+      error MDTLE-H103 Heading: duplicate heading name 'setup' (first at line 7)
         15 | ### setup
 
 ========================

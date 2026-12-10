@@ -22,35 +22,35 @@ step `shape`, and `--verify` warns when a date field states no format.
 - Owner decisions of 2026-10-30 (working proposal "heading patterns", section "field
   formats", kept outside version control): tags `[format:semver]`, `[format:date]`,
   `[format:elements:semver]`, `[format:elements:date]`; a new field step `shape` after the
-  existing steps; the field format decides how a date is parsed; `MTL-F0007` silent when the type
-  already reports the value; a template-side `--verify` warning `MTL-S0106` for a date field
-  without format, not suppressible; codes `MTL-F0006` to `MTL-F0009` and `MTL-S0106`.
-- Codes checked against `docs/spec.md` 4.2 and 4.3: `MTL-F0006` to `MTL-F0009` and `MTL-S0106` are
-  free; `MTL-S0105`, `MTL-H0100` to `MTL-H0102` (change C10) and the reserved `MTL-H0103` are untouched.
+  existing steps; the field format decides how a date is parsed; `MDTLE-F007` silent when the type
+  already reports the value; a template-side `--verify` warning `MDTLE-S106` for a date field
+  without format, not suppressible; codes `MDTLE-F006` to `MDTLE-F009` and `MDTLE-S106`.
+- Codes checked against `docs/spec.md` 4.2 and 4.3: `MDTLE-F006` to `MDTLE-F009` and `MDTLE-S106` are
+  free; `MDTLE-S105`, `MDTLE-H100` to `MDTLE-H102` (change C10) and the reserved `MDTLE-H103` are untouched.
 
 ## Decision
 
 - **Tags.** The `format` family gains the shapes `semver` and `date`, as a scalar tag and as
-  an `elements:` tag (spec 2.9). No new family; a bad shape is `MTL-S0102`, a shape tag on a
-  heading is `MTL-S0103`.
+  an `elements:` tag (spec 2.9). No new family; a bad shape is `MDTLE-S102`, a shape tag on a
+  heading is `MDTLE-S103`.
 - **Semver.** SemVer 2.0.0: three numbers without leading zeros, optional pre-release and
   build parts, no `v` prefix.
 - **Date.** An ISO date is `YYYY-MM-DD` and a real calendar date. With the tag only that
   shape is accepted; without it the default date parsing of the type `date` applies.
 - **No trimming.** The shape checks test the exact text of the value (owner decision,
-  2026-10-31): `1.2.0` gives `MTL-F0006`. A padded date on a `date` field passes the default
-  date parsing, so `[format:date]` reports it as `MTL-F0007`. Only a quoted YAML string can carry
+  2026-10-31): `1.2.0` gives `MDTLE-F006`. A padded date on a `date` field passes the default
+  date parsing, so `[format:date]` reports it as `MDTLE-F007`. Only a quoted YAML string can carry
   padding; unquoted scalars are already stripped by the loader.
-- **One problem, one error.** A value that fails the type `date` (`MTL-T0004`) gets no `MTL-F0007`;
-  items that fail `list-of-date` (`MTL-T0103`) are not listed by `MTL-F0009`. On a field of any
+- **One problem, one error.** A value that fails the type `date` (`MDTLE-T004`) gets no `MDTLE-F007`;
+  items that fail `list-of-date` (`MDTLE-T103`) are not listed by `MDTLE-F009`. On a field of any
   other type `[format:date]` always checks.
-- **Codes.** `MTL-F0006` semver-mismatch, `MTL-F0007` date-format-mismatch, `MTL-F0008`
-  elements-semver-mismatch, `MTL-F0009` elements-date-mismatch: errors, category `format`, field
-  step `shape` (last), anchored on the target key line, suppressible. `MTL-S0106`
+- **Codes.** `MDTLE-F006` semver-mismatch, `MDTLE-F007` date-format-mismatch, `MDTLE-F008`
+  elements-semver-mismatch, `MDTLE-F009` elements-date-mismatch: errors, category `format`, field
+  step `shape` (last), anchored on the target key line, suppressible. `MDTLE-S106`
   date-format-missing: warning, category `syntax`, phase `template`, on the template key
   line, in a new last `--verify` section `Date fields without format:`, not suppressible.
 - **Release.** Not breaking: a minor release. Existing targets keep their findings; only
-  `--verify` of templates with date fields gains `MTL-S0106` warnings.
+  `--verify` of templates with date fields gains `MDTLE-S106` warnings.
 
 ## Consequences
 
@@ -59,7 +59,7 @@ step `shape`, and `--verify` warns when a date field states no format.
 - Negative: every template with a `date` or `list-of-date` field warns in `--verify` until it
   gains a format tag (the ten date fields of `templates/` included).
 - Negative: `[format:date]` on a `date` field is reported by two codes depending on the
-  value (`MTL-T0004` or `MTL-F0007`); the spec explains the split.
+  value (`MDTLE-T004` or `MDTLE-F007`); the spec explains the split.
 - Follow-up phases F1 to F7 (spec section 9): grammar, one phase per rule with its fixtures,
   then README, architecture, templates and dogfood.
 - `tests/consistency/pending-rules.json` holds the five new codes until their rules land; the
@@ -69,10 +69,10 @@ step `shape`, and `--verify` warns when a date field states no format.
 
 | Option                                               | Pros                                                        | Cons                                                | Verdict                              |
 | ---------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------- | ------------------------------------ |
-| Shape tags in the `format` family, step `shape` last | Reuses the family and `elements:` form; existing order kept | `MTL-F0007` and `MTL-T0004` share one field         | **Chosen**                           |
+| Shape tags in the `format` family, step `shape` last | Reuses the family and `elements:` form; existing order kept | `MDTLE-F007` and `MDTLE-T004` share one field       | **Chosen**                           |
 | New types `semver` and `iso-date`                    | No new codes beyond the type range                          | Changes inference and the type hints; breaks parity | Rejected                             |
-| `[format:date]` replaces the `date` type check       | One code per field                                          | Changes `MTL-T0004` messages for existing targets   | Rejected (decision: type reports it) |
-| `MTL-S0106` as a suppressible target warning         | Visible in every lint run                                   | Repeats on every target for one template issue      | Rejected (decision: template side)   |
+| `[format:date]` replaces the `date` type check       | One code per field                                          | Changes `MDTLE-T004` messages for existing targets  | Rejected (decision: type reports it) |
+| `MDTLE-S106` as a suppressible target warning        | Visible in every lint run                                   | Repeats on every target for one template issue      | Rejected (decision: template side)   |
 | Accept a `v` prefix in `[format:semver]`             | Matches git tag names                                       | Not SemVer 2.0.0; ambiguous with prose              | Rejected                             |
 | A general `[format:regex:...]` tag                   | Covers any shape                                            | Regex in templates, no calendar check, hard to read | Rejected                             |
 

@@ -33,17 +33,17 @@ const CASES: readonly Case[] = [
   {
     name: "fail-yaml-syntax-error",
     file: "md-template-lint.yml.txt",
-    errors: [{ code: "MTL-E0002", line: 5, message: `cannot parse ${FILE}.txt: Flow sequence`, prefix: true }],
+    errors: [{ code: "MDTLE-E002", line: 5, message: `cannot parse ${FILE}.txt: Flow sequence`, prefix: true }],
   },
   {
     name: "fail-empty-file",
-    errors: [{ code: "MTL-E0002", message: `cannot parse ${FILE}: file is empty` }],
+    errors: [{ code: "MDTLE-E002", message: `cannot parse ${FILE}: file is empty` }],
   },
   {
     name: "fail-root-is-list",
     errors: [
       {
-        code: "MTL-E0002",
+        code: "MDTLE-E002",
         line: 1,
         message: `cannot parse ${FILE}: expected a mapping at the top level, got list`,
       },
@@ -53,7 +53,7 @@ const CASES: readonly Case[] = [
     name: "fail-duplicate-yaml-key",
     errors: [
       {
-        code: "MTL-E0002",
+        code: "MDTLE-E002",
         line: 2,
         message: `cannot parse ${FILE}: Map keys must be unique`,
         prefix: true,
@@ -62,19 +62,19 @@ const CASES: readonly Case[] = [
   },
   {
     name: "fail-unknown-top-level-key",
-    errors: [{ code: "MTL-E0003", line: 2, key: "colour", message: "colour: unknown key 'colour'" }],
+    errors: [{ code: "MDTLE-E003", line: 2, key: "colour", message: "colour: unknown key 'colour'" }],
   },
   {
     name: "fail-unknown-pair-key",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 2,
         key: "pairs[0].include",
         message: "pairs[0].include: required key is missing",
       },
       {
-        code: "MTL-E0003",
+        code: "MDTLE-E003",
         line: 3,
         key: "pairs[0].inlcude",
         message: "pairs[0].inlcude: unknown key 'inlcude'",
@@ -85,7 +85,7 @@ const CASES: readonly Case[] = [
     name: "fail-wrong-type-include-number",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 5,
         key: "pairs[1].include",
         message: "pairs[1].include: expected string or list of strings, got number",
@@ -94,13 +94,13 @@ const CASES: readonly Case[] = [
   },
   {
     name: "fail-pairs-missing",
-    errors: [{ code: "MTL-E0004", line: 1, key: "pairs", message: "pairs: required key is missing" }],
+    errors: [{ code: "MDTLE-E004", line: 1, key: "pairs", message: "pairs: required key is missing" }],
   },
   {
     name: "fail-pairs-empty-list",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 1,
         key: "pairs",
         message: "pairs: expected a non-empty list, got an empty list",
@@ -111,7 +111,7 @@ const CASES: readonly Case[] = [
     name: "fail-template-field-missing",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 2,
         key: "pairs[0].template",
         message: "pairs[0].template: required key is missing",
@@ -122,13 +122,13 @@ const CASES: readonly Case[] = [
     name: "fail-bad-on-empty",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 1,
         key: "onEmpty",
         message: "onEmpty: expected one of warn, error, ignore, got 'maybe'",
       },
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 5,
         key: "pairs[0].onEmpty",
         message: "pairs[0].onEmpty: expected one of warn, error, ignore, got number",
@@ -137,13 +137,13 @@ const CASES: readonly Case[] = [
   },
   {
     name: "fail-version-unsupported",
-    errors: [{ code: "MTL-E0008", line: 1, key: "version", message: "unsupported config version 2" }],
+    errors: [{ code: "MDTLE-E008", line: 1, key: "version", message: "unsupported config version 2" }],
   },
   {
     name: "fail-version-wrong-type",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 1,
         key: "version",
         message: "version: expected integer, got string",
@@ -154,7 +154,7 @@ const CASES: readonly Case[] = [
     name: "fail-duplicate-pair-name",
     errors: [
       {
-        code: "MTL-E0005",
+        code: "MDTLE-E005",
         line: 5,
         key: "pairs[1].name",
         message: "pairs[1].name: invalid name 'adr' (duplicate)",
@@ -165,7 +165,7 @@ const CASES: readonly Case[] = [
     name: "fail-reserved-root-name",
     errors: [
       {
-        code: "MTL-E0005",
+        code: "MDTLE-E005",
         line: 2,
         key: "roots.project",
         message: "roots.project: invalid name 'project' (reserved)",
@@ -176,7 +176,7 @@ const CASES: readonly Case[] = [
     name: "fail-invalid-pair-name",
     errors: [
       {
-        code: "MTL-E0005",
+        code: "MDTLE-E005",
         line: 2,
         key: "pairs[0].name",
         message: "pairs[0].name: invalid name 'bad name!'",
@@ -187,13 +187,13 @@ const CASES: readonly Case[] = [
     name: "fail-alias-problems",
     errors: [
       {
-        code: "MTL-E0005",
+        code: "MDTLE-E005",
         line: 2,
         key: "aliases.@assets",
         message: "aliases.@assets: invalid name '@assets'",
       },
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 3,
         key: "aliases.docs",
         message: "aliases.docs: expected non-empty string, got number",
@@ -204,19 +204,19 @@ const CASES: readonly Case[] = [
     name: "fail-undeclared-root",
     errors: [
       {
-        code: "MTL-E0006",
+        code: "MDTLE-E006",
         line: 5,
         key: "pairs[0].templateRoot",
         message: "pairs[0].templateRoot: root 'tpl' is not declared",
       },
       {
-        code: "MTL-E0006",
+        code: "MDTLE-E006",
         line: 6,
         key: "pairs[0].roots[1]",
         message: "pairs[0].roots[1]: root 'app-c' is not declared",
       },
       {
-        code: "MTL-E0006",
+        code: "MDTLE-E006",
         line: 9,
         key: "pairs[1].roots",
         message: "pairs[1].roots: root 'ghost' is not declared",
@@ -235,13 +235,13 @@ const CASES: readonly Case[] = [
       ["", 10, "empty glob"],
     ]
       .map(([glob, line, detail], index): Expected => ({
-        code: "MTL-E0007",
+        code: "MDTLE-E007",
         line: line as number,
         key: `pairs[0].include[${index}]`,
         message: `pairs[0].include[${index}]: invalid glob '${glob as string}': ${detail as string}`,
       }))
       .concat({
-        code: "MTL-E0007",
+        code: "MDTLE-E007",
         line: 12,
         key: "pairs[0].exclude",
         message: "pairs[0].exclude: invalid glob 'a}b': unbalanced '}'",
@@ -251,7 +251,7 @@ const CASES: readonly Case[] = [
     name: "fail-approved-paths-not-list",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 1,
         key: "approvedPaths",
         message: "approvedPaths: expected list of strings, got string",
@@ -262,7 +262,7 @@ const CASES: readonly Case[] = [
     name: "fail-allow-private-not-boolean",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 1,
         key: "allowPrivateNetworks",
         message: "allowPrivateNetworks: expected boolean, got string",
@@ -273,7 +273,7 @@ const CASES: readonly Case[] = [
     name: "fail-star-roots-without-roots",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 3,
         key: "pairs[0].roots",
         message: 'pairs[0].roots: expected at least one declared root for "*", got none',
@@ -284,13 +284,13 @@ const CASES: readonly Case[] = [
     name: "fail-reversed-glob-range",
     errors: [
       {
-        code: "MTL-E0007",
+        code: "MDTLE-E007",
         line: 3,
         key: "pairs[0].include",
         message: "pairs[0].include: invalid glob '[z-a].md': invalid character class",
       },
       {
-        code: "MTL-E0007",
+        code: "MDTLE-E007",
         line: 7,
         key: "pairs[1].include[1]",
         message: "pairs[1].include[1]: invalid glob 'docs/[9-0]*.md': invalid character class",
@@ -301,13 +301,13 @@ const CASES: readonly Case[] = [
     name: "fail-name-not-a-string",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 2,
         key: "pairs[0].name",
         message: "pairs[0].name: expected string, got number",
       },
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 5,
         key: "pairs[1].name",
         message: "pairs[1].name: expected string, got null",
@@ -318,7 +318,7 @@ const CASES: readonly Case[] = [
     name: "fail-invalid-root-name-no-cascade",
     errors: [
       {
-        code: "MTL-E0005",
+        code: "MDTLE-E005",
         line: 2,
         key: "roots.bad name",
         message: "roots.bad name: invalid name 'bad name'",
@@ -329,13 +329,13 @@ const CASES: readonly Case[] = [
     name: "fail-non-string-key",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 1,
         key: "(root)",
         message: "(root): expected a string key, got number",
       },
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 5,
         key: "pairs[0]",
         message: "pairs[0]: expected a string key, got number",
@@ -346,13 +346,13 @@ const CASES: readonly Case[] = [
     name: "fail-pair-not-a-mapping",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 2,
         key: "pairs[0]",
         message: "pairs[0]: expected a mapping, got string",
       },
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 3,
         key: "pairs[1]",
         message: "pairs[1]: expected a mapping, got list",
@@ -363,7 +363,7 @@ const CASES: readonly Case[] = [
     name: "fail-template-empty-string",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 2,
         key: "pairs[0].template",
         message: "pairs[0].template: expected non-empty string, got empty string",
@@ -375,7 +375,7 @@ const CASES: readonly Case[] = [
     name: "fail-include-empty-list",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 3,
         key: "pairs[0].include",
         message: "pairs[0].include: expected a non-empty list, got an empty list",
@@ -386,7 +386,7 @@ const CASES: readonly Case[] = [
     name: "fail-description-wrong-type",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 4,
         key: "pairs[0].description",
         message: "pairs[0].description: expected string, got number",
@@ -397,7 +397,7 @@ const CASES: readonly Case[] = [
     name: "fail-roots-not-a-mapping",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 1,
         key: "roots",
         message: "roots: expected a mapping, got list",
@@ -408,13 +408,13 @@ const CASES: readonly Case[] = [
     name: "fail-alias-empty-value",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 2,
         key: "aliases.docs",
         message: "aliases.docs: expected non-empty string, got empty string",
       },
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 3,
         key: "aliases.blank",
         message: "aliases.blank: expected non-empty string, got null",
@@ -425,13 +425,13 @@ const CASES: readonly Case[] = [
     name: "fail-approved-paths-bad-items",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 2,
         key: "approvedPaths[0]",
         message: "approvedPaths[0]: expected non-empty string, got empty string",
       },
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 3,
         key: "approvedPaths[1]",
         message: "approvedPaths[1]: expected non-empty string, got number",
@@ -442,19 +442,19 @@ const CASES: readonly Case[] = [
     name: "fail-pair-roots-bad-shapes",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 3,
         key: "pairs[0].roots",
         message: "pairs[0].roots: expected at least one root name, got an empty list",
       },
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 6,
         key: "pairs[1].roots[0]",
         message: "pairs[1].roots[0]: expected root name, got number",
       },
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 9,
         key: "pairs[2].roots",
         message: 'pairs[2].roots: expected root name, list of root names or "*", got number',
@@ -465,7 +465,7 @@ const CASES: readonly Case[] = [
     name: "fail-template-root-not-a-string",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 3,
         key: "pairs[0].templateRoot",
         message: "pairs[0].templateRoot: expected non-empty string, got number",
@@ -474,13 +474,13 @@ const CASES: readonly Case[] = [
   },
   {
     name: "fail-version-zero",
-    errors: [{ code: "MTL-E0008", line: 1, key: "version", message: "unsupported config version 0" }],
+    errors: [{ code: "MDTLE-E008", line: 1, key: "version", message: "unsupported config version 0" }],
   },
   {
     name: "fail-version-fractional",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 1,
         key: "version",
         message: "version: expected integer, got number",
@@ -491,7 +491,7 @@ const CASES: readonly Case[] = [
     name: "fail-pairs-not-a-list",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 1,
         key: "pairs",
         message: "pairs: expected a non-empty list, got mapping",
@@ -503,7 +503,7 @@ const CASES: readonly Case[] = [
     name: "fail-yaml-alias",
     errors: [
       {
-        code: "MTL-E0004",
+        code: "MDTLE-E004",
         line: 5,
         key: "pairs[1]",
         message: "pairs[1]: expected a mapping, got alias",
@@ -515,7 +515,7 @@ const CASES: readonly Case[] = [
     name: "fail-yaml-merge-key",
     errors: [
       {
-        code: "MTL-E0003",
+        code: "MDTLE-E003",
         line: 4,
         key: "pairs[0].<<",
         message: "pairs[0].<<: unknown key '<<'",
@@ -526,7 +526,7 @@ const CASES: readonly Case[] = [
     name: "fail-multi-document",
     errors: [
       {
-        code: "MTL-E0002",
+        code: "MDTLE-E002",
         line: 4,
         message: `cannot parse ${FILE}: Source contains multiple documents`,
         prefix: true,

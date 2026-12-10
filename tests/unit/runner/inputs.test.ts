@@ -27,7 +27,7 @@ const CASES: readonly Case[] = [
     exitCode: 2,
     runErrors: [
       {
-        code: "MTL-E0100",
+        code: "MDTLE-E100",
         message: "template not found: templates/missing.template.md (pair 'ghost')",
         pair: "ghost",
       },
@@ -39,7 +39,7 @@ const CASES: readonly Case[] = [
     exitCode: 2,
     runErrors: [
       {
-        code: "MTL-E0101",
+        code: "MDTLE-E101",
         message: "template path is not a regular file (for example a directory): templates/dir.template.md (pair 'dir')",
         pair: "dir",
       },
@@ -51,7 +51,7 @@ const CASES: readonly Case[] = [
     exitCode: 2,
     runErrors: [
       {
-        code: "MTL-E0009",
+        code: "MDTLE-E009",
         message: "root 'ghost' directory not found: does-not-exist",
         root: "ghost",
       },
@@ -64,7 +64,7 @@ const CASES: readonly Case[] = [
     exitCode: 2,
     runErrors: [
       {
-        code: "MTL-E0100",
+        code: "MDTLE-E100",
         message: "template not found: templates/missing.template.md (pair 'ghost')",
         pair: "ghost",
       },
@@ -77,7 +77,7 @@ const CASES: readonly Case[] = [
     exitCode: 2,
     runErrors: [
       {
-        code: "MTL-E0009",
+        code: "MDTLE-E009",
         message: "root 'ghost' directory not found: does-not-exist",
         root: "ghost",
       },
@@ -86,12 +86,12 @@ const CASES: readonly Case[] = [
     failed: 1,
   },
   {
-    // One pair on two roots with one missing template: one MTL-E0100, not one per root.
+    // One pair on two roots with one missing template: one MDTLE-E100, not one per root.
     name: "fail-template-missing-on-two-roots",
     exitCode: 2,
     runErrors: [
       {
-        code: "MTL-E0100",
+        code: "MDTLE-E100",
         message: "template not found: templates/missing.template.md (pair 'ghost')",
         pair: "ghost",
       },

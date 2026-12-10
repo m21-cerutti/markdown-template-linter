@@ -18,12 +18,12 @@
           "status": "fail",
           "errors": [
             {
-              "code": "MTL-P0001",
+              "code": "MDTLE-P001",
               "severity": "error",
               "message": "Field 'status': required but empty or missing"
             },
             {
-              "code": "MTL-H0001",
+              "code": "MDTLE-H001",
               "severity": "error",
               "message": "Heading: Missing required heading: 'Overview'",
               "heading": "Overview"

@@ -29,7 +29,7 @@ export interface VerifyDiagnostic {
 export interface VerifyOutcome {
   /** Process exit code: 0 ok (warnings do not fail), 1 broken or failed template. */
   readonly exitCode: number;
-  /** `fail`: the template parses and has a template error (spec 8.5, `MTL-S0107`). */
+  /** `fail`: the template parses and has a template error (spec 8.5, `MDTLE-S107`). */
   readonly status: "ok" | "broken" | "fail";
   /**
    * The parse error of a broken template, else its template diagnostics: the template

@@ -70,7 +70,7 @@ findings: [ 'malformed [io:readable]' ]
 ```
 
 The family `io` is known, so the bracket is a tag attempt. Its argument is not, so the finding is
-`malformed` (the rule `malformed-tag`, `MTL-S0102`). When you are done the tag list holds one tag.
+`malformed` (the rule `malformed-tag`, `MDTLE-S102`). When you are done the tag list holds one tag.
 
 ## 1. Write the tests first and see them fail
 
@@ -246,7 +246,7 @@ A body tag has one of two forms, and the form decides where it is added:
 - **Comment form (next-block tag)**, `<!-- [content:table] -->` alone on one line: the tag describes
   the NEXT block of the template, which a heading suffix cannot do. `[content:table]` and
   `[content:list]` exist only in this form (ADR 0021); the heading form of them is a malformed tag
-  (`MTL-S0102`). To add a next-block tag:
+  (`MDTLE-S102`). To add a next-block tag:
   1. Grammar: add the alternative to `bodyCommentTag` (entry rule `bodyCommentTagEntry`) in
      `grammar/MdTemplateParser.g4`, and keep it out of `bodyContentTag`. No tag regex outside
      `grammar/*.g4`.
@@ -258,9 +258,9 @@ A body tag has one of two forms, and the form decides where it is added:
   4. Line kinds: `src/tags/line-kind.ts` is the ONE classifier (`classifyLine`, `isTableRow`,
      `isListItem`) for the template binding and for the target rules. Never write a second one.
   5. Rules: read the tags with `template.document.commentTags` (each entry holds `tag` and
-     `binding`) in `src/rules/content.ts`. `MTL-C0101` (dangling) and `MTL-C0102` (wrong block
-     kind) are target-phase rules; the tag's own target rule (`MTL-C0201`, `MTL-C0301`) checks
-     only the tags bound to a block of their kind. The warnings `MTL-S0401` and `MTL-S0402` for
+     `binding`) in `src/rules/content.ts`. `MDTLE-C101` (dangling) and `MDTLE-C102` (wrong block
+     kind) are target-phase rules; the tag's own target rule (`MDTLE-C201`, `MDTLE-C301`) checks
+     only the tags bound to a block of their kind. The warnings `MDTLE-S401` and `MDTLE-S402` for
      unknown and malformed comment tags are in `src/rules/syntax.ts`.
   6. Tests: a pass and a fail case per code under `tests/fixtures/pairs/<code>/`, and the inline
      cases in `tests/integration/content-next-block-comment.test.ts`.
@@ -284,8 +284,8 @@ A body tag has one of two forms, and the form decides where it is added:
   `tests/consistency/syntax-reference.ts`). A new tag ARGUMENT to an existing family, as in the
   example, needs no new `TAG_NOTES` entry; the `FIX_NOTES` entry of the rule is in
   [Adding a rule](adding-a-rule.md).
-- Parser tests: the two tests of section 1. A tag problem of a template (the warnings `MTL-S0100` to
-  `MTL-S0106`, `MTL-S0301` and the template errors `MTL-S0107`, `MTL-S0108`, `MTL-S0109` and `MTL-S0300`) is tested through
+- Parser tests: the two tests of section 1. A tag problem of a template (the warnings `MDTLE-S100` to
+  `MDTLE-S106`, `MDTLE-S301` and the template errors `MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109` and `MDTLE-S300`) is tested through
   `--verify` in `tests/syntax/syntax/` ([Testing](testing.md)).
 - Gates, in this order, one at a time: `pnpm run check:parser`, `pnpm run check:rules`,
   `pnpm run check:syntax-doc`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run format:check`, `pnpm run build`, `pnpm test`.

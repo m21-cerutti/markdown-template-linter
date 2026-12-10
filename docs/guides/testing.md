@@ -29,13 +29,13 @@ Related: [Adding a rule](adding-a-rule.md) (the tests of a new rule, written fir
 
 ## The five kinds of test
 
-| Kind             | Path                                              | Tests                                                                                                                                                                                                                | Fixtures                                                               | How it runs the code                                                                   |
-| ---------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Syntax test      | `tests/syntax/<category>/<MTLxxx>-<name>.test.ts` | One template-only code (phase `parse` or `template`: `MTL-S0001`-`MTL-S0004`, `MTL-S0100`-`MTL-S0109`, `MTL-S0300`, `MTL-S0301`; a template error `MTL-S0107`, `MTL-S0108`, `MTL-S0109` or `MTL-S0300` gives exit 1) | `tests/fixtures/templates/<MTLxxx>/<case>.md`: one template, no target | `md-template-lint --verify --format json <case>.md` through `runCli` (`verifyFixture`) |
-| Target test      | `tests/target/<category>/<MTLxxx>-<name>.test.ts` | One code that needs a template AND a target (phase `field` or `target`: `MTL-S0200`-`MTL-S0205`, `MTL-N0001`-`MTL-I0005`)                                                                                            | `tests/fixtures/pairs/<MTLxxx>/<case>/template.md` and `target.md`     | `checkTemplate` then `checkTarget` (or `lintTarget`) of `src/engine/pipeline.ts`       |
-| Unit test        | `tests/unit/**`                                   | Config, runner, reporters, io, CLI, parser, visitors, directives, suppression, packaging                                                                                                                             | `tests/fixtures/<area>/<group>-<case>/`                                | The function under test, or `runCli` with an injected environment                      |
-| Integration test | `tests/integration/rule-set.test.ts`              | The full ordered diagnostic list of one many-tag template (cross-tag order, spec 4.1, 8.4)                                                                                                                           | `tests/fixtures/integration/`                                          | `checkTemplate` and `checkTarget` with the real registry and an in-memory env          |
-| Consistency test | `tests/consistency/`                              | No drift between grammar, visitors, AST kinds, rule files, ranges, spec codes, and the fixture layout                                                                                                                | The repository itself                                                  | `pnpm run check:rules`                                                                 |
+| Kind             | Path                                              | Tests                                                                                                                                                                                                                          | Fixtures                                                               | How it runs the code                                                                   |
+| ---------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Syntax test      | `tests/syntax/<category>/<MTLxxx>-<name>.test.ts` | One template-only code (phase `parse` or `template`: `MDTLE-S001`-`MDTLE-S004`, `MDTLE-S100`-`MDTLE-S109`, `MDTLE-S300`, `MDTLE-S301`; a template error `MDTLE-S107`, `MDTLE-S108`, `MDTLE-S109` or `MDTLE-S300` gives exit 1) | `tests/fixtures/templates/<MTLxxx>/<case>.md`: one template, no target | `md-template-lint --verify --format json <case>.md` through `runCli` (`verifyFixture`) |
+| Target test      | `tests/target/<category>/<MTLxxx>-<name>.test.ts` | One code that needs a template AND a target (phase `field` or `target`: `MDTLE-S200`-`MDTLE-S205`, `MDTLE-N001`-`MDTLE-I005`)                                                                                                  | `tests/fixtures/pairs/<MTLxxx>/<case>/template.md` and `target.md`     | `checkTemplate` then `checkTarget` (or `lintTarget`) of `src/engine/pipeline.ts`       |
+| Unit test        | `tests/unit/**`                                   | Config, runner, reporters, io, CLI, parser, visitors, directives, suppression, packaging                                                                                                                                       | `tests/fixtures/<area>/<group>-<case>/`                                | The function under test, or `runCli` with an injected environment                      |
+| Integration test | `tests/integration/rule-set.test.ts`              | The full ordered diagnostic list of one many-tag template (cross-tag order, spec 4.1, 8.4)                                                                                                                                     | `tests/fixtures/integration/`                                          | `checkTemplate` and `checkTarget` with the real registry and an in-memory env          |
+| Consistency test | `tests/consistency/`                              | No drift between grammar, visitors, AST kinds, rule files, ranges, spec codes, and the fixture layout                                                                                                                          | The repository itself                                                  | `pnpm run check:rules`                                                                 |
 
 A syntax test and a target test differ only in what the rule needs: a template-only code has no
 target to lint, so its test is a template run through `--verify`; every other code is linted as a
@@ -43,7 +43,7 @@ pair. The phase of the rule decides the family
 (`tests/consistency/rule-fixtures.ts`, `familyOf`), and `check:rules` fails when a code has its test or
 fixtures in the wrong family.
 
-The run diagnostics `MTL-E0001` to `MTL-E0203` are not rules (no registry entry, no rule file, no
+The run diagnostics `MDTLE-E001` to `MDTLE-E203` are not rules (no registry entry, no rule file, no
 `tests/syntax` or `tests/target` file). Their cases live with the config, runner and CLI tests under
 `tests/unit/config/`, `tests/unit/runner/` and `tests/unit/cli/`.
 
@@ -89,7 +89,7 @@ that does not name its fixture folder as a quoted string; an orphan fixture fold
 | `KNOWN_PREFIXES`, `strayNames`                                                                                        | `tests/helpers/fixtures.ts`   | `fixtureDirs` throws on a directory of `tests/fixtures/cli/` with an unknown group prefix, so a misspelled prefix cannot hide a fixture.                                                                                                 |
 | `REPO_ROOT`, `TSX_CLI`                                                                                                | `tests/helpers/fixtures.ts`   | The repository root; the tsx CLI file to spawn a script (see [Scripts](#scripts)).                                                                                                                                                       |
 | `verifyFixture(code, name)`, `expectTemplateCases(code, cases)`                                                       | `tests/helpers/verify.ts`     | A syntax test: run `--verify` on a template fixture; check the split, that each `fail-` case yields the code, and the folder listing.                                                                                                    |
-| `findingsOf(dir, name, code)`, `expectCases(dir, cases)`, `expectDirectiveRule(code, name)`, `at(line, column, text)` | `tests/helpers/directives.ts` | The target tests of `MTL-S0200` to `MTL-S0205`.                                                                                                                                                                                          |
+| `findingsOf(dir, name, code)`, `expectCases(dir, cases)`, `expectDirectiveRule(code, name)`, `at(line, column, text)` | `tests/helpers/directives.ts` | The target tests of `MDTLE-S200` to `MDTLE-S205`.                                                                                                                                                                                        |
 | `runCliIn`, `parseJson`, `lintedOf`, `fixtureFile`                                                                    | `tests/helpers/cli.ts`        | Run `runCli` in a fixture project; read its JSON output.                                                                                                                                                                                 |
 | `runFixture`, `lintedFiles`                                                                                           | `tests/helpers/run.ts`        | Run the runner on a fixture project with fake io.                                                                                                                                                                                        |
 | `fakeFetch`, `fakeResolve`, `status`, `hang`                                                                          | `tests/helpers/io.ts`         | Fake network for the `src/io/` tests: no socket, no DNS.                                                                                                                                                                                 |
@@ -98,14 +98,14 @@ that does not name its fixture folder as a quoted string; an orphan fixture fold
 `expectCases` of `tests/helpers/directives.ts` is the directive tests' own helper (it checks `Found`
 messages and positions); the general split check is `expectSplit` or `expectNameSplit`. The rule tests
 of the other categories keep the split check in the test file itself (compare
-`tests/target/bounds/MTL-B0001-count-min.test.ts`).
+`tests/target/bounds/MDTLE-B001-count-min.test.ts`).
 
 ## Running tests
 
 ```bash
-pnpm exec vitest run tests/target/bounds/MTL-B0001-count-min.test.ts
+pnpm exec vitest run tests/target/bounds/MDTLE-B001-count-min.test.ts
 pnpm exec vitest run tests/unit
-pnpm exec vitest run --tags-filter MTL-N0001
+pnpm exec vitest run --tags-filter MDTLE-N001
 pnpm exec vitest run --tags-filter heading
 pnpm test
 pnpm run check:rules

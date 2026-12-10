@@ -3,11 +3,11 @@
  * out. `src/cli.ts` only wires the process around it, so tests call this directly.
  *
  * - `--help` and `--version` print and exit 0; a usage error is exit 2 on stderr
- *   with the usage hint (`MTL-E0200`, `MTL-E0201`, `MTL-E0202`, `MTL-E0203`).
+ *   with the usage hint (`MDTLE-E200`, `MDTLE-E201`, `MDTLE-E202`, `MDTLE-E203`).
  * - Lint: load the config, build ONE production io from `allowPrivateNetworks`, run
  *   (all pairs, or only the file arguments), report. Exit code is `summary.exitCode`.
  * - `--verify`: template syntax only. Template arguments need no config; without
- *   them a config is required (`MTL-E0203` when none is found). No io is created.
+ *   them a config is required (`MDTLE-E203` when none is found). No io is created.
  * - `--format text` is the `pretty` reporter; color only on a terminal with
  *   `NO_COLOR` unset.
  */
@@ -94,8 +94,8 @@ async function verify(options: CliOptions, env: CliEnv, version: string): Promis
       home: env.home,
       boundary: env.boundary,
     });
-    if (!loaded.ok && options.configPath === undefined && loaded.errors[0]?.code === "MTL-E0001") {
-      return usageFailure("MTL-E0203", "--verify needs a config or at least one template path");
+    if (!loaded.ok && options.configPath === undefined && loaded.errors[0]?.code === "MDTLE-E001") {
+      return usageFailure("MDTLE-E203", "--verify needs a config or at least one template path");
     }
     result = await verifyConfig(loaded);
   }

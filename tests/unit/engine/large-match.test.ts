@@ -70,7 +70,7 @@ interface Spots {
   /** The first and the last run, whole. */
   readonly first: RunView;
   readonly last: RunView;
-  /** A position that took a mismatch (MTL-H0006), one with a found-later hint (MTL-H0001), one with repeat misses (MTL-H0104). */
+  /** A position that took a mismatch (MDTLE-H006), one with a found-later hint (MDTLE-H001), one with repeat misses (MDTLE-H104). */
   readonly mismatch: Spot;
   readonly foundLater: Spot;
   readonly repeatMiss: Spot;

@@ -49,7 +49,7 @@ function chapterTemplate(chapter: number): string[] {
     "### Draft [presence:template-only]",
     "### Wrap-up [content:non-empty] [content:subheadings:disallow]",
   ];
-  // An invalid pattern (MTL-S0104): the heading is never checked and not listed.
+  // An invalid pattern (MDTLE-S104): the heading is never checked and not listed.
   if (chapter % 7 === 3) lines.push('### Broken [pattern:"{bogus}"]');
   if (chapter % 9 === 4) lines.push("### Reviewer [presence:conditional:x]");
   return lines;
@@ -95,10 +95,10 @@ export function bookTarget(level: number, seed: number): string {
   const next = lcg(seed * 7919 + level);
   const rate = [0, 15, 30, 55, 80][level] ?? 0;
   const front = ["---", level === 4 ? "title: " : "title: Handbook", "owner: Sam", level === 1 ? "version: x" : "version: 1.2.3", ...(level === 3 ? ["bogus: 1"] : []), "---"];
-  const directive = level === 2 ? ["<!-- md-template-lint disable-file MTL-H0106 -->"] : level === 3 ? ["<!-- md-template-lint disable-file MTL-H0006 -->"] : [];
+  const directive = level === 2 ? ["<!-- md-template-lint disable-file MDTLE-H106 -->"] : level === 3 ? ["<!-- md-template-lint disable-file MDTLE-H006 -->"] : [];
   const lines = [...front, ...directive];
   const head = ["# Handbook", "Handbook text.", "## Overview", "Overview text."];
-  // Level 4: the H2 comes before the H1, so the file-scope order is wrong (MTL-H0004).
+  // Level 4: the H2 comes before the H1, so the file-scope order is wrong (MDTLE-H004).
   lines.push(...(level === 4 ? [head[2] ?? "", head[3] ?? "", head[0] ?? "", head[1] ?? ""] : head));
   for (let chapter = 0; chapter < BOOK_CHAPTERS; chapter += 1) {
     const hit = below(next, 100) < rate;
@@ -141,7 +141,7 @@ export function wideTemplate(): string {
 }
 
 /**
- * The wide target: `# Handbook`, a guide whose `#### Prelude` comes after `### Beta` (MTL-H0101, with
+ * The wide target: `# Handbook`, a guide whose `#### Prelude` comes after `### Beta` (MDTLE-H101, with
  * a long target order list: many extra headings follow), `parts` repeated parts (about one in five
  * faulty: a late prelude, a missing child, `Beta` before `Alpha`, items out of order, a stray
  * heading, a stray repeat match, a placeholder mismatch), then releases. About 20 headings a part.

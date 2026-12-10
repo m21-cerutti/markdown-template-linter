@@ -111,7 +111,7 @@ describe("json reporter", () => {
     expect(template["uniqueHeadingNames"]).toBe(true);
   });
 
-  it("verify: an MTL-H0204 error makes the template `fail`, its diagnostic keys are code, severity, message, line, column, sourceLine, schemaVersion stays 1", () => {
+  it("verify: an MDTLE-H204 error makes the template `fail`, its diagnostic keys are code, severity, message, line, column, sourceLine, schemaVersion stays 1", () => {
     const result: VerifyResult = {
       mode: "verify",
       config: null,
@@ -121,7 +121,7 @@ describe("json reporter", () => {
           warnings: [],
           errors: [
             {
-              code: "MTL-H0204",
+              code: "MDTLE-H204",
               severity: "error",
               message: "Heading '3. Usage': template number: number '3' follows '1', expected '2'",
               position: { line: 10, column: 4 },
@@ -162,8 +162,8 @@ describe("json reporter", () => {
     const results = document["results"] as { files: { errors: Record<string, unknown>[] }[] }[];
     const errors = results[0]?.files[1]?.errors ?? [];
     expect(errors.map((error) => [error["code"], error["heading"]])).toEqual([
-      ["MTL-P0001", undefined],
-      ["MTL-H0001", "Context"],
+      ["MDTLE-P001", undefined],
+      ["MDTLE-H001", "Context"],
     ]);
     expect("heading" in (errors[0] ?? {})).toBe(false);
   });
@@ -174,7 +174,7 @@ describe("json reporter", () => {
     expect(quiet.output.stdout).toBe(loud.output.stdout);
   });
 
-  it("report-sample: a note (MTL-E0103 warn) is in runWarnings, never in runErrors or the file warnings", async () => {
+  it("report-sample: a note (MDTLE-E103 warn) is in runWarnings, never in runErrors or the file warnings", async () => {
     const { document } = await json("report-sample");
     expect(document["runErrors"]).toEqual([]);
     expect(document["runWarnings"]).toHaveLength(1);
@@ -194,10 +194,10 @@ describe("json reporter", () => {
     const document = JSON.parse(report(result, { format: "json", version: VERSION }).stdout) as {
       results: { files: { errors: Record<string, unknown>[] }[] }[];
     };
-    // docs/b.md has an empty title (MTL-P0001), no heading finding.
+    // docs/b.md has an empty title (MDTLE-P001), no heading finding.
     expect(document.results[1]?.files[1]?.errors).toEqual([
       {
-        code: "MTL-P0001",
+        code: "MDTLE-P001",
         severity: "error",
         message: "Field 'title': required but empty or missing",
       },

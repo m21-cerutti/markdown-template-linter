@@ -45,7 +45,7 @@ const KEY_COMMENTS = [
   "# [bogus]",
   "# [content:table]",
   "# [presence:",
-  "# md-template-lint disable-line MTL-P0001",
+  "# md-template-lint disable-line MDTLE-P001",
   "# plain comment",
   "",
 ] as const;
@@ -67,13 +67,13 @@ function bodyBlock(index: number): string[] {
     case 5:
       return [`###### Deep ${n} [content:min-lines:2] [content:max-lines:9] [content:subheadings:disallow] [content:subheadings:no-extra]`];
     case 6:
-      return [`## Dated ${n} [pattern:"{date} - {text}"] [order:first:date:ascending]`, "<!-- md-template-lint disable-line MTL-H0001 -->"];
+      return [`## Dated ${n} [pattern:"{date} - {text}"] [order:first:date:ascending]`, "<!-- md-template-lint disable-line MDTLE-H001 -->"];
     case 7:
       return [`## Count ${n} [count:min:abc]`, `### Unknown ${n} [bogus:tag] [content:]`];
     case 8:
       return [`## Bad ${n} [pattern:"{bogus}"] [presence:`, `## Open ${n} [pattern:"unterminated]`];
     case 9:
-      return ["```md", `## In fence ${n} [presence:optional]`, "<!-- md-template-lint disable-line MTL-H0001 -->", "```"];
+      return ["```md", `## In fence ${n} [presence:optional]`, "<!-- md-template-lint disable-line MDTLE-H001 -->", "```"];
     case 10:
       return ["~~~~", "```", `### Tilde ${n}`, "~~~~"];
     case 11:
@@ -81,19 +81,19 @@ function bodyBlock(index: number): string[] {
     case 12:
       return [`- item ${n}`, `  - nested [presence:optional]`, `* other`];
     case 13:
-      return [`<!-- md-template-lint disable-next-line MTL-H0001, MTL-H0005 -- reason ${n} -->`, `## Next ${n}`];
+      return [`<!-- md-template-lint disable-next-line MDTLE-H001, MDTLE-H005 -- reason ${n} -->`, `## Next ${n}`];
     case 14:
-      return [`<!-- md-template-lint begin disable MTL-H0006 -->`, `## Inside ${n}`, `<!-- md-template-lint end disable -->`];
+      return [`<!-- md-template-lint begin disable MDTLE-H006 -->`, `## Inside ${n}`, `<!-- md-template-lint end disable -->`];
     case 15:
-      return ["<!-- md-template-lint disable-file MTL-E9999 -->", "<!-- md-template-lint disabel MTL-H0001 -->"];
+      return ["<!-- md-template-lint disable-file MDTLE-E999 -->", "<!-- md-template-lint disabel MDTLE-H001 -->"];
     case 16:
-      return ["`<!-- md-template-lint disable-line MTL-H0001 -->` in a code span", "<!-- plain note -->"];
+      return ["`<!-- md-template-lint disable-line MDTLE-H001 -->` in a code span", "<!-- plain note -->"];
     case 17:
       return [`## Wrong ${n} [format:semver] [io:exists] [filename:case:snake_case]`];
     case 18:
       return [`## Emoji ${n} 🎉 𝒜 [presence:optional]`, `Text with é and 🙂`];
     case 19:
-      return [`## Spaced ${n}   [presence:optional]   [content:non-empty]   <!-- md-template-lint disable-line MTL-H0001 -->`];
+      return [`## Spaced ${n}   [presence:optional]   [content:non-empty]   <!-- md-template-lint disable-line MDTLE-H001 -->`];
     case 20:
       return [`## Bare ${n} [toc:from:2] [toc:depth:3] [numbering:skip]`, ""];
     case 21:
@@ -101,7 +101,7 @@ function bodyBlock(index: number): string[] {
     case 22:
       return [`## Esc ${n} [pattern:"Say \\"{text}\\" {{x}}"]`];
     case 23:
-      return ["<!-- md-template-lint disable-line", "MTL-H0001 -->", "<!-- md-template-lint disable-line MTL-H0001 --> trailing"];
+      return ["<!-- md-template-lint disable-line", "MDTLE-H001 -->", "<!-- md-template-lint disable-line MDTLE-H001 --> trailing"];
     case 24:
       return [`## Order ${n} [order:ascending] [order:first:semver:descending]`];
     case 25:
@@ -115,12 +115,12 @@ function bodyBlock(index: number): string[] {
 
 /** A document with `keys` frontmatter keys and `blocks` body blocks, every construct above in turn. */
 function kitchenSink(keys: number, blocks: number, closed = true): string {
-  const lines = ["---", "# [filename:case:snake_case]", "# [unique-headings-names]", "# [numbering:decimal]", "# [frontmatter:optional]", "# md-template-lint disable-file MTL-P0002"];
+  const lines = ["---", "# [filename:case:snake_case]", "# [unique-headings-names]", "# [numbering:decimal]", "# [frontmatter:optional]", "# md-template-lint disable-file MDTLE-P002"];
   for (let key = 0; key < keys; key += 1) {
     const comment = KEY_COMMENTS[key % KEY_COMMENTS.length] ?? "";
     lines.push(`key${key}: value${key}${comment === "" ? "" : ` ${comment}`}`);
     if (key % 11 === 5) lines.push(`# standalone comment ${key} [presence:optional]`);
-    if (key % 13 === 7) lines.push(`block${key}: |`, "  # [presence:optional] inside a value", "  text # md-template-lint disable-line MTL-P0001");
+    if (key % 13 === 7) lines.push(`block${key}: |`, "  # [presence:optional] inside a value", "  text # md-template-lint disable-line MDTLE-P001");
     if (key % 17 === 9) lines.push(`flow${key}: [a, b, # not a comment`, "  c]");
   }
   lines.push("# [frontmatter:optional]", "# [filename:case:PascalCase]");
@@ -142,7 +142,7 @@ const ODD_INPUTS: Readonly<Record<string, string>> = {
   "lone surrogate": "---\na: \ud800\n---\n# h\n",
   "5000 open brackets": `# ${"[".repeat(5000)}\n`,
   "empty frontmatter": "---\n---\n# h\n",
-  "directive in fence": "```\n<!-- md-template-lint disable-line MTL-S0001 -->\n",
+  "directive in fence": "```\n<!-- md-template-lint disable-line MDTLE-S001 -->\n",
   crlf: "---\r\na: x\r\n---\r\n# h\r\n",
   "empty arguments": '---\na: x\n---\n## h [pattern:"{text:format:}"] [order:] [repeat-rules:same-level:min:] [content:] [presence:]\n',
   "malformed comment lines": "---\n# [filename:case:]\n# [unique-headings-names:x]\n# [frontmatter:optional:y]\n---\n",
@@ -246,13 +246,13 @@ const PINS: Readonly<Record<string, unknown>> = {
       count: 166,
       verbs: { "begin disable": 20, "disable-file": 21, "disable-line": 65, "disable-next-line": 20, "end disable": 20, null: 20 },
       head: [
-        ["frontmatter", 6, 1, "# md-template-lint disable-file MTL-P0002", "disable-file"],
-        ["frontmatter", 42, 16, "# md-template-lint disable-line MTL-P0001", "disable-line"],
-        ["frontmatter", 83, 16, "# md-template-lint disable-line MTL-P0001", "disable-line"],
+        ["frontmatter", 6, 1, "# md-template-lint disable-file MDTLE-P002", "disable-file"],
+        ["frontmatter", 42, 16, "# md-template-lint disable-line MDTLE-P001", "disable-line"],
+        ["frontmatter", 83, 16, "# md-template-lint disable-line MDTLE-P001", "disable-line"],
       ],
       tail: [
-        ["body", 1315, 61, "<!-- md-template-lint disable-line MTL-H0001 -->", "disable-line"],
-        ["body", 1324, 1, "<!-- md-template-lint disable-line MTL-H0001 -->", "disable-line"],
+        ["body", 1315, 61, "<!-- md-template-lint disable-line MDTLE-H001 -->", "disable-line"],
+        ["body", 1324, 1, "<!-- md-template-lint disable-line MDTLE-H001 -->", "disable-line"],
       ],
     },
     findings: {
@@ -268,7 +268,7 @@ const PINS: Readonly<Record<string, unknown>> = {
         ["body", "wrong-region", "[filename:case:snake_case]", 1312, 42, "[filename:case:snake_case]"],
       ],
     },
-    digest: "2d5492e43a21e462059583d6b24f7609",
+    digest: "1629f502805368259a64398a79ae366d",
   },
   "sink unclosed": {
     document: { unclosed: true, blocks: 0 },
@@ -355,7 +355,7 @@ const PINS: Readonly<Record<string, unknown>> = {
     "lone surrogate": [0, 0, "a85e2571e914fc64906c255e50c305a0"],
     "5000 open brackets": [0, 0, "974ad8caed25a1c6979498d66bc2f385"],
     "empty frontmatter": [0, 0, "9c0951938224c7e7f76ed0e79d0bdf2b"],
-    "directive in fence": [0, 0, "5c7fcc52ab258b5ba4f10340c2c6218f"],
+    "directive in fence": [0, 0, "71156742e30d015f814396bea968df87"],
     crlf: [0, 0, "52b6690cf226c4a0f3ea5e95e9633197"],
     "empty arguments": [1, 0, "9d66bfd9eb3fd46e853a0ac90810c9b2"],
     "malformed comment lines": [3, 0, "8c7e699a939d43b836bc8343c356bc6e"],

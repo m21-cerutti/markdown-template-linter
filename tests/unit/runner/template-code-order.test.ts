@@ -19,15 +19,15 @@ function sortedCodes(errors: readonly Diagnostic[]): string[] {
 
 describe("template error order", () => {
   it("sorts same-line codes in category order S, E, P, T, N, F, B, I, H, C", () => {
-    const shuffled = ["MTL-C0001", "MTL-H0204", "MTL-I0001", "MTL-B0101", "MTL-T0001", "MTL-N0001", "MTL-F0001", "MTL-P0001", "MTL-E0001", "MTL-S0001"];
-    expect(sortedCodes(shuffled.map((code) => diagnostic(code, 1)))).toEqual(["MTL-S0001", "MTL-E0001", "MTL-P0001", "MTL-T0001", "MTL-N0001", "MTL-F0001", "MTL-B0101", "MTL-I0001", "MTL-H0204", "MTL-C0001"]);
+    const shuffled = ["MDTLE-C001", "MDTLE-H204", "MDTLE-I001", "MDTLE-B101", "MDTLE-T001", "MDTLE-N001", "MDTLE-F001", "MDTLE-P001", "MDTLE-E001", "MDTLE-S001"];
+    expect(sortedCodes(shuffled.map((code) => diagnostic(code, 1)))).toEqual(["MDTLE-S001", "MDTLE-E001", "MDTLE-P001", "MDTLE-T001", "MDTLE-N001", "MDTLE-F001", "MDTLE-B101", "MDTLE-I001", "MDTLE-H204", "MDTLE-C001"]);
   });
 
   it("sorts by number inside one category", () => {
-    expect(sortedCodes([diagnostic("MTL-H0204", 1), diagnostic("MTL-H0103", 1), diagnostic("MTL-H0300", 1)])).toEqual(["MTL-H0103", "MTL-H0204", "MTL-H0300"]);
+    expect(sortedCodes([diagnostic("MDTLE-H204", 1), diagnostic("MDTLE-H103", 1), diagnostic("MDTLE-H300", 1)])).toEqual(["MDTLE-H103", "MDTLE-H204", "MDTLE-H300"]);
   });
 
   it("keeps the line before the code", () => {
-    expect(sortedCodes([diagnostic("MTL-C0001", 1), diagnostic("MTL-S0001", 2)])).toEqual(["MTL-C0001", "MTL-S0001"]);
+    expect(sortedCodes([diagnostic("MDTLE-C001", 1), diagnostic("MDTLE-S001", 2)])).toEqual(["MDTLE-C001", "MDTLE-S001"]);
   });
 });

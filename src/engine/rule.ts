@@ -5,7 +5,7 @@
  * (src/engine/pipeline.ts) runs the rules in the order of spec 4.1.
  *
  * Phases:
- * - `parse`: a file failed to parse (MTL-S0001 to MTL-S0004);
+ * - `parse`: a file failed to parse (MDTLE-S001 to MDTLE-S004);
  * - `template`: a parsed template on its own (tag findings, `--verify`);
  * - `field`: one template field of one target, ordered by `step` (spec 4.1
  *   step 3). The missing or empty value guard lives in the pipeline only;
@@ -25,15 +25,15 @@ export type Category = (typeof CATEGORIES)[number];
 /**
  * Code range of each category, inclusive (spec 4.2). Single source:
  * src/engine/ranges.json, also read by scripts/new-rule.ts and checked
- * against the spec by `pnpm run check:rules`. The `MTL-E` codes belong to the engine.
+ * against the spec by `pnpm run check:rules`. The `MDTLE-E` codes belong to the engine.
  */
 export const CATEGORY_RANGES: Readonly<Record<Category, readonly number[]>> = ranges;
 
 /**
  * Field steps in run order (spec 4.1 step 3). `presence` runs ONLY when the
  * target value is missing or empty; every other step runs only when it is
- * present and non-empty. `type` covers enum (MTL-T0107) or the type rule.
- * `shape` (MTL-F0006 to MTL-F0009, spec 2.9, change C11) is appended last, after
+ * present and non-empty. `type` covers enum (MDTLE-T107) or the type rule.
+ * `shape` (MDTLE-F006 to MDTLE-F009, spec 2.9, change C11) is appended last, after
  * `type`, so every existing code keeps its emission order.
  */
 export const FIELD_STEPS = ["presence", "constant", "count", "range", "order", "scheme", "io", "value-filename", "case", "elements", "type", "shape"] as const;
@@ -43,7 +43,7 @@ export type FieldStep = (typeof FIELD_STEPS)[number];
 /**
  * Whole-target steps in run order (spec 4.1 steps 2, 4, 5, 6, 7). `filename`
  * runs before the fields, the others after them; `directives` (the target
- * directive warnings MTL-S0200 to MTL-S0205) is last.
+ * directive warnings MDTLE-S200 to MDTLE-S205) is last.
  */
 export const TARGET_STEPS = ["filename", "unknown-keys", "headings", "content", "directives"] as const;
 
@@ -99,7 +99,7 @@ export function createEnv(overrides: Partial<RuleEnv> = {}): RuleEnv {
   };
 }
 
-/** A file failed to parse (MTL-S0001 to MTL-S0004). */
+/** A file failed to parse (MDTLE-S001 to MDTLE-S004). */
 export interface ParseContext {
   readonly phase: "parse";
   readonly role: "template" | "target";
@@ -122,7 +122,7 @@ export interface TargetContext {
   readonly env: RuleEnv;
   /**
    * Codes of the spec 4.3 tables: the registered rules plus the run diagnostics
-   * (`RUN_CODES`). A directive item outside this set is MTL-S0201 (spec 4.4, DIR2).
+   * (`RUN_CODES`). A directive item outside this set is MDTLE-S201 (spec 4.4, DIR2).
    */
   readonly knownCodes: ReadonlySet<string>;
 }
@@ -160,7 +160,7 @@ interface RuleBase<P extends Phase> {
   readonly code: RuleCode;
   /** Kebab-case name from the spec 4.3 table. */
   readonly name: string;
-  /** Default severity; a check may override it per diagnostic (MTL-T0107). */
+  /** Default severity; a check may override it per diagnostic (MDTLE-T107). */
   readonly severity: Severity;
   readonly category: Category;
   readonly phase: P;
@@ -268,7 +268,7 @@ export function recordedSectionIndex(diagnostic: Diagnostic): number | null {
 
 /**
  * Emission order of the `directives` step (spec 4.1 step 7): one sequence over
- * the six directive rules (directive source order, item order, MTL-S0204 last), and of the TOC
+ * the six directive rules (directive source order, item order, MDTLE-S204 last), and of the TOC
  * findings of the `headings` step (spec 2.14: one sequence over their codes, 1 and up).
  * A side table like `ITEM_INDEX`, read once by the pipeline after the step ran.
  */
@@ -295,7 +295,7 @@ export function sequenceOf(diagnostic: Diagnostic): number {
  * target file, or none. A side table, never a field of `Diagnostic`, so the
  * reporters and the JSON output stay unchanged. The pipeline records it on the
  * diagnostics it returns; a rule whose finding names one target line it alone
- * knows (MTL-P0002, the key line) records it with `reportOnLine`.
+ * knows (MDTLE-P002, the key line) records it with `reportOnLine`.
  */
 const ANCHOR_LINE = new WeakMap<Diagnostic, number>();
 

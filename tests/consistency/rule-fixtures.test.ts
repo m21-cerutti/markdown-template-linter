@@ -2,7 +2,7 @@
  * `pnpm run check:rules`: every registered rule code has its rule-case tests and fixtures, and
  * no fixture is an orphan. The check itself is tests/consistency/rule-fixtures.ts (its header
  * lists the rules: at least 1 pass- and 1 fail- case per code, any number of each). Passing
- * cases (the real tree, several pass- cases), then failing cases on small in-memory trees. The run diagnostics `MTL-E` are not rules (not in the registry): their tests live with
+ * cases (the real tree, several pass- cases), then failing cases on small in-memory trees. The run diagnostics `MDTLE-E` are not rules (not in the registry): their tests live with
  * the config, runner and CLI tests.
  */
 import { describe, expect, it } from "vitest";
@@ -10,21 +10,21 @@ import { createRegistry } from "../../src/engine/registry.js";
 import { REPO_ROOT } from "../helpers/fixtures.js";
 import { caseNameProblem, diskTree, fixtureProblems, memoryTree, stripComments, tableNames, type RuleRef } from "./rule-fixtures.js";
 
-const S0001: RuleRef = { code: "MTL-S0001", category: "syntax", phase: "parse" };
-const N0001: RuleRef = { code: "MTL-N0001", category: "filename", phase: "field" };
-const SYNTAX_TEST = "tests/syntax/syntax/MTL-S0001-frontmatter-missing.test.ts";
-const TARGET_TEST = "tests/target/filename/MTL-N0001-filename-case.test.ts";
-const syntaxText = (...names: string[]) => `const DIR = "tests/fixtures/templates/MTL-S0001";\n${names.map((n) => `{ name: "${n}" }`).join("\n")}`;
-const targetText = (...names: string[]) => `const DIR = "tests/fixtures/pairs/MTL-N0001";\n${names.map((n) => `{ name: "${n}" }`).join("\n")}`;
+const S0001: RuleRef = { code: "MDTLE-S001", category: "syntax", phase: "parse" };
+const N0001: RuleRef = { code: "MDTLE-N001", category: "filename", phase: "field" };
+const SYNTAX_TEST = "tests/syntax/syntax/MDTLE-S001-frontmatter-missing.test.ts";
+const TARGET_TEST = "tests/target/filename/MDTLE-N001-filename-case.test.ts";
+const syntaxText = (...names: string[]) => `const DIR = "tests/fixtures/templates/MDTLE-S001";\n${names.map((n) => `{ name: "${n}" }`).join("\n")}`;
+const targetText = (...names: string[]) => `const DIR = "tests/fixtures/pairs/MDTLE-N001";\n${names.map((n) => `{ name: "${n}" }`).join("\n")}`;
 const pair = (name: string) => ({
-  [`tests/fixtures/pairs/MTL-N0001/${name}/template.md`]: "",
-  [`tests/fixtures/pairs/MTL-N0001/${name}/target.md`]: "",
+  [`tests/fixtures/pairs/MDTLE-N001/${name}/template.md`]: "",
+  [`tests/fixtures/pairs/MDTLE-N001/${name}/target.md`]: "",
 });
 /** A clean tree with one syntax code and one target code. */
 const CLEAN = {
   [SYNTAX_TEST]: syntaxText("pass-ok", "fail-broken"),
-  "tests/fixtures/templates/MTL-S0001/pass-ok.md": "",
-  "tests/fixtures/templates/MTL-S0001/fail-broken.md": "",
+  "tests/fixtures/templates/MDTLE-S001/pass-ok.md": "",
+  "tests/fixtures/templates/MDTLE-S001/fail-broken.md": "",
   [TARGET_TEST]: targetText("pass-ok", "fail-wrong-case"),
   ...pair("pass-ok"),
   ...pair("fail-wrong-case"),
@@ -51,65 +51,65 @@ describe("check:rules: rule-case tests and fixtures of every rule code", () => {
 
   it("fails: a registered code with no fixtures and no test file", () => {
     const tree = memoryTree(CLEAN);
-    const N0002: RuleRef = { code: "MTL-N0002", category: "filename", phase: "field" };
-    expect(fixtureProblems([S0001, N0001, N0002], tree)).toEqual(["MTL-N0002: no fixture folder tests/fixtures/pairs/MTL-N0002"]);
+    const N0002: RuleRef = { code: "MDTLE-N002", category: "filename", phase: "field" };
+    expect(fixtureProblems([S0001, N0001, N0002], tree)).toEqual(["MDTLE-N002: no fixture folder tests/fixtures/pairs/MDTLE-N002"]);
   });
 
   it("fails: orphan fixture folder, orphan test file, non-.md case and unlisted case", () => {
     const tree = memoryTree({
       ...CLEAN,
-      "tests/fixtures/templates/MTL-S0999/pass-x.md": "",
-      "tests/fixtures/templates/MTL-S0001/fail-notes.txt": "",
-      "tests/fixtures/templates/MTL-S0001/fail-unlisted.md": "",
-      "tests/target/filename/MTL-N0999-gone.test.ts": "",
+      "tests/fixtures/templates/MDTLE-S999/pass-x.md": "",
+      "tests/fixtures/templates/MDTLE-S001/fail-notes.txt": "",
+      "tests/fixtures/templates/MDTLE-S001/fail-unlisted.md": "",
+      "tests/target/filename/MDTLE-N999-gone.test.ts": "",
     });
     expect(fixtureProblems([S0001, N0001], tree)).toEqual([
-      "tests/fixtures/templates/MTL-S0999: orphan, no registered rule",
-      "tests/target/filename/MTL-N0999-gone.test.ts: no filename rule of this family",
-      "tests/fixtures/templates/MTL-S0001/fail-notes.txt: expected one <case>.md file per case",
-      `tests/fixtures/templates/MTL-S0001/fail-unlisted: orphan fixture, not in ${SYNTAX_TEST}`,
+      "tests/fixtures/templates/MDTLE-S999: orphan, no registered rule",
+      "tests/target/filename/MDTLE-N999-gone.test.ts: no filename rule of this family",
+      "tests/fixtures/templates/MDTLE-S001/fail-notes.txt: expected one <case>.md file per case",
+      `tests/fixtures/templates/MDTLE-S001/fail-unlisted: orphan fixture, not in ${SYNTAX_TEST}`,
     ]);
   });
 
   it("fails: a real code's test file in the wrong category folder", () => {
-    const tree = memoryTree({ ...CLEAN, "tests/syntax/filename/MTL-S0001-x.test.ts": "" });
-    expect(fixtureProblems([S0001, N0001], tree)).toEqual(["tests/syntax/filename/MTL-S0001-x.test.ts: no filename rule of this family"]);
+    const tree = memoryTree({ ...CLEAN, "tests/syntax/filename/MDTLE-S001-x.test.ts": "" });
+    expect(fixtureProblems([S0001, N0001], tree)).toEqual(["tests/syntax/filename/MDTLE-S001-x.test.ts: no filename rule of this family"]);
   });
 
   it("fails: a real code's test file in the wrong family folder", () => {
     const tree = memoryTree({
       ...CLEAN,
-      "tests/target/syntax/MTL-S0001-x.test.ts": "",
-      "tests/syntax/filename/MTL-N0001-x.test.ts": "",
+      "tests/target/syntax/MDTLE-S001-x.test.ts": "",
+      "tests/syntax/filename/MDTLE-N001-x.test.ts": "",
     });
-    expect(fixtureProblems([S0001, N0001], tree)).toEqual(["tests/syntax/filename/MTL-N0001-x.test.ts: no filename rule of this family", "tests/target/syntax/MTL-S0001-x.test.ts: no syntax rule of this family"]);
+    expect(fixtureProblems([S0001, N0001], tree)).toEqual(["tests/syntax/filename/MDTLE-N001-x.test.ts: no filename rule of this family", "tests/target/syntax/MDTLE-S001-x.test.ts: no syntax rule of this family"]);
   });
 
   it("passes: several pass- cases (limit cases) and several fail- cases", () => {
     const tree = memoryTree({
       ...CLEAN,
       [SYNTAX_TEST]: syntaxText("pass-ok", "pass-limit", "pass-other-limit", "fail-broken", "fail-x"),
-      "tests/fixtures/templates/MTL-S0001/pass-limit.md": "",
-      "tests/fixtures/templates/MTL-S0001/pass-other-limit.md": "",
-      "tests/fixtures/templates/MTL-S0001/fail-x.md": "",
+      "tests/fixtures/templates/MDTLE-S001/pass-limit.md": "",
+      "tests/fixtures/templates/MDTLE-S001/pass-other-limit.md": "",
+      "tests/fixtures/templates/MDTLE-S001/fail-x.md": "",
     });
     expect(fixtureProblems([S0001, N0001], tree)).toEqual([]);
   });
 
   it("fails: no pass- case", () => {
     const tree = memoryTree({
-      ...without(CLEAN, "tests/fixtures/templates/MTL-S0001/pass-ok.md"),
+      ...without(CLEAN, "tests/fixtures/templates/MDTLE-S001/pass-ok.md"),
       [SYNTAX_TEST]: syntaxText("fail-broken"),
     });
-    expect(fixtureProblems([S0001, N0001], tree)).toEqual(["tests/fixtures/templates/MTL-S0001: 0 pass- cases, expected at least 1"]);
+    expect(fixtureProblems([S0001, N0001], tree)).toEqual(["tests/fixtures/templates/MDTLE-S001: 0 pass- cases, expected at least 1"]);
   });
 
   it("fails: no fail- case", () => {
     const tree = memoryTree({
-      ...without(CLEAN, "tests/fixtures/templates/MTL-S0001/fail-broken.md"),
+      ...without(CLEAN, "tests/fixtures/templates/MDTLE-S001/fail-broken.md"),
       [SYNTAX_TEST]: syntaxText("pass-ok"),
     });
-    expect(fixtureProblems([S0001, N0001], tree)).toEqual(["tests/fixtures/templates/MTL-S0001: 0 fail- cases, expected at least 1"]);
+    expect(fixtureProblems([S0001, N0001], tree)).toEqual(["tests/fixtures/templates/MDTLE-S001: 0 fail- cases, expected at least 1"]);
   });
 
   it("fails: a listed case without a fixture", () => {
@@ -117,16 +117,16 @@ describe("check:rules: rule-case tests and fixtures of every rule code", () => {
       ...CLEAN,
       [SYNTAX_TEST]: syntaxText("pass-ok", "fail-broken", "fail-missing"),
     });
-    expect(fixtureProblems([S0001, N0001], tree)).toEqual([`${SYNTAX_TEST}: case fail-missing has no fixture in tests/fixtures/templates/MTL-S0001`]);
+    expect(fixtureProblems([S0001, N0001], tree)).toEqual([`${SYNTAX_TEST}: case fail-missing has no fixture in tests/fixtures/templates/MDTLE-S001`]);
   });
 
   it("fails: a case or the fixture folder named only inside a comment", () => {
     const tree = memoryTree({
       ...CLEAN,
-      [SYNTAX_TEST]: ['const DIR = "tests/fixtures/templates/MTL-S0001";', '{ name: "pass-ok" } // { name: "fail-broken" }'].join("\n"),
-      [TARGET_TEST]: ['/* const DIR = "tests/fixtures/pairs/MTL-N0001"; */', '{ name: "pass-ok" }, { name: "fail-wrong-case", url: "https://x.example/a" }'].join("\n"),
+      [SYNTAX_TEST]: ['const DIR = "tests/fixtures/templates/MDTLE-S001";', '{ name: "pass-ok" } // { name: "fail-broken" }'].join("\n"),
+      [TARGET_TEST]: ['/* const DIR = "tests/fixtures/pairs/MDTLE-N001"; */', '{ name: "pass-ok" }, { name: "fail-wrong-case", url: "https://x.example/a" }'].join("\n"),
     });
-    expect(fixtureProblems([S0001, N0001], tree)).toEqual([`tests/fixtures/templates/MTL-S0001/fail-broken: orphan fixture, not in ${SYNTAX_TEST}`, `${TARGET_TEST}: does not name its fixtures "tests/fixtures/pairs/MTL-N0001"`]);
+    expect(fixtureProblems([S0001, N0001], tree)).toEqual([`tests/fixtures/templates/MDTLE-S001/fail-broken: orphan fixture, not in ${SYNTAX_TEST}`, `${TARGET_TEST}: does not name its fixtures "tests/fixtures/pairs/MDTLE-N001"`]);
   });
 
   it("fails: wrong family, incomplete pair, bad names, test that does not name its folder", () => {
@@ -135,24 +135,24 @@ describe("check:rules: rule-case tests and fixtures of every rule code", () => {
       ...pair("pass-ok"),
       ...pair("fail-1"),
       ...pair("Fail-Upper"),
-      "tests/fixtures/pairs/MTL-N0001/fail-no-target/template.md": "",
-      "tests/fixtures/templates/MTL-N0001/pass-x.md": "",
+      "tests/fixtures/pairs/MDTLE-N001/fail-no-target/template.md": "",
+      "tests/fixtures/templates/MDTLE-N001/pass-x.md": "",
     });
     expect(fixtureProblems([N0001], tree)).toEqual([
-      "MTL-N0001: phase field has no fixtures under tests/fixtures/templates",
-      "tests/fixtures/pairs/MTL-N0001/fail-no-target: expected a folder with exactly template.md and target.md",
-      "tests/fixtures/pairs/MTL-N0001/Fail-Upper: case name does not start with pass- or fail-",
-      "tests/fixtures/pairs/MTL-N0001/fail-1: case name is numbered, not descriptive",
-      `${TARGET_TEST}: does not name its fixtures "tests/fixtures/pairs/MTL-N0001"`,
-      `tests/fixtures/pairs/MTL-N0001/Fail-Upper: orphan fixture, not in ${TARGET_TEST}`,
+      "MDTLE-N001: phase field has no fixtures under tests/fixtures/templates",
+      "tests/fixtures/pairs/MDTLE-N001/fail-no-target: expected a folder with exactly template.md and target.md",
+      "tests/fixtures/pairs/MDTLE-N001/Fail-Upper: case name does not start with pass- or fail-",
+      "tests/fixtures/pairs/MDTLE-N001/fail-1: case name is numbered, not descriptive",
+      `${TARGET_TEST}: does not name its fixtures "tests/fixtures/pairs/MDTLE-N001"`,
+      `tests/fixtures/pairs/MDTLE-N001/Fail-Upper: orphan fixture, not in ${TARGET_TEST}`,
     ]);
   });
 
   it("fails: a code with no test file, or two", () => {
     const none = memoryTree(Object.fromEntries(Object.entries(CLEAN).filter(([path]) => path !== TARGET_TEST)));
-    expect(fixtureProblems([S0001, N0001], none)).toEqual(["MTL-N0001: 0 test files tests/target/filename/MTL-N0001-*.test.ts"]);
-    const two = memoryTree({ ...CLEAN, "tests/target/filename/MTL-N0001-copy.test.ts": "" });
-    expect(fixtureProblems([S0001, N0001], two)).toEqual(["MTL-N0001: 2 test files tests/target/filename/MTL-N0001-*.test.ts"]);
+    expect(fixtureProblems([S0001, N0001], none)).toEqual(["MDTLE-N001: 0 test files tests/target/filename/MDTLE-N001-*.test.ts"]);
+    const two = memoryTree({ ...CLEAN, "tests/target/filename/MDTLE-N001-copy.test.ts": "" });
+    expect(fixtureProblems([S0001, N0001], two)).toEqual(["MDTLE-N001: 2 test files tests/target/filename/MDTLE-N001-*.test.ts"]);
   });
 
   it("fails: a file where a category folder is expected", () => {
@@ -161,7 +161,7 @@ describe("check:rules: rule-case tests and fixtures of every rule code", () => {
   });
 
   it("passes and fails: rule-controls folders belong to a code and are named by its test", () => {
-    const CONTROL = "tests/fixtures/rule-controls/MTL-N0001-no-tag";
+    const CONTROL = "tests/fixtures/rule-controls/MDTLE-N001-no-tag";
     const named = memoryTree({
       ...CLEAN,
       [TARGET_TEST]: `${targetText("pass-ok", "fail-wrong-case")}\nconst C = "${CONTROL}";`,
@@ -171,12 +171,12 @@ describe("check:rules: rule-case tests and fixtures of every rule code", () => {
     const orphans = memoryTree({
       ...CLEAN,
       [`${CONTROL}/template.md`]: "",
-      "tests/fixtures/rule-controls/MTL-N0999-gone/template.md": "",
+      "tests/fixtures/rule-controls/MDTLE-N999-gone/template.md": "",
       "tests/fixtures/rule-controls/notes.txt": "",
     });
     expect(fixtureProblems([S0001, N0001], orphans)).toEqual([
       `${CONTROL}: orphan control, not named in ${TARGET_TEST}`,
-      "tests/fixtures/rule-controls/MTL-N0999-gone: orphan control, expected a folder <registered code>-<name>",
+      "tests/fixtures/rule-controls/MDTLE-N999-gone: orphan control, expected a folder <registered code>-<name>",
       "tests/fixtures/rule-controls/notes.txt: orphan control, expected a folder <registered code>-<name>",
     ]);
   });

@@ -14,7 +14,7 @@ import type { ReportedDiagnostic, TemplateReport } from "./types.js";
 export type LoadedTemplate = TemplateStatus & { readonly text: string };
 
 /**
- * Read and parse a template. An unreadable file is a broken template (`MTL-S0004`). The text
+ * Read and parse a template. An unreadable file is a broken template (`MDTLE-S004`). The text
  * is kept so `--verify` can quote the template line of a tag warning (spec 8.3).
  */
 export async function loadTemplate(registry: RuleRegistry, path: string): Promise<LoadedTemplate> {
@@ -66,7 +66,7 @@ export function brokenReport(shown: string, diagnostics: readonly Diagnostic[]):
     path: shown,
     status: "broken",
     error: error ?? {
-      code: "MTL-S0004",
+      code: "MDTLE-S004",
       severity: "error",
       message: "template could not be parsed",
       position: null,

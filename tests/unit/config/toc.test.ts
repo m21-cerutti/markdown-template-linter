@@ -1,7 +1,7 @@
 /**
  * The `toc:` block of the config (docs/spec.md 2.14 "TOC settings", 6.3, 6.6): defaults, each key
- * with its valid values, every invalid value as a config error with the code (MTL-E0003 unknown key,
- * MTL-E0004 bad type or value) and the message of the spec, and the rule that `.vscode/settings.json`
+ * with its valid values, every invalid value as a config error with the code (MDTLE-E003 unknown key,
+ * MDTLE-E004 bad type or value) and the message of the spec, and the rule that `.vscode/settings.json`
  * is never read. Fixtures: tests/fixtures/config/toc-<case>/ (group prefix `toc-`). Expected
  * values are written from the spec, not from the code.
  */
@@ -21,7 +21,7 @@ const FILE = "md-template-lint.yml";
 const DEFAULTS: TocSettings = { levels: { start: 2, end: 4 }, slugifyMode: "github", marker: "-", indentSize: 2, orderedList: false };
 
 interface Expected {
-  readonly code: "MTL-E0003" | "MTL-E0004";
+  readonly code: "MDTLE-E003" | "MDTLE-E004";
   readonly line?: number;
   readonly key: string;
   readonly message: string;
@@ -56,45 +56,45 @@ const CASES: readonly Case[] = [
   { name: "pass-mode-gitea", toc: mode("gitea") },
   { name: "pass-mode-gitlab", toc: mode("gitlab") },
   { name: "pass-mode-vscode", toc: mode("vscode") },
-  { name: "fail-unknown-key", errors: [{ code: "MTL-E0003", line: 2, key: "toc.leveles", message: "toc.leveles: unknown key 'leveles'" }] },
-  { name: "fail-not-mapping-list", errors: [{ code: "MTL-E0004", line: 1, key: "toc", message: "toc: expected a mapping, got list" }] },
-  { name: "fail-not-mapping-string", errors: [{ code: "MTL-E0004", line: 1, key: "toc", message: "toc: expected a mapping, got string" }] },
-  { name: "fail-not-mapping-null", errors: [{ code: "MTL-E0004", line: 1, key: "toc", message: "toc: expected a mapping, got null" }] },
-  { name: "fail-levels-reversed", errors: [{ code: "MTL-E0004", line: 2, key: "toc.levels", message: levelsError("'5..2'") }] },
-  { name: "fail-levels-zero", errors: [{ code: "MTL-E0004", line: 2, key: "toc.levels", message: levelsError("'0..4'") }] },
-  { name: "fail-levels-seven", errors: [{ code: "MTL-E0004", line: 2, key: "toc.levels", message: levelsError("'2..7'") }] },
-  { name: "fail-levels-dash", errors: [{ code: "MTL-E0004", line: 2, key: "toc.levels", message: levelsError("'2-4'") }] },
-  { name: "fail-levels-open-end", errors: [{ code: "MTL-E0004", line: 2, key: "toc.levels", message: levelsError("'2..'") }] },
-  { name: "fail-levels-two-digits", errors: [{ code: "MTL-E0004", line: 2, key: "toc.levels", message: levelsError("'1..12'") }] },
-  { name: "fail-levels-number", errors: [{ code: "MTL-E0004", line: 2, key: "toc.levels", message: levelsError(""), prefix: true }] },
-  { name: "fail-marker-hash", errors: [{ code: "MTL-E0004", line: 2, key: "toc.marker", message: `${MARKER} '#'` }] },
-  { name: "fail-marker-word", errors: [{ code: "MTL-E0004", line: 2, key: "toc.marker", message: `${MARKER} 'dash'` }] },
-  { name: "fail-marker-number", errors: [{ code: "MTL-E0004", line: 2, key: "toc.marker", message: MARKER, prefix: true }] },
-  { name: "fail-mode-zola", errors: [{ code: "MTL-E0004", line: 2, key: "toc.slugifyMode", message: `${MODE} 'zola'` }] },
-  { name: "fail-mode-case", errors: [{ code: "MTL-E0004", line: 2, key: "toc.slugifyMode", message: `${MODE} 'GitHub'` }] },
-  { name: "fail-mode-number", errors: [{ code: "MTL-E0004", line: 2, key: "toc.slugifyMode", message: MODE, prefix: true }] },
-  { name: "fail-indent-zero", errors: [{ code: "MTL-E0004", line: 2, key: "toc.indentSize", message: INDENT }] },
-  { name: "fail-indent-nine", errors: [{ code: "MTL-E0004", line: 2, key: "toc.indentSize", message: INDENT }] },
-  { name: "fail-indent-fractional", errors: [{ code: "MTL-E0004", line: 2, key: "toc.indentSize", message: INDENT }] },
-  { name: "fail-indent-string", errors: [{ code: "MTL-E0004", line: 2, key: "toc.indentSize", message: INDENT }] },
-  { name: "fail-ordered-string", errors: [{ code: "MTL-E0004", line: 2, key: "toc.orderedList", message: ORDERED }] },
-  { name: "fail-ordered-number", errors: [{ code: "MTL-E0004", line: 2, key: "toc.orderedList", message: ORDERED }] },
+  { name: "fail-unknown-key", errors: [{ code: "MDTLE-E003", line: 2, key: "toc.leveles", message: "toc.leveles: unknown key 'leveles'" }] },
+  { name: "fail-not-mapping-list", errors: [{ code: "MDTLE-E004", line: 1, key: "toc", message: "toc: expected a mapping, got list" }] },
+  { name: "fail-not-mapping-string", errors: [{ code: "MDTLE-E004", line: 1, key: "toc", message: "toc: expected a mapping, got string" }] },
+  { name: "fail-not-mapping-null", errors: [{ code: "MDTLE-E004", line: 1, key: "toc", message: "toc: expected a mapping, got null" }] },
+  { name: "fail-levels-reversed", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.levels", message: levelsError("'5..2'") }] },
+  { name: "fail-levels-zero", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.levels", message: levelsError("'0..4'") }] },
+  { name: "fail-levels-seven", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.levels", message: levelsError("'2..7'") }] },
+  { name: "fail-levels-dash", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.levels", message: levelsError("'2-4'") }] },
+  { name: "fail-levels-open-end", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.levels", message: levelsError("'2..'") }] },
+  { name: "fail-levels-two-digits", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.levels", message: levelsError("'1..12'") }] },
+  { name: "fail-levels-number", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.levels", message: levelsError(""), prefix: true }] },
+  { name: "fail-marker-hash", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.marker", message: `${MARKER} '#'` }] },
+  { name: "fail-marker-word", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.marker", message: `${MARKER} 'dash'` }] },
+  { name: "fail-marker-number", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.marker", message: MARKER, prefix: true }] },
+  { name: "fail-mode-zola", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.slugifyMode", message: `${MODE} 'zola'` }] },
+  { name: "fail-mode-case", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.slugifyMode", message: `${MODE} 'GitHub'` }] },
+  { name: "fail-mode-number", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.slugifyMode", message: MODE, prefix: true }] },
+  { name: "fail-indent-zero", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.indentSize", message: INDENT }] },
+  { name: "fail-indent-nine", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.indentSize", message: INDENT }] },
+  { name: "fail-indent-fractional", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.indentSize", message: INDENT }] },
+  { name: "fail-indent-string", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.indentSize", message: INDENT }] },
+  { name: "fail-ordered-string", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.orderedList", message: ORDERED }] },
+  { name: "fail-ordered-number", errors: [{ code: "MDTLE-E004", line: 2, key: "toc.orderedList", message: ORDERED }] },
   {
     // Every error of the block is reported (no stop at the first); the order is not part of the contract.
     name: "fail-several-errors",
     errors: [
-      { code: "MTL-E0004", line: 2, key: "toc.levels", message: levelsError("'5..2'") },
-      { code: "MTL-E0004", line: 3, key: "toc.marker", message: `${MARKER} '#'` },
-      { code: "MTL-E0003", line: 4, key: "toc.leveles", message: "toc.leveles: unknown key 'leveles'" },
-      { code: "MTL-E0004", line: 5, key: "toc.orderedList", message: ORDERED },
+      { code: "MDTLE-E004", line: 2, key: "toc.levels", message: levelsError("'5..2'") },
+      { code: "MDTLE-E004", line: 3, key: "toc.marker", message: `${MARKER} '#'` },
+      { code: "MDTLE-E003", line: 4, key: "toc.leveles", message: "toc.leveles: unknown key 'leveles'" },
+      { code: "MDTLE-E004", line: 5, key: "toc.orderedList", message: ORDERED },
     ],
   },
   {
     // A bad `toc:` block does not hide the other errors of the file.
     name: "fail-with-pair-error",
     errors: [
-      { code: "MTL-E0004", line: 2, key: "toc.marker", message: `${MARKER} '#'` },
-      { code: "MTL-E0004", key: "pairs[0].include", message: "pairs[0].include: required key is missing" },
+      { code: "MDTLE-E004", line: 2, key: "toc.marker", message: `${MARKER} '#'` },
+      { code: "MDTLE-E004", key: "pairs[0].include", message: "pairs[0].include: required key is missing" },
     ],
   },
 ];

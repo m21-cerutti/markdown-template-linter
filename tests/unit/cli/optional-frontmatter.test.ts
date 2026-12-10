@@ -1,8 +1,8 @@
 /**
  * CLI lint run of a target without frontmatter (ADR 0015, docs/spec.md 1.1, 7.5): under a
  * template with the standalone comment line `# [frontmatter:optional]` the target gets no
- * MTL-S0001 and no field rule (no MTL-P0001 for the required `title`), its headings and content are
- * still checked, and the run exits 0. The same pair without the tag is MTL-S0001, exit 1.
+ * MDTLE-S001 and no field rule (no MDTLE-P001 for the required `title`), its headings and content are
+ * still checked, and the run exits 0. The same pair without the tag is MDTLE-S001, exit 1.
  * The projects are built in a temporary folder (one per variant) and removed afterwards; the
  * neutral fixture `usage-no-config` is only the nominal working directory of `runCliIn`.
  */
@@ -19,7 +19,7 @@ const TAGGED = ["---", "# [frontmatter:optional]", 'title: "string"', "---", ...
 const UNTAGGED = ["---", 'title: "string"', "---", ...BODY].join("\n");
 /** A target with no frontmatter block at all; its one heading has content. */
 const TARGET = ["## Summary", "", "Some text.", ""].join("\n");
-/** The same target with an empty heading: the content rule still runs (MTL-C0001). */
+/** The same target with an empty heading: the content rule still runs (MDTLE-C001). */
 const EMPTY_SECTION = ["## Summary", ""].join("\n");
 
 interface LintJson {
@@ -62,14 +62,14 @@ describe("cli lint: [frontmatter:optional] with a frontmatter-less target (ADR 0
 
   const run = (dir: string, args: readonly string[]) => runCliIn("usage-no-config", args, { cwd: dir, boundary: dir });
 
-  it("pass: tagged template, target without frontmatter: exit 0, no MTL-S0001, no MTL-P0001", async () => {
+  it("pass: tagged template, target without frontmatter: exit 0, no MDTLE-S001, no MDTLE-P001", async () => {
     const result = await run(dirs.tagged, []);
     expect(result.exitCode).toBe(0);
     expect(result.stderr).toBe("");
     expect(result.stdout).toContain("✓ docs/readme.md");
     expect(result.stdout).toContain("All files passed!");
-    expect(result.stdout).not.toContain("MTL-S0001");
-    expect(result.stdout).not.toContain("MTL-P0001");
+    expect(result.stdout).not.toContain("MDTLE-S001");
+    expect(result.stdout).not.toContain("MDTLE-P001");
   });
 
   it("pass: tagged template, JSON: the target has no diagnostic and the summary exit code is 0", async () => {
@@ -79,18 +79,18 @@ describe("cli lint: [frontmatter:optional] with a frontmatter-less target (ADR 0
     expect((JSON.parse(result.stdout) as LintJson).summary["exitCode"]).toBe(0);
   });
 
-  it("fail: the same pair without the tag is MTL-S0001, exit 1", async () => {
+  it("fail: the same pair without the tag is MDTLE-S001, exit 1", async () => {
     const result = await run(dirs.untagged, ["--format", "json"]);
     expect(result.exitCode).toBe(1);
-    expect(codesOf(result.stdout)).toEqual(["docs/readme.md:MTL-S0001"]);
+    expect(codesOf(result.stdout)).toEqual(["docs/readme.md:MDTLE-S001"]);
     const text = await run(dirs.untagged, []);
     expect(text.exitCode).toBe(1);
     expect(text.stdout).toContain("✗ docs/readme.md");
   });
 
-  it("fail: tagged template, target without frontmatter: the content rule still runs (MTL-C0001)", async () => {
+  it("fail: tagged template, target without frontmatter: the content rule still runs (MDTLE-C001)", async () => {
     const result = await run(dirs.content, ["--format", "json"]);
     expect(result.exitCode).toBe(1);
-    expect(codesOf(result.stdout)).toEqual(["docs/readme.md:MTL-C0001"]);
+    expect(codesOf(result.stdout)).toEqual(["docs/readme.md:MDTLE-C001"]);
   });
 });

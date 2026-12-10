@@ -8,12 +8,12 @@ extra: x
 
 ## Overview
 
-Text `<!-- md-template-lint disable-file MTL-P0002 -->` here.
+Text `<!-- md-template-lint disable-file MDTLE-P002 -->` here.
 
 ~~~
 ```
-<!-- md-template-lint disable-file MTL-P0002 -->
+<!-- md-template-lint disable-file MDTLE-P002 -->
 ~~~~
 
 ```
-<!-- md-template-lint disable-file MTL-P0002 -->
+<!-- md-template-lint disable-file MDTLE-P002 -->

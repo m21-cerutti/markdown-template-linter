@@ -440,7 +440,7 @@ describe("smoke-pack: checkRun", () => {
 });
 
 describe("smoke-pack: expectations of the installed CLI", () => {
-  const BOGUS_STDERR = "error MTL-E0200: unknown option: --bogus\nTry 'mdtl --help' for usage.\n";
+  const BOGUS_STDERR = "error MDTLE-E200: unknown option: --bogus\nTry 'mdtl --help' for usage.\n";
 
   const cases = [
     {
@@ -473,7 +473,7 @@ describe("smoke-pack: expectations of the installed CLI", () => {
       checks: [
         [{ status: 1, stdout: "", stderr: BOGUS_STDERR }, unknownOptionExpectation()],
         [{ status: 2, stdout: "", stderr: "" }, unknownOptionExpectation()],
-        [{ status: 2, stdout: BOGUS_STDERR, stderr: "error MTL-E0200: unknown option: --bogus\n" }, unknownOptionExpectation()],
+        [{ status: 2, stdout: BOGUS_STDERR, stderr: "error MDTLE-E200: unknown option: --bogus\n" }, unknownOptionExpectation()],
       ] as const,
       problems: 1 + 2 + 1,
     },
@@ -494,7 +494,7 @@ describe("smoke-pack: expectations of the installed CLI", () => {
     expect(unknownOptionExpectation()).toEqual({
       label: "unknown option",
       status: 2,
-      stderrHas: ["error MTL-E0200: unknown option: --bogus", "Try 'mdtl --help' for usage."],
+      stderrHas: ["error MDTLE-E200: unknown option: --bogus", "Try 'mdtl --help' for usage."],
     });
   });
 });

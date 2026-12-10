@@ -1,4 +1,4 @@
-# Baseline C of the block group: MTL-P0002, MTL-T0008, MTL-P0002 on three consecutive key lines, no directive.
+# Baseline C of the block group: MDTLE-P002, MDTLE-T008, MDTLE-P002 on three consecutive key lines, no directive.
 pairs:
   - name: notes
     template: templates/notes.template.md
