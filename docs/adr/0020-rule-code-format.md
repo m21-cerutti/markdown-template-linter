@@ -36,7 +36,10 @@ the format was then changed to `MDTLE-CTRR` before any release. No new ADR super
 2. Letters: `S` syntax, `E` engine (run diagnostics), `P` presence, `T` type, `N` filename,
    `F` format, `B` bounds, `I` io, `H` heading, `C` content.
 3. Category order everywhere (spec 4.2 table, the 4.3 blocks, the sort of the findings of one
-   target in `src/runner/template.ts`): S, E, P, T, N, F, B, I, H, C.
+   target in `src/runner/template.ts`): S, E, P, T, N, F, B, I, H, C. `CATEGORIES` in
+   `src/engine/rule.ts` keeps the run order (and so the "Rule categories" line of the generated
+   syntax reference); only the code letters follow S, E, P, T, N, F, B, I, H, C.
+   `tests/unit/engine/category-letters.test.ts` ties both together.
 4. Mapping policy: an old code `XYZ` becomes the letter of its category, then `Y`, then `0Z`
    (the old codes are written as their three digits here: 012 to `MDTLE-S102`, 913 to
    `MDTLE-E103`, 801 to `MDTLE-I001`, 613 to `MDTLE-H103`, 618 and 619 to `MDTLE-H108` and
@@ -57,7 +60,8 @@ the format was then changed to `MDTLE-CTRR` before any release. No new ADR super
    block kind); `MDTLE-S400` to `MDTLE-S499` for a malformed or unknown tag in a body comment;
    the `path-exists` and `url-exists` rules are io rules, so they take codes in `MDTLE-I`.
 9. A code is still never reused. `MDTLE-H204` (the template numbering error) stays not
-   suppressible; suppressibility is decided by the category letter.
+   suppressible; suppressibility is decided by the category letter, except `MDTLE-H204` (a template
+   error), which is never suppressible.
 
 ## Consequences
 

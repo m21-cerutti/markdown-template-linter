@@ -58,6 +58,11 @@ form is removed with no migration code. Breaking change.
   section shows an example table or list.
 - `MDTLE-C101` and `MDTLE-C102` are reported per target, anchored on the first matched section of
   the tag's template section; a dangling or wrong-kind tag checks nothing else.
+- Consequence of the target phase: the `C` letter is suppressible, so a directive in a target can
+  hide a dangling or wrong-kind tag defect that comes from the template, and the finding repeats
+  once per target. This is accepted for 0.4.0. The alternatives (template-phase `S` codes, or adding
+  `MDTLE-C101` and `MDTLE-C102` to the non-suppressible exceptions next to `MDTLE-H204`) are
+  recorded as a follow-up.
 - A multi-line comment is inert: it does not bind, so it cannot hide a tag by accident and gives
   no finding.
 - One classifier means a template block that binds as a list is a list for the target check. The

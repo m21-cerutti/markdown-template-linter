@@ -9,7 +9,7 @@
  * template is never read for directives (DIR4).
  */
 import type { Directive, DirectiveVerb } from "../tags/ast.js";
-import { codeNumber, type Diagnostic, type RuleCode } from "./model.js";
+import { CATEGORY_LETTERS, codeNumber, type Diagnostic, type RuleCode } from "./model.js";
 import { reportSequenced, setAnchorLine, type AnyRule, type TargetContext } from "./rule.js";
 
 /**
@@ -37,13 +37,19 @@ export const RUN_CODES: readonly RuleCode[] = [
   "MDTLE-E203",
 ];
 
+/** Category letters a directive may name: every letter but S (syntax) and E (engine). */
+const SUPPRESSIBLE_LETTERS = [...CATEGORY_LETTERS].filter((letter) => letter !== "S" && letter !== "E").join("");
+
+/** Codes of a suppressible category that are never suppressible: `MDTLE-H204` is a template error. */
+const NOT_SUPPRESSIBLE: ReadonlySet<string> = new Set(["MDTLE-H204"]);
+
 /**
  * DIR6: the file diagnostics of a parsed target, categories P, T, N, F, B, I, H, C (no syntax S, no engine E),
  * except `MDTLE-H204` (heading-number-template): it lies in category H but is a template error, printed on
  * the template file, which carries no directives.
  */
 export function isSuppressible(code: string): boolean {
-  return codeNumber(code) !== null && "PTNFBIHC".includes(code.charAt(6)) && code !== "MDTLE-H204";
+  return codeNumber(code) !== null && SUPPRESSIBLE_LETTERS.includes(code.charAt(6)) && !NOT_SUPPRESSIBLE.has(code);
 }
 
 /** One directive diagnostic before it gets its code and message (MDTLE-S200 to MDTLE-S205). */

@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { CATEGORY_LETTERS, codeNumber } from "../src/engine/model.js";
 
 /** Inclusive code range of a category (src/engine/ranges.json). */
 type CodeRange = readonly [number, number];
@@ -72,18 +73,7 @@ function parseArgs(argv: readonly string[]): { positional: string[]; options: Op
 
 const isKebab = (name: string): boolean => name.length > 0 && !name.startsWith("-") && !name.endsWith("-") && [...name].every((c) => (c >= "a" && c <= "z") || (c >= "0" && c <= "9") || c === "-");
 
-/** Category letters in category order; same as CATEGORY_LETTERS of src/engine/model.ts. */
-const LETTERS = "SEPTNFBIHC";
-
-const codeOf = (number: number): string => `MDTLE-${LETTERS.charAt(Math.floor(number / 1000))}${String(number % 1000).padStart(3, "0")}`;
-
-function codeNumber(code: string): number | null {
-  if (code.length !== 10 || !code.startsWith("MDTLE-")) return null;
-  const index = LETTERS.indexOf(code.charAt(6));
-  const digits = code.slice(7);
-  if (index < 0 || ![...digits].every((c) => c >= "0" && c <= "9")) return null;
-  return index * 1000 + Number(digits);
-}
+const codeOf = (number: number): string => `MDTLE-${CATEGORY_LETTERS.charAt(Math.floor(number / 1000))}${String(number % 1000).padStart(3, "0")}`;
 
 /** Rows of docs/spec.md 4.3. Fails when the table is missing. */
 function specRows(ranges: Readonly<Record<string, CodeRange>>): SpecRow[] {

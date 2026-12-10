@@ -9,7 +9,7 @@
  * section (spec 4.4 DIR5).
  */
 import { defineRule, reportSection, type AnyRule, type TargetContext } from "../engine/rule.js";
-import { matchHeadings, matchLabel, sectionIndexAt, type Diagnostic, type DocumentModel, type Section } from "../engine/model.js";
+import { commentChecks, matchHeadings, matchLabel, sectionIndexAt, type Diagnostic, type DocumentModel, type Section } from "../engine/model.js";
 import type { BoundBlockKind, CommentTag } from "../tags/ast.js";
 import { classifyLine, isBlankLine, type LineKind } from "../tags/line-kind.js";
 
@@ -40,12 +40,6 @@ function checkedSections(context: TargetContext): CheckedSection[] {
   });
 }
 
-/** Blank test of the whitespace set (not `String.trim`, see src/tags/line-kind.ts). */
-const isBlank = isBlankLine;
-
-/** The one line classifier of the table and list rules; the parser binds a tag comment with the same one. */
-export { classifyLine, type LineKind };
-
 /** True when the template section carries the tag `[content:<check>]`. */
 function hasContentTag(section: Section, check: "non-empty"): boolean {
   return section.tags.some((tag) => tag.kind === "content" && tag.check === check);
@@ -65,7 +59,7 @@ function lineBound(section: Section, bound: "min" | "max"): number | null {
 
 /** Lines of `body` that are not blank. */
 function nonBlankLineCount(body: string): number {
-  return body.split("\n").filter((line) => !isBlank(line)).length;
+  return body.split("\n").filter((line) => !isBlankLine(line)).length;
 }
 
 const contentNonEmpty = defineRule({
@@ -78,7 +72,7 @@ const contentNonEmpty = defineRule({
   check: (context: TargetContext): Diagnostic[] =>
     checkedSections(context).flatMap(({ section, index, found, label }) => {
       if (!hasContentTag(section, "non-empty")) return [];
-      if (!isBlank(found.body)) return [];
+      if (!isBlankLine(found.body)) return [];
       return [reportSection(contentNonEmpty, `${label}: [content:non-empty] section body is empty`, index, found.line)];
     }),
 });
@@ -156,8 +150,7 @@ const contentWrongBlock = defineRule({
  * block: a list item with a continuation line is one list however far its run extends).
  */
 function missingBlock(context: TargetContext, check: "table" | "list", kind: LineKind): CheckedSection[] {
-  const active = new Set(attachedTags(context.template).flatMap(({ entry, sectionIndex }) => (entry.tag.check === check && entry.binding.state === "bound" && entry.binding.block.kind === check ? [sectionIndex] : [])));
-  return checkedSections(context).filter(({ index, found }) => active.has(index) && !sectionLineKinds(context.target, found).includes(kind));
+  return checkedSections(context).filter(({ index, found }) => commentChecks(context.template, index).includes(check) && !sectionLineKinds(context.target, found).includes(kind));
 }
 
 const contentTable = defineRule({
