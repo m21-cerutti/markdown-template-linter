@@ -14,8 +14,8 @@ const Configuration: UserConfig = {
     "scope-empty": [RuleConfigSeverity.Warning, "never"],
 
     "subject-empty": [RuleConfigSeverity.Error, "never"],
-    // Default: forbids sentence/start/pascal/upper case but allows identifiers such as MTL101, SECRET~1, printWidth.
-    "subject-case": [RuleConfigSeverity.Error, "never", ["sentence-case", "start-case", "pascal-case", "upper-case"]],
+    // Disabled: a subject may start with an uppercase ticket key (MTL-193).
+    "subject-case": [RuleConfigSeverity.Disabled],
     "subject-full-stop": [RuleConfigSeverity.Error, "never", "."],
 
     // Stricter than the default 100: keeps git log --oneline readable.
